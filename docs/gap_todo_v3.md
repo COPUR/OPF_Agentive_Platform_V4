@@ -28,7 +28,8 @@ This backlog turns the role-fit gap analysis into executable work. Items are gro
 - [x] Replace mock Keycloak credentials with real IdP client provisioning adapter.
 - [x] Add TPP admission risk states, reviewer decisions, evidence capture, and audit trails.
 - [ ] Add Keycloak Admin API integration test and secret-source binding for `opf.idp.provider=keycloak`.
-- [ ] Publish OpenAPI contracts for `/souq/tpps/*`, `/internal/sca/*`, and Open Finance resource APIs.
+- [x] Publish OpenAPI contracts for `/souq/tpps/*`, `/internal/sca/*`, and Open Finance resource APIs.
+- [ ] Add OpenAPI contract validation and generated API docs to CI.
 
 ## P1 - API Platform And Kong
 
