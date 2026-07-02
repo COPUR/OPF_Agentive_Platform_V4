@@ -1,0 +1,24 @@
+package com.xbank.opf.party.infrastructure.adapter.out.persistence;
+
+import com.xbank.opf.party.domain.model.Consent;
+import com.xbank.opf.party.domain.port.out.ConsentRepositoryPort;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public class InMemoryConsentRepository implements ConsentRepositoryPort {
+    private final ConcurrentMap<String, Consent> consents = new ConcurrentHashMap<>();
+
+    @Override
+    public Consent save(Consent consent) {
+        consents.put(consent.consentId(), consent);
+        return consent;
+    }
+
+    @Override
+    public Optional<Consent> findById(String consentId) {
+        return Optional.ofNullable(consents.get(consentId));
+    }
+}
