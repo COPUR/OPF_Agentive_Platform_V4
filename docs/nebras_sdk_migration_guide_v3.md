@@ -3,9 +3,9 @@
 This guide helps enterprise Third Party Providers (TPPs)—such as Payroll or Car Leasing companies—migrate off our legacy SOA BaaS endpoints and onto the UAECB Open Finance **Nebras** specification.
 
 ## Why Migrate?
-The legacy SOA endpoints required rigid XML payloads and exposed our internal Mainframe structures. The new Agentive Nebras platform requires JSON payloads, DPoP (Demonstrating Proof-of-Possession) cryptography, and FAPI-compliant security. 
+The legacy SOA endpoints required rigid XML payloads and exposed our internal Mainframe structures. The Agentive Nebras platform target requires JSON payloads, DPoP (Demonstrating Proof-of-Possession) cryptography, and FAPI-compliant security.
 
-To prevent you from having to rewrite your entire cryptography and mapping layers, we have built the **`opf-nebras-java-sdk`**.
+The current **`opf-nebras-java-sdk`** is a prototype helper for consent/tokenization flow shape, DPoP proof generation shape, and intent mapping. Live HTTP transport, real OAuth token exchange, and production DPoP signing remain hardening tasks.
 
 ## 1. Installation
 Add the SDK to your Maven `pom.xml`:
@@ -49,7 +49,7 @@ String apiToken = tokenizer.exchangeConsentForToken("consent_123");
 ```
 
 ### Step B: Executing the Intent
-Once you have the `apiToken`, the SDK automatically maps your domain request to JSON and attaches the cryptographic DPoP signatures.
+Once you have the `apiToken`, the current SDK maps your domain request to JSON and generates a mock DPoP proof. Production transport and bearer-token injection are still target behavior.
 
 ```java
 import com.xbank.opf.sdk.NebrasClient;
@@ -60,7 +60,7 @@ import com.xbank.opf.sdk.WorkflowWatcher;
 NebrasClient client = new NebrasClient("your_client_id", "your_private_key_pem");
 SalaryBatchRequest request = new SalaryBatchRequest("CORP_12345", 50, 250000.00);
 
-// Execute! SDK handles JSON mapping, Authorization header, and DPoP
+// Prototype execution: SDK handles JSON mapping and mock DPoP proof generation.
 String intentId = client.executeSalaryBatch(request);
 
 // Await Cognitive completion

@@ -19,7 +19,7 @@ This document defines the data topologies, persistence layers, and flow of state
 
 ### 1.3 Identity & Party Data
 - **Engine**: MongoDB (Document).
-- **Purpose**: Stores unstructured and rapidly evolving party profiles, SCA consent objects, and Keycloak realm definitions.
+- **Purpose**: Target document store for party profiles, SCA consent objects, TPP admission applications, audit trails, and IdP provisioning metadata. Current consent and TPP flows are implemented behind repository ports with in-memory adapters pending MongoDB persistence.
 
 ### 1.4 Temporal State
 - **Engine**: PostgreSQL.
@@ -28,8 +28,8 @@ This document defines the data topologies, persistence layers, and flow of state
 ## 2. CQRS & Event Sourcing
 The platform strictly separates Read commands from Write operations using CQRS (Command Query Responsibility Segregation).
 
-- **Queries (Reads)**: Hitting `GET /accounts` routes through the Gateway -> Cognitive Semantic Match -> Mediator Silver Copy. This is a fast, synchronous read that never touches the legacy core.
-- **Commands (Writes)**: Hitting `POST /domestic-payments` routes to the Cognitive Layer. The LLM validates the intent and triggers the Mediator. The Mediator uses the **Transactional Outbox Pattern**:
+- **Queries (Reads)**: Hitting `GET /open-banking/v3.1/aisp/accounts` routes through the Gateway -> `OpenFinanceController` -> `FetchAccountsUseCase` -> `OpenFinanceWorkflowPort`. Semantic cache and silver-copy reads are the target optimized path.
+- **Commands (Writes)**: Hitting the target `POST /open-banking/v3.1/pisp/domestic-payments` route will enter the Cognitive Layer, validate consent/DPoP, and trigger the Mediator. The Mediator is expected to use the **Transactional Outbox Pattern**:
   1. It commits a `PAYMENT_PENDING` state to its local PostgreSQL DB.
   2. In the *same transaction*, it writes an event to a Kafka `outbox` table.
   3. A CDC (Change Data Capture) tool or polling publisher pushes this to the Kafka Broker.

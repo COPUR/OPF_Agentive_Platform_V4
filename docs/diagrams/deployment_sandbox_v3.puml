@@ -1,4 +1,6 @@
 @startuml Deployment_Sandbox_v3
+title OPF-Agentive-Platform-V3 - Local And OpenShift Sandbox Topology
+
 skinparam node {
     BackgroundColor #f4f6f8
     BorderColor #a2b4c6
@@ -7,67 +9,47 @@ skinparam component {
     BackgroundColor #ffffff
 }
 
-node "OpenShift Cluster" as k8s {
-    
-    component "Kong Mesh Ingress Gateway" as ingress
-
-    node "Namespace: opf-sandbox" {
-        
-        node "Pod: Keycloak" {
-            component "Kuma Data Plane\n<<Envoy + OPA Policies>>" as e1 #lightgrey
-            component "Keycloak" as kc
-            e1 <-> kc
-        }
-        
-        node "Pod: MongoDB" {
-            component "Kuma Data Plane\n<<Envoy + OPA Policies>>" as e2 #lightgrey
-            database "MongoDB" as mongo
-            e2 <-> mongo
-        }
-        
-        node "Pod: Temporal" {
-            component "Kuma Data Plane\n<<Envoy + OPA Policies>>" as e3 #lightgrey
-            component "Temporal Server" as temp
-            e3 <-> temp
-        }
-        
-        node "Pod: Postgres Vector" {
-            component "Kuma Data Plane\n<<Envoy + OPA Policies>>" as e4 #lightgrey
-            database "PostgreSQL\n<<pgvector>>" as pg
-            e4 <-> pg
-        }
-        
-        node "Pod: Kafka" {
-            component "Kuma Data Plane\n<<Envoy + OPA Policies>>" as e5 #lightgrey
-            component "Kafka Broker" as kafka
-            e5 <-> kafka
-        }
-        node "Pod: React Portal" {
-            component "Kuma Data Plane\n<<Envoy + OPA Policies>>" as e6 #lightgrey
-            component "frontend-x-bank-souq" as portal
-            e6 <-> portal
-        }
-        
-        node "Pod: Kong AI Gateway (HA ReplicaSet)" {
-            component "Kuma Data Plane\n<<Envoy + OPA Policies>>" as ek #lightgrey
-            component "Kong Gateway\n<<DB-less>>" as kong
-            ek <-> kong
-        }
-        
-        node "Pod: MCP Server" {
-            component "Kuma Data Plane\n<<Envoy + OPA Policies>>" as e7 #lightgrey
-            component "opf-nebras-mcp-server" as mcp
-            e7 <-> mcp
-        }
-    }
-    
-    ingress --> e6 : /portal routing
-    ingress --> ek : /ai-intent routing
-    ek --> e7 : Routes to MCP
-    ek --> e3 : Routes to Temporal
-    ingress --> e1 : /auth routing
-    e1 --> e2 : Stores Party Data
-    e3 --> e4 : Stores Workflow State
-    e3 --> e5 : Task Queues / Outbox
+node "Docker Compose Sandbox\ninfrastructure/sandbox/docker-compose.yml" as Compose {
+    component "kong-lb\nnginx :8000/:8001" as KongLb
+    component "kong\nDB-less config\n/kong/kong.yml" as Kong
+    component "keycloak\n:8081" as KeycloakLocal
+    database "mongodb\n:27017" as MongoLocal
+    database "postgres-vector\npgvector :5432" as PgLocal
+    database "redis-cache\n:6379" as RedisLocal
+    queue "kafka + zookeeper\n:9092" as KafkaLocal
+    component "temporal\n:7233" as TemporalLocal
+    component "temporal-ui\n:8080" as TemporalUi
 }
+
+node "OpenShift Baseline Manifests\ninfrastructure/openshift/*.yaml" as Ocp {
+    component "Istio Gateway\nopf-gateway" as IstioGw
+    component "VirtualService\n/auth -> keycloak" as AuthRoute
+    node "Namespace: opf-sandbox" {
+        component "keycloak Deployment\nService :8080" as KeycloakOcp
+        database "postgres-vector Deployment\nService :5432" as PgOcp
+        component "temporal-server Deployment\nService :7233" as TemporalOcp
+        queue "kafka-broker Deployment\nService :9092" as KafkaOcp
+    }
+}
+
+KongLb --> Kong : load balances proxy/admin
+Kong --> TemporalLocal : /ai-intent route target
+Kong --> KeycloakLocal : auth integration target
+TemporalLocal --> PgLocal : workflow DB
+TemporalUi --> TemporalLocal : UI connection
+KafkaLocal --> TemporalLocal : task/event target
+MongoLocal --> KeycloakLocal : party/realm data target
+RedisLocal --> Kong : cache/rate-limit target
+
+IstioGw --> AuthRoute
+AuthRoute --> KeycloakOcp
+TemporalOcp --> PgOcp : workflow persistence
+TemporalOcp --> KafkaOcp : task queues / outbox target
+
+note right of Ocp
+  OpenShift manifests are storage/runtime baseline.
+  Application deployments, network policies, HPA/PDB,
+  and Kong routes remain backlog items.
+end note
+
 @enduml

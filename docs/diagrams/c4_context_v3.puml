@@ -1,42 +1,56 @@
 @startuml C4_Context_v3
-!define RECTANGLE class
+title OPF-Agentive-Platform-V3 - System Context
 
 skinparam rectangle {
     BackgroundColor #1168bd
     FontColor white
     BorderColor #0b4884
 }
-
-actor "Third Party Provider / Developer" as TPP
-actor "Business Analyst / HITL" as BA
-actor "Customer" as Customer
-
-package "CBUAE Open Finance Ecosystem" {
-    queue "CBUAE OpenFinance Events\n<<Kafka>>" as Kafka
+skinparam actor {
+    BackgroundColor #ffffff
+    BorderColor #0b4884
 }
 
-package "OPF Agentive Platform" {
-    component "Developer Portal\n<<Next.js>>" as DevPortal
-    component "HITL Dashboard\n<<Next.js>>" as HitlDashboard
-    component "Agentive Backend Core\n<<Spring Boot + Temporal>>" as Core
+actor "Third Party Provider\n/ Developer" as TPP
+actor "Bank Customer" as Customer
+actor "Bank Operator\n/ HITL Reviewer" as Operator
+actor "External AI Agent\n(MCP Client)" as AiAgent
+
+rectangle "CBUAE Open Finance Ecosystem" as CBUAE {
+    rectangle "Regulated API Standards\nFAPI 2.0, SCA, TPP/LFI model" as Standards
+    queue "Open Finance Events\ncbuae.openfinance.events" as Events
 }
 
-package "External Enterprise Systems" {
-    component "GitHub" as GitHub
-    component "Atlassian Jira" as Jira
-    component "HashVault Manager" as Vault
-    component "Legacy Finacle/SOA" as Finacle
+rectangle "OPF Agentive Platform V3" as Platform {
+    rectangle "Developer Portal\nfrontend-x-bank-souq" as DevPortal
+    rectangle "Kong API / AI Gateway\nFAPI, mTLS, DPoP, guardrails" as Gateway
+    rectangle "Cognitive Layer\nSpring Boot + Temporal ports" as Cognitive
+    rectangle "Identity & Party Data Service\nConsent + TPP admission" as Identity
+    rectangle "AI Pattern Layer\nAgent-FTE, memory, economics" as AiPatterns
+    rectangle "Mediator + ACL\nCQRS / legacy adapters" as MedAcl
+    rectangle "Nebras MCP Server\nAI tool facade" as Mcp
 }
 
-TPP --> DevPortal : Integrates & Chats
-BA --> HitlDashboard : Uploads PRD & Approves
-DevPortal --> Core : WebSockets / REST (via Kong API/AI Gateways)
-HitlDashboard --> Core : WebSockets / REST (via Kong API/AI Gateways)
-Kafka --> Core : Pushes Webhooks (Autonomous Ingestion)
-Customer --> Core : SCA Consent Approval
-Core --> GitHub : Reads PRDs (WebClient)
-Core --> Jira : Creates Tickets (WebClient)
-Core --> Vault : Fetches Agent Identity Tokens
-Core --> Finacle : Executes Banking Saga
+rectangle "External Enterprise Systems" as Enterprise {
+    rectangle "Keycloak / Entra External ID\nIdP client provisioning" as Idp
+    rectangle "Legacy Finacle / FinOne\nCore banking" as CoreBanking
+    rectangle "GitHub / Jira\nDelivery systems" as DeliveryTools
+}
+
+TPP --> DevPortal : Onboards, reads catalogue,\nrequests credentials
+Customer --> Identity : Authorises / revokes SCA consent
+Operator --> DevPortal : Reviews high-risk TPP admission\nand governance evidence
+AiAgent --> Mcp : Calls Nebras tools
+DevPortal --> Gateway : /souq/tpps/apply\n/open-banking/v3.1/*
+Mcp --> Gateway : Agent tool calls
+Gateway --> Cognitive : Intent and resource requests
+Gateway --> Identity : /internal/sca/*\n/internal/keycloak/provision
+Events --> AiPatterns : Autonomous ingestion
+Cognitive --> AiPatterns : Agent orchestration,\nsanitization, memory
+Cognitive --> MedAcl : Durable banking intent execution
+Identity --> Idp : IdP client provisioning port\nlocal or Keycloak adapter
+MedAcl --> CoreBanking : Finacle/SOA translation
+AiPatterns --> DeliveryTools : Hexagonal WebClient ports
+Platform --> Standards : Implements regulated controls\ntracked in OpenAPI + backlog
 
 @enduml

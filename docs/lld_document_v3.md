@@ -15,10 +15,10 @@ The following describes the exact routing paths for the AI components:
 
 ![Sequence Diagram](diagrams/rendered/Sequence_Diagram_v3.svg)
 
-## 3. State Management & Saga
-To prevent data inconsistency when legacy APIs fail, a Compensating Transaction model is used.
-![Saga State Machine](diagrams/rendered/State_Machine_v3.svg)
+## 3. State Management
+The current executable state model covers SCA consent and TPP admission. Payment saga/outbox states remain part of the mediator hardening backlog.
+![Consent and TPP State Machines](diagrams/rendered/State_Machine_v3.svg)
 
 ## 4. Database Schema (Silver Copy)
-- `party_data`: Stores SCA profiles securely on MongoDB.
-- `transaction_outbox`: Stores un-synced events locally in Postgres before Kafka publishing.
+- `party_data`: Target MongoDB document store for party profiles, consent records, TPP applications, and memory-bank records. Current consent and TPP repositories have in-memory adapters behind ports, with Mongo persistence tracked in the backlog.
+- `transaction_outbox`: Planned mediator persistence for unsynced events before Kafka publishing.

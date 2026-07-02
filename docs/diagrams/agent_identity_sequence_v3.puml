@@ -1,4 +1,6 @@
 @startuml Agent_Identity_Sequence_v3
+title Agent Identity Resolution - V3 Baseline
+
 skinparam sequence {
     ArrowColor #438dd5
     LifeLineBorderColor #a2b4c6
@@ -7,38 +9,44 @@ skinparam sequence {
     ParticipantBackgroundColor #ffffff
 }
 
-actor "Business Analyst / TPP" as User
-participant "HITL Dashboard\n<<Next.js>>" as UI
-participant "Kong API Gateway\n<<North-South>>" as WS
-participant "Kong AI Gateway\n<<Intelligent Routing>>" as AIGW
-participant "FteHarnessCoordinator\n<<Task Dispatcher>>" as Harness
-participant "MockCorporateIdpAdapter\n<<AgentIdentityProviderPort>>" as IDP
-participant "AgentFteData\n<<Memory>>" as AgentData
-participant "Temporal Workflow\n<<Skill Evolution / Scrum>>" as Temporal
-database "HashVault Manager\n<<Vault>>" as Vault
+actor "Business Analyst /\nAutomation Trigger" as User
+participant "AgentFteWebSocketHandler\nor Kafka listener" as Entry
+participant "AiDataSanitizer" as Sanitizer
+participant "FteHarnessCoordinator" as Harness
+participant "AgentIdentityProviderPort" as IdentityPort
+participant "MockCorporateIdpAdapter\nlocal/demo adapter" as LocalIdp
+participant "FteCostOptimizer" as Cost
+database "MongoMemoryBank\nAgentFteData / SessionMemory" as Memory
+participant "ModelAgnosticHarness" as ModelHarness
+participant "WebClientGithubAdapter /\nWebClientJiraAdapter" as ToolPorts
+database "External Secret Vault\nproduction target" as Vault
 
-User -> UI : Submit Request / PRD
-UI -> WS : WebSocket Message (JSON)
-WS -> AIGW : AI Intent Traffic
-AIGW -> Harness : dispatchTask(role, prompt)
+User -> Entry : Submit request, PRD, or event
+Entry -> Sanitizer : sanitize prompt/event payload
+Sanitizer --> Entry : scrubbed input
+Entry -> Harness : dispatchTask(role, prompt)
+Harness -> Harness : map role to AgentFteRole\nand verify stop condition
+Harness -> IdentityPort : getIdentityForRole(role)
+IdentityPort -> LocalIdp : local profile lookup
+LocalIdp --> IdentityPort : AgentIdentityProfile\nemployeeId, tool usernames,\ncredentialVaultPath
+IdentityPort --> Harness : profile
+Harness -> Memory : load AgentFteData(sessionId)
+Harness -> Cost : authorizeAndConsume(role, prompt)
+Cost -> Memory : persist token usage
+Harness -> ModelHarness : executeWithMemory(sessionId, systemPrompt, prompt)
+ModelHarness -> Memory : read/write bounded context
 
-note over Harness: Maps string "role" to AgentFteRole enum
+alt production secret integration
+    ModelHarness -> Vault : fetch tool credentials\nusing profile vault path
+    Vault --> ModelHarness : scoped credential material
+else current local baseline
+    note over ModelHarness : Uses configured/local adapters and test doubles;\nno live vault fetch in current code.
+end
 
-Harness -> IDP : getIdentityForRole(role)
-IDP --> Harness : AgentIdentityProfile (Employee ID, GitHub username, Vault path)
+ModelHarness -> ToolPorts : optional GitHub/Jira action
+ToolPorts --> ModelHarness : tool result
+ModelHarness --> Harness : AI response
+Harness --> Entry : sanitized result
+Entry --> User : response
 
-Harness -> AgentData : Instantiates Agent Memory
-Harness -> AgentData : setIdentityProfile(profile)
-
-Harness -> Temporal : Trigger cognitive processing workflow
-Temporal -> Vault : Fetch Credentials using profile.getCredentialVaultPath()
-Vault --> Temporal : Secure Tokens (GitHub PAT, Jira API Key)
-
-note right of Temporal: Execute business logic and API requests\nwith decoupled corporate identity
-
-Temporal --> Harness : Result (AI Response)
-Harness --> AIGW : Context Cleaned Response
-AIGW --> WS : Return Result
-WS --> UI : WebSocket Message (JSON)
-UI --> User : Displays Response
 @enduml

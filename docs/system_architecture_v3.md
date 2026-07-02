@@ -7,14 +7,14 @@ This document outlines the core architectural components of the Agentive-OpenFin
 ![C4 Container Diagram](diagrams/rendered/C4_Container_v3.svg)
 
 ## Frontend & Presentation Layer
-- **Developer Portal (Next.js)**: Replaces generic portals with a tailored, modern TPP integration platform.
-- **Internal HITL Dashboard (Next.js)**: Serves internal Business Analysts to upload PRDs, interact directly with Agent-FTEs via WebSocket chat, and approve operations.
+- **Developer Portal (React/Vite)**: `frontend-x-bank-souq` provides the current dashboard, API catalogue, and TPP onboarding surface.
+- **Presentation Layer Apps (Next.js shells)**: `presentation-layer/developer-portal` and `presentation-layer/internal-hitl-dashboard` are separate portal/HITL shells that need route ownership hardening before production use.
 
 ## Security & Access Management
 - **Kong API Gateway (North-South)**: Banks extensively use Kong to manage Open Banking compliance (PSD2, CDR), handling strict mTLS, OAuth2/OIDC, and Consent Orchestration when dealing with external Third-Party Providers.
 - **Kong Mesh / Kuma (East-West)**: Used internally to enforce Zero-Trust architectures. By enforcing mTLS between every single microservice pod and applying centralized OPA (Open Policy Agent) rules, they prevent lateral movement during breaches.
 - **Kong AI Gateway**: Early adopters are utilizing it for Autonomous Guardrails (Prompt Injection protection, PII scrubbing) and Intelligent Routing (dynamically switching between OpenAI, Anthropic, or internal Llama models to manage costs and data privacy). This stateless gateway is integrated directly into the Kong Mesh.
-- **Agent Identity Management (IAM)**: A strict **Hexagonal Architecture** separates Agent credentials. `AgentIdentityProviderPort` dynamically fetches Agent Identity Profiles (including decoupled GitHub/Jira credentials from HashVault Manager) for precise **Role-Based Access Control (RBAC)** across specialized AI workloads.
+- **Agent Identity Management (IAM)**: A strict **Hexagonal Architecture** separates Agent credentials. `AgentIdentityProviderPort` resolves `AgentIdentityProfile` data through a local `MockCorporateIdpAdapter` today, with production vault/IdP integration kept as an explicit adapter boundary.
 - **AI Security (Context Protection)**: Incoming payloads are scanned by a brand-agnostic, pluggable **AI Guardrail** layer (adaptable to internal Security LLMs, Nvidia NeMo, or Lakera) to prevent **Context Poisoning** and prompt injection. This ensures malicious RAG payloads cannot manipulate Agent intents.
 
 ## AI & Cognitive Agent-FTE Layer
@@ -30,7 +30,7 @@ This document outlines the core architectural components of the Agentive-OpenFin
 
 ![Event Ingestion Flow](diagrams/rendered/Event_Ingestion_Sequence_v3.svg)
 
-- **Mediator Layer (CQRS/Event Sourcing)**: Uses an Outbox pattern with Apache Kafka to guarantee transaction delivery. It separates the "intent to pay" (Cognitive) from the "execution of payment" (Legacy).
+- **Mediator Layer (CQRS/Event Sourcing)**: Owns the target outbox/event flow for payment commands. The current module is a scaffold and remains part of the P1 resilience backlog.
 - **Storage Strategy**: Golden CDC source replicated to a Silver Copy to support CQRS for Read Services.
 
 ## Integration & Legacy Layers

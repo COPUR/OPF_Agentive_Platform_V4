@@ -1,12 +1,13 @@
 @startuml Nebras_SDK_Class_Diagram_v3
+title Nebras Java SDK - Current Class Model
+
 skinparam classAttributeIconSize 0
 
 package "com.xbank.opf.sdk" {
-
   class NebrasClient {
     - String clientId
     - String privateKeyPem
-    - ApiTokenizationService tokenService
+    + NebrasClient(String clientId, String privateKeyPem)
     + executeSalaryBatch(SalaryBatchRequest) : String
     + executeCarLeasePayment(CarLeaseLoanRequest) : String
     - generateDpopProof() : String
@@ -50,11 +51,16 @@ package "com.xbank.opf.sdk.domain" {
   }
 }
 
-NebrasClient --> NebrasIntentMapper : uses
-NebrasClient --> ApiTokenizationService : uses
+NebrasClient --> NebrasIntentMapper : maps request to JSON intent
 NebrasClient ..> SalaryBatchRequest : consumes
 NebrasClient ..> CarLeaseLoanRequest : consumes
 NebrasIntentMapper ..> SalaryBatchRequest : transforms
 NebrasIntentMapper ..> CarLeaseLoanRequest : transforms
+ConsentManager ..> ApiTokenizationService : expected caller sequence
+
+note right of NebrasClient
+  Current implementation prints payload and returns mock INTENT_ID.
+  Real HTTP transport and token injection remain hardening tasks.
+end note
 
 @enduml

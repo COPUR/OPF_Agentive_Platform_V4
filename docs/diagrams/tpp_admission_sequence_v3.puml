@@ -1,53 +1,66 @@
 @startuml TPP_Admission_Sequence_v3
+title TPP Admission And IdP Provisioning - V3 Baseline
+
 skinparam ParticipantPadding 20
 skinparam BoxPadding 10
 
 actor "Third Party Provider" as TPP
-box "API Souq (Frontend)" #LightCyan
-participant "Developer Portal" as Portal
+actor "Bank Reviewer" as Reviewer
+
+box "Developer Portal" #LightCyan
+participant "frontend-x-bank-souq" as Portal
 end box
 
-box "Backend Microservices" #LightGoldenRodYellow
-participant "Spring Cloud Gateway" as Gateway
-participant "Harness Orchestrator" as Harness
-participant "Cognitive Circuit Breaker" as CB
-participant "Cognitive Layer\n(Temporal Workflow)" as Brain
-participant "Security LLM\n(DLP Filter)" as SecLLM
-participant "Identity Layer\n(Keycloak Mock)" as Keycloak
+box "Cognitive Layer" #LightGoldenRodYellow
+participant "Kong API Gateway" as Gateway
+participant "DeveloperPortalController\n/souq/tpps/apply" as ApplyController
+participant "TppAdmissionWorkflow\nTemporal target" as Workflow
+participant "AiDataSanitizer /\nSecurity model" as Guardrails
 end box
 
-actor "Bank Admin" as Admin
+box "Identity Access Service" #HoneyDew
+participant "TppProvisioningController\n/internal/keycloak/provision" as ProvisionController
+participant "TppProvisioningService" as ProvisionService
+participant "TppApplication\nrisk/review/evidence/audit" as Application
+participant "IdpClientProvisioningPort" as IdpPort
+participant "LocalIdpAdapter /\nKeycloakAdapter" as IdpAdapter
+end box
 
-TPP -> Portal : Submits Onboarding Application\n(Trade License, Regulatory ID)
+TPP -> Portal : Submit onboarding data\nname, scopes, evidence references
 Portal -> Gateway : POST /souq/tpps/apply
-Gateway -> Harness : Forwards Request
-Harness -> SecLLM : Validate prompt & remove PII
-SecLLM --> Harness : Cleaned Payload
-Harness -> Brain : Initiates TppAdmissionWorkflow (Structured Task)
+Gateway -> ApplyController : Forward request
+ApplyController -> Workflow : Start/represent TPP admission workflow
+ApplyController --> Portal : workflowId + ADMISSION_WORKFLOW_STARTED
 
-Brain -> CB : Request LLM evaluation
-CB -> Brain : LLM Response (or Fallback if down)
+Workflow -> Guardrails : sanitize documents and prompts
+Guardrails --> Workflow : clean evidence bundle
+Workflow -> Workflow : score risk and prepare reviewer decision request
 
-note over Brain : Agent 1 evaluates compliance.\nAgent 2 runs Deep AML/KYC BGC.\nRisk Score generated.
-
-alt Risk Score > Threshold (Suspicious ID or BGC Fail)
-    Brain -> Admin : Flags application for manual review
-    note right : Workflow pauses indefinitely using Temporal's durable state
-    Admin -> Brain : Signals approval (adminReviewDecision)
-else Risk Score OK (Auto-Approve)
-    note over Brain : Automated Compliance & BGC Pass
+alt High risk or reviewer required
+    Workflow -> Reviewer : Request decision with evidence
+    Reviewer --> Workflow : approved / rejected / request_changes
+else Low or medium risk
+    Workflow -> Workflow : automatic decision candidate
 end
 
-note over Brain : Agent 3 dynamically generates\nUser Agreement Template
-Brain --> Portal : Return User Agreement
-TPP -> Portal : Cryptographically signs agreement
-Portal -> Brain : Signal: submitSignature(token)
-note right : Workflow resumes upon valid signature
+Workflow -> ProvisionController : POST /internal/keycloak/provision\nriskScore, reviewerDecision, evidence
+ProvisionController -> ProvisionService : provisionTpp(command)
+ProvisionService -> Application : submit and decide status
 
-Brain -> Keycloak : Intent: Provision OAuth Client (POST /internal/keycloak/provision)
-Keycloak --> Brain : client_id, client_secret
-Brain --> Gateway : Admission Success
-Gateway --> Portal : Return API Credentials
-Portal --> TPP : Display Dashboard
+alt APPROVED
+    ProvisionService -> IdpPort : provisionClient(application)
+    IdpPort -> IdpAdapter : local or Keycloak Admin API
+    IdpAdapter --> IdpPort : clientId + clientSecret
+    IdpPort --> ProvisionService : IdpClient
+    ProvisionService -> Application : mark PROVISIONED + audit event
+    ProvisionController --> Workflow : 201 Created + credentials
+    Workflow --> Portal : Admission success and credentials
+else REQUIRES_REVIEW or REJECTED
+    ProvisionService --> ProvisionController : no credentials issued
+    ProvisionController --> Workflow : 202 Accepted + admission status
+    Workflow --> Portal : show pending/rejected state
+end
+
+Portal --> TPP : Display status, next action,\nor credentials when provisioned
 
 @enduml

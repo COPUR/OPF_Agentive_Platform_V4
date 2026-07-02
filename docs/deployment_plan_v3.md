@@ -12,7 +12,7 @@ We use ArgoCD for continuous delivery to AWS EKS clusters.
 
 ## 3. Infrastructure as Code & Components
 All AWS ROSA (Red Hat OpenShift on AWS) configurations, MSK (Kafka) clusters, and MongoDB/PostgreSQL instances are provisioned via Terraform modules checked into the `infrastructure/` monorepo.
-- **Next.js Portals**: The dual Next.js frontends (`Developer Portal` and `HITL Dashboard`) are deployed via dedicated Vercel pipelines or containerized inside OpenShift, depending on regulatory data sovereignty requirements.
+- **Frontend surfaces**: The current `frontend-x-bank-souq` React/Vite portal and the `presentation-layer` Next.js shells can be deployed as separate containers once route ownership is finalized.
 - **MSK Kafka Broker**: A dedicated topic `cbuae.openfinance.events` is pre-provisioned via IaC for the autonomous webhook ingestion feature.
 
 ## 4. Local Sandbox Environment (OpenShift/Istio)
@@ -24,4 +24,4 @@ For local development, we maintain a complete OpenShift Sandbox ecosystem via Co
 1. Navigate to `infrastructure/sandbox/`
 2. Ensure you are authenticated with your cluster (`oc login`).
 3. Execute `./start-sandbox.sh`
-4. This script applies all Istio Gateway, VirtualService, and Deployment manifests to the `opf-sandbox` namespace. It automatically injects the Envoy sidecars, boots Temporal, Keycloak, Kafka, Redis, and a `pgvector` Postgres instance pre-seeded with dummy Open Finance semantic vectors.
+4. This script applies the OpenShift manifests to the `opf-sandbox` namespace and boots the current OpenShift baseline: Keycloak, Temporal, Kafka, and PostgreSQL `pgvector`. The Docker Compose sandbox additionally defines MongoDB, Redis, Kong, a Kong load balancer, and Temporal UI.

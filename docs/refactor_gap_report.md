@@ -6,24 +6,25 @@ Generated: 2026-07-02
 
 This report analyzes the current work in the repository, with special attention to every Markdown and PlantUML source file. Compiled `.class` files were intentionally excluded from the review. Build output under `target/` and installed dependencies under `node_modules/` were not treated as source.
 
-Note: this report reflects the V3 tree after the documentation rename, gap backlog, and first-pass sanitizer implementation.
+Note: this report reflects the V3 tree after the documentation rename, gap backlog, first-pass sanitizer implementation, and first executable-baseline refactor slice.
 
 Reviewed source inventory:
 
-- Markdown: 27 files currently, including this generated report; 26 project/source Markdown files excluding this report.
+- Markdown: 28 files currently, including this generated report and the refactor changelog.
 - PlantUML: 14 files, 599 lines.
-- Java source: 104 files.
+- Java source: 116 files.
 - TypeScript/TSX source: 16 files across Vite, Next.js, and MCP surfaces.
 - Infrastructure/config: Docker Compose, OpenShift YAML, Terraform, Kong, Nginx, and shell scripts.
 
 Verification performed:
 
-- `mvn test` passed in `cognitive-layer`: 12 tests.
+- `mvn test` passed at repository root across all six Java modules.
+- `mvn test` passed in `cognitive-layer`: 15 tests.
 - `mvn test` passed in `ai-patterns`: 27 tests.
 - `mvn test` passed in `opf-nebras-java-sdk`: 9 tests.
 - `mvn test` passed in `mediator-layer`, `anti-corruption-layer`, and `identity-access/party-data-service`, but those modules currently have no tests.
+- `npm run build` passed in `frontend-x-bank-souq` after removing unused React default imports.
 - `npm run build` passed in both Next.js apps, with Next.js root-inference warnings.
-- `npm run build` failed in `frontend-x-bank-souq` because strict TypeScript flags unused `React` imports in four components.
 - `opf-nebras-mcp-server` was not build-verified because dependencies are not installed and the module has no local ignore for `node_modules`.
 
 ## Executive Summary
@@ -36,13 +37,13 @@ The highest-priority refactor is to make the platform executable end to end in o
 
 ## What Is Implemented
 
-- `cognitive-layer` has Spring REST entry points, Temporal workflow interfaces, task orchestration records, an `Agent3Scoper`, a simple circuit breaker, and tests for core behavior.
+- `cognitive-layer` has Spring REST entry points, a first account-access use-case boundary, Temporal workflow interfaces, task orchestration records, an `Agent3Scoper`, a local LLM adapter, a simple circuit breaker, and tests for core behavior.
 - `ai-patterns` has Agent-FTE roles, onboarding, token-budget enforcement, memory-bank abstractions backed by MongoDB, WebSocket handling, Kafka ingestion/listener surfaces, first-pass AI data sanitization, identity profiles, WebClient GitHub/Jira adapters, scrum workflows, SDLC workflows, and skill-evolution workflows.
 - `opf-nebras-java-sdk` exposes salary-batch and car-lease request models, intent mapping, consent/tokenization helpers, and a workflow watcher.
 - `opf-nebras-mcp-server` exposes three MCP tools: initiate consent, execute salary batch, and execute car lease.
 - `frontend-x-bank-souq` is a Vite React portal with dashboard, API catalog, and TPP onboarding simulation.
 - `presentation-layer/developer-portal` and `presentation-layer/internal-hitl-dashboard` are Next.js apps with polished pages and WebSocket chat surfaces.
-- `identity-access/party-data-service` has mock consent and Keycloak provisioning controllers plus a generic Mongo repository adapter.
+- `identity-access/party-data-service` has domain-backed consent lifecycle controls, TPP admission risk/reviewer/evidence/audit handling, local and Keycloak IdP provisioning adapters, in-memory consent/TPP repositories behind ports, and a generic Mongo repository adapter that still needs typed document persistence.
 - `mediator-layer` and `anti-corruption-layer` exist as skeletal Spring Boot modules.
 - `infrastructure/sandbox` provides a Docker Compose-style local topology, Kong declarative config, and pgvector seed script.
 - `infrastructure/openshift` provides namespace, storage, Temporal/Kafka, and Istio route manifests.
@@ -54,22 +55,22 @@ The highest-priority refactor is to make the platform executable end to end in o
 | --- | --- | --- |
 | `README.md` | Master architecture walkthrough | Good narrative, but describes Kong/Kong AI, kill switch, MCP, data sovereignty, and deployed modules as more complete than current code supports. |
 | `docs/ai-native-pillars.md` | AI-native manifesto | Strategic, useful context; not linked to implementable acceptance criteria. |
-| `docs/cab_document_v3.md` | CAB risk/rollback summary | Mentions Spring Cloud Gateway, Next.js reconnect, and GitOps rollback; these are not fully represented in code/IaC. |
+| `docs/cab_document_v3.md` | CAB risk/rollback summary | Now aligns to Kong gateway and mixed React/Vite plus Next.js portal surfaces; GitOps rollback remains target-state rather than implemented CI/CD. |
 | `docs/business_context_and_regulations_v3.md` | Business/regulatory context | Uses both CBUAE and OPF language; agent compliance validation is documented but only partly modeled. |
-| `docs/system_architecture_v3.md` | System architecture | Strong target-state summary; frontend says Next.js while `frontend-x-bank-souq` is Vite, and several gateway/security/data components are missing. |
+| `docs/system_architecture_v3.md` | System architecture | Updated to distinguish the current React/Vite portal, Next.js shells, and remaining gateway/security/data hardening work. |
 | `docs/agent-native-arch.md` | Technical requirements | Lists requirements for gateway, memory, WASM/gVisor, SPIFFE kill switch, and trust scoring; most are not implemented. |
-| `docs/technology_architecture_v3.md` | Concrete stack | Says Java 21 virtual threads and React 19/Next.js; Maven modules target Java 17 and there are three frontend surfaces. |
+| `docs/technology_architecture_v3.md` | Concrete stack | Updated to Java 17, current React/Vite portal, Next.js shells, Kong target, and explicit identity adapter boundaries. |
 | `docs/data_architecture_v3.md` | Data topology | Documents memory banks, pgvector cache, Temporal state, CQRS, outbox, CDC, PII tokenization; only memory-bank prototype and sandbox seed exist. |
 | `docs/ai_productivity_tracking_v3.md` | AI productivity metrics | Mostly aspirational; no repository-wide code attribution, IDE tracking, or DORA telemetry implementation found. |
-| `docs/api_and_ai_anatomy_v3.md` | API and AI architecture | Lists AISP/PISP endpoints; code implements only `GET /open-banking/v3.1/aisp/accounts` and a TPP apply mock. |
-| `docs/hld_document_v3.md` | High-level flows | Captures target workflows; payment initiation, consent generation, and outbox flow are not implemented end to end. |
-| `docs/lld_document_v3.md` | Low-level interactions | Matches `ai-patterns` class names well, but overstates exactness of Mongo/Temporal/ports wiring. |
+| `docs/api_and_ai_anatomy_v3.md` | API and AI architecture | Now points to the versioned OpenAPI contract and distinguishes implemented AISP/consent/TPP endpoints from target PISP endpoints. |
+| `docs/hld_document_v3.md` | High-level flows | Updated for `FetchAccountsUseCase`, `OpenFinanceWorkflowPort`, consent lifecycle, TPP provisioning, and planned PISP/outbox scope. |
+| `docs/lld_document_v3.md` | Low-level interactions | Updated for the current component diagram and consent/TPP state machines while keeping payment saga as backlog. |
 | `docs/arb_document_v3.md` | ARB decisions | Useful tech debt framing; needs updates for actual mocks, missing tests, and deployment drift. |
 | `docs/nebras_mcp_integration_v3.md` | MCP guide | Now partially matches `opf-nebras-mcp-server`, but the MCP tools return local mock responses rather than calling backend workflows. |
 | `docs/deployment_plan_v3.md` | Deployment plan | Mixes EKS/ROSA/OpenShift/local K3s. Current Terraform uses EKS resources while naming them ROSA. |
 | `docs/nebras_sdk_migration_guide_v3.md` | SDK migration guide | Aligns with SDK classes but describes DPoP/OAuth/API calls as real; SDK currently generates mock tokens and fake intent IDs. |
 | `docs/presentation_v3.md` | Marp deck | Good executive deck; inherits the same target-vs-implementation overstatement. |
-| `docs/gap_todo_v3.md` | Prioritized gap backlog | Strongly aligned with the review findings. Correctly marks first-pass sanitizer work as done and leaves security, consent, API platform, resilience, observability, and governance work open. |
+| `docs/gap_todo_v3.md` | Prioritized gap backlog | Strongly aligned with the review findings. Correctly marks first-pass sanitizer, consent, TPP admission/provisioning, OpenAPI contract, and delivery-governance work as done while leaving persistence, security, API platform, resilience, and observability work open. |
 | `docs/refactor_gap_report.md` | This generated report | Captures the current implementation/documentation gap analysis and phased refactor plan. |
 | `frontend-x-bank-souq/README.md` | Vite template README | Still generic Vite scaffold text; does not document the actual portal. |
 | `presentation-layer/developer-portal/README.md` | Next.js scaffold README | Generic scaffold text, not project documentation. |
@@ -84,38 +85,35 @@ The highest-priority refactor is to make the platform executable end to end in o
 
 | File | Diagram intent | Main finding |
 | --- | --- | --- |
-| `docs/diagrams/c4_context_v3.puml` | External actors and platform context | Good high-level scope; references HITL Next.js, Vault, Finacle, Jira/GitHub, and Kafka, many only mocked or skeletal. |
-| `docs/diagrams/c4_container_v3.puml` | Container architecture | Documents Kong/Kong AI/Mesh/guardrails/CQRS/ACL; current code has partial Spring modules and Kong sandbox config only. |
-| `docs/diagrams/c4_component_v3.puml` | Agentive backend components | Closely maps to `ai-patterns`, but `StandaloneAIGateway` and `AIGuardrailInterceptor` are absent. |
-| `docs/diagrams/sequence_diagram_v3.puml` | Account-limits request path | Shows DPoP, context poisoning scan, mediator saga, ACL XML transform; only a mocked account fetch exists. |
-| `docs/diagrams/state_machine_v3.puml` | Saga lifecycle | Clean but generic. No code-level saga/outbox entity implements these states. |
-| `docs/diagrams/ai_cognitive_architecture_v3.puml` | Cognitive agent architecture | Reflects Agent-FTE direction. Contains typo `Dedicts`; memory says Redis/Vector while code uses MongoDB. |
-| `docs/diagrams/event_ingestion_sequence_v3.puml` | Kafka event-to-agent flow | Best-aligned diagram; `AgentIngestionKafkaListener`, coordinator, optimizer, harness, and memory bank exist, but semantic-cache write is not implemented. |
-| `docs/diagrams/agent_identity_sequence_v3.puml` | Agent identity/vault flow | Mock IDP exists, but real Vault/HashVault credential fetch does not. |
-| `docs/diagrams/tpp_admission_sequence_v3.puml` | TPP onboarding workflow | Temporal workflow exists, but controller does not start it and Keycloak provisioning remains mock. Gateway names drift from Kong/Spring. |
-| `docs/diagrams/developer_portal_architecture_v3.puml` | Portal runtime flow | Endpoint mismatch: diagram uses `/api/tpp/onboard`, `/sdk/java`, `/mcp/config`; current backend does not implement these. |
-| `docs/diagrams/mcp_nebras_sequence_v3.puml` | MCP tool flow | Tool list matches MCP server, but backend gateway invocation is not implemented. |
-| `docs/diagrams/nebras_sdk_class_v3.puml` | SDK class model | Closely matches SDK classes. Diagram implies `ApiTokenizationService` use inside `NebrasClient`; current client has no field and does not use it. |
-| `docs/diagrams/nebras_sdk_sequence_v3.puml` | SDK runtime sequence | Describes real DPoP/API polling; current SDK only prints and returns mock IDs. |
-| `docs/diagrams/deployment_sandbox_v3.puml` | Sandbox topology | Richer than manifests: diagrams show MCP/portal/Kong mesh pods, but OpenShift manifests deploy only storage, Keycloak, Temporal, Kafka, and one route. |
+| `docs/diagrams/c4_context_v3.puml` | External actors and platform context | Refactored to reflect TPPs, customers, HITL reviewers, MCP clients, Kong ingress, cognitive, identity, AI-pattern, mediator/ACL, IdP, and legacy systems. |
+| `docs/diagrams/c4_container_v3.puml` | Container architecture | Refactored to distinguish implemented containers, local/prod adapters, sandbox runtime services, and backlog items such as Mongo persistence and gateway hardening. |
+| `docs/diagrams/c4_component_v3.puml` | Agentive backend components | Refactored around actual cognitive, identity, and AI-pattern components, including consent, TPP provisioning, workflow ports, local/Temporal adapters, and memory/economics components. |
+| `docs/diagrams/sequence_diagram_v3.puml` | Account-access request path | Refactored to `GET /open-banking/v3.1/aisp/accounts`, consent validation, `FetchAccountsUseCase`, workflow port, and local/Temporal adapter boundaries. |
+| `docs/diagrams/state_machine_v3.puml` | Consent and TPP lifecycles | Refactored from a generic saga into concrete consent and TPP admission state machines. |
+| `docs/diagrams/ai_cognitive_architecture_v3.puml` | Cognitive agent architecture | Refactored to show Kong API/AI gateways, `AiDataSanitizer`, `Agent3Scoper`, `FteHarnessCoordinator`, memory, economics, consent, TPP admission, and pgvector target. |
+| `docs/diagrams/event_ingestion_sequence_v3.puml` | Kafka event-to-agent flow | Refactored to include sanitizer, memory, token budget, and audited event outcome. |
+| `docs/diagrams/agent_identity_sequence_v3.puml` | Agent identity flow | Refactored to show `AgentIdentityProviderPort`, local mock adapter, memory, cost controls, tool ports, and production vault as a target boundary. |
+| `docs/diagrams/tpp_admission_sequence_v3.puml` | TPP onboarding workflow | Refactored to align `/souq/tpps/apply` with internal `/internal/keycloak/provision`, reviewer decisions, evidence, audit, and local/Keycloak IdP adapters. |
+| `docs/diagrams/developer_portal_architecture_v3.puml` | Portal runtime flow | Refactored to match current React/Vite screens, `/souq/tpps/apply`, internal provisioning, OpenAPI source, and MCP tool documentation. |
+| `docs/diagrams/mcp_nebras_sequence_v3.puml` | MCP tool flow | Refactored to mark prototype fallback versus future gateway-backed SCA/PISP calls. |
+| `docs/diagrams/nebras_sdk_class_v3.puml` | SDK class model | Refactored to remove the inaccurate `NebrasClient` token-service field and mark real HTTP/token injection as hardening work. |
+| `docs/diagrams/nebras_sdk_sequence_v3.puml` | SDK runtime sequence | Refactored to distinguish current mock proof/token/intent behavior from future gateway/PISP integration. |
+| `docs/diagrams/deployment_sandbox_v3.puml` | Sandbox topology | Refactored to split Docker Compose sandbox services from the smaller OpenShift manifest baseline. |
 
 ## Critical Gaps
 
 ### P0: Runtime wiring blockers
 
-- `cognitive-layer` has no concrete `LlmClient` bean. `HarnessOrchestrator` and `AgentExecutionActivityImpl` require it, so a real Spring context will fail unless a bean is supplied externally.
-- `OpenFinanceController` constructs `WorkflowClient` in a no-arg constructor and swallows failures. If Temporal setup fails, `workflowClient` can be null.
-- `OpenFinanceController.getAccounts` calls `fetchAccountsIntent`, which is annotated as a Temporal `@QueryMethod`, on a new workflow stub that has not been started. This is likely wrong for runtime behavior.
-- `ai-patterns` requires `AiModelClient`, `WorkflowClient`, `KafkaTemplate`, `MongoTemplate`, and Temporal worker registration, but does not provide an executable application or module-level auto-configuration.
-- There is no root Maven aggregator, despite the README presenting the repository as a coherent multi-module backend.
+- `cognitive-layer` now has a local `LlmClient` and account-access use-case boundary, but it still needs a production LLM adapter and explicit Temporal worker registration for runtime workflows.
+- `ai-patterns` now has a local `AiModelClient`, but production AI, Kafka, Mongo, and Temporal configuration remain open.
 
 ### P0: API and frontend contract drift
 
-- Docs list AISP/PISP endpoints for accounts, balances, transactions, payment consents, and domestic payments. Code implements only accounts and a TPP apply mock.
-- `developer_portal_architecture_v3.puml` uses `/api/tpp/onboard`, `/sdk/java`, and `/mcp/config`; current backend has `/souq/tpps/apply` and no SDK/MCP config endpoints.
+- Docs now distinguish implemented AISP account, SCA consent, TPP apply, and TPP provisioning endpoints from target PISP endpoints. Missing runtime coverage remains for balances, transactions, and PISP.
+- `developer_portal_architecture_v3.puml` now uses `/souq/tpps/apply` and the internal provisioning route; SDK/MCP download/config endpoints remain out of the implemented backend scope.
 - Next.js apps hardcode `ws://localhost:8080/ws/agent-fte`; no environment-driven base URL exists.
 - HITL dashboard has an `Architecture` agent option, but `AgentFteRole` does not define `ARCHITECTURE`; this will produce invalid role errors.
-- The Vite portal fails production build due unused `React` imports in `ApiCatalog.tsx`, `Dashboard.tsx`, `Sidebar.tsx`, and `TppOnboarding.tsx`.
+- The Vite portal now builds, but its README remains generic scaffold documentation.
 
 ### P0: Security controls are mostly documented, not implemented
 
@@ -155,8 +153,8 @@ The highest-priority refactor is to make the platform executable end to end in o
 ### P2: Documentation consistency gaps
 
 - The docs alternate between `UAECB`, `CBUAE`, and `OPF CBUAE`; pick one canonical regulatory naming convention.
-- Some docs say Spring Cloud Gateway while others say Kong API Gateway/Kong AI Gateway.
-- Some docs say Next.js portals while the repo also has a Vite portal.
+- Gateway docs now consistently identify Kong as the target ingress, with WebSocket route ownership still a backlog item.
+- Frontend docs now distinguish the current React/Vite portal from Next.js presentation shells.
 - `scrum-business.md` points to nonexistent legacy paths.
 - Several scaffold READMEs should be replaced with project-specific run/build/integration docs.
 - Rendered SVGs are checked in alongside PlantUML sources; this is fine, but the repository should document how they are regenerated.
@@ -167,12 +165,12 @@ The highest-priority refactor is to make the platform executable end to end in o
 
 Goal: one local mode builds and starts predictably.
 
-1. Add a root parent `pom.xml` that aggregates all Maven modules and centralizes Java, Spring Boot, Temporal, Kafka, test, and JaCoCo versions.
+1. Root Maven aggregation is in place; next centralize Java, Spring Boot, Temporal, Kafka, test, and JaCoCo versions.
 2. Decide Java target: either update code/POMs/docs to Java 21 or change docs to Java 17. Prefer Java 21 if virtual threads are a platform requirement.
 3. Add Spring configuration for `WorkflowClient`, Temporal service stubs, task queue names, and worker registration.
 4. Provide a local/mock `LlmClient` and `AiModelClient` profile so the apps can start in sandbox mode without external LLMs.
 5. Change `OpenFinanceController` to inject `WorkflowClient` and start/execute a real workflow method instead of querying a non-started workflow.
-6. Fix Vite unused imports and add `npm run build` to the verification checklist.
+6. Vite unused imports are fixed; keep `npm run build` in the verification checklist.
 7. Add `turbopack.root` to both Next.js configs or normalize lockfiles so builds stop warning.
 
 Definition of done:
@@ -186,7 +184,7 @@ Definition of done:
 
 Goal: docs, diagrams, backend routes, and frontend calls agree.
 
-1. Create an API contract file for AISP, PISP, TPP onboarding, SDK download, MCP config, and WebSocket messages.
+1. Extend the versioned OpenAPI contract beyond the implemented AISP/consent/TPP endpoints to cover target PISP, WebSocket, SDK, and MCP integration surfaces.
 2. Implement missing controller endpoints or update diagrams/docs to reflect the current reduced scope.
 3. Replace hardcoded frontend URLs with environment variables.
 4. Remove or consolidate duplicate portal surfaces: choose Vite `frontend-x-bank-souq`, Next.js `developer-portal`, or a clear split where each has a distinct owner and route.
@@ -249,12 +247,180 @@ Definition of done:
 - OpenShift manifests pass static validation and match the deployment diagram.
 - Terraform plan describes what the docs claim it describes.
 
+## Java Hexagonal Refactor Plan
+
+This Java plan applies the hexagonal architecture guardrails from `/Users/alicopur/Documents/EnhancedLoanManagement/docs/HEXAGONAL_ARCHITECTURE_GUARDRAILS.md` to the OPF Java modules. The target shape is domain-first Java: pure domain models, input/output ports, application use cases, and infrastructure adapters at the edge.
+
+### Java package standard
+
+Each Spring service module should converge on this package shape:
+
+```text
+com.xbank.opf.<bounded-context>/
+├── domain/
+│   ├── model/
+│   ├── event/
+│   ├── service/
+│   └── port/
+│       ├── in/
+│       └── out/
+├── application/
+│   ├── service/
+│   ├── dto/
+│   └── mapper/
+└── infrastructure/
+    └── adapter/
+        ├── in/
+        └── out/
+```
+
+Current modules already contain pieces of this, but the boundaries are inconsistent. `identity-access/party-data-service` and `anti-corruption-layer` are closest to the target. `cognitive-layer` and `ai-patterns` need the most boundary cleanup because controllers, Temporal clients, AI clients, workflow orchestration, memory access, and domain decisions are still mixed across layers.
+
+### Java P0: Establish enforceable architecture rules
+
+1. Add ArchUnit tests to every Java module.
+2. Enforce that `domain..` does not depend on Spring, Temporal, Kafka, Mongo, WebClient, JPA, or servlet/web packages.
+3. Enforce that controllers and listeners live under `infrastructure.adapter.in`.
+4. Enforce that persistence, WebClient, Temporal, Kafka, LLM, and SDK calls live under `infrastructure.adapter.out`.
+5. Enforce that application services implement `domain.port.in` use cases and depend only on `domain.port.out` output ports.
+6. Add a root Maven profile that runs the architecture tests in CI.
+
+### Java P0: Refactor `cognitive-layer`
+
+1. Create input ports:
+   - `FetchAccountsUseCase`
+   - `StartTppAdmissionUseCase`
+   - `OrchestrateRequirementsUseCase`
+2. Move REST request handling into `infrastructure.adapter.in.web`.
+3. Move Temporal client usage behind output ports:
+   - `OpenFinanceWorkflowPort`
+   - `TppAdmissionWorkflowPort`
+4. Replace manual `WorkflowClient.newInstance(...)` in `OpenFinanceController` with constructor-injected use cases.
+5. Make `OpenFinanceWorkflow.fetchAccountsIntent` a workflow method or move account fetching to a query model. Do not call a Temporal query method on a non-started workflow.
+6. Move LLM access behind `RequirementParsingPort` or `LlmPort`, with local and production adapters.
+7. Keep `RequirementDocument`, `StructuredTask`, token economics, and circuit-breaker policies domain/application-side, not web/Temporal-side.
+
+Definition of done:
+
+- `OpenFinanceController` has no Temporal imports.
+- Temporal adapters are testable behind ports.
+- Spring context starts in `local` profile with mock AI and mock Temporal adapters.
+- Domain tests cover task orchestration and token-budget decisions without Spring.
+
+### Java P0: Refactor `ai-patterns`
+
+1. Split Agent-FTE use cases from infrastructure adapters:
+   - `DispatchAgentTaskUseCase`
+   - `OnboardAgentFteUseCase`
+   - `EvaluateSkillEvolutionUseCase`
+2. Move WebSocket and REST controllers to `infrastructure.adapter.in.web`.
+3. Move Kafka listeners to `infrastructure.adapter.in.kafka`.
+4. Move Mongo memory implementation to `infrastructure.adapter.out.persistence`.
+5. Move WebClient GitHub/Jira adapters to `infrastructure.adapter.out.external`.
+6. Move Temporal skill-evolution workflow calls behind `SkillEvolutionWorkflowPort`.
+7. Promote `AiDataSanitizer` into a domain/application port:
+   - `DataSanitizerPort`
+   - `RegexDataSanitizerAdapter` for local/current behavior
+   - future structured Open Finance sanitizer adapter
+8. Replace `System.out` and `System.err` with structured logging and audit events.
+
+Definition of done:
+
+- `FteHarnessCoordinator` depends on ports/use cases, not direct Temporal or infrastructure clients.
+- `ModelAgnosticHarness` depends on `AiModelPort`, `MemoryBankPort`, and `DataSanitizerPort`.
+- Kafka and WebSocket paths sanitize payloads before model or memory access.
+- Tests prove prompt/history/response sanitization and budget fallback without Mongo/Kafka/Temporal.
+
+### Java P1: Refactor `identity-access/party-data-service`
+
+1. Replace `MongoRepository<Object, String>` with typed persistence documents.
+2. Add domain models:
+   - `Consent`
+   - `ConsentId`
+   - `ConsentStatus`
+   - `TppApplication`
+   - `TppId`
+   - `PartyProfile`
+3. Add input ports:
+   - `ManageConsentUseCase`
+   - `ProvisionTppUseCase`
+4. Add output ports:
+   - `ConsentRepositoryPort`
+   - `TppProvisioningPort`
+   - `PartyDataRepositoryPort`
+5. Keycloak provisioning behavior is now behind `IdpClientProvisioningPort` with a local adapter and a Keycloak adapter selected by `opf.idp.provider`.
+6. Expiry, revocation, scope validation, and reviewer decisions are now modeled in domain/application code; next step is persistence and integration testing.
+
+Definition of done:
+
+- Consent state transitions are domain methods, not controller/service conditionals.
+- Local provisioning is adapter-scoped and the Keycloak adapter is property-selected.
+- Repository adapter tests verify domain-to-document mapping.
+
+### Java P1: Refactor `mediator-layer`
+
+1. Add domain models for payment commands, saga state, outbox events, and idempotency keys.
+2. Add `StartAgentWorkflowUseCase` and `PersistPaymentCommandUseCase`.
+3. Add output ports:
+   - `PaymentCommandRepositoryPort`
+   - `OutboxPublisherPort`
+   - `CoreBankingExecutionPort`
+4. Replace string-only workflow responses with typed command state.
+5. Add transaction boundaries around command persistence and outbox insert.
+
+Definition of done:
+
+- A mediator command persists before any external publish.
+- Outbox rows can be published/retried idempotently.
+- Tests cover duplicate command handling and failure before publish.
+
+### Java P1: Refactor `anti-corruption-layer`
+
+1. Replace placeholder `FinacleAdapter` string responses with typed request/response models.
+2. Add domain/output port models for core banking execution.
+3. Keep SOAP/XML transformation inside `infrastructure.adapter.out.finacle`.
+4. Add mappers for Open Finance command to Finacle request.
+5. Add contract tests with sample XML payloads.
+
+Definition of done:
+
+- Domain/application code never builds XML strings.
+- ACL adapter returns typed success/failure/error categories.
+- Tests verify mapping and error behavior without live Finacle.
+
+### Java P1: Refactor `opf-nebras-java-sdk`
+
+1. Treat SDK as client-side hexagonal code even though it is not a Spring service.
+2. Add ports for:
+   - HTTP transport
+   - token provider
+   - DPoP signer
+   - workflow polling
+3. Make `NebrasClient` orchestrate ports instead of generating fake IDs.
+4. Keep request objects as immutable domain/value types.
+5. Add transport-level tests with a mock HTTP server.
+
+Definition of done:
+
+- SDK can execute against a mock server.
+- DPoP and consent/tokenization behavior is injectable and testable.
+- Fake IDs exist only in test/local adapters.
+
+### Java P2: Clean-code and compliance enforcement
+
+1. Add domain value objects instead of raw strings for identifiers, account IDs, consent IDs, TPP IDs, workflow IDs, and model/session IDs.
+2. Add domain exceptions instead of generic `RuntimeException` or string status codes.
+3. Add audit event ports for consent decisions, agent decisions, security decisions, and payment state changes.
+4. Add health indicators for critical adapters: Temporal, Kafka, Mongo, pgvector/Postgres, and core banking ACL.
+5. Add Micrometer business metrics for token usage, fallback count, consent state transitions, and outbox lag.
+6. Add SpotBugs, OWASP dependency check, and Checkstyle after the package refactor settles.
+
 ## Suggested First Sprint
 
-1. Create root Maven parent and align Java/Spring versions.
+1. Root Maven aggregation is done; align Java/Spring versions next.
 2. Add local mock `LlmClient`, `AiModelClient`, and `WorkflowClient` configuration.
 3. Fix `OpenFinanceController` Temporal usage and add Spring context tests.
-4. Fix Vite TypeScript build errors.
+4. Vite TypeScript build errors are fixed.
 5. Replace scaffold READMEs for the three frontend apps with actual run/build/API docs.
 6. Add an `api-contract.md` that resolves endpoint naming conflicts before more code is written.
 

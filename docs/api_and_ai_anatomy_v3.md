@@ -7,20 +7,20 @@ This document outlines the API specifications required for UAECB OpenFinance com
 
 ## Part 1: Open Finance API Endpoints
 
-The Spring Cloud Gateway (equipped with Virtual Thread WebSockets) exposes the following RESTful paths to the Next.js Developer Portal, heavily secured by DPoP and Hexagonal IAM validations.
+The versioned API contract is maintained in [`docs/api/opf-agentive-platform-v3-api-contract-v0.1.0-openapi-3.1.yaml`](api/opf-agentive-platform-v3-api-contract-v0.1.0-openapi-3.1.yaml). The current gateway target is Kong API/AI Gateway; FAPI, DPoP, mTLS, and scope enforcement remain P0/P1 hardening items tracked in the backlog.
 
 ### 1.1 Account Information Service Provider (AISP)
 | Method | Endpoint | Description | Requires Consent |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/open-banking/v3.1/aisp/accounts` | Retrieves a list of authorized accounts for the given user token. | Yes (AccountAccessConsent) |
-| `GET` | `/open-banking/v3.1/aisp/accounts/{AccountId}/balances` | Fetches the real-time balance for a specific account. | Yes (ReadBalances) |
-| `GET` | `/open-banking/v3.1/aisp/accounts/{AccountId}/transactions` | Fetches the transaction history for an account. | Yes (ReadTransactions) |
+| `GET` | `/open-banking/v3.1/aisp/accounts/{AccountId}/balances` | Target endpoint for real-time balances. | Yes (ReadBalances) |
+| `GET` | `/open-banking/v3.1/aisp/accounts/{AccountId}/transactions` | Target endpoint for account transactions. | Yes (ReadTransactions) |
 
 ### 1.2 Payment Initiation Service Provider (PISP)
 | Method | Endpoint | Description | Requires Consent |
 | :--- | :--- | :--- | :--- |
-| `POST` | `/open-banking/v3.1/pisp/domestic-payment-consents` | Initializes an intent to execute a domestic payment. | Yes |
-| `POST` | `/open-banking/v3.1/pisp/domestic-payments` | Executes the payment post-SCA authorization. | Yes |
+| `POST` | `/open-banking/v3.1/pisp/domestic-payment-consents` | Target endpoint for payment consent creation. | Yes |
+| `POST` | `/open-banking/v3.1/pisp/domestic-payments` | Target endpoint for payment execution after SCA. | Yes |
 
 ---
 
@@ -52,13 +52,13 @@ The Agentive platform is built on a "Sandwich" architecture, separating determin
   2. **Circuit Breaking (Graceful Degradation)**: If the foundational LLMs fail or hallucinate non-existent API parameters, the system gracefully falls back to deterministic rule-based algorithms rather than throwing fatal API errors.
 
 ### PII Scrubbing
-If the LLM generates a response or requests a tool execution, it must be scrubbed before passing backward down the sandwich layer. The `DataSanitizer` module uses standard NLP parsing to strip remaining names or emails before the Agent returns a response.
+If the LLM generates a response or requests a tool execution, it must be scrubbed before passing backward down the sandwich layer. The current code uses `AiDataSanitizer` and `Agent3Scoper` for first-pass redaction; structured field classification and token reconstruction remain backlog items.
 
 ## Model Context Protocol (MCP) Integration
 The highest-level interface to our API Anatomy is the **MCP Server**. By wrapping our Open Finance tools (`nebras_initiate_consent`, `nebras_execute_salary_batch`) within the Model Context Protocol, we allow external LLM Agents (e.g., Claude) to interface directly with our Cognitive Layer without requiring manual API integration by third-party developers.
 
 ### 3.3 The Harness Layer & AI Gateway (The "Guardrails")
-- **Standalone AI Gateway**: Operating as a dedicated microservice (similar in topology to Kong), this is the primary ingress point for AI workloads. Before any traffic hits the Temporal orchestrator, this gateway performs **Token Validation** (OAuth2/JWT) and enforces **SCA Consent Management**, ensuring the calling Agent or user is authorized to perform the requested banking intent.
+- **Kong AI Gateway Target**: Operating as the primary ingress point for AI workloads, this gateway performs prompt/tool policy checks, token/rate controls, and consent-bound routing before traffic reaches the Temporal or Agent-FTE orchestration layers.
 - **AI Security (Pluggable Guardrails)**: Before ANY user payload enters the foundational models, a brand-agnostic Guardrail Interceptor inspects the vectors and chat history to block Prompt Injections and **Context Poisoning**. This architecture allows for swapping between internal Security SLMs, Nvidia NeMo Guardrails, or Lakera without code rewrites.
 - **Data Obfuscator (Agent 3 Scoper)**: A strict Java interface that parses all outgoing prompts to the Model Layer and hashes PII (Account Numbers, EIDs) using SHA-256 before inference.
 - **Productivity Telemetry**: Runs asynchronously to log anonymized DORA metrics from agent execution, ensuring psychological safety while providing deep flow insights.

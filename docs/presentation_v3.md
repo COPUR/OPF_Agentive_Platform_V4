@@ -21,7 +21,7 @@ class: lead
 - Introduce a **Cognitive Layer** utilizing Agentive Workflows (Temporal).
 - Use a **Saga / CQRS Pattern** to orchestrate legacy calls safely.
 - Expose modern, unified JSON endpoints via **Kong Gateway**.
-- Manage identity & party data using **Keycloak + MongoDB**.
+- Manage consent, TPP admission, and IdP provisioning through hexagonal identity services, with Keycloak and MongoDB as production adapters.
 
 ---
 

@@ -6,11 +6,11 @@ Deployment of the v3 Open Finance API Gateway and Mediator layer.
 
 ## 2. Deployment Risks
 - **Risk 1:** Heavy initial load on legacy Finacle APIs during cache warming.
-- **Mitigation:** Rate limiters applied at the Spring Cloud Gateway layer.
+- **Mitigation:** Rate limiters applied at the Kong API/AI Gateway layer, with service-level back-pressure still tracked as a hardening item.
 - **Risk 2:** Network partition between the Mediator and Kafka Outbox.
 - **Mitigation:** Fallback to local Postgres transactional persistence until Kafka heals.
 - **Risk 3:** WebSocket connection drops during long-running Agentive chat sessions.
-- **Mitigation:** Next.js frontend implements robust automatic reconnects and fetches missed `SessionMemory` state upon reconnection.
+- **Mitigation:** React/Vite and Next.js portal surfaces must reconnect and fetch missed `SessionMemory` state upon reconnection; route ownership is documented in the C4 container diagram.
 - **Risk 4:** Runaway LLM execution costs.
 - **Mitigation:** `FteCostOptimizer` actively tracks tokens and throws `InsufficientFteBudgetException` if limits are exceeded, routing the alert to the HITL dashboard instead of continuing execution.
 

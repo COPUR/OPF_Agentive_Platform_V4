@@ -1,26 +1,43 @@
 @startuml Sequence_Diagram_v3
-actor Client
-participant "Kong API Gateway (North-South)" as GW
-participant "Kong AI Gateway" as AIGW
-participant "Kong Mesh (OPA/mTLS)" as SEC
-participant "Keycloak IdP" as IDP
-participant "Cognitive Layer" as COG
-participant "Mediator (Saga)" as MED
-participant "Legacy Finacle" as LEGACY
+title Open Finance Account Access - V3 Baseline
 
-Client -> GW : GET /accounts/limits
-GW -> AIGW : Route AI intent traffic
-AIGW -> IDP : Validate DPoP & Token
-IDP --> AIGW : Token Valid (Authz/Consent)
-AIGW -> SEC : Scan for Context Poisoning
-SEC --> AIGW : Context Clean
-AIGW -> COG : Route request (Agentive Analysis)
-COG -> MED : Trigger FetchSaga
-MED -> LEGACY : Fetch limits via ACL
-LEGACY --> MED : Return legacy XML
-MED -> MED : Transform XML to OpenFinance JSON
-MED --> COG : Success
-COG --> AIGW : Return JSON
-AIGW --> GW : Return JSON
-GW --> Client : 200 OK (OpenFinance JSON)
+actor "TPP Client / SDK" as Client
+participant "Kong API Gateway" as Gateway
+participant "Identity Access\nConsentController" as Consent
+participant "OpenFinanceController" as Controller
+participant "FetchAccountsUseCase\nFetchAccountsService" as UseCase
+participant "OpenFinanceWorkflowPort" as WorkflowPort
+participant "LocalOpenFinanceWorkflowAdapter\nor Temporal adapter" as WorkflowAdapter
+participant "OpenFinanceWorkflow /\nAccountAccessWorkflow" as Workflow
+participant "Agent3Scoper /\nCognitiveCircuitBreaker" as Guardrails
+participant "Mediator + ACL\nplanned execution path" as MedAcl
+participant "Legacy Finacle\nplanned core source" as Legacy
+
+Client -> Gateway : GET /open-banking/v3.1/aisp/accounts\nAuthorization, DPoP
+Gateway -> Consent : POST /internal/sca/consent/{id}/validate\nscope=accounts
+alt consent authorised
+    Consent --> Gateway : ConsentResponse Authorised
+    Gateway -> Controller : forward account request
+    Controller -> UseCase : fetchAccounts(authHeader)
+    UseCase -> WorkflowPort : fetchAccounts(authHeader)
+    WorkflowPort -> WorkflowAdapter : local or Temporal execution
+    WorkflowAdapter -> Workflow : execute account access intent
+    Workflow -> Guardrails : sanitize prompt and fallback if LLM fails
+    alt local / scaffold baseline
+        Workflow --> WorkflowAdapter : deterministic account payload
+    else future legacy-backed execution
+        Workflow -> MedAcl : fetch account data intent
+        MedAcl -> Legacy : translate to core banking call
+        Legacy --> MedAcl : legacy response
+        MedAcl --> Workflow : Open Finance JSON fragment
+    end
+    WorkflowAdapter --> UseCase : workflow response
+    UseCase --> Controller : account payload
+    Controller --> Gateway : Data/Links/Meta envelope
+    Gateway --> Client : 200 OK
+else expired, revoked, or scope mismatch
+    Consent --> Gateway : 409/400 error response
+    Gateway --> Client : re-authentication required
+end
+
 @enduml

@@ -40,7 +40,7 @@ The repository is structured into distinct Maven modules, compiling down to a re
 * **`mediator-layer/`**: The `AgentWorkflowOrchestrator` implements CQRS and Event Sourcing via Kafka Outbox patterns.
 * **`identity-access/`**: The Party Data Service (MongoDB) and Keycloak integration handling Strong Customer Authentication (SCA).
 * **`anti-corruption-layer/`**: The `FinacleAdapter` translating modern JSON intents into legacy SOAP XML.
-* **`frontend-x-bank-souq/`**: The React/Vite Developer Portal.
+* **`frontend-x-bank-souq/`**: The React/Vite Developer Portal. The `presentation-layer/` Next.js apps remain separate presentation/HITL shells.
 
 ---
 
@@ -49,10 +49,10 @@ To simulate the production environment locally without requiring AWS EKS, we uti
 
 ![Local Sandbox Topology](docs/diagrams/rendered/Deployment_Sandbox_v3.svg)
 
-**To boot the environment:**
+**To boot the OpenShift baseline environment:**
 1. `cd infrastructure/sandbox/`
 2. `./start-sandbox.sh`
-> *Note: This executes `oc apply` to deploy Keycloak, Temporal, Kafka, Redis, and a PostgreSQL `pgvector` database pre-seeded with dummy Open Finance semantic vectors, all wrapped in Istio Envoy sidecars.*
+> *Note: This executes `oc apply` against the OpenShift manifests for Keycloak, Temporal, Kafka, and PostgreSQL `pgvector`. The Docker Compose sandbox also defines MongoDB, Redis, Kong, Kong load balancer, and Temporal UI for local topology testing.*
 
 ## Chapter 6: TPP Admission & Developer Portal
 The Nebras platform requires rigorous background checks for Third Party Providers. This is managed by the React-based Developer Portal (`frontend-x-bank-souq`).
@@ -94,3 +94,4 @@ For an exhaustive dive into specific architectural constraints, refer to the fol
 | **Gap To-Do List** | Prioritized implementation backlog | [Link](docs/gap_todo_v3.md) |
 | **Delivery Standard** | TDD, documentation evidence, and PR governance | [Link](docs/delivery_standard_v3.md) |
 | **Versioned OpenAPI Contract** | Implemented API contract with platform and contract versioning | [Link](docs/api/opf-agentive-platform-v3-api-contract-v0.1.0-openapi-3.1.yaml) |
+| **Diagram Catalogue** | PlantUML source/render mapping and regeneration command | [Link](docs/diagrams/README.md) |

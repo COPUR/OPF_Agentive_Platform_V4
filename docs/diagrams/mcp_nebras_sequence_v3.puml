@@ -1,35 +1,58 @@
 @startuml MCP_Nebras_Sequence_v3
+title Nebras MCP Tool Flow - V3 Prototype Boundary
+
 skinparam ParticipantPadding 20
 skinparam BoxPadding 10
 
-actor "LLM / AI Agent\n(e.g., Claude)" as Agent
-box "Nebras MCP Module" #LightCyan
+actor "LLM / AI Agent\n(e.g. Claude Desktop)" as Agent
+box "Nebras MCP Module\nopf-nebras-mcp-server" #LightCyan
 participant "MCP Server" as MCP
+participant "Tool Handlers" as Tools
 end box
 
-box "Agentive Platform" #LightGoldenRodYellow
-participant "API Gateway" as Gateway
-participant "Cognitive Orchestrator" as Cog
+box "Agentive Platform API Surface" #LightGoldenRodYellow
+participant "Kong/API Gateway" as Gateway
+participant "Consent API\n/internal/sca/*" as Consent
+participant "Cognitive Layer\n/open-banking/v3.1/*" as Cognitive
+participant "Versioned OpenAPI Contract" as Contract
 end box
 
 == 1. Tool Discovery ==
 Agent -> MCP : ListToolsRequest
-MCP --> Agent : Returns Tools:\n- nebras_initiate_consent\n- nebras_execute_salary_batch\n- nebras_execute_car_lease
+MCP --> Agent : nebras_initiate_consent,\nnebras_execute_salary_batch,\nnebras_execute_car_lease
 
-== 2. Consent Flow Execution ==
-Agent -> MCP : CallTool(nebras_initiate_consent, {scope: DOMESTIC_PAYMENT})
-MCP --> Agent : Returns UAE Pass URL & Consent ID
+== 2. Consent Tool ==
+Agent -> MCP : CallTool(nebras_initiate_consent,\n{scope})
+MCP -> Tools : validate arguments
+Tools -> Contract : map to documented SCA model
+alt integrated runtime target
+    Tools -> Gateway : POST /internal/sca/consent
+    Gateway -> Consent : create consent
+    Consent --> Gateway : ConsentResponse
+    Gateway --> Tools : consentId + status
+else current prototype fallback
+    Tools --> MCP : generated consentId and auth URL
+end
+MCP --> Agent : consentId and next action
 
-== 3. Payment Execution ==
-Agent -> MCP : CallTool(nebras_execute_salary_batch, {amount: 250000})
-note over MCP : MCP Maps to Open Finance JSON Intent
-MCP -> Gateway : POST /domestic-payments\n(Encrypted payload)
-Gateway -> Cog : Route to Temporal Workflow
-Cog --> Gateway : Intent ID
-Gateway --> MCP : Intent ID
-MCP --> Agent : Returns Success + Intent ID
+== 3. Payment Intent Tool ==
+Agent -> MCP : CallTool(nebras_execute_salary_batch,\n{corporateAccountId, amount})
+MCP -> Tools : map to Nebras/Open Finance intent
+Tools -> Contract : verify target API family
+alt future PISP contract implemented
+    Tools -> Gateway : POST /open-banking/v3.1/pisp/domestic-payments
+    Gateway -> Cognitive : route durable workflow
+    Cognitive --> Gateway : intentId
+    Gateway --> Tools : intentId
+else current prototype fallback
+    Tools --> MCP : mock intentId
+end
+MCP --> Agent : success payload + intentId
 
-== 4. AI Context Awareness ==
-note over Agent : AI now knows the batch was submitted\nand can continue its autonomous reasoning.
+note over Agent
+  Tool output is part of the agent context.
+  It must be treated as memory input and revalidated
+  before future tool calls.
+end note
 
 @enduml

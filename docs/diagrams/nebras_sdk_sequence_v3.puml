@@ -1,4 +1,6 @@
 @startuml Nebras_SDK_Sequence_Diagram_v3
+title Nebras Java SDK - Prototype Execution Sequence
+
 skinparam ParticipantPadding 20
 skinparam BoxPadding 10
 
@@ -11,33 +13,48 @@ participant "NebrasIntentMapper" as Mapper
 participant "WorkflowWatcher" as Watcher
 end box
 
-box "Agentive Platform" #LightGoldenRodYellow
-participant "API Gateway" as Gateway
+box "Agentive Platform Target" #LightGoldenRodYellow
+participant "Kong/API Gateway" as Gateway
+participant "Consent API\n/internal/sca/*" as ConsentApi
+participant "PISP API\nplanned" as Pisp
 end box
 
 == 1. Consent Management (SCA) ==
 App -> Consent : initiateConsentFlow("DOMESTIC_PAYMENT")
-Consent --> App : Redirect URL (https://auth.opf...)
-note over App : User authorizes payment\nvia UAE Pass / Mobile App
+alt current SDK prototype
+    Consent --> App : generated auth URL and consent id
+else integrated runtime target
+    Consent -> Gateway : POST /internal/sca/consent
+    Gateway -> ConsentApi : create consent
+    ConsentApi --> Gateway : ConsentResponse
+    Gateway --> Consent : ConsentResponse
+    Consent --> App : auth URL + consent id
+end
 App -> Consent : checkConsentStatus(consentId)
-Consent --> App : status = AUTHORIZED
+Consent --> App : boolean status
 
 == 2. API Tokenization ==
 App -> Tokenizer : exchangeConsentForToken(consentId)
-Tokenizer --> App : api_token
+Tokenizer --> App : mock opaque api_token
 
 == 3. Payment Execution ==
 App -> Client : executeSalaryBatch(SalaryBatchRequest)
 Client -> Mapper : mapToOpenFinanceIntent(SalaryBatchRequest)
-Mapper --> Client : JSON Payload
-Client -> Client : generateDpopProof(privateKey)
-Client -> Gateway : POST /domestic-payments\nHeaders: [Authorization: Bearer api_token, DPoP: proof]
-Gateway --> Client : intentId
-Client --> App : intentId
+Mapper --> Client : JSON payload
+Client -> Client : generateDpopProof(privateKeyPem)
+alt current SDK prototype
+    Client -> Client : print payload and DPoP proof
+    Client --> App : mock INTENT_ID
+else future PISP runtime target
+    Client -> Gateway : POST /open-banking/v3.1/pisp/domestic-payments\nAuthorization + DPoP
+    Gateway -> Pisp : durable payment workflow
+    Pisp --> Gateway : intentId
+    Gateway --> Client : intentId
+    Client --> App : intentId
+end
 
-== 4. Agentive Polling ==
+== 4. Workflow Watch ==
 App -> Watcher : waitForCompletion(intentId)
-note over Watcher : Polls status until\nTemporal Agents finish
-Watcher --> App : COMPLETED_SUCCESSFULLY
+Watcher --> App : COMPLETED_SUCCESSFULLY\nprototype status
 
 @enduml

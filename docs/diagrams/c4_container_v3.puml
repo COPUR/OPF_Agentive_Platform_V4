@@ -1,50 +1,74 @@
 @startuml C4_Container_v3
+title OPF-Agentive-Platform-V3 - Container View
+
 skinparam rectangle {
     BackgroundColor #438dd5
     FontColor white
 }
-
-actor "TPP Developer" as dev
-actor "Business Analyst" as ba
-
-rectangle "CBUAE Open Finance Ecosystem" {
-    queue "CBUAE Events\n<<Apache Kafka>>" as kafka
+skinparam database {
+    BackgroundColor #f4f6f8
+    BorderColor #438dd5
 }
+
+actor "TPP Developer" as Dev
+actor "Customer" as Customer
+actor "HITL Reviewer" as Reviewer
+actor "AI Agent\n(MCP Client)" as AiAgent
 
 rectangle "OPF-Agentive-Platform-V3" {
-    rectangle "Developer Portal\n<<Next.js/React>>" as devPortal
-    rectangle "HITL Dashboard\n<<Next.js/React>>" as hitlPortal
-    
-    rectangle "Kong API Gateway\n<<North-South (PSD2/CDR)>>" as apiGw
-    rectangle "Kong AI Gateway\n<<Standalone / Kong Mesh>>" as aiGw
-    
-    rectangle "AI Autonomous Guardrails\n<<Intelligent Routing & PII Scrubbing>>" as aiSec
-    
-    rectangle "Cognitive Agent-FTE Layer\n<<Temporal / Spring Boot>>" as cog
-    rectangle "Identity & Access\n<<Hexagonal IAM/Vault Mock>>" as idp
-    rectangle "Kong Mesh / Kuma\n<<East-West (mTLS / OPA)>>" as mesh
-    rectangle "Mediator Layer\n<<Spring Boot CQRS>>" as med
-    rectangle "Anti-Corruption Layer\n<<Spring Boot>>" as acl
+    rectangle "Developer Portal\nfrontend-x-bank-souq\n<<React/Vite>>" as Portal
+    rectangle "Presentation Apps\nNext.js shells\n<<planned portal/hitl>>" as Presentation
+    rectangle "Kong Gateway\nDB-less sandbox config\n<<API + AI ingress>>" as Kong
+    rectangle "Cognitive Layer\ncognitive-layer\n<<Spring Boot + Temporal ports>>" as Cognitive
+    rectangle "Identity Access\nparty-data-service\n<<Spring Boot hexagonal>>" as Identity
+    rectangle "AI Patterns\nai-patterns\n<<Agent-FTE harness>>" as AiPatterns
+    rectangle "Mediator Layer\nmediator-layer\n<<CQRS / outbox scaffold>>" as Mediator
+    rectangle "Anti-Corruption Layer\nanti-corruption-layer\n<<Finacle adapter>>" as ACL
+    rectangle "Nebras MCP Server\nopf-nebras-mcp-server\n<<TypeScript MCP>>" as MCP
+    rectangle "Nebras Java SDK\nopf-nebras-java-sdk\n<<client stub>>" as SDK
+
+    database "MongoDB\nParty data, consent,\nTPP applications, memory" as Mongo
+    database "PostgreSQL pgvector\nSemantic cache / Temporal DB" as Postgres
+    database "Redis\nCache" as Redis
+    queue "Kafka\ncbuae.openfinance.events" as Kafka
+    rectangle "Temporal Server\nDurable workflows" as Temporal
 }
 
-rectangle "External Enterprise Tools" {
-    rectangle "GitHub\n<<REST API>>" as github
-    rectangle "Atlassian Jira\n<<REST API>>" as jira
+rectangle "External / Regulated Systems" {
+    rectangle "Keycloak / Entra External ID\nIdP boundary" as IdP
+    rectangle "Finacle / FinOne\nCore banking" as Core
+    rectangle "GitHub / Jira\nDelivery tooling" as Tools
 }
 
-dev --> devPortal : Integrates APIs & Chats
-ba --> hitlPortal : Uploads PRD & Reviews
-devPortal --> apiGw : REST & WS calls
-hitlPortal --> apiGw : REST & WS calls
-apiGw --> aiGw : AI Intent Traffic
-kafka --> aiGw : Event-Driven Webhooks
-aiGw --> aiSec : Token Validated, Consent Bound
-aiSec --> cog : Context Poisoning Clean
-cog --> idp : Resolves Agent Identity (RBAC)
-cog --> github : WebClientGithubAdapter
-cog --> jira : WebClientJiraAdapter
-cog --> mesh : Agentic Action (mTLS/OPA)
-mesh --> med : Enforces Zero-Trust
-med --> acl : Routes to Legacy Systems
+Dev --> Portal : TPP onboarding and API catalogue
+Reviewer --> Portal : Review high-risk admission
+Customer --> Kong : SCA redirect / consent action
+AiAgent --> MCP : Tool discovery and execution
+SDK --> Kong : DPoP + bearer API calls
+Portal --> Kong : /souq/tpps/apply
+MCP --> Kong : Open Finance tool intents
+Kong --> Cognitive : /open-banking/v3.1/aisp/accounts
+Kong --> Identity : /internal/sca/*\n/internal/keycloak/provision
+Cognitive --> Temporal : OpenFinanceWorkflowPort
+Cognitive --> AiPatterns : Agent orchestration and sanitization
+AiPatterns --> Mongo : Session memory via MemoryBank
+AiPatterns --> Kafka : Agent task/event topics
+AiPatterns --> Tools : WebClient ports
+Identity --> Mongo : Consent and TPP repositories\nin-memory now, Mongo target
+Identity --> IdP : IdpClientProvisioningPort\nlocal or Keycloak adapter
+Mediator --> Kafka : Outbox/event flow target
+Mediator --> ACL : Banking execution intent
+ACL --> Core : FinacleAdapter / SOAP translation
+Temporal --> Postgres : Workflow state
+Kong --> Redis : Gateway/cache target
+Kafka --> AiPatterns : Autonomous ingestion
+
+note right of Identity
+  Implemented V3 baseline:
+  - consent lifecycle
+  - scope validation
+  - TPP risk/reviewer/evidence/audit
+  - local + Keycloak IdP adapters
+end note
 
 @enduml

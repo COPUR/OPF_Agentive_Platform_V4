@@ -12,10 +12,10 @@ This document outlines the concrete technology stack powering the Agentive Open 
 - **Strict Sandboxing**: Autonomous agents executing code are isolated in strict sandboxed environments (**WASM** or **gVisor**) to mitigate cyber risks.
 
 ## 2. Application Layer (Frontend & Backend)
-- **Dual Next.js Frontends**: The `Developer Portal` and `Internal HITL Dashboard` use Next.js with React 19, Tailwind CSS, and a Cyber-Corporate dark mode aesthetic (`presentation-layer`).
-- **Gateway & WebSockets**: Spring Cloud Gateway and custom Spring Boot Handlers (`AgentFteWebSocketHandler`) using **Java 21 Virtual Threads** enabling highly concurrent reactive chat streaming.
-- **Microservices Core**: Java 21, Spring Boot 3.x, heavily emphasizing TDD >86%.
-- **Identity Provider (IAM)**: Strict **Hexagonal Architecture** manages Agent Identities via `AgentIdentityProviderPort` and `MockCorporateIdpAdapter`. AWS Secrets Manager/Vault handles decoupled access tokens.
+- **Frontend surfaces**: `frontend-x-bank-souq` is the current React/Vite portal. `presentation-layer/developer-portal` and `presentation-layer/internal-hitl-dashboard` are Next.js shells tracked separately from the implemented Vite portal.
+- **Gateway & WebSockets**: Kong API/AI Gateway is the target ingress pattern. `AgentFteWebSocketHandler` exists in `ai-patterns`; production route ownership and gateway policies remain backlog items.
+- **Microservices Core**: Java 17, Spring Boot 3.x, and Temporal SDK are the current Maven baseline.
+- **Identity Provider (IAM)**: Strict **Hexagonal Architecture** manages Agent identities via `AgentIdentityProviderPort` and local `MockCorporateIdpAdapter`, and manages TPP IdP clients via `IdpClientProvisioningPort` with local and Keycloak adapters.
 
 ## 3. Cognitive Agent-FTE Workflow Engine
 - **Framework**: Model Context Protocol (MCP) SDK, LangChain4j, Temporal SDK.
@@ -31,4 +31,4 @@ This document outlines the concrete technology stack powering the Agentive Open 
 
 ## 6. Security Architecture
 ![Agent Identity Sequence Diagram](diagrams/rendered/Agent_Identity_Sequence_v3.svg)
-- **Identity Decoupling**: Each Agent FTE operates with a distinct `AgentIdentityProfile`. Credentials for GitHub/Jira are not held in memory but fetched from an external Vault just-in-time via an outbound port.
+- **Identity Decoupling**: Each Agent FTE operates with a distinct `AgentIdentityProfile`. The local adapter keeps demo identity deterministic; production vault and secrets integration are explicit future adapters, not implicit runtime behavior.

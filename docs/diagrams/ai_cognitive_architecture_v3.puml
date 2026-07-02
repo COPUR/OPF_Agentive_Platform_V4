@@ -1,51 +1,81 @@
 @startuml AI_Cognitive_Architecture_v3
+title OPF-Agentive-Platform-V3 - AI Cognitive Architecture
+
 skinparam node {
     BackgroundColor #f4f6f8
     BorderColor #a2b4c6
 }
+skinparam component {
+    BackgroundColor #ffffff
+    BorderColor #7b8fa3
+}
 
-actor "Business Analyst / HITL" as hitl
+actor "Business Analyst /\nHITL Reviewer" as Hitl
 actor "TPP App" as App
+actor "External AI Agent\n(MCP Client)" as ExternalAgent
 
 node "Presentation Layer" {
-    [Developer Portal (Next.js)] <<Frontend>>
-    [HITL Dashboard (Next.js)] <<Frontend>>
+    [Developer Portal\nReact/Vite] as DevPortal <<Frontend>>
+    [Presentation Next.js Apps\nplanned HITL shells] as HitlPortal <<Frontend>>
+    [Nebras MCP Server] as Mcp <<MCP>>
 }
 
-node "Agentive Platform (OpenShift ROSA)" {
-    
-    component "Kong API Gateway\n<<North-South>>" as apiGw
-    component "Kong AI Gateway\n<<Intelligent Routing>>" as aiGw
-    component "AI Autonomous Guardrails\n<<Pluggable>>" as aiSec
-    
-    node "Cognitive Agent-FTE Layer" {
-        component "FTE Harness Coordinator\n<<Task Dispatcher>>" as harness
-        component "Agent-FTE Models\n<<Architecture, Compliance, etc>>" as agents
-        component "Skill Evolution Workflow\n<<Temporal>>" as skillEvo
-        component "Scrum Ceremonies Activities\n<<Temporal>>" as scrum
+node "Agentive Platform Runtime" {
+    component "Kong API Gateway\nNorth-South REST" as ApiGw
+    component "Kong AI Gateway\nPrompt/tool ingress" as AiGw
+    component "AiDataSanitizer /\nAgent3Scoper" as AiSec
+
+    node "Cognitive Layer" {
+        component "OpenFinanceController" as OpenFinanceController
+        component "FetchAccountsUseCase" as FetchAccounts
+        component "OpenFinanceWorkflowPort\nLocal or Temporal adapter" as WorkflowPort
+        component "CognitiveCircuitBreaker\nLlmClient fallback" as CircuitBreaker
     }
-    
-    node "Economics & Cost Layer" {
-        component "FteCostOptimizer\n<<Token Budgeting>>" as cost
+
+    node "Agent-FTE Layer" {
+        component "FteHarnessCoordinator\nTask dispatcher" as Harness
+        component "Agent-FTE Roles\nAutonomous ingestion, SDLC,\ncompliance validation" as Agents
+        component "SkillEvolutionWorkflow\nTemporal" as SkillEvo
+        component "ScrumCeremoniesWorkflow\nTemporal" as Scrum
+        component "FteCostOptimizer\nToken budgeting" as Cost
     }
-    
-    node "Identity & Memory" {
-        component "MockCorporateIdpAdapter\n<<IAM Resolution>>" as idp
-        database "Agent Memory Banks\n<<Redis/Vector>>" as memory
+
+    node "Identity, Consent & Memory" {
+        component "ConsentManagementService\nSCA lifecycle" as Consent
+        component "TppProvisioningService\nRisk/review/evidence/audit" as TppAdmission
+        component "AgentIdentityProviderPort\nMock adapter now,\nproduction adapter target" as AgentId
+        database "MongoMemoryBank /\nSessionMemory" as Memory
+        database "pgvector\nSemantic cache target" as PgVector
     }
 }
 
-hitl --> [HITL Dashboard (Next.js)] : Chat & PRD
-[HITL Dashboard (Next.js)] --> apiGw : WebSocket (Virtual Threads)
-apiGw --> aiGw : AI Intent Traffic
-aiGw --> aiSec : Validates Authz & Consent
-aiSec --> harness : Clean Context (No Poisoning)
+Hitl --> HitlPortal : Review and approval
+App --> DevPortal : TPP onboarding / API use
+ExternalAgent --> Mcp : Tool calls
+DevPortal --> ApiGw : /souq/tpps/apply
+Mcp --> AiGw : Nebras tool intent
+ApiGw --> OpenFinanceController : /open-banking/v3.1/aisp/accounts
+ApiGw --> Consent : /internal/sca/*
+ApiGw --> TppAdmission : /internal/keycloak/provision
+AiGw --> AiSec : prompt, memory, tool-call inspection
+AiSec --> Harness : clean bounded task
+OpenFinanceController --> FetchAccounts
+FetchAccounts --> WorkflowPort
+WorkflowPort --> CircuitBreaker
+Harness --> Agents : maps role and stop condition
+Agents --> AgentId : resolve role identity
+Agents --> Cost : deduct token budget
+Agents --> Memory : read/write audited context
+Agents --> SkillEvo : update skill evidence
+Agents --> Scrum : SDLC ceremony automation
+CircuitBreaker --> PgVector : cache/fallback target
+TppAdmission --> Consent : scopes and consent model alignment
 
-harness --> agents : Maps to Specific Agent
-agents --> idp : Resolves Identity Profile & Vault Path
-agents --> skillEvo : Updates Skill Mastery (+86% TDD)
-agents --> scrum : Participates in Standups
-agents --> cost : Dedicts AI Token Budgets
-agents --> memory : Stores Conversation State
+note right of AiSec
+  Agent-native controls:
+  prompt injection checks,
+  PII scoping, trust-aware memory,
+  and deterministic hard-stop paths.
+end note
 
 @enduml
