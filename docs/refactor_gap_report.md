@@ -1,4 +1,4 @@
-# OPF Agentive Platform Refactor Gap Report
+# OPF Agentive Platform V3 Refactor Gap Report
 
 Generated: 2026-07-02
 
@@ -6,11 +6,13 @@ Generated: 2026-07-02
 
 This report analyzes the current work in the repository, with special attention to every Markdown and PlantUML source file. Compiled `.class` files were intentionally excluded from the review. Build output under `target/` and installed dependencies under `node_modules/` were not treated as source.
 
+Note: this report reflects the V3 tree after the documentation rename, gap backlog, and first-pass sanitizer implementation.
+
 Reviewed source inventory:
 
-- Markdown: 24 files, 817 lines.
+- Markdown: 27 files currently, including this generated report; 26 project/source Markdown files excluding this report.
 - PlantUML: 14 files, 599 lines.
-- Java source: 103 files.
+- Java source: 104 files.
 - TypeScript/TSX source: 16 files across Vite, Next.js, and MCP surfaces.
 - Infrastructure/config: Docker Compose, OpenShift YAML, Terraform, Kong, Nginx, and shell scripts.
 
@@ -35,7 +37,7 @@ The highest-priority refactor is to make the platform executable end to end in o
 ## What Is Implemented
 
 - `cognitive-layer` has Spring REST entry points, Temporal workflow interfaces, task orchestration records, an `Agent3Scoper`, a simple circuit breaker, and tests for core behavior.
-- `ai-patterns` has Agent-FTE roles, onboarding, token-budget enforcement, memory-bank abstractions backed by MongoDB, WebSocket handling, Kafka ingestion/listener surfaces, identity profiles, WebClient GitHub/Jira adapters, scrum workflows, SDLC workflows, and skill-evolution workflows.
+- `ai-patterns` has Agent-FTE roles, onboarding, token-budget enforcement, memory-bank abstractions backed by MongoDB, WebSocket handling, Kafka ingestion/listener surfaces, first-pass AI data sanitization, identity profiles, WebClient GitHub/Jira adapters, scrum workflows, SDLC workflows, and skill-evolution workflows.
 - `opf-nebras-java-sdk` exposes salary-batch and car-lease request models, intent mapping, consent/tokenization helpers, and a workflow watcher.
 - `opf-nebras-mcp-server` exposes three MCP tools: initiate consent, execute salary batch, and execute car lease.
 - `frontend-x-bank-souq` is a Vite React portal with dashboard, API catalog, and TPP onboarding simulation.
@@ -67,6 +69,8 @@ The highest-priority refactor is to make the platform executable end to end in o
 | `docs/deployment_plan_v3.md` | Deployment plan | Mixes EKS/ROSA/OpenShift/local K3s. Current Terraform uses EKS resources while naming them ROSA. |
 | `docs/nebras_sdk_migration_guide_v3.md` | SDK migration guide | Aligns with SDK classes but describes DPoP/OAuth/API calls as real; SDK currently generates mock tokens and fake intent IDs. |
 | `docs/presentation_v3.md` | Marp deck | Good executive deck; inherits the same target-vs-implementation overstatement. |
+| `docs/gap_todo_v3.md` | Prioritized gap backlog | Strongly aligned with the review findings. Correctly marks first-pass sanitizer work as done and leaves security, consent, API platform, resilience, observability, and governance work open. |
+| `docs/refactor_gap_report.md` | This generated report | Captures the current implementation/documentation gap analysis and phased refactor plan. |
 | `frontend-x-bank-souq/README.md` | Vite template README | Still generic Vite scaffold text; does not document the actual portal. |
 | `presentation-layer/developer-portal/README.md` | Next.js scaffold README | Generic scaffold text, not project documentation. |
 | `presentation-layer/developer-portal/AGENTS.md` | Next.js agent notes | Useful warning, but no project-specific implementation guidance. |
@@ -117,8 +121,8 @@ The highest-priority refactor is to make the platform executable end to end in o
 
 - DPoP validation is documented, but no server-side validation exists.
 - OAuth/OIDC resource server dependencies exist in party-data-service, but controllers do not enforce scopes/roles.
-- `Agent3Scoper` replaces account/EID patterns with placeholders, but does not hash, tokenize, maintain a reconstruction map, or handle broader PII.
-- Docs mention `DataSanitizer`; implementation is named `Agent3Scoper` and the test is `DataSanitizerTest`.
+- `Agent3Scoper` and `AiDataSanitizer` now provide first-pass regex redaction, but they do not hash, tokenize, maintain a reconstruction map, or provide structured field classification for Open Finance payloads.
+- Sanitizer naming is split across `Agent3Scoper`, `AiDataSanitizer`, and `DataSanitizerTest`; consolidate this into one domain concept and one production port.
 - Kong `ai-prompt-guard` appears in sandbox config, but this is a mock plugin name/config unless a real plugin is installed in the Kong image.
 - WASM/gVisor sandboxing, SPIFFE identity revocation, deterministic kill switch, OPA policy enforcement, and memory freeze are requirements only.
 
@@ -128,7 +132,7 @@ The highest-priority refactor is to make the platform executable end to end in o
 - The semantic cache uses mock 3-dimensional vectors, while docs imply production embeddings.
 - Transactional outbox, CDC publisher, payment state table, silver-copy read model, and saga persistence are not implemented.
 - `PartyDataMongoRepository extends MongoRepository<Object, String>` without a typed document. This blocks meaningful indexing, validation, and consent/profile modeling.
-- Memory bank persistence appends messages and stores FTE data, but has no retention policy, trust scoring, encryption, tenancy boundary, or poisoning filter before writes.
+- Memory bank persistence appends sanitized messages and stores FTE data, but has no retention policy, trust scoring, encryption, tenancy boundary, or structured poisoning filter before writes.
 
 ### P1: Integration and adapter gaps
 
@@ -200,7 +204,7 @@ Definition of done:
 Goal: production controls are explicit ports with safe mock adapters.
 
 1. Introduce a `GuardrailPort` and adapters for local mock guardrails, Kong/Kong plugin checks, or an external security model.
-2. Rename/expand `Agent3Scoper` into a real `DataSanitizer`/`PiiTokenizationService` that hashes/tokenizes PII and stores a reconstruction map outside prompt context.
+2. Consolidate `Agent3Scoper` and `AiDataSanitizer` into a real `DataSanitizer`/`PiiTokenizationService` port that hashes/tokenizes PII and stores a reconstruction map outside prompt context.
 3. Add a `DpopValidator` and OAuth scope enforcement for Open Finance endpoints.
 4. Replace `MockCorporateIdpAdapter` with an interface-backed production adapter and keep the mock under a `local` profile.
 5. Add `VaultCredentialProviderPort` and use it in GitHub/Jira adapters instead of constructing mock bearer tokens.
