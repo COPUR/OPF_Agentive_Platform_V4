@@ -13,9 +13,9 @@ java -jar plantuml.jar -tsvg docs/diagrams/*.puml
 
 | Source | Rendered SVG | Purpose |
 |---|---|---|
-| `c4_context_v3.puml` | `rendered/C4_Context_v3.svg` | System context across TPPs, customers, operators, MCP clients, platform services, IdP, and legacy core banking. |
-| `c4_container_v3.puml` | `rendered/C4_Container_v3.svg` | Container-level baseline for frontend, gateway, cognitive, identity, AI-pattern, mediator, ACL, MCP, SDK, and storage/runtime containers. |
-| `c4_component_v3.puml` | `rendered/C4_Component_v3.svg` | Component view for cognitive account access, consent lifecycle, TPP provisioning, and Agent-FTE internals. |
+| `c4_context_v3.puml` | `rendered/C4_Context_v3.svg` | System context across TPPs, customers, operators, MCP clients, platform services, IdP, implemented identity JWT gates, and legacy core banking. |
+| `c4_container_v3.puml` | `rendered/C4_Container_v3.svg` | Container-level baseline for frontend, gateway, cognitive, resource-server identity access, AI-pattern, mediator, ACL, MCP, SDK, and storage/runtime containers. |
+| `c4_component_v3.puml` | `rendered/C4_Component_v3.svg` | Component view for cognitive account access, identity-access security gates, consent lifecycle, TPP provisioning, and Agent-FTE internals. |
 | `sequence_diagram_v3.puml` | `rendered/Sequence_Diagram_v3.svg` | Implemented account-access route with consent validation and local/Temporal workflow boundary. |
 | `state_machine_v3.puml` | `rendered/State_Machine_v3.svg` | Consent and TPP admission state machines. |
 | `tpp_admission_sequence_v3.puml` | `rendered/TPP_Admission_Sequence_v3.svg` | TPP application, reviewer decision, evidence capture, and IdP provisioning flow. |

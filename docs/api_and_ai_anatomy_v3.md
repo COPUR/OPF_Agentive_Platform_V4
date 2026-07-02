@@ -7,7 +7,17 @@ This document outlines the API specifications required for UAECB OpenFinance com
 
 ## Part 1: Open Finance API Endpoints
 
-The versioned API contract is maintained in [`docs/api/opf-agentive-platform-v3-api-contract-v0.1.0-openapi-3.1.yaml`](api/opf-agentive-platform-v3-api-contract-v0.1.0-openapi-3.1.yaml). The current gateway target is Kong API/AI Gateway; FAPI, DPoP, mTLS, and scope enforcement remain P0/P1 hardening items tracked in the backlog.
+The versioned API contract is maintained in [`docs/api/opf-agentive-platform-v3-api-contract-v0.1.0-openapi-3.1.yaml`](api/opf-agentive-platform-v3-api-contract-v0.1.0-openapi-3.1.yaml). The identity-access service now enforces stateless Spring Security resource-server gates for issuer, audience, scope, identity type, expiry, and client binding. DPoP proof validation, Kong policy rollout, and mesh mTLS enforcement remain P0/P1 hardening items tracked in the backlog.
+
+### 1.0 Implemented Token Gates
+| API family | Audience | Required scope | Allowed identity type |
+| :--- | :--- | :--- | :--- |
+| Developer portal TPP admission | `opf-developer-api` | `portal:tpp.apply` | `TPP` |
+| Internal SCA consent | `opf-internal-api` | `internal:consent.manage` | `INTERNAL_OPERATOR`, `LFI`, `AGENT_FTE` |
+| Internal TPP provisioning | `opf-internal-api` | `internal:tpp.provision` | `INTERNAL_OPERATOR`, `LFI`, `AGENT_FTE` |
+| Open Finance AISP accounts | `opf-open-finance-api` | `openfinance:accounts.read` | `TPP` |
+
+All protected families require an unexpired token from the configured issuer and client binding through `client_id`/`azp` plus `cnf` confirmation or an explicit `opf_client_binding` claim. Runtime JWT signature verification is fail-closed unless `spring.security.oauth2.resourceserver.jwt.jwk-set-uri` or `spring.security.oauth2.resourceserver.jwt.issuer-uri` is configured. This is bearer-token claim enforcement; DPoP HTTP proof verification remains a separate backlog item.
 
 ### 1.1 Account Information Service Provider (AISP)
 | Method | Endpoint | Description | Requires Consent |

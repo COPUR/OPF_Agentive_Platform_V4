@@ -41,6 +41,7 @@ node "Agentive Platform Runtime" {
     }
 
     node "Identity, Consent & Memory" {
+        component "ApiSecurityConfig\nJWT claim gates" as ApiSecurity
         component "ConsentManagementService\nSCA lifecycle" as Consent
         component "TppProvisioningService\nRisk/review/evidence/audit" as TppAdmission
         component "AgentIdentityProviderPort\nMock adapter now,\nproduction adapter target" as AgentId
@@ -55,8 +56,9 @@ ExternalAgent --> Mcp : Tool calls
 DevPortal --> ApiGw : /souq/tpps/apply
 Mcp --> AiGw : Nebras tool intent
 ApiGw --> OpenFinanceController : /open-banking/v3.1/aisp/accounts
-ApiGw --> Consent : /internal/sca/*
-ApiGw --> TppAdmission : /internal/keycloak/provision
+ApiGw --> ApiSecurity : bearer JWT\nissuer/audience/scope/binding
+ApiSecurity --> Consent : /internal/sca/*
+ApiSecurity --> TppAdmission : /internal/keycloak/provision
 AiGw --> AiSec : prompt, memory, tool-call inspection
 AiSec --> Harness : clean bounded task
 OpenFinanceController --> FetchAccounts

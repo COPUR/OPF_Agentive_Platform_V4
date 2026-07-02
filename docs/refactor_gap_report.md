@@ -115,10 +115,10 @@ The highest-priority refactor is to make the platform executable end to end in o
 - HITL dashboard has an `Architecture` agent option, but `AgentFteRole` does not define `ARCHITECTURE`; this will produce invalid role errors.
 - The Vite portal now builds, but its README remains generic scaffold documentation.
 
-### P0: Security controls are mostly documented, not implemented
+### P0: Security controls are partially implemented, with gateway proofing still open
 
 - DPoP validation is documented, but no server-side validation exists.
-- OAuth/OIDC resource server dependencies exist in party-data-service, but controllers do not enforce scopes/roles.
+- OAuth/OIDC resource server gates now exist in party-data-service through `ApiSecurityConfig`, `OpenFinanceJwtAuthenticationConverter`, and `JwtClaimAuthorizationManager`. Tests cover issuer, audience, scopes, expiry, identity type, and client binding. Gateway-level Kong policies and DPoP proof validation remain open.
 - `Agent3Scoper` and `AiDataSanitizer` now provide first-pass regex redaction, but they do not hash, tokenize, maintain a reconstruction map, or provide structured field classification for Open Finance payloads.
 - Sanitizer naming is split across `Agent3Scoper`, `AiDataSanitizer`, and `DataSanitizerTest`; consolidate this into one domain concept and one production port.
 - Kong `ai-prompt-guard` appears in sandbox config, but this is a mock plugin name/config unless a real plugin is installed in the Kong image.
@@ -203,7 +203,7 @@ Goal: production controls are explicit ports with safe mock adapters.
 
 1. Introduce a `GuardrailPort` and adapters for local mock guardrails, Kong/Kong plugin checks, or an external security model.
 2. Consolidate `Agent3Scoper` and `AiDataSanitizer` into a real `DataSanitizer`/`PiiTokenizationService` port that hashes/tokenizes PII and stores a reconstruction map outside prompt context.
-3. Add a `DpopValidator` and OAuth scope enforcement for Open Finance endpoints.
+3. Add a `DpopValidator` for SDK/API proof verification and mirror identity-access scope rules at Kong.
 4. Replace `MockCorporateIdpAdapter` with an interface-backed production adapter and keep the mock under a `local` profile.
 5. Add `VaultCredentialProviderPort` and use it in GitHub/Jira adapters instead of constructing mock bearer tokens.
 6. Add tests for prompt injection, stored context poisoning, unauthorized role access, and missing consent.

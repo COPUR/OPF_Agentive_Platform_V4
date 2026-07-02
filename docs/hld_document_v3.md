@@ -15,13 +15,14 @@ Instead of hardcoded APIs, core flows are represented by dynamic **Agent Workflo
 - **Account Retrieval (`GET /open-banking/v3.1/aisp/accounts`)**: The cognitive layer enters through `OpenFinanceController`, delegates to `FetchAccountsUseCase`, and crosses the `OpenFinanceWorkflowPort` into a local or Temporal workflow adapter.
 - **Payment Initiation (`POST /open-banking/v3.1/pisp/domestic-payments`)**: Target PISP flow. It remains a roadmap capability behind the mediator/outbox and ACL hardening backlog.
 - **Consent Generation (SCA)**: `ConsentManagementService` owns consent creation, authorisation, expiry, revocation, re-authentication signalling, and requested-scope validation.
+- **Regulated API Token Boundary**: `ApiSecurityConfig` protects internal, developer, and Open Finance API families with stateless OAuth2 resource-server rules. `JwtClaimAuthorizationManager` enforces configured issuer, audience, scope, identity type, token expiry, and client binding before controller/use-case execution.
 - **Autonomous Event Ingestion**: `AgentIngestionKafkaListener` continuously polls OpenFinance webhooks and delegates them strictly to the `AUTONOMOUS_INGESTION` Agent-FTE role, completely bypassing synchronous REST flows.
 
 ## 3. High-Level Components
 - **Kong API Gateway (North-South):** Secures incoming REST TPP traffic and manages OAuth2/OIDC boundaries.
 - **Kong AI Gateway:** DB-less sandbox gateway target for AI intent routing, prompt/tool policy checks, and rate limiting.
 - **Cognitive Layer (Spring Boot + Temporal ports):** Orchestrates Open Finance account access and TPP admission workflow boundaries.
-- **Identity Access Service:** Implements SCA consent lifecycle and TPP admission provisioning with hexagonal ports.
+- **Identity Access Service:** Implements SCA consent lifecycle, TPP admission provisioning, and Spring Security JWT claim gates with hexagonal ports.
 - **Mediator (CQRS/Saga):** Target boundary for distributed transaction state and outbox-backed command execution.
 - **Legacy Systems:** Finacle & FinOne core integration via ACL.
 

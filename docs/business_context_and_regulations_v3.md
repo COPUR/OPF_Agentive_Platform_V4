@@ -5,7 +5,7 @@ This document provides context on the business goals and regulatory requirements
 ## Regulatory Framework
 - **OPF CBUAE Regulations**: The platform must adhere strictly to the Open Finance regulations mandated by the Central Bank of the UAE.
 - **Agent-FTE Compliance Validation**: The `COMPLIANCE_VALIDATION` Agent-FTE autonomously analyzes all PRDs and architectures to ensure strict alignment with CBUAE guidelines. It operates with decoupled IAM tokens to query real-time regulatory databases.
-- **CBUAE Consent Management**: The current identity service implements consent creation, authorisation, expiry, revocation, re-authentication signalling, and requested-scope validation. Mongo-backed consent persistence and full FAPI enforcement remain backlog items.
+- **CBUAE Consent Management**: The current identity service implements consent creation, authorisation, expiry, revocation, re-authentication signalling, requested-scope validation, and JWT resource-server gates for issuer, audience, scope, identity type, expiry, and client binding. Mongo-backed consent persistence, DPoP proof validation, Kong policy rollout, and full CAAP/FAPI evidence gates remain backlog items.
 
 ## Business Context & Scrum Automation
 - **Decoupled Business Context**: Core banking capabilities are decoupled into independent domains, preventing tight coupling and facilitating the API-first OpenFinance transition.

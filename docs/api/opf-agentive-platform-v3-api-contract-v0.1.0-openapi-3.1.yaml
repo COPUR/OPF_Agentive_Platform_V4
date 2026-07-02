@@ -26,6 +26,12 @@ paths:
       operationId: submitTppApplication
       security:
         - BearerAuth: []
+      x-required-audience: opf-developer-api
+      x-required-scopes:
+        - portal:tpp.apply
+      x-allowed-identity-types:
+        - TPP
+      x-client-binding: required
       requestBody:
         required: true
         content:
@@ -53,6 +59,14 @@ paths:
       operationId: createConsent
       security:
         - InternalBearerAuth: []
+      x-required-audience: opf-internal-api
+      x-required-scopes:
+        - internal:consent.manage
+      x-allowed-identity-types:
+        - INTERNAL_OPERATOR
+        - LFI
+        - AGENT_FTE
+      x-client-binding: required
       requestBody:
         required: false
         content:
@@ -76,6 +90,14 @@ paths:
       operationId: getConsent
       security:
         - InternalBearerAuth: []
+      x-required-audience: opf-internal-api
+      x-required-scopes:
+        - internal:consent.manage
+      x-allowed-identity-types:
+        - INTERNAL_OPERATOR
+        - LFI
+        - AGENT_FTE
+      x-client-binding: required
       parameters:
         - $ref: '#/components/parameters/ConsentId'
       responses:
@@ -94,6 +116,14 @@ paths:
       operationId: revokeConsent
       security:
         - InternalBearerAuth: []
+      x-required-audience: opf-internal-api
+      x-required-scopes:
+        - internal:consent.manage
+      x-allowed-identity-types:
+        - INTERNAL_OPERATOR
+        - LFI
+        - AGENT_FTE
+      x-client-binding: required
       parameters:
         - $ref: '#/components/parameters/ConsentId'
       responses:
@@ -113,6 +143,14 @@ paths:
       operationId: authorizeConsent
       security:
         - InternalBearerAuth: []
+      x-required-audience: opf-internal-api
+      x-required-scopes:
+        - internal:consent.manage
+      x-allowed-identity-types:
+        - INTERNAL_OPERATOR
+        - LFI
+        - AGENT_FTE
+      x-client-binding: required
       parameters:
         - $ref: '#/components/parameters/ConsentId'
       responses:
@@ -134,6 +172,14 @@ paths:
       operationId: validateConsentScope
       security:
         - InternalBearerAuth: []
+      x-required-audience: opf-internal-api
+      x-required-scopes:
+        - internal:consent.manage
+      x-allowed-identity-types:
+        - INTERNAL_OPERATOR
+        - LFI
+        - AGENT_FTE
+      x-client-binding: required
       parameters:
         - $ref: '#/components/parameters/ConsentId'
       requestBody:
@@ -163,6 +209,14 @@ paths:
       operationId: provisionTppClient
       security:
         - InternalBearerAuth: []
+      x-required-audience: opf-internal-api
+      x-required-scopes:
+        - internal:tpp.provision
+      x-allowed-identity-types:
+        - INTERNAL_OPERATOR
+        - LFI
+        - AGENT_FTE
+      x-client-binding: required
       requestBody:
         required: false
         content:
@@ -196,6 +250,12 @@ paths:
       operationId: getAispAccounts
       security:
         - OpenFinanceBearerAuth: []
+      x-required-audience: opf-open-finance-api
+      x-required-scopes:
+        - openfinance:accounts.read
+      x-allowed-identity-types:
+        - TPP
+      x-client-binding: required
       parameters:
         - name: DPoP
           in: header
@@ -227,16 +287,17 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
+      description: Developer portal JWT. The service enforces issuer, audience, scope, identity type, expiry, and client binding through Spring Security resource-server gates.
     InternalBearerAuth:
       type: http
       scheme: bearer
       bearerFormat: JWT
-      description: Internal service token for east-west API calls.
+      description: Internal service token for east-west API calls. Default accepted issuer is https://idp.example.xbank.test/realms/opf-v3 and default audience is opf-internal-api. Runtime decoding fails closed unless spring.security.oauth2.resourceserver.jwt.jwk-set-uri or issuer-uri is configured.
     OpenFinanceBearerAuth:
       type: http
       scheme: bearer
       bearerFormat: JWT
-      description: FAPI-aligned access token issued to authorised TPP clients.
+      description: FAPI-aligned access token issued to authorised TPP clients. DPoP proof validation is tracked separately; this contract now records bearer-token claim gates.
     MTLS:
       type: mutualTLS
       description: Required at gateway/service mesh boundaries in regulated deployment.

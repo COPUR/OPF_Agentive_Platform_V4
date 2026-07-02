@@ -4,12 +4,12 @@ This backlog turns the role-fit gap analysis into executable work. Items are gro
 
 ## P0 - Regulated Security Boundary
 
-- [ ] Implement Spring Security resource-server configuration for public and internal APIs.
-- [ ] Validate OAuth2/OIDC JWT issuer, audience, scopes, expiry, and client binding.
+- [x] Implement Spring Security resource-server configuration for public and internal APIs.
+- [x] Validate OAuth2/OIDC JWT issuer, audience, scopes, expiry, and client binding.
 - [ ] Add DPoP proof validation for SDK/API calls.
 - [ ] Add mTLS enforcement at Kong and service-mesh boundaries.
 - [ ] Model CAAP/FAPI2 required controls as executable tests and pipeline gates.
-- [ ] Separate TPP, LFI, customer, internal operator, and Agent-FTE identities.
+- [ ] Extend TPP, LFI, customer, internal operator, and Agent-FTE identity separation across all services and gateways.
 
 ## P0 - AI Data Protection
 
@@ -64,3 +64,7 @@ This backlog turns the role-fit gap analysis into executable work. Items are gro
 - [ ] Add architecture conformance tests for module boundaries and banned dependencies.
 - [ ] Add CI workflows for Maven, npm, IaC validation, container scans, and documentation link checks.
 - [ ] Create release checklist aligned to CAB, CEC, risk, audit, and compliance sign-off.
+
+## Completed Evidence Log
+
+- 2026-07-02: `identity-access/party-data-service` added `ApiSecurityConfig`, `OpenFinanceJwtAuthenticationConverter`, and `JwtClaimAuthorizationManager` to enforce stateless JWT resource-server gates for `/internal/sca/**`, `/internal/keycloak/provision`, `/souq/tpps/**`, and `/open-banking/v3.1/aisp/accounts`. Tests cover unauthenticated access, wrong identity family, missing scope, issuer, audience, expiry, client binding, and fail-closed decoder configuration.

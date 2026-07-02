@@ -25,7 +25,7 @@ rectangle "OPF Agentive Platform V3" as Platform {
     rectangle "Developer Portal\nfrontend-x-bank-souq" as DevPortal
     rectangle "Kong API / AI Gateway\nFAPI, mTLS, DPoP, guardrails" as Gateway
     rectangle "Cognitive Layer\nSpring Boot + Temporal ports" as Cognitive
-    rectangle "Identity & Party Data Service\nConsent + TPP admission" as Identity
+    rectangle "Identity & Party Data Service\nConsent + TPP admission\nJWT resource-server gates" as Identity
     rectangle "AI Pattern Layer\nAgent-FTE, memory, economics" as AiPatterns
     rectangle "Mediator + ACL\nCQRS / legacy adapters" as MedAcl
     rectangle "Nebras MCP Server\nAI tool facade" as Mcp
@@ -44,13 +44,13 @@ AiAgent --> Mcp : Calls Nebras tools
 DevPortal --> Gateway : /souq/tpps/apply\n/open-banking/v3.1/*
 Mcp --> Gateway : Agent tool calls
 Gateway --> Cognitive : Intent and resource requests
-Gateway --> Identity : /internal/sca/*\n/internal/keycloak/provision
+Gateway --> Identity : /internal/sca/*\n/internal/keycloak/provision\nissuer/audience/scope/client binding
 Events --> AiPatterns : Autonomous ingestion
 Cognitive --> AiPatterns : Agent orchestration,\nsanitization, memory
 Cognitive --> MedAcl : Durable banking intent execution
 Identity --> Idp : IdP client provisioning port\nlocal or Keycloak adapter
 MedAcl --> CoreBanking : Finacle/SOA translation
 AiPatterns --> DeliveryTools : Hexagonal WebClient ports
-Platform --> Standards : Implements regulated controls\ntracked in OpenAPI + backlog
+Platform --> Standards : Implements regulated controls\ntracked in OpenAPI + tests + backlog
 
 @enduml

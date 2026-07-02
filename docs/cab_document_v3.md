@@ -13,6 +13,8 @@ Deployment of the v3 Open Finance API Gateway and Mediator layer.
 - **Mitigation:** React/Vite and Next.js portal surfaces must reconnect and fetch missed `SessionMemory` state upon reconnection; route ownership is documented in the C4 container diagram.
 - **Risk 4:** Runaway LLM execution costs.
 - **Mitigation:** `FteCostOptimizer` actively tracks tokens and throws `InsufficientFteBudgetException` if limits are exceeded, routing the alert to the HITL dashboard instead of continuing execution.
+- **Risk 5:** Gateway and service-level authorization drift.
+- **Mitigation:** identity-access now enforces issuer, audience, scope, identity type, expiry, and client binding in Spring Security tests. Kong policy parity and DPoP proof validation remain release blockers tracked in the backlog.
 
 ## 3. Rollback Plan
 - Utilizing GitOps (ArgoCD), any failure triggers an immediate automated revert to the previous verified Helm chart state.

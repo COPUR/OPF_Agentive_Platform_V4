@@ -15,7 +15,7 @@ This document outlines the concrete technology stack powering the Agentive Open 
 - **Frontend surfaces**: `frontend-x-bank-souq` is the current React/Vite portal. `presentation-layer/developer-portal` and `presentation-layer/internal-hitl-dashboard` are Next.js shells tracked separately from the implemented Vite portal.
 - **Gateway & WebSockets**: Kong API/AI Gateway is the target ingress pattern. `AgentFteWebSocketHandler` exists in `ai-patterns`; production route ownership and gateway policies remain backlog items.
 - **Microservices Core**: Java 17, Spring Boot 3.x, and Temporal SDK are the current Maven baseline.
-- **Identity Provider (IAM)**: Strict **Hexagonal Architecture** manages Agent identities via `AgentIdentityProviderPort` and local `MockCorporateIdpAdapter`, and manages TPP IdP clients via `IdpClientProvisioningPort` with local and Keycloak adapters.
+- **Identity Provider (IAM)**: Strict **Hexagonal Architecture** manages Agent identities via `AgentIdentityProviderPort` and local `MockCorporateIdpAdapter`, manages TPP IdP clients via `IdpClientProvisioningPort` with local and Keycloak adapters, and enforces Spring Security OAuth2 resource-server claim gates in `identity-access/party-data-service`.
 
 ## 3. Cognitive Agent-FTE Workflow Engine
 - **Framework**: Model Context Protocol (MCP) SDK, LangChain4j, Temporal SDK.
@@ -32,3 +32,5 @@ This document outlines the concrete technology stack powering the Agentive Open 
 ## 6. Security Architecture
 ![Agent Identity Sequence Diagram](diagrams/rendered/Agent_Identity_Sequence_v3.svg)
 - **Identity Decoupling**: Each Agent FTE operates with a distinct `AgentIdentityProfile`. The local adapter keeps demo identity deterministic; production vault and secrets integration are explicit future adapters, not implicit runtime behavior.
+- **API Claim Enforcement**: `ApiSecurityConfig` maps `/internal/sca/**` to `internal:consent.manage`, `/internal/keycloak/provision` to `internal:tpp.provision`, `/souq/tpps/**` to `portal:tpp.apply`, and `/open-banking/v3.1/aisp/accounts` to `openfinance:accounts.read`. `JwtClaimAuthorizationManager` also checks issuer, audience, expiry, identity family, and client binding.
+- **JWT Decoder Configuration**: identity-access fails closed unless a deployment configures `spring.security.oauth2.resourceserver.jwt.jwk-set-uri` or `spring.security.oauth2.resourceserver.jwt.issuer-uri`. This keeps local scaffolding from becoming an implicit demo-token bypass.

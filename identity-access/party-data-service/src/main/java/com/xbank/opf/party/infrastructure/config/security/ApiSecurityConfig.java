@@ -1,0 +1,114 @@
+package com.xbank.opf.party.infrastructure.config.security;
+
+import java.util.Set;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.security.oauth2.resource.OAuth2ResourceServerProperties;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtDecoders;
+import org.springframework.security.oauth2.jwt.JwtException;
+import org.springframework.security.oauth2.jwt.JwtValidators;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.security.web.SecurityFilterChain;
+
+@Configuration
+@EnableMethodSecurity
+@EnableConfigurationProperties(ApiSecurityConfig.SecurityPropertiesBinding.class)
+public class ApiSecurityConfig {
+    @Bean
+    SecurityFilterChain apiSecurityFilterChain(
+            HttpSecurity http,
+            SecurityPropertiesBinding properties,
+            OpenFinanceJwtAuthenticationConverter jwtAuthenticationConverter
+    ) throws Exception {
+        JwtClaimAuthorizationManager consentManager = new JwtClaimAuthorizationManager(
+                properties,
+                properties.getInternalAudience(),
+                properties.getInternalIdentityTypes(),
+                Set.of("SCOPE_internal:consent.manage")
+        );
+        JwtClaimAuthorizationManager tppProvisioningManager = new JwtClaimAuthorizationManager(
+                properties,
+                properties.getInternalAudience(),
+                properties.getInternalIdentityTypes(),
+                Set.of("SCOPE_internal:tpp.provision")
+        );
+        JwtClaimAuthorizationManager developerPortalManager = new JwtClaimAuthorizationManager(
+                properties,
+                properties.getDeveloperAudience(),
+                properties.getTppIdentityTypes(),
+                Set.of("SCOPE_portal:tpp.apply")
+        );
+        JwtClaimAuthorizationManager openFinanceAispManager = new JwtClaimAuthorizationManager(
+                properties,
+                properties.getOpenFinanceAudience(),
+                properties.getTppIdentityTypes(),
+                Set.of("SCOPE_openfinance:accounts.read")
+        );
+
+        return http
+                .csrf(AbstractHttpConfigurer::disable)
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(authorize -> authorize
+                        .requestMatchers("/actuator/health", "/actuator/health/**", "/error").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/internal/keycloak/provision")
+                        .access(tppProvisioningManager)
+                        .requestMatchers("/internal/sca/**").access(consentManager)
+                        .requestMatchers(HttpMethod.POST, "/souq/tpps/**").access(developerPortalManager)
+                        .requestMatchers(HttpMethod.GET, "/open-banking/v3.1/aisp/accounts")
+                        .access(openFinanceAispManager)
+                        .anyRequest().authenticated())
+                .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt
+                        .jwtAuthenticationConverter(jwtAuthenticationConverter)))
+                .httpBasic(AbstractHttpConfigurer::disable)
+                .formLogin(AbstractHttpConfigurer::disable)
+                .cors(Customizer.withDefaults())
+                .build();
+    }
+
+    @Bean
+    OpenFinanceJwtAuthenticationConverter jwtAuthenticationConverter(SecurityPropertiesBinding properties) {
+        return new OpenFinanceJwtAuthenticationConverter(properties);
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(JwtDecoder.class)
+    JwtDecoder jwtDecoder(
+            SecurityPropertiesBinding properties,
+            OAuth2ResourceServerProperties resourceServerProperties
+    ) {
+        String jwkSetUri = resourceServerProperties.getJwt().getJwkSetUri();
+        if (jwkSetUri != null && !jwkSetUri.isBlank()) {
+            NimbusJwtDecoder decoder = NimbusJwtDecoder.withJwkSetUri(jwkSetUri).build();
+            if (properties.getIssuer() != null && !properties.getIssuer().isBlank()) {
+                decoder.setJwtValidator(JwtValidators.createDefaultWithIssuer(properties.getIssuer()));
+            }
+            return decoder;
+        }
+
+        String issuerUri = resourceServerProperties.getJwt().getIssuerUri();
+        if (issuerUri != null && !issuerUri.isBlank()) {
+            return JwtDecoders.fromIssuerLocation(issuerUri);
+        }
+
+        return token -> {
+            throw new JwtException(
+                    "JWT decoder is not configured. Set spring.security.oauth2.resourceserver.jwt.jwk-set-uri "
+                            + "or spring.security.oauth2.resourceserver.jwt.issuer-uri."
+            );
+        };
+    }
+
+    @ConfigurationProperties(prefix = "opf.security")
+    static class SecurityPropertiesBinding extends OpenFinanceSecurityProperties {
+    }
+}

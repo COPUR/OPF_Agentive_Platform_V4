@@ -14,8 +14,9 @@ Legacy banking interfaces are too tightly coupled to satisfy immediate OpenFinan
 - **ARB Decision 001 - Autonomous Ingestion:** Approved the use of `AgentIngestionKafkaListener` to autonomously trap webhooks, acknowledging the risk of LLM loop triggers. Mitigated via strict `FteCostOptimizer` budgets.
 - **ARB Decision 002 - Real-Time Streaming:** Approved the derogation of standard REST patterns in favor of Spring WebSockets and portal reconnect semantics to support streaming LLM chat.
 - **ARB Decision 003 - IAM Decoupling:** Mandated 12-Factor `WebClient` usage for external Git/Jira traffic to prevent credentials from ever leaking into Temporal workflow states.
+- **ARB Decision 004 - API Resource Server Gates:** Approved identity-access stateless JWT enforcement for issuer, audience, scope, identity type, expiry, and client binding through Spring Security. Kong-level policy parity, DPoP proof validation, and mTLS rollout remain mandatory hardening gates before production.
 
 ## 4. Compliance & Security Gates
-- All requests mandate DPoP bound OAuth2 tokens.
+- Protected API requests now require bearer JWT claim gates in identity-access. DPoP-bound OAuth2 proof validation is still required before regulated production release.
 - PII must be sanitized before model or memory use. Current implementation has first-pass `AiDataSanitizer` and `Agent3Scoper`; irreversible token mapping and structured classification remain backlog items.
 - pgvector ensures agentic RAG outputs comply with PCI-DSS.

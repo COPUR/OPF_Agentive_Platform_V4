@@ -20,7 +20,7 @@ rectangle "OPF-Agentive-Platform-V3" {
     rectangle "Presentation Apps\nNext.js shells\n<<planned portal/hitl>>" as Presentation
     rectangle "Kong Gateway\nDB-less sandbox config\n<<API + AI ingress>>" as Kong
     rectangle "Cognitive Layer\ncognitive-layer\n<<Spring Boot + Temporal ports>>" as Cognitive
-    rectangle "Identity Access\nparty-data-service\n<<Spring Boot hexagonal>>" as Identity
+    rectangle "Identity Access\nparty-data-service\n<<Spring Boot hexagonal + resource server>>" as Identity
     rectangle "AI Patterns\nai-patterns\n<<Agent-FTE harness>>" as AiPatterns
     rectangle "Mediator Layer\nmediator-layer\n<<CQRS / outbox scaffold>>" as Mediator
     rectangle "Anti-Corruption Layer\nanti-corruption-layer\n<<Finacle adapter>>" as ACL
@@ -48,7 +48,7 @@ SDK --> Kong : DPoP + bearer API calls
 Portal --> Kong : /souq/tpps/apply
 MCP --> Kong : Open Finance tool intents
 Kong --> Cognitive : /open-banking/v3.1/aisp/accounts
-Kong --> Identity : /internal/sca/*\n/internal/keycloak/provision
+Kong --> Identity : /internal/sca/*\n/internal/keycloak/provision\nJWT claim gates
 Cognitive --> Temporal : OpenFinanceWorkflowPort
 Cognitive --> AiPatterns : Agent orchestration and sanitization
 AiPatterns --> Mongo : Session memory via MemoryBank
@@ -65,6 +65,9 @@ Kafka --> AiPatterns : Autonomous ingestion
 
 note right of Identity
   Implemented V3 baseline:
+  - Spring Security resource server
+  - issuer/audience/scope gates
+  - identity type and client binding
   - consent lifecycle
   - scope validation
   - TPP risk/reviewer/evidence/audit

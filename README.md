@@ -38,7 +38,7 @@ The repository is structured into distinct Maven modules, compiling down to a re
 * **Kong Gateway**: Replaced legacy Spring Gateway with Kong API Gateway (North-South) & Kong AI Gateway (Mesh).
 * **`cognitive-layer/`**: Houses the Temporal `OpenFinanceWorkflow` and `OpenFinanceController` REST entry points.
 * **`mediator-layer/`**: The `AgentWorkflowOrchestrator` implements CQRS and Event Sourcing via Kafka Outbox patterns.
-* **`identity-access/`**: The Party Data Service (MongoDB) and Keycloak integration handling Strong Customer Authentication (SCA).
+* **`identity-access/`**: The Party Data Service handling SCA consent, TPP admission provisioning, Keycloak integration, and stateless OAuth2 resource-server claim gates.
 * **`anti-corruption-layer/`**: The `FinacleAdapter` translating modern JSON intents into legacy SOAP XML.
 * **`frontend-x-bank-souq/`**: The React/Vite Developer Portal. The `presentation-layer/` Next.js apps remain separate presentation/HITL shells.
 

@@ -23,6 +23,8 @@ package "cognitive-layer" {
 }
 
 package "identity-access / party-data-service" {
+    component "ApiSecurityConfig\nstateless resource server" as ApiSecurity
+    component "OpenFinanceJwtAuthenticationConverter\nJwtClaimAuthorizationManager" as JwtGuards
     component "ConsentController\n/internal/sca/*" as ConsentController
     component "ManageConsentUseCase\nConsentManagementService" as ConsentService
     component "Consent aggregate\nConsentScope / ConsentStatus" as ConsentDomain
@@ -62,15 +64,19 @@ OpenFinanceWorkflow --> Agent3Scoper
 DeveloperPortalController --> OpenFinanceWorkflow : starts/represents admission workflow target
 
 ConsentController --> ConsentService
+ApiSecurity --> JwtGuards
+JwtGuards --> ConsentController : internal:consent.manage\nissuer, audience, expiry,\nidentity, client binding
 ConsentService --> ConsentDomain
 ConsentService --> ConsentRepo
 ConsentRepo --> Mongo
 TppController --> TppService
+JwtGuards --> TppController : internal:tpp.provision\nissuer, audience, expiry,\nidentity, client binding
 TppService --> TppDomain
 TppService --> TppRepo
 TppService --> IdpPort
 TppRepo --> Mongo
 IdpPort --> Keycloak : production adapter
+Keycloak --> ApiSecurity : JWT issuer / client claims
 
 WSHandler --> Coordinator
 KafkaTopic --> KafkaListener
@@ -88,6 +94,14 @@ note bottom of TppController
   Returns 201 when credentials are issued.
   Returns 202 when admission is held for review
   or rejected without provisioning.
+end note
+
+note right of ApiSecurity
+  Protects:
+  /internal/sca/** -> internal:consent.manage
+  /internal/keycloak/provision -> internal:tpp.provision
+  /souq/tpps/** -> portal:tpp.apply
+  /open-banking/v3.1/aisp/accounts -> openfinance:accounts.read
 end note
 
 @enduml
