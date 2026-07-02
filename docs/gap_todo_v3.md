@@ -57,6 +57,7 @@ This backlog turns the role-fit gap analysis into executable work. Items are gro
 
 ## P2 - Governance And Delivery System
 
+- [x] Add TDD and documentation evidence guardrail with PR checklist and CI verifier.
 - [ ] Create ADR registry with status, owner, context, decision, consequences, and links to tests.
 - [ ] Add threat models for Open Finance APIs, TPP onboarding, agent memory, and model/tool execution.
 - [ ] Add architecture conformance tests for module boundaries and banned dependencies.

@@ -92,3 +92,5 @@ For an exhaustive dive into specific architectural constraints, refer to the fol
 | **Architecture Review Board**| ARB Decisions & Derogations | [Link](docs/arb_document_v3.md) |
 | **Change Advisory Board** | CAB Deployment Risks | [Link](docs/cab_document_v3.md) |
 | **Gap To-Do List** | Prioritized implementation backlog | [Link](docs/gap_todo_v3.md) |
+| **Delivery Standard** | TDD, documentation evidence, and PR governance | [Link](docs/delivery_standard_v3.md) |
+| **Versioned OpenAPI Contract** | Implemented API contract with platform and contract versioning | [Link](docs/api/opf-agentive-platform-v3-api-contract-v0.1.0-openapi-3.1.yaml) |

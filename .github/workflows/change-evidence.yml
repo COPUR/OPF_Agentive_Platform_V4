@@ -1,0 +1,27 @@
+name: Change Evidence
+
+on:
+  pull_request:
+  push:
+    branches:
+      - master
+
+jobs:
+  verify-change-evidence:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run verifier unit tests
+        run: python3 -m unittest scripts/test_verify_change_evidence.py
+
+      - name: Verify source changes include tests and docs
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            python3 scripts/verify_change_evidence.py --base-ref "origin/${{ github.base_ref }}" --head-ref HEAD
+          else
+            python3 scripts/verify_change_evidence.py --base-ref HEAD~1 --head-ref HEAD
+          fi
