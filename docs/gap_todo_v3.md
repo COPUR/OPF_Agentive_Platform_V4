@@ -25,8 +25,9 @@ This backlog turns the role-fit gap analysis into executable work. Items are gro
 - [x] Replace mock SCA status with consent state machine persistence.
 - [x] Add consent expiry, revocation, re-authentication, and scope validation.
 - [ ] Replace in-memory consent repository with MongoDB-backed consent persistence and indexes.
-- [ ] Replace mock Keycloak credentials with real IdP client provisioning adapter.
-- [ ] Add TPP admission risk states, reviewer decisions, evidence capture, and audit trails.
+- [x] Replace mock Keycloak credentials with real IdP client provisioning adapter.
+- [x] Add TPP admission risk states, reviewer decisions, evidence capture, and audit trails.
+- [ ] Add Keycloak Admin API integration test and secret-source binding for `opf.idp.provider=keycloak`.
 - [ ] Publish OpenAPI contracts for `/souq/tpps/*`, `/internal/sca/*`, and Open Finance resource APIs.
 
 ## P1 - API Platform And Kong
