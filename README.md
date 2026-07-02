@@ -1,4 +1,4 @@
-# OPF-Agentive-Platform: The Master Codex
+# OPF-Agentive-Platform-V3: The Master Codex
 
 Welcome to the **Agentive Open Finance (BAAS)** platform repository. This document serves as the definitive end-to-end walkthrough for the platform's architecture, implementation, and enterprise governance.
 
@@ -9,7 +9,7 @@ The financial sector is bounded by legacy mainframe limitations. This platform a
 
 Rather than relying on static APIs and brittle state machines, this platform utilizes **Autonomous AI Agents** orchestrated via Temporal to deterministically analyze, route, and execute Open Finance intents, all while maintaining absolute Data Sovereignty.
 
-![Platform Context](docs/diagrams/rendered/C4_Context_v2.svg)
+![Platform Context](docs/diagrams/rendered/C4_Context_v3.svg)
 
 ---
 
@@ -21,7 +21,7 @@ Traditional stateless microservices are insufficient for long-running AI workflo
 4. **Memory Banks**: Stateful PostgreSQL "Silver Copies" act as an asynchronous buffer against the fragile legacy mainframe.
 5. **The Deterministic Kill Switch**: Hardwired into the Istio Service Mesh. If an anomaly is detected, the agent's SPIFFE ID is revoked and the Temporal pod is instantly scaled to zero.
 
-![Cognitive Architecture](docs/diagrams/rendered/AI_Cognitive_Architecture_v2.svg)
+![Cognitive Architecture](docs/diagrams/rendered/AI_Cognitive_Architecture_v3.svg)
 
 ---
 
@@ -47,7 +47,7 @@ The repository is structured into distinct Maven modules, compiling down to a re
 ## Chapter 5: OpenShift Sandbox & Deployment
 To simulate the production environment locally without requiring AWS EKS, we utilize a full containerized Service Mesh.
 
-![Local Sandbox Topology](docs/diagrams/rendered/Deployment_Sandbox_v2.svg)
+![Local Sandbox Topology](docs/diagrams/rendered/Deployment_Sandbox_v3.svg)
 
 **To boot the environment:**
 1. `cd infrastructure/sandbox/`
@@ -57,12 +57,12 @@ To simulate the production environment locally without requiring AWS EKS, we uti
 ## Chapter 6: TPP Admission & Developer Portal
 The Nebras platform requires rigorous background checks for Third Party Providers. This is managed by the React-based Developer Portal (`frontend-x-bank-souq`).
 
-![Developer Portal Architecture](docs/diagrams/rendered/Developer_Portal_Architecture_v2.svg)
+![Developer Portal Architecture](docs/diagrams/rendered/Developer_Portal_Architecture_v3.svg)
 
 ## Chapter 7: The AI Agent Interface (MCP Server)
 The platform natively exposes its Agentive workflows to external AI Agents (like Claude Desktop) via the **Model Context Protocol (MCP)**. This allows external LLMs to execute Salary Batches or Car Lease payments as simple "AI Tools".
 
-![MCP Nebras Sequence](docs/diagrams/rendered/MCP_Nebras_Sequence_v2.svg)
+![MCP Nebras Sequence](docs/diagrams/rendered/MCP_Nebras_Sequence_v3.svg)
 
 ## Chapter 8: Strategic Analysis & AI Productivity
 ### Strategic SWOT Analysis
@@ -72,22 +72,23 @@ The platform natively exposes its Agentive workflows to external AI Agents (like
 * **Threats**: "Configuration Drift" caused by autonomous scaling, and potential Prompt Injection bypasses.
 
 ### AI Productivity Tracking (DORA)
-We utilize background telemetry (`Agent5Dora`) to track the exact ratio of Human-vs-AI code generation inline within the IDE, protecting senior engineers from review bottlenecks. See [AI Productivity Tracking](docs/ai_productivity_tracking_v2.md).
+We utilize background telemetry (`Agent5Dora`) to track the exact ratio of Human-vs-AI code generation inline within the IDE, protecting senior engineers from review bottlenecks. See [AI Productivity Tracking](docs/ai_productivity_tracking_v3.md).
 
 ---
 
 ## Chapter 9: The Master Documentation Codex
-For an exhaustive dive into specific architectural constraints, refer to the following `_v2` baseline documents:
+For an exhaustive dive into specific architectural constraints, refer to the following `_v3` baseline documents:
 
 | Document | Description | Link |
 | :--- | :--- | :--- |
-| **System Architecture** | Overarching Component Layout | [Link](docs/system_architecture_v2.md) |
-| **Technology Architecture** | Concrete Stack & Infra Choices | [Link](docs/technology_architecture_v2.md) |
-| **Data Architecture** | CQRS, Vector Cache, and Memory Banks | [Link](docs/data_architecture_v2.md) |
-| **High-Level Design (HLD)** | Top-level system flows | [Link](docs/hld_document_v2.md) |
-| **Low-Level Design (LLD)** | Component interactions & class structures | [Link](docs/lld_document_v2.md) |
-| **API & AI Anatomy** | Endpoints, Webhooks & The Sandwich Pattern | [Link](docs/api_and_ai_anatomy_v2.md) |
-| **Business Context** | UAECB Regulations & Alignments | [Link](docs/business_context_and_regulations_v2.md) |
-| **Deployment Plan** | OpenShift / Terraform execution strategy | [Link](docs/deployment_plan_v2.md) |
-| **Architecture Review Board**| ARB Decisions & Derogations | [Link](docs/arb_document_v2.md) |
-| **Change Advisory Board** | CAB Deployment Risks | [Link](docs/cab_document_v2.md) |
+| **System Architecture** | Overarching Component Layout | [Link](docs/system_architecture_v3.md) |
+| **Technology Architecture** | Concrete Stack & Infra Choices | [Link](docs/technology_architecture_v3.md) |
+| **Data Architecture** | CQRS, Vector Cache, and Memory Banks | [Link](docs/data_architecture_v3.md) |
+| **High-Level Design (HLD)** | Top-level system flows | [Link](docs/hld_document_v3.md) |
+| **Low-Level Design (LLD)** | Component interactions & class structures | [Link](docs/lld_document_v3.md) |
+| **API & AI Anatomy** | Endpoints, Webhooks & The Sandwich Pattern | [Link](docs/api_and_ai_anatomy_v3.md) |
+| **Business Context** | UAECB Regulations & Alignments | [Link](docs/business_context_and_regulations_v3.md) |
+| **Deployment Plan** | OpenShift / Terraform execution strategy | [Link](docs/deployment_plan_v3.md) |
+| **Architecture Review Board**| ARB Decisions & Derogations | [Link](docs/arb_document_v3.md) |
+| **Change Advisory Board** | CAB Deployment Risks | [Link](docs/cab_document_v3.md) |
+| **Gap To-Do List** | Prioritized implementation backlog | [Link](docs/gap_todo_v3.md) |

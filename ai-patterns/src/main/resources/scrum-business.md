@@ -1,5 +1,5 @@
-Business Architecture & Scrum Execution - X_Bank V2 Directory Mapping
-Within the decoupled Business Architecture of X_Bank, the agile planning lifecycle, BIAN domain alignments, and Scrum ceremonies map directly to the codebase components of our x_bank-agent-native-architecture-framework-v2 structure:
+Business Architecture & Scrum Execution - X_Bank V3 Directory Mapping
+Within the decoupled Business Architecture of X_Bank, the agile planning lifecycle, BIAN domain alignments, and Scrum ceremonies map directly to the codebase components of our x_bank-agent-native-architecture-framework-v3 structure:
 1. Requirements Ingestion & Mapping (The Scrum Backlog)
 	•	Confluence Space Templates & PRDs: Handled by src/main/java/com/xbank/harness/ingestion/adapter/out/ConfluenceAdapter.java.
 	•	Blueprint Creator App Metadata: Read by src/main/java/com/xbank/harness/ingestion/application/service/IngestionService.java.

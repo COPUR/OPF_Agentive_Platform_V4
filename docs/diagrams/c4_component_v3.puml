@@ -1,0 +1,36 @@
+@startuml C4_Component_v3
+skinparam component {
+    BackgroundColor #85bbf0
+}
+
+package "Agentive Backend Core" {
+    component "StandaloneAIGateway\n<<Microservice>>" as AIGateway
+    component "AIGuardrailInterceptor\n<<Pluggable Security>>" as Guardrail
+    component "AgentFteWebSocketHandler\n<<Spring WebSockets>>" as WSHandler
+    component "AgentIngestionKafkaListener\n<<Spring Kafka>>" as KafkaListener
+    component "FteHarnessCoordinator\n<<Agent Orchestrator>>" as Coordinator
+    component "FteCostOptimizer\n<<Economics>>" as Economics
+    component "ModelAgnosticHarness\n<<Temporal Workflows>>" as Harness
+    
+    package "12-Factor WebClient Ports" {
+        component "WebClientGithubAdapter" as GithubAdapter
+        component "WebClientJiraAdapter" as JiraAdapter
+    }
+}
+
+database "Memory Bank\n<<MongoDB>>" as MemoryBank
+queue "CBUAE OpenFinance Events" as KafkaTopic
+
+WSHandler --> AIGateway : Routes Intent
+KafkaListener --> AIGateway : Routes Autonomous Intent
+AIGateway --> Guardrail : Token Validated (Authz)
+Guardrail --> Coordinator : Context Poisoning Cleaned
+Coordinator --> Economics : authorizeAndConsume(Tokens)
+Coordinator --> Harness : executeWithMemory(Session)
+Coordinator --> MemoryBank : Persists State
+Harness --> GithubAdapter : readPrdFromRepo
+Harness --> JiraAdapter : createJiraTicket
+
+KafkaTopic --> KafkaListener : Consumes webhook
+
+@enduml

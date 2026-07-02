@@ -1,5 +1,6 @@
 package com.xbank.opf.patterns.harness;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -9,10 +10,17 @@ public class ModelAgnosticHarness {
 
     private final AiModelClient modelClient;
     private final MemoryBank memoryBank;
+    private final AiDataSanitizer dataSanitizer;
 
     public ModelAgnosticHarness(AiModelClient modelClient, MemoryBank memoryBank) {
+        this(modelClient, memoryBank, new AiDataSanitizer());
+    }
+
+    @Autowired
+    public ModelAgnosticHarness(AiModelClient modelClient, MemoryBank memoryBank, AiDataSanitizer dataSanitizer) {
         this.modelClient = modelClient;
         this.memoryBank = memoryBank;
+        this.dataSanitizer = dataSanitizer;
     }
 
     /**
@@ -23,16 +31,28 @@ public class ModelAgnosticHarness {
      * @return The AI's generated response content.
      */
     public String executeWithMemory(String sessionId, String systemPrompt, String prompt) {
-        // 1. Retrieve history
-        List<AiMessage> history = memoryBank.getHistory(sessionId);
+        List<AiMessage> history = sanitizeHistory(memoryBank.getHistory(sessionId));
+        String sanitizedPrompt = dataSanitizer.sanitize(prompt);
 
-        // 2. Execute inference via the agnostic client
-        AiMessage aiResponse = modelClient.executeInference(systemPrompt, history, prompt);
+        AiMessage aiResponse = modelClient.executeInference(systemPrompt, history, sanitizedPrompt);
+        AiMessage sanitizedResponse = new AiMessage(
+                aiResponse.getRole(),
+                dataSanitizer.sanitize(aiResponse.getContent())
+        );
 
-        // 3. Store the user prompt and AI response to the Memory Bank
-        memoryBank.saveMessage(sessionId, new AiMessage("user", prompt));
-        memoryBank.saveMessage(sessionId, aiResponse);
+        memoryBank.saveMessage(sessionId, new AiMessage("user", sanitizedPrompt));
+        memoryBank.saveMessage(sessionId, sanitizedResponse);
 
-        return aiResponse.getContent();
+        return sanitizedResponse.getContent();
+    }
+
+    private List<AiMessage> sanitizeHistory(List<AiMessage> history) {
+        if (history == null) {
+            return List.of();
+        }
+
+        return history.stream()
+                .map(message -> new AiMessage(message.getRole(), dataSanitizer.sanitize(message.getContent())))
+                .toList();
     }
 }

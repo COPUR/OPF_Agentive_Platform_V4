@@ -1,0 +1,51 @@
+@startuml AI_Cognitive_Architecture_v3
+skinparam node {
+    BackgroundColor #f4f6f8
+    BorderColor #a2b4c6
+}
+
+actor "Business Analyst / HITL" as hitl
+actor "TPP App" as App
+
+node "Presentation Layer" {
+    [Developer Portal (Next.js)] <<Frontend>>
+    [HITL Dashboard (Next.js)] <<Frontend>>
+}
+
+node "Agentive Platform (OpenShift ROSA)" {
+    
+    component "Kong API Gateway\n<<North-South>>" as apiGw
+    component "Kong AI Gateway\n<<Intelligent Routing>>" as aiGw
+    component "AI Autonomous Guardrails\n<<Pluggable>>" as aiSec
+    
+    node "Cognitive Agent-FTE Layer" {
+        component "FTE Harness Coordinator\n<<Task Dispatcher>>" as harness
+        component "Agent-FTE Models\n<<Architecture, Compliance, etc>>" as agents
+        component "Skill Evolution Workflow\n<<Temporal>>" as skillEvo
+        component "Scrum Ceremonies Activities\n<<Temporal>>" as scrum
+    }
+    
+    node "Economics & Cost Layer" {
+        component "FteCostOptimizer\n<<Token Budgeting>>" as cost
+    }
+    
+    node "Identity & Memory" {
+        component "MockCorporateIdpAdapter\n<<IAM Resolution>>" as idp
+        database "Agent Memory Banks\n<<Redis/Vector>>" as memory
+    }
+}
+
+hitl --> [HITL Dashboard (Next.js)] : Chat & PRD
+[HITL Dashboard (Next.js)] --> apiGw : WebSocket (Virtual Threads)
+apiGw --> aiGw : AI Intent Traffic
+aiGw --> aiSec : Validates Authz & Consent
+aiSec --> harness : Clean Context (No Poisoning)
+
+harness --> agents : Maps to Specific Agent
+agents --> idp : Resolves Identity Profile & Vault Path
+agents --> skillEvo : Updates Skill Mastery (+86% TDD)
+agents --> scrum : Participates in Standups
+agents --> cost : Dedicts AI Token Budgets
+agents --> memory : Stores Conversation State
+
+@enduml

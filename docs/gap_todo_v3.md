@@ -1,0 +1,61 @@
+# OPF-Agentive-Platform-V3 Gap To-Do List
+
+This backlog turns the role-fit gap analysis into executable work. Items are grouped by the regulated banking capability they unblock.
+
+## P0 - Regulated Security Boundary
+
+- [ ] Implement Spring Security resource-server configuration for public and internal APIs.
+- [ ] Validate OAuth2/OIDC JWT issuer, audience, scopes, expiry, and client binding.
+- [ ] Add DPoP proof validation for SDK/API calls.
+- [ ] Add mTLS enforcement at Kong and service-mesh boundaries.
+- [ ] Model CAAP/FAPI2 required controls as executable tests and pipeline gates.
+- [ ] Separate TPP, LFI, customer, internal operator, and Agent-FTE identities.
+
+## P0 - AI Data Protection
+
+- [x] Add first-pass prompt and memory sanitizer for EID, IBAN/account references, emails, phones, and amount fields.
+- [x] Sanitize Kafka Open Finance event payloads before agent dispatch.
+- [x] Sanitize user prompts, retrieved memory history, and model responses before persistence.
+- [ ] Replace regex-only sanitization with structured JSON field classification for Open Finance payloads.
+- [ ] Add irreversible token mapping and deterministic reconstruction for approved downstream execution.
+- [ ] Add prompt-injection, context-poisoning, and raw-PII regression corpus.
+
+## P0 - Consent And TPP Admission
+
+- [ ] Replace mock SCA status with consent state machine persistence.
+- [ ] Add consent expiry, revocation, re-authentication, and scope validation.
+- [ ] Replace mock Keycloak credentials with real IdP client provisioning adapter.
+- [ ] Add TPP admission risk states, reviewer decisions, evidence capture, and audit trails.
+- [ ] Publish OpenAPI contracts for `/souq/tpps/*`, `/internal/sca/*`, and Open Finance resource APIs.
+
+## P1 - API Platform And Kong
+
+- [ ] Split Kong routes by Open Finance API family, partner portal, developer portal, and AI ingress.
+- [ ] Add TPP-level quotas, rate limits, spike arrest, and replay protections.
+- [ ] Add Kong audit logging with correlation IDs and consent IDs.
+- [ ] Add developer portal API catalogue metadata and onboarding workflow states.
+- [ ] Define error models and standards-aligned response envelopes.
+
+## P1 - Platform Resilience
+
+- [ ] Implement mediator transactional outbox persistence and publisher.
+- [ ] Add Kafka retry, DLQ, poison-message handling, and idempotency keys.
+- [ ] Add Temporal retry policies, compensation paths, and long-running workflow observability.
+- [ ] Define DR/BCP runbooks for Kafka, Temporal, MongoDB, Postgres, and gateway failure modes.
+- [ ] Add pod disruption budgets, HPA, resource requests/limits, and network policies.
+
+## P1 - Observability And Evidence
+
+- [ ] Add OpenTelemetry tracing across gateway, cognitive, mediator, identity, and ACL services.
+- [ ] Define SLO/SLI documents for availability, latency, consent completion, admission turnaround, and AI safety gates.
+- [ ] Add structured audit events for security decisions, consent decisions, agent actions, and admin overrides.
+- [ ] Generate CAB/ARB evidence packs from CI test, scan, and deployment outputs.
+- [ ] Add log redaction tests and runtime log-sanitizer enforcement.
+
+## P2 - Governance And Delivery System
+
+- [ ] Create ADR registry with status, owner, context, decision, consequences, and links to tests.
+- [ ] Add threat models for Open Finance APIs, TPP onboarding, agent memory, and model/tool execution.
+- [ ] Add architecture conformance tests for module boundaries and banned dependencies.
+- [ ] Add CI workflows for Maven, npm, IaC validation, container scans, and documentation link checks.
+- [ ] Create release checklist aligned to CAB, CEC, risk, audit, and compliance sign-off.
