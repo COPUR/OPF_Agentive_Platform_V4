@@ -20,8 +20,8 @@ java -jar plantuml.jar -tsvg docs/diagrams/*.puml
 | `state_machine_v3.puml` | `rendered/State_Machine_v3.svg` | Consent and TPP admission state machines. |
 | `tpp_admission_sequence_v3.puml` | `rendered/TPP_Admission_Sequence_v3.svg` | TPP application, reviewer decision, evidence capture, and IdP provisioning flow. |
 | `developer_portal_architecture_v3.puml` | `rendered/Developer_Portal_Architecture_v3.svg` | React/Vite portal screens and current backend route alignment. |
-| `ai_cognitive_architecture_v3.puml` | `rendered/AI_Cognitive_Architecture_v3.svg` | AI gateway, guardrails, cognitive workflow, Agent-FTE, memory, and economics architecture. |
-| `agent_identity_sequence_v3.puml` | `rendered/Agent_Identity_Sequence_v3.svg` | Agent identity resolution through `AgentIdentityProviderPort`, local mock adapter, cost controls, memory, and future vault boundary. |
+| `ai_cognitive_architecture_v3.puml` | `rendered/AI_Cognitive_Architecture_v3.svg` | AI gateway, guardrails, cognitive workflow, 10-role Agent-FTE workforce, memory, and economics architecture. |
+| `agent_identity_sequence_v3.puml` | `rendered/Agent_Identity_Sequence_v3.svg` | Agent catalogue and identity resolution through `AgentIdentityProviderPort`, local mock adapter, cost controls, memory, and future vault boundary. |
 | `event_ingestion_sequence_v3.puml` | `rendered/Event_Ingestion_Sequence_v3.svg` | Kafka event ingestion through sanitizer, Agent-FTE coordinator, token budget, and memory bank. |
 | `deployment_sandbox_v3.puml` | `rendered/Deployment_Sandbox_v3.svg` | Docker Compose sandbox and OpenShift baseline manifest topology. |
 | `mcp_nebras_sequence_v3.puml` | `rendered/MCP_Nebras_Sequence_v3.svg` | MCP tool flow with prototype fallback and future gateway integration. |

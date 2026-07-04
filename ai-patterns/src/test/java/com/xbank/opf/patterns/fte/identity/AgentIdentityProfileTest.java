@@ -57,4 +57,53 @@ class AgentIdentityProfileTest {
         assertEquals("aws/secretsmanager/xbank/agents/compliance/credentials", data.getIdentityProfile().getCredentialVaultPath());
         assertTrue(data.getIdentityProfile().hasRole("ROLE_AUDIT_LOG_WRITE"));
     }
+
+    @Test
+    void testNewAgentIdentitiesResolvedForArchitectureDeliveryAndDataRoles() {
+        assertAgentIdentity(
+                AgentFteRole.OPF_MICROSERVICE_ARCHITECT,
+                "agent.opf.microservices@xbank.ae",
+                "FTE-AI-1006",
+                "ROLE_OPF_DOMAIN_ARCHITECT"
+        );
+        assertAgentIdentity(
+                AgentFteRole.DEVSECOPS_ARCHITECT,
+                "agent.devsecops@xbank.ae",
+                "FTE-AI-1007",
+                "ROLE_SECURITY_PIPELINE_WRITE"
+        );
+        assertAgentIdentity(
+                AgentFteRole.DATA_ARCHITECT,
+                "agent.data.architect@xbank.ae",
+                "FTE-AI-1008",
+                "ROLE_DATA_LIFECYCLE_DESIGN"
+        );
+        assertAgentIdentity(
+                AgentFteRole.SRE_ARCHITECT,
+                "agent.sre.architect@xbank.ae",
+                "FTE-AI-1009",
+                "ROLE_SLO_SIZE_ESTIMATION"
+        );
+        assertAgentIdentity(
+                AgentFteRole.BUSINESS_ARCHITECT,
+                "agent.business.architect@xbank.ae",
+                "FTE-AI-1010",
+                "ROLE_BUSINESS_CAPABILITY_MAPPING"
+        );
+    }
+
+    private void assertAgentIdentity(
+            AgentFteRole role,
+            String expectedEmail,
+            String expectedEmployeeId,
+            String expectedRole
+    ) {
+        Optional<AgentIdentityProfile> profileOpt = idpAdapter.getIdentityForRole(role);
+
+        assertTrue(profileOpt.isPresent());
+        AgentIdentityProfile profile = profileOpt.get();
+        assertEquals(expectedEmail, profile.getCorporateEmail());
+        assertEquals(expectedEmployeeId, profile.getEmployeeId());
+        assertTrue(profile.hasRole(expectedRole));
+    }
 }

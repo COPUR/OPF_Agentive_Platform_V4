@@ -19,12 +19,14 @@ This document outlines the concrete technology stack powering the Agentive Open 
 
 ## 3. Cognitive Agent-FTE Workflow Engine
 - **Framework**: Model Context Protocol (MCP) SDK, LangChain4j, Temporal SDK.
+- **Agent Workforce Catalog**: `AgentFteCatalog` defines the governed 10-role workforce used by onboarding, harness routing, seeded identity profiles, and prompt configuration. Agents 6-10 extend the original delivery line into OPF microservice HLD/LLD architecture, brand-agnostic DevSecOps, regulated data lifecycle design, SRE sizing, and business architecture.
 - **Agent Workflows**: Built on Temporal to handle durable execution. `SkillEvolutionWorkflow` orchestrates continuous learning loops, boosting agent mastery dynamically, while `ScrumCeremoniesActivitiesImpl` automates agile routines.
 - **WebSocket Streaming**: Streaming responses push directly from Temporal workers through Virtual Threads to the frontend without blocking the HTTP thread pool.
 
 ## 4. 12-Factor API Integrations & Economics
 - **12-Factor WebClient Adapters**: Outbound connections (like `WebClientGithubAdapter` and `WebClientJiraAdapter`) strictly adhere to the 12-Factor Config principle. Configurations and API endpoints are dynamically loaded via `@Value` annotations from environment properties.
 - **Agent Economics**: Token costs are managed by `FteCostOptimizer`. When an AI task is dispatched, the system proactively authorizes and consumes tokens. If an `InsufficientFteBudgetException` occurs, it is trapped and routed back to the HITL dashboard to prevent unhandled API explosions.
+- **Operational Excellence Routing**: The OPF microservices line routes Agent6 architecture work through ACL, mediator, silver-copy, resilience, JVM tuning, and Center of Excellence guidance. Agent7 and Agent9 provide deployment, DORA/SLO, and release-readiness controls; Agent8 contributes service-level data requirements and retention models for regulated LFI operation.
 
 ## 5. Mediator & Async Streaming
 - **Event Broker**: Confluent Kafka. Serves as the central nervous system for OpenFinance webhooks. The `AgentIngestionKafkaListener` subscribes to the `cbuae.openfinance.events` topic and directly triggers the autonomous Agent-FTEs.

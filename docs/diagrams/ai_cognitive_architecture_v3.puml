@@ -34,7 +34,8 @@ node "Agentive Platform Runtime" {
 
     node "Agent-FTE Layer" {
         component "FteHarnessCoordinator\nTask dispatcher" as Harness
-        component "Agent-FTE Roles\nAutonomous ingestion, SDLC,\ncompliance validation" as Agents
+        component "AgentFteCatalog\n10 employed roles\nAgent1-Agent10" as Catalog
+        component "Agent-FTE Workforce\nIngestion, topology, compliance,\nsignoff, SRE/DORA,\nOPF microservices, DevSecOps,\ndata, SRE architecture,\nbusiness architecture" as Agents
         component "SkillEvolutionWorkflow\nTemporal" as SkillEvo
         component "ScrumCeremoniesWorkflow\nTemporal" as Scrum
         component "FteCostOptimizer\nToken budgeting" as Cost
@@ -64,7 +65,8 @@ AiSec --> Harness : clean bounded task
 OpenFinanceController --> FetchAccounts
 FetchAccounts --> WorkflowPort
 WorkflowPort --> CircuitBreaker
-Harness --> Agents : maps role and stop condition
+Harness --> Catalog : definitionFor(role)
+Catalog --> Agents : role, prompt,\nidentity metadata,\ncollaborators
 Agents --> AgentId : resolve role identity
 Agents --> Cost : deduct token budget
 Agents --> Memory : read/write audited context
@@ -78,6 +80,15 @@ note right of AiSec
   prompt injection checks,
   PII scoping, trust-aware memory,
   and deterministic hard-stop paths.
+end note
+
+note right of Catalog
+  Agents 6-10:
+  OPF microservice architect,
+  DevSecOps architect,
+  data architect,
+  SRE architect,
+  business architect.
 end note
 
 @enduml

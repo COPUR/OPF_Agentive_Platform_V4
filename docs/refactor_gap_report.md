@@ -1,6 +1,7 @@
 # OPF Agentive Platform V3 Refactor Gap Report
 
 Generated: 2026-07-02
+Last refreshed: 2026-07-04 for Agent-FTE workforce expansion.
 
 ## Scope
 
@@ -8,11 +9,11 @@ This report analyzes the current work in the repository, with special attention 
 
 Note: this report reflects the V3 tree after the documentation rename, gap backlog, first-pass sanitizer implementation, and first executable-baseline refactor slice.
 
-Reviewed source inventory:
+Reviewed source inventory from the original report, with targeted 2026-07-04 refresh notes:
 
-- Markdown: 28 files currently, including this generated report and the refactor changelog.
-- PlantUML: 14 files, 599 lines.
-- Java source: 116 files.
+- Markdown: Project documentation now includes the Agent-FTE workforce design note.
+- PlantUML: 14 files; rendered SVGs were refreshed after the Agent-FTE diagram updates.
+- Java source: The Agent-FTE slice now includes the executable `AgentFteCatalog`.
 - TypeScript/TSX source: 16 files across Vite, Next.js, and MCP surfaces.
 - Infrastructure/config: Docker Compose, OpenShift YAML, Terraform, Kong, Nginx, and shell scripts.
 
@@ -38,7 +39,7 @@ The highest-priority refactor is to make the platform executable end to end in o
 ## What Is Implemented
 
 - `cognitive-layer` has Spring REST entry points, a first account-access use-case boundary, Temporal workflow interfaces, task orchestration records, an `Agent3Scoper`, a local LLM adapter, a simple circuit breaker, and tests for core behavior.
-- `ai-patterns` has Agent-FTE roles, onboarding, token-budget enforcement, memory-bank abstractions backed by MongoDB, WebSocket handling, Kafka ingestion/listener surfaces, first-pass AI data sanitization, identity profiles, WebClient GitHub/Jira adapters, scrum workflows, SDLC workflows, and skill-evolution workflows.
+- `ai-patterns` has a 10-role `AgentFteCatalog`, Agent-FTE roles, onboarding, token-budget enforcement, memory-bank abstractions backed by MongoDB, WebSocket handling, Kafka ingestion/listener surfaces, first-pass AI data sanitization, identity profiles, WebClient GitHub/Jira adapters, scrum workflows, SDLC workflows, and skill-evolution workflows.
 - `opf-nebras-java-sdk` exposes salary-batch and car-lease request models, intent mapping, consent/tokenization helpers, and a workflow watcher.
 - `opf-nebras-mcp-server` exposes three MCP tools: initiate consent, execute salary batch, and execute car lease.
 - `frontend-x-bank-souq` is a Vite React portal with dashboard, API catalog, and TPP onboarding simulation.
@@ -62,6 +63,7 @@ The highest-priority refactor is to make the platform executable end to end in o
 | `docs/technology_architecture_v3.md` | Concrete stack | Updated to Java 17, current React/Vite portal, Next.js shells, Kong target, and explicit identity adapter boundaries. |
 | `docs/data_architecture_v3.md` | Data topology | Documents memory banks, pgvector cache, Temporal state, CQRS, outbox, CDC, PII tokenization; only memory-bank prototype and sandbox seed exist. |
 | `docs/ai_productivity_tracking_v3.md` | AI productivity metrics | Mostly aspirational; no repository-wide code attribution, IDE tracking, or DORA telemetry implementation found. |
+| `docs/agent_fte_workforce_v3.md` | Agent workforce model | Captures the 10 employed agents, skill-source research, OPF microservice architecture factory, DevSecOps, SRE, data, business, and compliance operating model. |
 | `docs/api_and_ai_anatomy_v3.md` | API and AI architecture | Now points to the versioned OpenAPI contract and distinguishes implemented AISP/consent/TPP endpoints from target PISP endpoints. |
 | `docs/hld_document_v3.md` | High-level flows | Updated for `FetchAccountsUseCase`, `OpenFinanceWorkflowPort`, consent lifecycle, TPP provisioning, and planned PISP/outbox scope. |
 | `docs/lld_document_v3.md` | Low-level interactions | Updated for the current component diagram and consent/TPP state machines while keeping payment saga as backlog. |
@@ -112,7 +114,7 @@ The highest-priority refactor is to make the platform executable end to end in o
 - Docs now distinguish implemented AISP account, SCA consent, TPP apply, and TPP provisioning endpoints from target PISP endpoints. Missing runtime coverage remains for balances, transactions, and PISP.
 - `developer_portal_architecture_v3.puml` now uses `/souq/tpps/apply` and the internal provisioning route; SDK/MCP download/config endpoints remain out of the implemented backend scope.
 - Next.js apps hardcode `ws://localhost:8080/ws/agent-fte`; no environment-driven base URL exists.
-- HITL dashboard has an `Architecture` agent option, but `AgentFteRole` does not define `ARCHITECTURE`; this will produce invalid role errors.
+- HITL dashboard has an `Architecture` agent option that must map to a valid catalog role such as `OPF_MICROSERVICE_ARCHITECT`; sending a literal `ARCHITECTURE` role would still produce invalid role errors.
 - The Vite portal now builds, but its README remains generic scaffold documentation.
 
 ### P0: Security controls are partially implemented, with gateway proofing still open
@@ -188,7 +190,7 @@ Goal: docs, diagrams, backend routes, and frontend calls agree.
 2. Implement missing controller endpoints or update diagrams/docs to reflect the current reduced scope.
 3. Replace hardcoded frontend URLs with environment variables.
 4. Remove or consolidate duplicate portal surfaces: choose Vite `frontend-x-bank-souq`, Next.js `developer-portal`, or a clear split where each has a distinct owner and route.
-5. Fix HITL agent role mapping by adding an `ARCHITECTURE` role or removing the option.
+5. Fix HITL agent role mapping by mapping the Architecture option to `OPF_MICROSERVICE_ARCHITECT` or renaming the option to one of the valid catalog roles.
 6. Add controller tests that verify each documented route exists and returns the agreed response shape.
 
 Definition of done:

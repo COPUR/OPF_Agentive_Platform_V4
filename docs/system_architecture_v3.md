@@ -21,7 +21,7 @@ This document outlines the core architectural components of the Agentive-OpenFin
 ## AI & Cognitive Agent-FTE Layer
 ![AI Cognitive Architecture](diagrams/rendered/AI_Cognitive_Architecture_v3.svg)
 
-- **Agent-FTE Models**: Specialized LLM orchestrators functioning as autonomous employees (e.g., `AUTONOMOUS_INGESTION`, `TOPOLOGY_SYNTHESIS`, `COMPLIANCE_VALIDATION`).
+- **Agent-FTE Models**: `AgentFteCatalog` now defines 10 employed Agent-FTE roles, from `AUTONOMOUS_INGESTION` through `BUSINESS_ARCHITECT`. Agents 6-10 add OPF microservice architecture, brand-agnostic DevSecOps, regulated data architecture, Open Finance SRE architecture, and business architecture. See [Agent-FTE Workforce](agent_fte_workforce_v3.md).
 - **Scrum Ceremonies Automation**: Governed by Temporal workflows (`ScrumCeremoniesActivitiesImpl`), these agents execute daily standups, review PRDs, and update agile boards.
 - **Skill Evolution**: The `SkillEvolutionWorkflow` tracks Agent task completions, automatically boosting their capability scores recursively (+86% TDD enforcement).
 - **Agent Economics**: An `FteCostOptimizer` evaluates token costs and orchestrates real-time AI usage budgets to prevent runaway cloud expenses.

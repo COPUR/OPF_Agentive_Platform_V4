@@ -93,5 +93,6 @@ For an exhaustive dive into specific architectural constraints, refer to the fol
 | **Change Advisory Board** | CAB Deployment Risks | [Link](docs/cab_document_v3.md) |
 | **Gap To-Do List** | Prioritized implementation backlog | [Link](docs/gap_todo_v3.md) |
 | **Delivery Standard** | TDD, documentation evidence, and PR governance | [Link](docs/delivery_standard_v3.md) |
+| **Agent-FTE Workforce** | Agent1-Agent10 roles, learned skillset sources, and OPF operating model | [Link](docs/agent_fte_workforce_v3.md) |
 | **Versioned OpenAPI Contract** | Implemented API contract with platform and contract versioning | [Link](docs/api/opf-agentive-platform-v3-api-contract-v0.1.0-openapi-3.1.yaml) |
 | **Diagram Catalogue** | PlantUML source/render mapping and regeneration command | [Link](docs/diagrams/README.md) |

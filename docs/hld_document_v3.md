@@ -17,12 +17,14 @@ Instead of hardcoded APIs, core flows are represented by dynamic **Agent Workflo
 - **Consent Generation (SCA)**: `ConsentManagementService` owns consent creation, authorisation, expiry, revocation, re-authentication signalling, and requested-scope validation.
 - **Regulated API Token Boundary**: `ApiSecurityConfig` protects internal, developer, and Open Finance API families with stateless OAuth2 resource-server rules. `JwtClaimAuthorizationManager` enforces configured issuer, audience, scope, identity type, token expiry, and client binding before controller/use-case execution.
 - **Autonomous Event Ingestion**: `AgentIngestionKafkaListener` continuously polls OpenFinance webhooks and delegates them strictly to the `AUTONOMOUS_INGESTION` Agent-FTE role, completely bypassing synchronous REST flows.
+- **Agent-FTE Architecture Factory**: `AgentFteCatalog` employs 10 roles. Agent6 creates OPF microservice HLD/LLD boilerplate using UAECB domain decomposition, DDD, hexagonal ports, ACL/mediator integration, silver-copy resilience, JVM guidance, and HITL estimates. Agents7-10 cover DevSecOps, data lifecycle, SRE sizing, and business architecture.
 
 ## 3. High-Level Components
 - **Kong API Gateway (North-South):** Secures incoming REST TPP traffic and manages OAuth2/OIDC boundaries.
 - **Kong AI Gateway:** DB-less sandbox gateway target for AI intent routing, prompt/tool policy checks, and rate limiting.
 - **Cognitive Layer (Spring Boot + Temporal ports):** Orchestrates Open Finance account access and TPP admission workflow boundaries.
 - **Identity Access Service:** Implements SCA consent lifecycle, TPP admission provisioning, and Spring Security JWT claim gates with hexagonal ports.
+- **Agent-FTE Workforce:** Ten cataloged agents with seeded identities, memory sessions, token budgets, prompts, skill sources, and collaboration boundaries.
 - **Mediator (CQRS/Saga):** Target boundary for distributed transaction state and outbox-backed command execution.
 - **Legacy Systems:** Finacle & FinOne core integration via ACL.
 

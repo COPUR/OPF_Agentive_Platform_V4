@@ -87,6 +87,6 @@ public class FteHarnessCoordinator {
         if (properties.getPrompts() != null && properties.getPrompts().containsKey(role)) {
             return properties.getPrompts().get(role);
         }
-        return "You are an Agent-FTE for role: " + role.name() + ". Please execute your assigned vertical skills.";
+        return AgentFteCatalog.defaultSystemPromptFor(role);
     }
 }

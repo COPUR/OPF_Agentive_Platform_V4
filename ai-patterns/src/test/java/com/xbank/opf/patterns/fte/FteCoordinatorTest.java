@@ -91,9 +91,14 @@ class FteCoordinatorTest {
         // Run onboarding
         onboardingService.run(null);
 
-        // Verify that updateFteData was called exactly 5 times (once for each role)
-        assertEquals(5, memoryBank.updateCalls);
+        // Verify that updateFteData was called once for each employed Agent-FTE role.
+        assertEquals(10, memoryBank.updateCalls);
         assertNotNull(memoryBank.getFteData("fte-session-autonomous-ingestion"));
+        assertNotNull(memoryBank.getFteData("fte-session-opf-microservice-architect"));
+        assertNotNull(memoryBank.getFteData("fte-session-devsecops-architect"));
+        assertNotNull(memoryBank.getFteData("fte-session-data-architect"));
+        assertNotNull(memoryBank.getFteData("fte-session-sre-architect"));
+        assertNotNull(memoryBank.getFteData("fte-session-business-architect"));
     }
 
     @Test

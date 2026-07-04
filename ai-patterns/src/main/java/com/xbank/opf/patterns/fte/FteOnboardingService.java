@@ -22,21 +22,20 @@ public class FteOnboardingService implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        onboardFteIfNotExists(AgentFteRole.AUTONOMOUS_INGESTION, "Agent 1: Autonomous Ingestion", "JIRA_PARSING", 3);
-        onboardFteIfNotExists(AgentFteRole.TOPOLOGY_SYNTHESIS, "Agent 2: Low-Level Topology Synthesis", "CMDB_QUERYING", 3);
-        onboardFteIfNotExists(AgentFteRole.COMPLIANCE_VALIDATION, "Agent 3: Compliance Validation & Remediation", "PGVECTOR_SEARCH", 3);
-        onboardFteIfNotExists(AgentFteRole.STAKEHOLDER_SIGNOFF, "Agent 4: Stakeholder Sign-Off Facilitation", "OIDC_RBAC", 3);
-        onboardFteIfNotExists(AgentFteRole.CODE_AUDIT_TELEMETRY, "Agent 5: Code Audit & SRE Chapter Telemetry", "SEMANTIC_TRIANGLE_CHECK", 3);
+        for (AgentFteCatalog.AgentFteDefinition definition : AgentFteCatalog.definitions()) {
+            onboardFteIfNotExists(definition);
+        }
     }
 
-    private void onboardFteIfNotExists(AgentFteRole role, String name, String defaultSkill, int skillLevel) {
+    private void onboardFteIfNotExists(AgentFteCatalog.AgentFteDefinition definition) {
+        AgentFteRole role = definition.role();
         String sessionId = getSessionIdForRole(role);
         AgentFteData existingData = memoryBank.getFteData(sessionId);
 
         // Provision if missing or newly initialized
         if (existingData == null || existingData.getRole() == null) {
-            AgentFteData newData = new AgentFteData(role, name);
-            newData.updateSkill(defaultSkill, skillLevel);
+            AgentFteData newData = new AgentFteData(role, definition.displayName());
+            newData.updateSkill(definition.defaultSkill(), definition.defaultSkillLevel());
             
             BigDecimal initialBudget = properties.getEconomics() != null && properties.getEconomics().getInitialBudget() != null 
                     ? properties.getEconomics().getInitialBudget() 
@@ -45,7 +44,7 @@ public class FteOnboardingService implements ApplicationRunner {
             newData.getEconomicsProfile().setCurrentBudget(initialBudget);
 
             memoryBank.updateFteData(sessionId, newData);
-            System.out.println("Onboarded FTE: " + name + " [" + sessionId + "] with " + initialBudget + " AI Credits");
+            System.out.println("Onboarded FTE: " + definition.displayName() + " [" + sessionId + "] with " + initialBudget + " AI Credits");
         }
     }
 

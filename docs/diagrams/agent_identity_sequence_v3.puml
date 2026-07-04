@@ -13,6 +13,7 @@ actor "Business Analyst /\nAutomation Trigger" as User
 participant "AgentFteWebSocketHandler\nor Kafka listener" as Entry
 participant "AiDataSanitizer" as Sanitizer
 participant "FteHarnessCoordinator" as Harness
+participant "AgentFteCatalog\n10 role definitions" as Catalog
 participant "AgentIdentityProviderPort" as IdentityPort
 participant "MockCorporateIdpAdapter\nlocal/demo adapter" as LocalIdp
 participant "FteCostOptimizer" as Cost
@@ -25,7 +26,9 @@ User -> Entry : Submit request, PRD, or event
 Entry -> Sanitizer : sanitize prompt/event payload
 Sanitizer --> Entry : scrubbed input
 Entry -> Harness : dispatchTask(role, prompt)
-Harness -> Harness : map role to AgentFteRole\nand verify stop condition
+Harness -> Catalog : definitionFor(role)
+Catalog --> Harness : system prompt,\ndisplay name,\ncollaborators,\nskill sources
+Harness -> Harness : verify stop condition\nand HITL requirement
 Harness -> IdentityPort : getIdentityForRole(role)
 IdentityPort -> LocalIdp : local profile lookup
 LocalIdp --> IdentityPort : AgentIdentityProfile\nemployeeId, tool usernames,\ncredentialVaultPath
@@ -48,5 +51,15 @@ ToolPorts --> ModelHarness : tool result
 ModelHarness --> Harness : AI response
 Harness --> Entry : sanitized result
 Entry --> User : response
+
+note over Catalog
+  Agent6 OPF microservice architect,
+  Agent7 DevSecOps architect,
+  Agent8 data architect,
+  Agent9 SRE architect,
+  and Agent10 business architect
+  are cataloged with identities and
+  skill-source references.
+end note
 
 @enduml

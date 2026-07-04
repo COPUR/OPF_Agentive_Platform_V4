@@ -59,6 +59,7 @@ This backlog turns the role-fit gap analysis into executable work. Items are gro
 
 - [x] Add TDD and documentation evidence guardrail with PR checklist and CI verifier.
 - [x] Refactor PUML/C4 diagrams, render SVGs, and verify markdown diagram references.
+- [x] Expand Agent-FTE workforce catalogue to Agents 1-10 with OPF microservice, DevSecOps, data, SRE, and business architecture roles.
 - [ ] Create ADR registry with status, owner, context, decision, consequences, and links to tests.
 - [ ] Add threat models for Open Finance APIs, TPP onboarding, agent memory, and model/tool execution.
 - [ ] Add architecture conformance tests for module boundaries and banned dependencies.
@@ -68,3 +69,4 @@ This backlog turns the role-fit gap analysis into executable work. Items are gro
 ## Completed Evidence Log
 
 - 2026-07-02: `identity-access/party-data-service` added `ApiSecurityConfig`, `OpenFinanceJwtAuthenticationConverter`, and `JwtClaimAuthorizationManager` to enforce stateless JWT resource-server gates for `/internal/sca/**`, `/internal/keycloak/provision`, `/souq/tpps/**`, and `/open-banking/v3.1/aisp/accounts`. Tests cover unauthenticated access, wrong identity family, missing scope, issuer, audience, expiry, client binding, and fail-closed decoder configuration.
+- 2026-07-04: `ai-patterns` added `AgentFteCatalog` and expanded the employed workforce to 10 Agent-FTEs. Tests cover catalogue size, Agents 6-10 requested specialisms, Agent5 SRE/DORA collaboration with Agent7, onboarding of 10 memory profiles, and seeded identities for Agents 6-10.

@@ -8,10 +8,13 @@
 
 ## 2. Low-Level Agentive Flow (Harness & Economics)
 The following describes the exact routing paths for the AI components:
+- **`AgentFteCatalog`**: Defines the 10 employed Agent-FTEs, including role number, display name, default skill, system prompt, seeded identity, RBAC roles, skill-source links, responsibilities, and collaborators.
 - **`FteHarnessCoordinator`**: Acts as the central traffic controller. Receives prompts via `AgentFteWebSocketHandler` or `AgentIngestionKafkaListener`.
 - **`FteCostOptimizer`**: Before execution, the Coordinator delegates to the Optimizer to assert budget constraints using `AgentFteData`.
 - **`ModelAgnosticHarness`**: The Temporal workflow executing the prompt. It retrieves the conversation context from `SessionMemory` inside MongoDB.
 - **`12-Factor WebClient Ports`**: The Harness translates intent into programmatic actions via strictly decoupled Hexagonal outbound ports (`WebClientGithubAdapter`, `WebClientJiraAdapter`), loaded via Spring `@Value` configs.
+
+Agents 6-10 extend the workflow beyond Scrum/telemetry into OPF delivery automation: Agent6 generates OPF microservice HLD/LLD, Agent7 derives DevSecOps controls, Agent8 owns data lifecycle requirements, Agent9 performs SRE sizing and reliability review, and Agent10 maps business capabilities to executable epics.
 
 ![Sequence Diagram](diagrams/rendered/Sequence_Diagram_v3.svg)
 
