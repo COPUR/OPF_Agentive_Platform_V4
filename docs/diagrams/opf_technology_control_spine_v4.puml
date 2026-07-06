@@ -15,13 +15,15 @@ skinparam rectangle {
 skinparam ArrowColor #64748b
 
 rectangle "Demand\nJira PRD/BRD\nNebras and CMDB input\nbusiness priority" as Demand #dbeafe
-rectangle "Control\nKong/API policy\nidentity and consent\nSCA, CAAP, FAPI2" as Control #d9f3f5
+rectangle "Control\nKong/API policy\nidentity and consent\nAI security\nSCA, CAAP, FAPI2" as Control #d9f3f5
+rectangle "Deterministic Reuse\nsemantic cache gate\nkey policy, privacy,\nfreshness, telemetry" as Reuse #dcfce7
 rectangle "Delivery\nTemporal SDLC\nAgent1-Agent10\nADR, HLD, LLD" as Delivery #dcfce7
 rectangle "Execution\ndomain services\nmediator/outbox\nACL typed ports" as Execution #fef3c7
 rectangle "Evidence\nCI/CD gates\nConfluence pack\ntrace and epoch" as Evidence #f1f5f9
 
 Demand --> Control
-Control --> Delivery
+Control --> Reuse
+Reuse --> Delivery : HIT skips model work\nMISS routes safely
 Delivery --> Execution
 Execution --> Evidence
 

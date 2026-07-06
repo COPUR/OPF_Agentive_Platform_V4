@@ -37,10 +37,11 @@ The deck and briefing were grounded in the repository documentation, diagrams, s
 | Resilience | Temporal baseline, mediator scaffold, Kafka topology, outbox design. | Transactional outbox, retry, DLQ, idempotency, compensation, DR/BCP runbooks. |
 | Observability | W3C traceability and epoch design. | OpenTelemetry, SLO/SLI, DORA dashboards, audit events across gateway to BaaS provider. |
 | Agent Economics | `AiEconomicsCalculator`, `FteCostOptimizer`, Agent-FTE RACI, and planning token estimate. | Actual token telemetry, atomic budget updates, model route metrics, prompt optimization policy, and quality-adjusted ROI dashboards. |
+| Deterministic semantic reuse | `SemanticCacheGate`, `SemanticCachePolicy`, deterministic embeddings, privacy-scoped keys, freshness checks, in-memory adapter, and hit/miss/write telemetry. | Production pgvector adapter, persisted trace/epoch telemetry, trust scoring, retention policy, and cache SLOs. |
 | Probabilistic-to-deterministic sandwich | `ProbabilisticToDeterministicSandwich` integrated in `ModelAgnosticHarness`; accepted, degraded, or HITL-required behavior before memory persistence. | Concrete OpenAPI/MCP schema validation, policy-as-code, real confidence telemetry, memory trust scoring, and side-effect-specific thresholds. |
 | JVM / High Load | Java 17, Spring Boot 3.x, Temporal/Kafka topology, OpenShift target. | Service-class heap, GC, queue, worker, Kafka, backpressure, graceful shutdown, and isolation policies. |
 
-The refreshed deck now uses 24 slides. Slides 1-6 establish the CEC-level investment, motivation, architecture equation, and human accountability model. Slides 7-12 add the requested CEC-to-HLD operating views: Technology Control Spine, Agent-FTE Operating Model, explicit AI Security Control Plane, Agent ROI Scorecard, BaaS provider ACL boundary, and Agent Skill Promotion Spine. Slides 13-18 provide the HLD bridge with minimalist C4-style component views for bounded contexts, resource access, payment, ACL, and agentive evidence. Slides 19-24 close on data, workforce, economics, traceability, roadmap, and decision ask.
+The refreshed deck now uses 26 slides. Slides 1-6 establish the CEC-level investment, motivation, architecture equation, and human accountability model. Slides 7-13 add the requested CEC-to-HLD operating views: Enterprise Context Architecture, Technology Control Spine, Agent-FTE Operating Model, AI Security Control Plane, Agent ROI Scorecard, BaaS provider ACL boundary, and Agent Skill Promotion Spine. Slides 14-19 provide the HLD bridge with minimalist C4-style component views for bounded contexts, resource access, payment, ACL, and agentive evidence. Slides 20-25 close on data, workforce, economics, traceability, roadmap, and decision ask. Slide 26 adds the semantic-cache gate implementation update.
 
 ## Agent-FTE Operating Model
 
@@ -59,7 +60,7 @@ The employed Agent-FTE catalogue has 10 roles:
 
 Agents are responsible for analysis, design, evidence generation, and implementation recommendations. Production deployment, regulated memory writes, credential changes, derogations, and architecture exceptions require human accountability through the Front Deployed Engineer and formal governance owners.
 
-The latest harness implementation adds `ProbabilisticToDeterministicSandwich` inside `ModelAgnosticHarness`. This converts model output into accepted, deterministic fallback, or HITL-required behavior before the response is returned or persisted to memory.
+The latest harness implementation adds `SemanticCacheGate` before model routing and `ProbabilisticToDeterministicSandwich` after model inference inside `ModelAgnosticHarness`. This converts repeated safe prompts into deterministic reuse when cache policy passes, and converts model output into accepted, deterministic fallback, or HITL-required behavior before the response is returned or persisted to memory.
 
 ## Diagram Set Reviewed And Rendered
 
@@ -70,6 +71,8 @@ The HLD extension added and rendered these wire-light component views:
 - `opf_technology_control_spine_v4.puml`
 - `opf_agent_fte_operating_model_v4.puml`
 - `ai_security_control_plane_v4.puml`
+- `semantic_cache_gate_component_v4.puml`
+- `semantic_cache_route_sequence_v4.puml`
 - `probabilistic_deterministic_sandwich_model_v4.puml`
 - `probabilistic_deterministic_sandwich_sequence_v4.puml`
 - `opf_agent_roi_scorecard_v4.puml`

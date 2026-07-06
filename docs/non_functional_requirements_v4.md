@@ -19,6 +19,7 @@ This document defines the non-functional requirement baseline for OPF_Agentive_P
 | Memory writes must be sanitized, provenance-tagged, trust-scored, and auditable. | Long-term memory is a security boundary. | Partial; trust scoring and structured poisoning filters remain backlog. |
 | Prompt-injection and context-poisoning defenses must apply at prompt, memory, tool, and output boundaries. | Defense beyond UI/API edge. | Designed; regression corpus remains backlog. |
 | Probabilistic model output must pass deterministic exit before memory writes or side effects. | Accepted output, deterministic fallback, or HITL escalation. | Baseline implemented in `ModelAgnosticHarness` and `ProbabilisticToDeterministicSandwich`; schema/policy integration backlog. |
+| Semantic cache reuse must be privacy-scoped, fresh, and side-effect safe. | Avoid inference cost without leaking regulated context or replaying unsafe outputs. | Baseline implemented with `SemanticCacheGate`; pgvector adapter, persisted telemetry, and trust scoring remain hardening. |
 | AI-native changes must review both canonical bibles. | Strategic principles and runtime communication controls remain aligned. | Delivery standard and ADR-0005 baseline. |
 
 ## NFR-3 Resilience And Availability
@@ -44,7 +45,7 @@ This document defines the non-functional requirement baseline for OPF_Agentive_P
 | Requirement | Target | Current Status |
 |---|---|---|
 | Separate transactional services from agent/AI workloads. | Core APIs are not starved by model or memory load. | Architecture baseline exists. |
-| Semantic caching for repeated intents. | Reduce inference latency and cost. | pgvector sandbox target exists; application service backlog. |
+| Semantic caching for repeated intents. | Reduce inference latency and cost. | Implemented baseline in `ai-patterns` with cache-key policy, deterministic embeddings, privacy scope, freshness checks, and telemetry; production pgvector adapter backlog. |
 | Token budgets and cost controls per Agent-FTE. | Prevent runaway LLM spend. | `FteCostOptimizer` baseline implemented. |
 | Prompt optimization must be a replicated harness/gateway policy, not a central synchronous LLM dependency. | Avoid prompt optimizer single point of failure and cost amplification. | ADR-0004 accepted; implementation backlog. |
 | Actual token telemetry must be attributed by Agent-FTE, workflow ID, W3C trace, epoch, Jira epic, and model route. | Quality-adjusted FinOps and CEC ROI measurement. | `AiEconomicsCalculator` baseline exists; telemetry integration backlog. |

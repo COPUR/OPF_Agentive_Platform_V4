@@ -1,7 +1,7 @@
 # OPF_Agentive_Platform_V4 Refactor Gap Report
 
 Generated: 2026-07-02
-Last refreshed: 2026-07-04 for Agent-FTE workforce expansion.
+Last refreshed: 2026-07-06 for deterministic semantic-cache gate implementation.
 
 ## Scope
 
@@ -13,7 +13,7 @@ Reviewed source inventory from the original report, with targeted 2026-07-04 ref
 
 - Markdown: Project documentation now includes the Agent-FTE workforce design note.
 - PlantUML: 14 files; rendered SVGs were refreshed after the Agent-FTE diagram updates.
-- Java source: The Agent-FTE slice now includes the executable `AgentFteCatalog`.
+- Java source: The Agent-FTE slice includes the executable `AgentFteCatalog`, and `ai-patterns` now includes the semantic-cache gate, policy, ports, in-memory adapter, telemetry adapter, and harness integration.
 - TypeScript/TSX source: 16 files across Vite, Next.js, and MCP surfaces.
 - Infrastructure/config: Docker Compose, OpenShift YAML, Terraform, Kong, Nginx, and shell scripts.
 
@@ -21,7 +21,7 @@ Verification performed:
 
 - `mvn test` passed at repository root across all six Java modules.
 - `mvn test` passed in `cognitive-layer`: 15 tests.
-- `mvn test` passed in `ai-patterns`: 27 tests.
+- `mvn test` passed in `ai-patterns`: 46 tests.
 - `mvn test` passed in `opf-nebras-java-sdk`: 9 tests.
 - `mvn test` passed in `mediator-layer`, `anti-corruption-layer`, and `identity-access/party-data-service`, but those modules currently have no tests.
 - `npm run build` passed in `frontend-x-bank-souq` after removing unused React default imports.
@@ -39,7 +39,7 @@ The highest-priority refactor is to make the platform executable end to end in o
 ## What Is Implemented
 
 - `cognitive-layer` has Spring REST entry points, a first account-access use-case boundary, Temporal workflow interfaces, task orchestration records, an `Agent3Scoper`, a local LLM adapter, a simple circuit breaker, and tests for core behavior.
-- `ai-patterns` has a 10-role `AgentFteCatalog`, Agent-FTE roles, onboarding, token-budget enforcement, memory-bank abstractions backed by MongoDB, WebSocket handling, Kafka ingestion/listener surfaces, first-pass AI data sanitization, identity profiles, WebClient GitHub/Jira adapters, scrum workflows, SDLC workflows, and skill-evolution workflows.
+- `ai-patterns` has a 10-role `AgentFteCatalog`, Agent-FTE roles, onboarding, token-budget enforcement, memory-bank abstractions backed by MongoDB, WebSocket handling, Kafka ingestion/listener surfaces, first-pass AI data sanitization, deterministic semantic-cache gate with cache-key policy, embedding generation, privacy scoping, freshness checks, hit/miss telemetry, identity profiles, WebClient GitHub/Jira adapters, scrum workflows, SDLC workflows, and skill-evolution workflows.
 - `opf-nebras-java-sdk` exposes salary-batch and car-lease request models, intent mapping, consent/tokenization helpers, and a workflow watcher.
 - `opf-nebras-mcp-server` exposes three MCP tools: initiate consent, execute salary batch, and execute car lease.
 - `frontend-x-bank-souq` is a Vite React portal with dashboard, API catalog, and TPP onboarding simulation.
@@ -61,7 +61,7 @@ The highest-priority refactor is to make the platform executable end to end in o
 | `docs/system_architecture_v4.md` | System architecture | Updated to distinguish the current React/Vite portal, Next.js shells, and remaining gateway/security/data hardening work. |
 | `docs/agent-native-arch.md` | Technical requirements | Lists requirements for gateway, memory, WASM/gVisor, SPIFFE kill switch, and trust scoring; most are not implemented. |
 | `docs/technology_architecture_v4.md` | Concrete stack | Updated to Java 17, current React/Vite portal, Next.js shells, Kong target, and explicit identity adapter boundaries. |
-| `docs/data_architecture_v4.md` | Data topology | Documents memory banks, pgvector cache, Temporal state, CQRS, outbox, CDC, PII tokenization; only memory-bank prototype and sandbox seed exist. |
+| `docs/data_architecture_v4.md` | Data topology | Documents memory banks, semantic-cache gate/store, Temporal state, CQRS, outbox, CDC, PII tokenization; application baseline now has an in-memory semantic-cache adapter and pgvector remains the production target. |
 | `docs/ai_productivity_tracking_v4.md` | AI productivity metrics | Mostly aspirational; no repository-wide code attribution, IDE tracking, or DORA telemetry implementation found. |
 | `docs/agent_fte_workforce_v4.md` | Agent workforce model | Captures the 10 employed agents, skill-source research, OPF microservice architecture factory, DevSecOps, SRE, data, business, and compliance operating model. |
 | `docs/api_and_ai_anatomy_v4.md` | API and AI architecture | Now points to the versioned OpenAPI contract and distinguishes implemented AISP/consent/TPP endpoints from target PISP endpoints. |
@@ -92,7 +92,7 @@ The highest-priority refactor is to make the platform executable end to end in o
 | `docs/diagrams/c4_component_v4.puml` | Agentive backend components | Refactored around actual cognitive, identity, and AI-pattern components, including consent, TPP provisioning, workflow ports, local/Temporal adapters, and memory/economics components. |
 | `docs/diagrams/sequence_diagram_v4.puml` | Account-access request path | Refactored to `GET /open-banking/v3.1/aisp/accounts`, consent validation, `FetchAccountsUseCase`, workflow port, and local/Temporal adapter boundaries. |
 | `docs/diagrams/state_machine_v4.puml` | Consent and TPP lifecycles | Refactored from a generic saga into concrete consent and TPP admission state machines. |
-| `docs/diagrams/ai_cognitive_architecture_v4.puml` | Cognitive agent architecture | Refactored to show Kong API/AI gateways, `AiDataSanitizer`, `Agent3Scoper`, `FteHarnessCoordinator`, memory, economics, consent, TPP admission, and pgvector target. |
+| `docs/diagrams/ai_cognitive_architecture_v4.puml` | Cognitive agent architecture | Refactored to show Kong API/AI gateways, AI Security, `SemanticCacheGate`, `AiDataSanitizer`, `Agent3Scoper`, `FteHarnessCoordinator`, memory, economics, consent, TPP admission, and pgvector target. |
 | `docs/diagrams/event_ingestion_sequence_v4.puml` | Kafka event-to-agent flow | Refactored to include sanitizer, memory, token budget, and audited event outcome. |
 | `docs/diagrams/agent_identity_sequence_v4.puml` | Agent identity flow | Refactored to show `AgentIdentityProviderPort`, local mock adapter, memory, cost controls, tool ports, and production vault as a target boundary. |
 | `docs/diagrams/tpp_admission_sequence_v4.puml` | TPP onboarding workflow | Refactored to align `/souq/tpps/apply` with internal `/internal/keycloak/provision`, reviewer decisions, evidence, audit, and local/Keycloak IdP adapters. |
@@ -128,8 +128,8 @@ The highest-priority refactor is to make the platform executable end to end in o
 
 ### P1: Data architecture gaps
 
-- pgvector exists only in sandbox infrastructure and seed script; there is no application semantic-cache repository/service.
-- The semantic cache uses mock 3-dimensional vectors, while docs imply production embeddings.
+- Application-level semantic-cache service path now exists through `SemanticCacheGate`, `SemanticCachePolicy`, `EmbeddingGeneratorPort`, `SemanticCacheStorePort`, and `SemanticCacheTelemetryPort`.
+- The current executable cache store is in-memory with deterministic 64-dimensional embeddings; production still needs a durable `pgvector` adapter, production embedding provider decision, retention policy, and persisted trace/epoch telemetry.
 - Transactional outbox, CDC publisher, payment state table, silver-copy read model, and saga persistence are not implemented.
 - `PartyDataMongoRepository extends MongoRepository<Object, String>` without a typed document. This blocks meaningful indexing, validation, and consent/profile modeling.
 - Memory bank persistence appends sanitized messages and stores FTE data, but has no retention policy, trust scoring, encryption, tenancy boundary, or structured poisoning filter before writes.
@@ -221,7 +221,7 @@ Definition of done:
 Goal: CQRS, outbox, semantic cache, and workflows become real platform features.
 
 1. Add typed Mongo documents for party profiles, consent records, TPP applications, and agent sessions.
-2. Implement a semantic-cache service around pgvector with embedding dimensions/config, trust scoring, and pre-write guardrails.
+2. Replace the local semantic-cache adapter with a production `pgvector` adapter, embedding dimensions/config, trust scoring, and persisted pre-write guardrails.
 3. Implement payment command persistence and the transactional outbox in `mediator-layer`.
 4. Add an outbox publisher or CDC integration and wire Kafka topics through config.
 5. Implement ACL request/response models and a real REST/SOAP adapter boundary for BaaS provider systems.

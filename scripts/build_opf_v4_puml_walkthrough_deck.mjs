@@ -128,7 +128,7 @@ function sectionFor(source) {
   if (source.includes("baas_provider") || source.includes("acl") || source.includes("resource_access") || source.includes("payment")) {
     return "Integration And Domains";
   }
-  if (source.includes("ai_") || source.includes("agent_") || source.includes("mcp") || source.includes("memory") || source.includes("sandwich")) {
+  if (source.includes("ai_") || source.includes("agent_") || source.includes("mcp") || source.includes("memory") || source.includes("sandwich") || source.includes("semantic_cache")) {
     return "Agentic Control Model";
   }
   if (source.includes("sdlc") || source.includes("devsecops") || source.includes("traceability")) {
@@ -259,7 +259,7 @@ async function main() {
       color: colors.ink,
       bold: true,
     });
-    addText(slide, "cover-subtitle", "Holistic, C4, integration, AI security, agentive SDLC, DevSecOps, traceability, and runtime evidence diagrams.", { left: 78, top: 236, width: 760, height: 74 }, {
+    addText(slide, "cover-subtitle", "Holistic, C4, integration, AI security, semantic cache, agentive SDLC, DevSecOps, traceability, and runtime evidence diagrams.", { left: 78, top: 236, width: 760, height: 74 }, {
       fontSize: 22,
       color: colors.text,
     });
@@ -267,7 +267,7 @@ async function main() {
     const metrics = [
       [`${catalogue.length}`, "PUML diagrams"],
       ["V4", "Nomenclature baseline"],
-      ["44", "SVG and PNG render pairs"],
+      [`${catalogue.length}`, "SVG and PNG render pairs"],
       ["CEC to LLD", "Walkthrough depth"],
     ];
     metrics.forEach((metric, i) => {

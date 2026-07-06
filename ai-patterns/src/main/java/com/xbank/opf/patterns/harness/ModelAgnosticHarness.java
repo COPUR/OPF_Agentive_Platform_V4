@@ -4,6 +4,8 @@ import com.xbank.opf.patterns.harness.sandwich.DeterministicSandwichDecision;
 import com.xbank.opf.patterns.harness.sandwich.ProbabilisticSignal;
 import com.xbank.opf.patterns.harness.sandwich.ProbabilisticToDeterministicSandwich;
 import com.xbank.opf.patterns.harness.sandwich.SandwichDecisionStatus;
+import com.xbank.opf.patterns.harness.semanticcache.SemanticCacheDecision;
+import com.xbank.opf.patterns.harness.semanticcache.SemanticCacheGate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -17,14 +19,14 @@ public class ModelAgnosticHarness {
     private final MemoryBank memoryBank;
     private final AiDataSanitizer dataSanitizer;
     private final ProbabilisticToDeterministicSandwich sandwichAnalyzer;
+    private final SemanticCacheGate semanticCacheGate;
 
     public ModelAgnosticHarness(AiModelClient modelClient, MemoryBank memoryBank) {
-        this(modelClient, memoryBank, new AiDataSanitizer(), new ProbabilisticToDeterministicSandwich());
+        this(modelClient, memoryBank, new AiDataSanitizer(), new ProbabilisticToDeterministicSandwich(), SemanticCacheGate.disabled());
     }
 
-    @Autowired
     public ModelAgnosticHarness(AiModelClient modelClient, MemoryBank memoryBank, AiDataSanitizer dataSanitizer) {
-        this(modelClient, memoryBank, dataSanitizer, new ProbabilisticToDeterministicSandwich());
+        this(modelClient, memoryBank, dataSanitizer, new ProbabilisticToDeterministicSandwich(), SemanticCacheGate.disabled());
     }
 
     public ModelAgnosticHarness(
@@ -33,10 +35,22 @@ public class ModelAgnosticHarness {
             AiDataSanitizer dataSanitizer,
             ProbabilisticToDeterministicSandwich sandwichAnalyzer
     ) {
+        this(modelClient, memoryBank, dataSanitizer, sandwichAnalyzer, SemanticCacheGate.disabled());
+    }
+
+    @Autowired
+    public ModelAgnosticHarness(
+            AiModelClient modelClient,
+            MemoryBank memoryBank,
+            AiDataSanitizer dataSanitizer,
+            ProbabilisticToDeterministicSandwich sandwichAnalyzer,
+            SemanticCacheGate semanticCacheGate
+    ) {
         this.modelClient = modelClient;
         this.memoryBank = memoryBank;
         this.dataSanitizer = dataSanitizer;
         this.sandwichAnalyzer = sandwichAnalyzer;
+        this.semanticCacheGate = semanticCacheGate;
     }
 
     /**
@@ -49,6 +63,14 @@ public class ModelAgnosticHarness {
     public String executeWithMemory(String sessionId, String systemPrompt, String prompt) {
         List<AiMessage> history = sanitizeHistory(memoryBank.getHistory(sessionId));
         String sanitizedPrompt = dataSanitizer.sanitize(prompt);
+
+        SemanticCacheDecision cacheDecision = semanticCacheGate.lookup(sessionId, systemPrompt, sanitizedPrompt);
+        if (cacheDecision.hit()) {
+            AiMessage cachedResponse = cacheDecision.response().orElseThrow();
+            memoryBank.saveMessage(sessionId, new AiMessage("user", sanitizedPrompt));
+            memoryBank.saveMessage(sessionId, cachedResponse);
+            return cachedResponse.getContent();
+        }
 
         AiMessage aiResponse = modelClient.executeInference(systemPrompt, history, sanitizedPrompt);
         AiMessage sanitizedResponse = new AiMessage(
@@ -63,6 +85,7 @@ public class ModelAgnosticHarness {
 
         memoryBank.saveMessage(sessionId, new AiMessage("user", sanitizedPrompt));
         memoryBank.saveMessage(sessionId, deterministicResponse);
+        semanticCacheGate.storeApprovedResponse(sessionId, systemPrompt, sanitizedPrompt, deterministicResponse);
 
         return deterministicResponse.getContent();
     }

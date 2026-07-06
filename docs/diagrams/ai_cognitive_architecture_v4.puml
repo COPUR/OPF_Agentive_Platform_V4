@@ -25,6 +25,7 @@ node "Agentive Platform Runtime" {
     component "Kong API Gateway\nNorth-South REST" as ApiGw
     component "Kong AI Gateway\nPrompt/tool ingress" as AiGw
     component "AI Security Control Plane\nprompt injection\nstreaming DLP\ncontext poisoning\ntool policy\nAiDataSanitizer / Agent3Scoper" as AiSec
+    component "Deterministic Reuse /\nSemantic Cache Gate\nSemanticCacheGate\nkey policy, embeddings,\nprivacy scope, freshness,\nhit/miss telemetry" as CacheGate
     component "ProbabilisticToDeterministicSandwich\naccepted, degraded,\nHITL required\nbefore memory/tool side effects" as Sandwich
 
     node "Cognitive Layer" {
@@ -49,7 +50,7 @@ node "Agentive Platform Runtime" {
         component "TppProvisioningService\nRisk/review/evidence/audit" as TppAdmission
         component "AgentIdentityProviderPort\nMock adapter now,\nproduction adapter target" as AgentId
         database "MongoMemoryBank /\nSessionMemory" as Memory
-        database "pgvector\nSemantic cache target" as PgVector
+        database "pgvector\nSemantic cache target\nInMemory adapter now\nPostgres adapter target" as PgVector
     }
 }
 
@@ -64,7 +65,11 @@ ApiSecurity --> Consent : /internal/sca/*
 ApiSecurity --> TppAdmission : /internal/keycloak/provision
 Bibles --> AiGw : strategic and runtime\nAI-native controls
 AiGw --> AiSec : prompt, memory, tool-call inspection
-AiSec --> Sandwich : clean bounded task\nand model signal
+AiSec --> CacheGate : sanitized bounded task
+CacheGate --> PgVector : normalized intent,\nembedding, scope,\nfreshness check
+CacheGate --> Harness : HIT route\nmodel.route=semantic_cache
+CacheGate --> CircuitBreaker : MISS/STALE/BYPASS\nmodel route needed
+CircuitBreaker --> Sandwich : probabilistic model signal
 Sandwich --> Harness : deterministic decision
 OpenFinanceController --> FetchAccounts
 FetchAccounts --> WorkflowPort
@@ -76,7 +81,6 @@ Agents --> Cost : deduct token budget
 Agents --> Memory : read/write audited context
 Agents --> SkillEvo : update skill evidence
 Agents --> Scrum : SDLC ceremony automation
-CircuitBreaker --> PgVector : cache/fallback target
 TppAdmission --> Consent : scopes and consent model alignment
 
 note right of AiSec
@@ -86,6 +90,14 @@ note right of AiSec
   trust-aware memory writes,
   tool allow-list validation,
   and deterministic hard-stop paths.
+end note
+
+note right of CacheGate
+  First-class deterministic reuse path:
+  cache-key policy, privacy partition,
+  embedding generation, freshness,
+  hit/miss/stale telemetry,
+  and no cache reuse for side effects.
 end note
 
 note right of Sandwich

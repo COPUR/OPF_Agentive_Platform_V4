@@ -57,15 +57,16 @@ The Agentive platform is built on a **Probabilistic-to-Deterministic Sandwich** 
 
 ### 3.1 The Model Layer (The "Meat")
 - **Foundation:** Self-hosted Llama-3 endpoints configured via vLLM inference servers. This ensures absolute Data Sovereignty (no PII leaves the VPC).
-- **Semantic Cache:** Queries are intercepted by `pgvector`. If an identical conceptual query was recently processed (e.g., "What is the status of payment X?"), the vectorized DB returns the cached answer in <20ms, bypassing inference CapEx entirely.
+- **Deterministic Reuse / Semantic Cache Gate:** Queries are intercepted by `SemanticCacheGate` before model routing. The implemented baseline applies cache-key policy, deterministic embedding generation, privacy scoping, freshness checks, and hit/miss/stale/write telemetry. The local adapter is in-memory; `pgvector` remains the production adapter target.
 
 ### 3.2 The Cognitive Layer (The "Brain")
 - **Agentive Orchestration**: Powered by the **Temporal SDK** utilizing Multi-Agent Workflows rather than static Sagas.
 - **Workflow Steps**:
   1. **Intent Extraction**: Model Cascade directs the query to either an SLM or massive LLM based on decision complexity.
   2. **Circuit Breaking (Graceful Degradation)**: If the foundational LLMs fail or hallucinate non-existent API parameters, the system gracefully falls back to deterministic rule-based algorithms rather than throwing fatal API errors.
-  3. **Sandwich Determinism**: The baseline `ProbabilisticToDeterministicSandwich` converts model confidence, schema validity, policy safety, PII safety, memory trust, and side-effect intent into `ACCEPTED`, `DEGRADED_TO_DETERMINISTIC_RULE`, or `HITL_REQUIRED`.
-  4. **Harness Enforcement**: `ModelAgnosticHarness` applies the sandwich decision after inference and sanitization so uncertain output degrades to deterministic fallback and invalid output returns a HITL-required system alert before persistence.
+  3. **Deterministic Reuse**: `SemanticCacheGate` returns approved cached responses on fresh high-similarity hits and routes misses, stale entries, side-effect intents, and privacy blocks toward model or HITL handling.
+  4. **Sandwich Determinism**: The baseline `ProbabilisticToDeterministicSandwich` converts model confidence, schema validity, policy safety, PII safety, memory trust, and side-effect intent into `ACCEPTED`, `DEGRADED_TO_DETERMINISTIC_RULE`, or `HITL_REQUIRED`.
+  5. **Harness Enforcement**: `ModelAgnosticHarness` applies semantic-cache lookup before inference and applies the sandwich decision after inference and sanitization so uncertain output degrades to deterministic fallback and invalid output returns a HITL-required system alert before persistence.
 
 ### PII Scrubbing
 If the LLM generates a response or requests a tool execution, it must be scrubbed before passing backward down the sandwich layer. The current code uses `AiDataSanitizer` and `Agent3Scoper` for first-pass redaction; structured field classification and token reconstruction remain backlog items.

@@ -34,7 +34,8 @@ package "OPF Data Projections" #d9f3f5 {
 
 package "AI-Native Context Stores" #dcfce7 {
     database "Memory Bank\nsanitized, scoped,\ntrust-scored" as Memory
-    database "Semantic Cache\npgvector\napproved patterns" as Cache
+    database "Semantic Cache Store\npgvector target\napproved patterns" as Cache
+    component "Deterministic Reuse Gate\nSemanticCacheGate\nkey policy, embedding,\nprivacy scope, freshness,\nhit/miss telemetry" as CacheGate
     component "Harness Policy\nDLP, model route,\nbudget, HITL" as Harness
 }
 
@@ -48,12 +49,14 @@ Identity --> Silver : consent visibility\nrevocation events
 Identity --> Harness : approved scopes\nand identity family
 Silver --> Harness : scoped read context
 Harness --> Memory : sanitized write\nor freeze
-Harness --> Cache : approved embedding\nor cached route
+Harness --> CacheGate : sanitized prompt\nbefore model route
+CacheGate --> Cache : scoped embedding lookup\nor approved write-back
+CacheGate --> Harness : HIT, MISS,\nSTALE, BYPASS
 Mediator --> Outbox : command + event\nsame transaction
 Outbox --> BaaS : approved write path\nthrough ACL
 Silver --> Evidence : lineage and freshness
 Memory --> Evidence : provenance and trust score
-Cache --> Evidence : cache decision
+CacheGate --> Evidence : cache decision\nand freshness telemetry
 Outbox --> Evidence : command lifecycle
 Evidence --> Retention : retention class\nlegal hold
 Retention --> Memory : freeze or purge
@@ -62,6 +65,7 @@ Retention --> Silver : replay or purge
 legend bottom
 Silver copies are resilience/read projections, not source of record.
 Memory and semantic cache are governed AI context stores, not uncontrolled model memory.
+The deterministic reuse gate is the first-class safety and cost control before model routing.
 endlegend
 
 @enduml

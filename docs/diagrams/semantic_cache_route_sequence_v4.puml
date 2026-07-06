@@ -1,0 +1,64 @@
+@startuml Semantic_Cache_Route_Sequence_v4
+title OPF Semantic Cache Gate Runtime Sequence V4
+
+skinparam backgroundColor #f8fafc
+skinparam shadowing false
+skinparam sequence {
+    ArrowColor #334155
+    LifeLineBorderColor #cbd5e1
+    LifeLineBackgroundColor #ffffff
+    ParticipantBorderColor #cbd5e1
+    ParticipantBackgroundColor #ffffff
+    ParticipantFontColor #0b1f3a
+}
+
+actor "Agent-FTE / MCP Client" as Client
+participant "Harness Admission\ntrace + epoch + role" as Admission
+participant "AiDataSanitizer\nPII tokenization" as Sanitizer
+participant "AI Security Policy\nDLP + prompt/tool checks" as Security
+participant "SemanticCacheGate" as Gate
+participant "SemanticCachePolicy\nkey + privacy + TTL" as Policy
+participant "EmbeddingGeneratorPort" as Embedding
+database "SemanticCacheStorePort\nin-memory now / pgvector target" as Store
+participant "AiModelClient\nmodel-agnostic provider" as Model
+participant "Sandwich Analyzer\nProbabilisticToDeterministicSandwich" as Sandwich
+database "Telemetry + Evidence\nhit/miss/stale/write" as Evidence
+
+Client -> Admission : task request
+Admission -> Sanitizer : prompt and memory
+Sanitizer -> Security : sanitized bounded context
+Security -> Gate : policy-safe prompt
+Gate -> Policy : evaluate cache admission
+
+alt side effect or prohibited scope
+    Policy --> Gate : CACHE_PROHIBITED
+    Gate -> Evidence : PRIVACY_BLOCKED / BYPASSED
+    Gate -> Model : route to model or HITL path
+else cacheable
+    Policy --> Gate : key, privacy partition,\nTTL, min similarity
+    Gate -> Embedding : normalized intent
+    Embedding --> Gate : vector
+    Gate -> Store : nearest-neighbor lookup
+    alt fresh HIT above threshold
+        Store --> Gate : cached approved answer
+        Gate -> Evidence : HIT telemetry\nmodel.route=semantic_cache
+        Gate --> Client : deterministic reuse response
+    else MISS or STALE
+        Store --> Gate : miss/stale decision
+        Gate -> Evidence : MISS / STALE telemetry
+        Gate -> Model : model route required
+        Model --> Sandwich : generated output
+        Sandwich -> Evidence : accepted, fallback,\nor HITL status
+        alt accepted
+            Sandwich -> Gate : write-back candidate
+            Gate -> Store : store scoped embedding\nwith freshness TTL
+            Gate -> Evidence : STORED telemetry
+            Sandwich --> Client : accepted response
+        else fallback or HITL
+            Gate -> Evidence : WRITE_REJECTED\nno cache poisoning
+            Sandwich --> Client : deterministic fallback\nor HITL escalation
+        end
+    end
+end
+
+@enduml

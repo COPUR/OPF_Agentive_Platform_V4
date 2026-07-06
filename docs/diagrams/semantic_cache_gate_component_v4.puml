@@ -1,0 +1,68 @@
+@startuml Semantic_Cache_Gate_Component_v4
+title OPF Deterministic Reuse / Semantic Cache Gate - Component View V4
+
+left to right direction
+skinparam backgroundColor #f8fafc
+skinparam shadowing false
+skinparam roundcorner 14
+skinparam defaultFontName Arial
+skinparam defaultTextAlignment center
+skinparam component {
+    BackgroundColor #ffffff
+    BorderColor #cbd5e1
+    FontColor #0b1f3a
+}
+skinparam package {
+    BorderColor #cbd5e1
+    FontColor #0b1f3a
+}
+skinparam database {
+    BackgroundColor #ffffff
+    BorderColor #94a3b8
+}
+
+package "Deterministic Admission" #dbeafe {
+    component "AiDataSanitizer\nPII tokenization" as Sanitizer
+    component "AI Security Policy\nprompt injection,\nDLP, tool allow-list" as AiSecurity
+}
+
+package "Semantic Cache Gate" #dcfce7 {
+    component "SemanticCacheGate\nlookup before model route\nwrite-back after accepted exit" as Gate
+    component "SemanticCachePolicy\ncache-key policy\nprivacy partition\nTTL and similarity" as Policy
+    component "EmbeddingGeneratorPort\nDeterministicEmbeddingGenerator\n64-d local baseline" as Embedding
+    component "SemanticCacheStorePort\nnearest-neighbor lookup" as StorePort
+    component "SemanticCacheTelemetryPort\nHIT, MISS, STALE,\nBYPASS, WRITE_REJECTED" as Telemetry
+}
+
+package "Model And Exit" #fef3c7 {
+    component "AiModelClient\nlocal SLM / internal LLM /\nvendor model" as Model
+    component "ProbabilisticToDeterministicSandwich\nACCEPTED, FALLBACK, HITL" as Sandwich
+}
+
+package "Adapters And Stores" #f1f5f9 {
+    database "InMemorySemanticCacheStore\nimplemented adapter" as InMemory
+    database "pgvector\nproduction adapter target" as Pgvector
+    database "Evidence Ledger\ntrace, epoch,\nroute, cache decision" as Evidence
+}
+
+Sanitizer --> AiSecurity : sanitized prompt
+AiSecurity --> Gate : policy-safe context
+Gate --> Policy : evaluate key,\nscope, TTL
+Gate --> Embedding : generate intent vector
+Gate --> StorePort : scoped nearest lookup
+StorePort <|.. InMemory
+StorePort ..> Pgvector : production adapter target
+Gate --> Telemetry : emit decision
+Telemetry --> Evidence : route and cost evidence
+Gate --> Model : MISS/STALE/BYPASS\nmodel route required
+Gate --> Evidence : HIT\nmodel.route=semantic_cache
+Model --> Sandwich : probabilistic output
+Sandwich --> Gate : accepted write-back only
+Sandwich --> Evidence : fallback or HITL\nwithout cache write
+
+legend bottom
+This is the first-class deterministic reuse path between AI security screening and model routing.
+Side-effect intents are not reused from cache; regulated prompts are partitioned by session.
+endlegend
+
+@enduml

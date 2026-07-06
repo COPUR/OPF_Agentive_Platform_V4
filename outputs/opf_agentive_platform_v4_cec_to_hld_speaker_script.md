@@ -4,7 +4,7 @@ Audience: CEC/CIO, architecture review board, product, engineering, risk, compli
 
 Core takeaway: OPF_Agentive_Platform_V4 should be presented as a governed Open Finance operating model with an HLD, evidence, and release hardening plan, not as a technology-only prototype.
 
-Sources used: README.md; docs/refactor_gap_report.md; docs/gap_todo_v4.md; docs/hld_document_v4.md; docs/api_and_ai_anatomy_v4.md; docs/technology_architecture_v4.md; docs/data_architecture_v4.md; docs/deployment_plan_v4.md; docs/arb_document_v4.md; docs/cab_document_v4.md; docs/api/opf-agentive-platform-v4-api-contract-v0.1.0-openapi-3.1.yaml; docs/diagrams/*.puml and docs/diagrams/rendered/*.svg; infrastructure/sandbox/docker-compose.yml.
+Sources used: README.md; docs/refactor_gap_report.md; docs/gap_todo_v4.md; docs/hld_document_v4.md; docs/api_and_ai_anatomy_v4.md; docs/technology_architecture_v4.md; docs/data_architecture_v4.md; docs/deployment_plan_v4.md; docs/arb_document_v4.md; docs/cab_document_v4.md; docs/api/opf-agentive-platform-v4-api-contract-v0.1.0-openapi-3.1.yaml; PlantUML catalogue under docs/diagrams and rendered SVG catalogue under docs/diagrams/rendered; infrastructure/sandbox/docker-compose.yml.
 
 ## Slide 1: Opening
 
@@ -73,3 +73,7 @@ The meeting should approve the HLD direction and assign owners for six ADRs: ide
 ## Slide 17: Criteria coverage
 
 This optional appendix maps the deck to the expected skill sets. Technically, it covers regulated Open Finance, gateway, identity, metering, cloud, observability, governance, AI-DLC, and enterprise decisioning. Communicationally, it shows the architecture as business value, risk control, delivery sequence, and clear ADR ownership.
+
+## Slide 18: Semantic cache is now a deterministic reuse gate
+
+This update makes the AI economics control explicit. Semantic cache is not hidden inside a model provider. It is a deterministic gate after AI Security and before model routing. HIT, MISS, STALE, BYPASS, WRITE_REJECTED, and STORED decisions become evidence, and side-effect or HITL paths cannot poison the cache.

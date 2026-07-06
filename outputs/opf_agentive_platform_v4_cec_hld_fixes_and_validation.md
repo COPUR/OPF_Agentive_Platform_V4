@@ -34,6 +34,7 @@
 - Added and rendered `AI_Security_Control_Plane_v4` and updated the cognitive, MCP communication, and AI-native governance diagrams to make AI Security explicit.
 - Added and rendered `Probabilistic_Deterministic_Sandwich_Model_v4` and linked it from the AI-native bibles, HLD, API anatomy, system architecture, README, and diagram catalogue.
 - Added and rendered `Probabilistic_Deterministic_Sandwich_Sequence_v4`, and refreshed AI cognitive, AI security, model-agnostic MCP communication, and W3C traceability diagrams with sandwich-exit handling.
+- Added and rendered `Semantic_Cache_Gate_Component_v4` and `Semantic_Cache_Route_Sequence_v4`, then refreshed the C4 component, AI cognitive, model-agnostic MCP, technology control spine, agentive evidence, data lifecycle, sandwich, and agent economy diagrams to show deterministic reuse before model routing.
 - Verified the rendered SVGs had no PlantUML syntax/error markers.
 
 ## Presentation Deliverables
@@ -44,7 +45,7 @@
 - Technical appendix: `outputs/opf_agentive_platform_v4_cec_hld_technical_appendix.md`
 - Contact sheet: `outputs/opf_agentive_platform_v4_cec_hld_executive_deck_contact_sheet.png`
 
-The deck now contains 25 slides. Slides 7, 8, 9, 10, 11, and 13 contain the requested holistic, operating, and control views: OPF Enterprise Context Architecture, Technology Control Spine, Agent-FTE Operating Model, AI Security Control Plane, Agent ROI Scorecard, and Agent Skill Promotion Spine. Slides 14-19 add HLD depth with wire-light C4 component views before the data, agent workforce, economics, governance, roadmap, and decision slides.
+The deck now contains 26 slides. Slides 7, 8, 9, 10, 11, and 13 contain the requested holistic, operating, and control views: OPF Enterprise Context Architecture, Technology Control Spine, Agent-FTE Operating Model, AI Security Control Plane, Agent ROI Scorecard, and Agent Skill Promotion Spine. Slides 14-19 add HLD depth with wire-light C4 component views before the data, agent workforce, economics, governance, roadmap, and decision slides. Slide 26 adds the current V4 semantic-cache gate implementation update.
 
 ## Validation Summary
 
@@ -58,6 +59,8 @@ The deck now contains 25 slides. Slides 7, 8, 9, 10, 11, and 13 contain the requ
 | PowerPoint slide overflow test | Passed |
 | PowerPoint final-file render to PNG | Passed |
 | Visual contact-sheet review | Passed |
+| Full PUML walkthrough deck regeneration from 46 diagram catalogue entries | Passed |
+| Semantic-cache update slide added to all V4 leadership/HLD presentations | Passed |
 | Decompressed PowerPoint XML naming scan | Passed |
 | Repository Maven test reactor | Passed |
 | Whitespace/conflict-marker check | Passed |

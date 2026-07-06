@@ -40,6 +40,11 @@ package "ai-patterns" {
     component "AgentFteWebSocketHandler" as WSHandler
     component "AgentIngestionKafkaListener" as KafkaListener
     component "AiDataSanitizer" as Sanitizer
+    component "SemanticCacheGate\nDeterministic reuse gate" as SemanticGate
+    component "SemanticCachePolicy\nkey, privacy scope,\nTTL, similarity threshold" as SemanticPolicy
+    component "EmbeddingGeneratorPort\nDeterministicEmbeddingGenerator" as Embedding
+    component "SemanticCacheStorePort\nInMemory adapter now\npgvector adapter target" as SemanticStore
+    component "SemanticCacheTelemetryPort\nhit/miss/stale/write events" as CacheTelemetry
     component "FteHarnessCoordinator" as Coordinator
     component "FteCostOptimizer" as Economics
     component "ModelAgnosticHarness" as Harness
@@ -85,10 +90,17 @@ KafkaListener --> Coordinator
 Coordinator --> Economics
 Coordinator --> Harness
 Coordinator --> AgentIdentity
+Harness --> Sanitizer : prompt/history/response
+Harness --> SemanticGate : lookup before model route\nwrite-back after sandwich exit
+SemanticGate --> SemanticPolicy
+SemanticGate --> Embedding
+SemanticGate --> SemanticStore
+SemanticGate --> CacheTelemetry
 Harness --> MemoryBank
 MemoryBank --> Mongo
 Harness --> WebClients
-Harness --> TemporalDb
+SemanticStore --> TemporalDb : pgvector production target
+Harness --> TemporalDb : workflow state / target cache store
 
 note bottom of TppController
   Returns 201 when credentials are issued.

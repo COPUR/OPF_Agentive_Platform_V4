@@ -23,17 +23,23 @@ skinparam database {
 }
 
 component "Deterministic Admission\nTyped envelope, traceparent, epoch,\nagent role, side-effect class,\nschema, consent, RBAC, budget" as Admission #dbeafe
+component "Deterministic Reuse\nSemanticCacheGate\ncache-key policy,\nembedding, privacy scope,\nfreshness, telemetry" as CacheGate #dcfce7
 component "Probabilistic Reasoning\nModel route, agent reasoning,\nclassification, synthesis,\nconfidence, rationale, risk flags" as Reasoning #fef3c7
 component "Deterministic Exit\nSandwich analyzer, thresholds,\npolicy result, memory trust,\naccepted/degraded/HITL decision" as Exit #dcfce7
 component "Validated Contract\nAPI payload, ADR, test,\nrunbook, evidence note,\nor no side effect" as Contract #ffffff
 
 database "Evidence Ledger\ntrace, epoch,\nroute, confidence,\npolicy result,\nHITL approval" as Evidence #e0f2fe
+database "Semantic Cache Store\npgvector target\napproved deterministic reuse" as Store #fef9c3
 
-Admission --> Reasoning : allowed context
+Admission --> CacheGate : sanitized allowed context
+CacheGate --> Store : lookup scoped embedding
+CacheGate --> Contract : HIT\nreuse approved answer
+CacheGate --> Reasoning : MISS/STALE/BYPASS\nmodel route needed
 Reasoning --> Exit : bounded probabilistic signal
 Exit --> Contract : deterministic status
 Contract --> Evidence : publish result
 Exit --> Evidence : block, degrade,\nor HITL record
+CacheGate --> Evidence : hit, miss,\nstale, write rejected
 
 note right of Exit
 Implemented baseline:
@@ -49,6 +55,15 @@ sanitized, and trust scored
 before admission.
 end note
 
+note left of CacheGate
+Implemented baseline:
+SemanticCacheGate,
+SemanticCachePolicy,
+DeterministicEmbeddingGenerator,
+SemanticCacheStorePort,
+and SemanticCacheTelemetryPort.
+end note
+
 note right of Contract
 Memory writes are allowed only
 after deterministic exit approval;
@@ -57,7 +72,7 @@ end note
 
 legend bottom
 The sandwich converts probabilistic model output into deterministic banking behavior.
-The model can reason, but only deterministic contracts, thresholds, policy gates, and HITL decisions can execute side effects.
+The semantic cache gate avoids model spend only when policy, privacy scope, freshness, and similarity checks pass.
 endlegend
 
 @enduml

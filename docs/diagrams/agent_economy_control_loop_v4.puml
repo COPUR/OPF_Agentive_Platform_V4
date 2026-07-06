@@ -20,7 +20,8 @@ actor "Business / Jira PRD" as Business
 
 rectangle "Agent-FTE Harness\nmodel agnostic" as Harness
 rectangle "Prompt Optimization Policy\nstateless, replicated,\nnon-SPOF" as PromptPolicy
-rectangle "Route Planner\nrule -> cache -> SLM -> LLM -> HITL" as Router
+rectangle "Deterministic Reuse\nSemanticCacheGate\nhit/miss/stale telemetry" as CacheGate
+rectangle "Route Planner\nrule -> SLM -> LLM -> HITL" as Router
 rectangle "FteCostOptimizer\nbudget pre-check,\nspend cap" as Budget
 rectangle "Guardrail + DLP\nPII, prompt injection,\ncontext poisoning" as Guardrail
 rectangle "Agent-FTE Workforce\nAgent1-Agent10" as Workforce
@@ -31,6 +32,9 @@ rectangle "Evidence Pack\nADR, HLD, LLD,\ndiagrams, tests, scans,\nConfluence ma
 Business --> Harness : scoped intent,\ntraceparent,\nepoch
 Harness --> PromptPolicy : estimate and compress\ncontext safely
 PromptPolicy --> Router : prompt plan,\ncontext budget
+PromptPolicy --> CacheGate : sanitized prompt,\ncache-key policy
+CacheGate --> Router : miss, stale,\nor bypass
+CacheGate --> Evidence : cache hit can publish\napproved response evidence
 Router --> Budget : model tier,\nexpected tokens,\nagent role
 Budget --> Guardrail : approved budget
 Guardrail --> Workforce : safe task context

@@ -22,8 +22,9 @@ package "Intake And Planning" #dbeafe {
 }
 
 package "Agent Harness" #d9f3f5 {
+    component "Deterministic Reuse /\nSemantic Cache Gate\nkey policy, embeddings,\nprivacy scope, freshness,\nhit/miss telemetry" as CacheGate
     component "Model router\nmodel-agnostic route\ncost, latency, fallback" as Router
-    component "Memory boundary\nscoped retrieval\nPII sanitizer\nsemantic cache" as Memory
+    component "Memory boundary\nscoped retrieval\nPII sanitizer\napproved cache writes" as Memory
 }
 
 package "Evidence Publication" #dcfce7 {
@@ -38,5 +39,6 @@ package "Control Components" #fef3c7 {
 
 legend bottom
 Agent automation is accountable only when harness, memory, cost, publication, and audit are first-class components.
+The semantic cache gate provides deterministic reuse before model routing and records each cache decision as evidence.
 endlegend
 @enduml

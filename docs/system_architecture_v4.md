@@ -32,6 +32,7 @@ This document outlines the core architectural components of OPF_Agentive_Platfor
 - **Skill Evolution**: The `SkillEvolutionWorkflow` tracks Agent task completions, automatically boosting their capability scores recursively (+86% TDD enforcement).
 - **Agentive SDLC Workflow**: `SdlcArchitectureWorkflow` coordinates Jira PRD/BRD intake through Agent1-Agent10 outputs, Slack collaboration, Jira HITL approvals, Confluence publication, CI/CD evidence, and deployment memory/skill updates. See [OPF Agentive SDLC Workflow](agentive_sdlc_workflow_v4.md) and [OPF W3C Traceability](w3c_traceability_v4.md).
 - **Agent Economics**: An `FteCostOptimizer` evaluates token costs and orchestrates real-time AI usage budgets to prevent runaway cloud expenses.
+- **Deterministic Reuse / Semantic Cache Gate**: `SemanticCacheGate` runs after sanitizer and AI Security screening, before `AiModelClient`, and records HIT/MISS/STALE/BYPASS/WRITE telemetry while enforcing privacy scope, freshness, and no-cache side-effect behavior.
 - **Probabilistic-to-Deterministic Sandwich**: `ProbabilisticToDeterministicSandwich` provides the baseline harness decision primitive for converting model confidence, schema validity, policy safety, PII safety, memory trust, and side-effect intent into accepted, degraded, or HITL-required outcomes.
 
 ## Orchestration & Event-Driven Event Ingestion Layers

@@ -17,10 +17,13 @@ Data architecture is governed by the paired AI-native bibles: [AI-Native Archite
 - **Admission Controls**: Writes must be sanitized, provenance-tagged, trust-scored, memory-scoped, retention-classified, and HITL-approved when they contain reusable skills, regulated evidence, or sensitive operational patterns.
 
 ### 1.2 The Semantic Cache
-- **Engine**: PostgreSQL extended with `pgvector`.
-- **Purpose**: Stores vector embeddings of Natural Language intents. 
-- **Stored XSS & Context Poisoning Prevention**: To prevent malicious payloads from poisoning the vector space and manipulating future agent decisions, all data must pass through the **AI Security Layer**. A brand-agnostic, pluggable Guardrail Interceptor (e.g. NeMo Guardrails, Lakera, or internal SLM) runs Context Poisoning checks and trust scoring before insertion.
-- **Flow**: When a request hits the Cognitive Layer, it is vectorized. If the Cosine Similarity against the cache is > 0.95, the workflow instantly executes the mapped intent rather than invoking the LLM.
+- **Implemented baseline**: `ModelAgnosticHarness` now calls `SemanticCacheGate` after sanitization and AI Security policy screening, before invoking `AiModelClient`. The gate applies `SemanticCachePolicy`, `EmbeddingGeneratorPort`, `SemanticCacheStorePort`, and `SemanticCacheTelemetryPort`.
+- **Engine**: The current adapter is `InMemorySemanticCacheStore` for deterministic tests and local execution. PostgreSQL extended with `pgvector` remains the production persistence target and sandbox backing service.
+- **Purpose**: Stores approved vector embeddings of natural-language intents and deterministic responses so repeated architecture, policy, and known-answer prompts can use `model.route=semantic_cache` instead of invoking an LLM.
+- **Cache-key policy**: The cache key includes route, privacy scope, privacy partition, normalized intent, and SHA-256 key hash. Regulated prompts containing tokenized EID, account, IBAN, email, phone, or amount data are partitioned by session. Non-regulated approved architecture prompts can use the organization-approved partition.
+- **Freshness and similarity**: Entries carry TTL/freshness metadata and are reused only when cosine similarity is at least `0.95` and the entry is fresh. Stale, miss, bypass, and write-rejected decisions are telemetry events, not silent fall-throughs.
+- **Stored XSS & Context Poisoning Prevention**: To prevent malicious payloads from poisoning the vector space and manipulating future agent decisions, data must pass through AI Security, sanitizer, privacy scoping, side-effect blocking, and deterministic sandwich exit before write-back. Fallback and HITL responses are explicitly rejected from cache storage.
+- **Flow**: Sanitized prompt -> AI Security policy -> `SemanticCacheGate` -> cache-key policy -> embedding generation -> scoped nearest-neighbor lookup -> HIT returns deterministic reuse; MISS/STALE/BYPASS routes to model; accepted sandwich output becomes a write-back candidate.
 
 ### 1.3 Identity & Party Data
 - **Engine**: MongoDB (Document).
@@ -33,7 +36,7 @@ Data architecture is governed by the paired AI-native bibles: [AI-Native Archite
 ## 2. CQRS & Event Sourcing
 The platform strictly separates Read commands from Write operations using CQRS (Command Query Responsibility Segregation).
 
-- **Queries (Reads)**: Hitting `GET /open-banking/v3.1/aisp/accounts` routes through the Gateway -> `OpenFinanceController` -> `FetchAccountsUseCase` -> `OpenFinanceWorkflowPort`. Semantic cache and silver-copy reads are the target optimized path.
+- **Queries (Reads)**: Hitting `GET /open-banking/v3.1/aisp/accounts` routes through the Gateway -> `OpenFinanceController` -> `FetchAccountsUseCase` -> `OpenFinanceWorkflowPort`. Silver-copy reads remain the Open Finance data optimization target; the semantic cache now exists as an AI/harness optimization path for repeated safe agent intents before model routing.
 - **Commands (Writes)**: Hitting the target `POST /open-banking/v3.1/pisp/domestic-payments` route will enter the Cognitive Layer, validate consent/DPoP, and trigger the Mediator. The Mediator is expected to use the **Transactional Outbox Pattern**:
   1. It commits a `PAYMENT_PENDING` state to its local PostgreSQL DB.
   2. In the *same transaction*, it writes an event to a Kafka `outbox` table.

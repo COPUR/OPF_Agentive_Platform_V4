@@ -21,6 +21,7 @@ This document outlines the concrete technology stack powering the Agentive Open 
 - **Framework**: Model Context Protocol (MCP) SDK, LangChain4j, Temporal SDK.
 - **Canonical AI-Native Bibles**: [AI-Native Architecture Pillars Bible](ai-native-pillars.md) governs strategic AI workload constraints, while [AI-Native MCP Agent Communication Bible](ai-native.md) governs runtime MCP, harness, memory, HITL, traceability, and kill-switch controls.
 - **Model-Agnostic Communication Contract**: MCP tools are exposed through stable schemas while the harness owns identity, scope, budget, model-route selection, memory boundaries, HITL escalation, trace context, and evidence. See [AI-Native MCP Agent Communication](ai-native.md).
+- **Deterministic Reuse / Semantic Cache Runtime**: `SemanticCacheGate` is the implemented first-class path between AI Security screening and model routing. It uses `SemanticCachePolicy`, `DeterministicEmbeddingGenerator`, `SemanticCacheStorePort`, and `SemanticCacheTelemetryPort` for key policy, privacy scoping, freshness checks, hit/miss telemetry, and deterministic reuse. `InMemorySemanticCacheStore` is the local adapter; `pgvector` remains the production adapter target.
 - **Probabilistic-to-Deterministic Sandwich Runtime**: `ModelAgnosticHarness` invokes `ProbabilisticToDeterministicSandwich` after model inference and sanitization so accepted outputs, deterministic fallbacks, and HITL-required blocks are decided before memory writes or side effects.
 - **Agent Workforce Catalog**: `AgentFteCatalog` defines the governed 10-role workforce used by onboarding, harness routing, seeded identity profiles, and prompt configuration. Agents 6-10 extend the original delivery line into OPF microservice HLD/LLD architecture, brand-agnostic DevSecOps, regulated data lifecycle design, SRE sizing, and business architecture.
 - **Agent Workflows**: Built on Temporal to handle durable execution. `SkillEvolutionWorkflow` orchestrates continuous learning loops, boosting agent mastery dynamically, while `ScrumCeremoniesActivitiesImpl` automates agile routines.
@@ -38,6 +39,8 @@ This document outlines the concrete technology stack powering the Agentive Open 
 ![AI-Native Bible Governance](diagrams/rendered/AI_Native_Bible_Governance_v4.svg)
 
 ![Probabilistic to Deterministic Sandwich Model](diagrams/rendered/Probabilistic_Deterministic_Sandwich_Model_v4.svg)
+
+![Semantic Cache Gate Component](diagrams/rendered/Semantic_Cache_Gate_Component_v4.svg)
 
 ## 5. Mediator & Async Streaming
 - **Event Broker**: Confluent Kafka. Serves as the central nervous system for OpenFinance webhooks. The `AgentIngestionKafkaListener` subscribes to the `cbuae.openfinance.events` topic and directly triggers the autonomous Agent-FTEs.

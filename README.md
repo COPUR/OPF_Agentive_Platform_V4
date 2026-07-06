@@ -18,7 +18,7 @@ Rather than relying on static APIs and brittle state machines, this platform uti
 ## Chapter 2: The Agent-Native Architecture
 Traditional stateless microservices are insufficient for long-running AI workflows. We operate on the **6 Pillars of AI-Native Design**:
 1. **Model Cascades (Mixture of Experts)**: Smart routing layers direct simple requests to ultra-fast SLMs before waking up expensive, foundational LLMs (e.g., Llama-3-70B).
-2. **Semantic Caching (`pgvector`)**: Stores vector embeddings of intents, enabling the system to bypass LLM inference entirely for >80% of common Open Finance queries.
+2. **Deterministic Reuse / Semantic Caching**: `SemanticCacheGate` checks approved intent embeddings before model routing, using cache-key policy, privacy scoping, freshness checks, and telemetry. The local adapter is in-memory; `pgvector` is the production persistence target.
 3. **Graceful Cognitive Degradation**: Circuit breakers gracefully fall back to local, deterministic Java rules if inference fails.
 4. **Memory Banks**: Governed agent memory stores approved context, token telemetry, skill evidence, and reusable delivery patterns; silver copies are separate read projections for provider resilience.
 5. **The Deterministic Kill Switch**: Hardwired into the Istio Service Mesh. If an anomaly is detected, the agent's SPIFFE ID is revoked and the Temporal pod is instantly scaled to zero.
@@ -39,12 +39,17 @@ Two documents are canonical AI-native architecture bibles for this repository:
 
 ![Probabilistic to Deterministic Sandwich Sequence](docs/diagrams/rendered/Probabilistic_Deterministic_Sandwich_Sequence_v4.svg)
 
+![Semantic Cache Gate Component](docs/diagrams/rendered/Semantic_Cache_Gate_Component_v4.svg)
+
+![Semantic Cache Route Sequence](docs/diagrams/rendered/Semantic_Cache_Route_Sequence_v4.svg)
+
 ---
 
 ## Chapter 3: The Tripartite AI Anatomy
 Our AI stack uses the **Probabilistic-to-Deterministic Sandwich Pattern**: deterministic admission contracts on top, probabilistic reasoning in the middle, and deterministic exit contracts before any side effect, memory write, or evidence publication.
 - **Top slice: deterministic admission** normalizes every prompt, MCP tool call, retrieved memory item, and event into a typed envelope with traceparent, epoch, agent role, side-effect class, schema, consent, RBAC, and budget checks.
-- **Middle: probabilistic reasoning** allows model routing, semantic cache, SLM/LLM synthesis, confidence scoring, and rationale generation, but treats the result as a bounded signal rather than an executable fact.
+- **Deterministic reuse gate** checks semantic-cache HIT/MISS/STALE/BYPASS decisions before model routing.
+- **Middle: probabilistic reasoning** allows SLM/LLM synthesis, confidence scoring, and rationale generation after deterministic reuse has failed or been bypassed, but treats the result as a bounded signal rather than an executable fact.
 - **Bottom slice: deterministic exit** validates confidence, schema, AI security, PII, memory trust, side-effect class, and HITL requirements before returning an accepted contract, a degraded rule/template path, or a blocked/HITL-required decision. The baseline Java primitive is `ProbabilisticToDeterministicSandwich`.
 
 ---

@@ -23,6 +23,10 @@ It is paired with [AI-Native Architecture Pillars Bible](ai-native-pillars.md), 
 
 ![Probabilistic to Deterministic Sandwich Sequence](diagrams/rendered/Probabilistic_Deterministic_Sandwich_Sequence_v4.svg)
 
+![Semantic Cache Gate Component](diagrams/rendered/Semantic_Cache_Gate_Component_v4.svg)
+
+![Semantic Cache Route Sequence](diagrams/rendered/Semantic_Cache_Route_Sequence_v4.svg)
+
 ## 1. Purpose
 
 The platform must not be coupled to one LLM provider, one desktop client, one prompt format, or one agent runtime. MCP is the external tool interface; the harness is the trust boundary. Agents can be backed by local SLMs, internal foundational LLMs, hosted private models, vendor models, deterministic rules, semantic cache, or HITL fallback as long as every interaction follows the same envelope, policy, traceability, and memory rules.
@@ -36,6 +40,7 @@ The platform must not be coupled to one LLM provider, one desktop client, one pr
 - **The harness owns control.** `FteHarnessCoordinator`, gateway policy, model routing, budget checks, sanitizer, memory policy, and Jira HITL gates decide whether a tool call can execute.
 - **Agents use structured handoffs.** Agent-to-agent communication uses typed task envelopes, evidence links, trace IDs, allowed tools, budgets, and stop conditions instead of raw prompt relay.
 - **Memory is a regulated boundary.** Tool results, chat history, retrieved context, and generated artifacts are untrusted until classified, sanitized, provenance-tagged, trust-scored, and approved where required.
+- **Deterministic reuse is explicit.** Semantic cache reuse is a gate between AI Security and model routing, not a hidden model-router optimization. It must record HIT, MISS, STALE, BYPASS, WRITE_REJECTED, and STORED decisions.
 - **Every event is traceable.** MCP calls, model routes, memory reads/writes, Temporal activities, Slack summaries, Jira approvals, Confluence publication, and CI/CD outputs carry W3C trace context plus epoch fields.
 - **Side effects fail closed.** If identity, consent, budget, schema, DLP, route policy, approval, or trace context is missing, regulated side effects stop and route to HITL.
 
@@ -46,7 +51,8 @@ The platform must not be coupled to one LLM provider, one desktop client, one pr
 | MCP client | Calls tools from an agent, IDE, desktop, service, or workflow runtime. | Client may use any model or no model; it cannot bypass harness policy. |
 | MCP server | Publishes OPF tool contracts and receives tool invocations. | Tool schemas are stable across model providers. |
 | Agent gateway / harness policy | Validates identity, scopes context, checks budget, blocks prompt/tool attacks, and classifies side effects. | Policy runs before model/provider-specific logic. |
-| Model router | Selects deterministic rule, cache, SLM, foundational LLM, vendor model, or HITL. | Route is recorded as metadata; downstream contracts stay unchanged. |
+| Deterministic reuse / semantic cache gate | Checks previously approved responses using cache-key policy, embedding generation, privacy partitioning, freshness, and telemetry before model routing. | Cache HIT is a deterministic route; MISS/STALE/BYPASS flows to model routing. |
+| Model router | Selects deterministic rule, SLM, foundational LLM, vendor model, or HITL after deterministic reuse has failed or been bypassed. | Route is recorded as metadata; downstream contracts stay unchanged. |
 | Temporal workflow | Executes durable Agent-FTE activities with replay-safe side effects. | Workflow state stores normalized envelopes, not provider transcripts. |
 | Agent-FTE workforce | Agent1-Agent10 perform ingestion, topology, compliance, signoff, telemetry, OPF microservice design, DevSecOps, data, SRE, and business architecture tasks. | Agents consume typed context and produce typed evidence regardless of model backend. |
 | Memory bank | Stores approved session memory, reusable patterns, skill updates, token telemetry, and trace-linked context. | Write admission is sanitizer/trust/HITL driven, not model driven. |
@@ -77,7 +83,7 @@ Every MCP tool call that enters OPF should be normalized into a harness envelope
 | Route | Used For | Gate | Fallback |
 |---|---|---|---|
 | Deterministic rule | Known validation, schema checks, policy decisions, fixed templates. | No PII leakage; no model cost. | HITL for ambiguous or high-risk cases. |
-| Semantic cache | Previously approved patterns, repeated HLD/LLD fragments, known answers. | Provenance, freshness, privacy scope, and trace compatibility. | Local SLM or foundational LLM. |
+| Semantic cache | Previously approved patterns, repeated HLD/LLD fragments, known answers. | `SemanticCacheGate` requires cache-key policy, embedding similarity, freshness, privacy scope, and no side-effect intent. | Local SLM or foundational LLM. |
 | Local SLM | Summaries, low-risk drafting, classification, routing assistance. | Budget, DLP, output schema validation. | Deterministic template or HITL if confidence is low. |
 | Foundational LLM | Complex architecture synthesis, trade-off analysis, executive narrative, code review reasoning. | Scoped context, prompt-injection controls, budget pre-check, output validation. | HITL with partial evidence. |
 | Vendor/private model | Specialized reasoning or organization-approved provider capability. | Same policy envelope; provider-specific telemetry mapped back to the common contract. | Alternate model route or HITL. |
@@ -90,13 +96,14 @@ The runtime uses a sandwich model to turn probabilistic AI output into determini
 | Layer | Input | Deterministic Control | Output |
 |---|---|---|---|
 | Top slice: deterministic admission | User prompt, Jira/Confluence text, MCP tool call, retrieved memory, or event. | Typed envelope, traceparent, epoch, agent identity, side-effect class, schema, consent, RBAC, DLP, and budget gates. | Allowed bounded context or fail-closed stop. |
-| Middle: probabilistic reasoning | Bounded context and task. | Model routing, semantic cache, SLM/LLM reasoning, confidence score, rationale, and risk flags. | Probabilistic signal only; no side effect. |
+| Deterministic reuse gate | Sanitized and policy-safe prompt. | `SemanticCacheGate`, privacy partition, freshness, similarity threshold, and cache telemetry. | Approved deterministic response or route-to-model decision. |
+| Middle: probabilistic reasoning | Bounded context and task. | Model routing, SLM/LLM reasoning, confidence score, rationale, and risk flags. | Probabilistic signal only; no side effect. |
 | Bottom slice: deterministic exit | Probabilistic signal. | `ProbabilisticToDeterministicSandwich`, schema validation, confidence thresholds, memory-trust score, AI security policy, side-effect class, and HITL rules. | Accepted validated contract, degraded rule/template path, or HITL-required block. |
 | Evidence and memory | Accepted, degraded, or blocked decision. | Trace, epoch, model route, confidence, policy result, approval status, and memory write policy. | Audit evidence and approved memory update, or frozen write. |
 
 Production use must wire this baseline to concrete OpenAPI schemas, MCP tool schemas, policy-as-code, and model-route telemetry. No model response may directly create a BaaS provider call, deployment change, memory skill promotion, ADR approval, or Confluence publication without passing the deterministic exit slice.
 
-Current code baseline: `ModelAgnosticHarness` invokes `ProbabilisticToDeterministicSandwich` after model inference and sanitization. Accepted output is returned and persisted; uncertain output degrades to deterministic fallback text; invalid output returns a HITL-required system alert before persistence.
+Current code baseline: `ModelAgnosticHarness` sanitizes prompt/history, invokes `SemanticCacheGate` before model routing, invokes `AiModelClient` only on MISS/STALE/BYPASS, then invokes `ProbabilisticToDeterministicSandwich` after model inference and sanitization. Accepted output is returned, persisted, and offered for semantic-cache write-back; fallback and HITL outputs are not cached.
 
 ## 6. Agent-To-Agent Communication
 
@@ -159,7 +166,8 @@ Memory banks are not passive vector stores. They are governed state.
 ## 10. Implementation Backlog
 
 - Implement a first-class `McpToolEnvelope` or equivalent harness DTO shared by MCP, Temporal, Agent-FTE, and evidence components.
-- Wire `ProbabilisticToDeterministicSandwich` into MCP tool execution, model output validation, memory-write admission, and regulated side-effect gates.
+- Wire `SemanticCacheGate` and `ProbabilisticToDeterministicSandwich` into MCP tool execution, model output validation, memory-write admission, and regulated side-effect gates.
+- Add a production `pgvector` semantic-cache adapter and persist semantic-cache telemetry by trace, epoch, route, privacy scope, and Agent-FTE role.
 - Capture real model input/output tokens, route, latency, cache status, and guardrail cost at the model-client boundary.
 - Add policy-as-code checks for MCP tool side-effect classes and allowed Agent-FTE roles.
 - Add memory trust scoring and incident-time memory freeze controls.

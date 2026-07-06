@@ -80,3 +80,6 @@ The roadmap distinguishes prototype scope from production scope. First harden id
 
 ## Slide 25: Decision ask: approve the baseline and fund the hardening
 Close with a crisp ask. Approval is not a blanket production release. It is approval of the architecture baseline, funding for production hardening, assignment of accountable owners, and access to the systems needed for BaaS provider integration and CI/CD evidence.
+
+## Slide 26: Semantic cache is now a deterministic reuse gate
+Use this as the V4 implementation update. The important architectural move is placement: semantic cache now sits after sanitizer and AI Security screening, before model routing. A cache hit is allowed only when cache-key policy, privacy partition, freshness, and similarity checks pass. Miss, stale, bypass, fallback, and HITL paths stay visible through telemetry, so the cost story and the safety story are the same control path.

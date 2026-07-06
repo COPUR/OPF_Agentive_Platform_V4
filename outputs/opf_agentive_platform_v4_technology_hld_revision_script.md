@@ -4,7 +4,7 @@ Audience: CEC/CIO, Lead/Principal Architect, architecture review board, product,
 
 Core takeaway: OPF_Agentive_Platform_V4 is a gateway-controlled, workflow-driven, agent-enabled Open Finance platform. The revised deck is technology oriented and uses rendered PUML diagrams as architecture evidence.
 
-Sources used: README.md; docs/system_architecture_v4.md; docs/technology_architecture_v4.md; docs/api_and_ai_anatomy_v4.md; docs/data_architecture_v4.md; docs/hld_document_v4.md; docs/refactor_gap_report.md; docs/gap_todo_v4.md; docs/api/opf-agentive-platform-v4-api-contract-v0.1.0-openapi-3.1.yaml; docs/diagrams/*.puml; docs/diagrams/rendered/*.svg; infrastructure/sandbox/docker-compose.yml; OpenAI Codex manual fetched 2026-07-04 through openai-docs helper.
+Sources used: README.md; docs/system_architecture_v4.md; docs/technology_architecture_v4.md; docs/api_and_ai_anatomy_v4.md; docs/data_architecture_v4.md; docs/hld_document_v4.md; docs/refactor_gap_report.md; docs/gap_todo_v4.md; docs/api/opf-agentive-platform-v4-api-contract-v0.1.0-openapi-3.1.yaml; PlantUML catalogue under docs/diagrams; rendered SVG catalogue under docs/diagrams/rendered; infrastructure/sandbox/docker-compose.yml; OpenAI Codex manual fetched 2026-07-04 through openai-docs helper.
 
 ## Slide 1: Opening
 
@@ -60,7 +60,7 @@ The MCP sequence diagram makes the prototype boundary explicit. Tool discovery a
 
 ## Slide 14: Data and workflow backbone
 
-The next hardening tranche is data and workflow. Temporal needs worker registration, retries, and visibility. Consent and TPP state need durable Mongo persistence. Semantic cache needs app-path trust scoring. Kafka needs outbox and DLQ. Mediator and ACL need real payment execution state.
+The next hardening tranche is data and workflow. Temporal needs worker registration, retries, and visibility. Consent and TPP state need durable Mongo persistence. The semantic-cache app path now exists; production still needs the pgvector adapter, trust scoring, and persisted trace/epoch telemetry. Kafka needs outbox and DLQ. Mediator and ACL need real payment execution state.
 
 ## Slide 15: Deployment topology
 
@@ -85,3 +85,7 @@ The roadmap hardens runtime slices before expanding API scope. Start with execut
 ## Slide 20: Decision ask
 
 The decision ask is to approve the HLD, assign technical ADR owners, and make production hardening gates mandatory. The platform can proceed, but only with explicit ownership and evidence.
+
+## Slide 21: Semantic cache is now a deterministic reuse gate
+
+This slide shows the new implemented service path. `SemanticCacheGate` checks approved embeddings before model routing, records cache decisions, and writes back only accepted sandwich outputs. The production decision is no longer whether semantic caching belongs in the architecture; it is how to harden pgvector persistence, telemetry retention, and trust scoring.

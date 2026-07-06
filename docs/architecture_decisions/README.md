@@ -10,6 +10,7 @@ This registry is the durable decision index for OPF_Agentive_Platform_V4. Every 
 | [ADR-0004](adr-0004-agent-economics-and-prompt-optimization-v4.md) | Accepted | Agent5, Agent7, Front Deployed Engineer | Govern Agent-FTE token economics and prompt optimization through replicated harness policy, model routing, budget caps, and HITL escalation rather than a central optimizer SPOF. |
 | [ADR-0005](adr-0005-ai-native-bibles-and-agent-governance-v4.md) | Accepted | Agent3, Agent5, Agent7, Front Deployed Engineer | Treat `docs/ai-native-pillars.md` and `docs/ai-native.md` as paired canonical AI-native bibles for strategy and runtime communication controls. |
 | [ADR-0006](adr-0006-probabilistic-deterministic-sandwich-v4.md) | Accepted | Agent3, Agent6, Agent7, Front Deployed Engineer | Convert probabilistic model output into accepted, deterministic fallback, or HITL-required behavior before memory writes or regulated side effects. |
+| [ADR-0007](adr-0007-deterministic-reuse-semantic-cache-gate-v4.md) | Accepted | Agent5, Agent8, Agent3, Front Deployed Engineer | Use a first-class semantic-cache gate between AI Security screening and model routing for deterministic reuse, privacy scoping, freshness checks, and cost telemetry. |
 
 ## ADR Template
 

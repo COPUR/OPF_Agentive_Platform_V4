@@ -12,8 +12,8 @@ This review is intentionally direct. The repository has strong architecture dire
 | Hexagonal DDD | Partial and improving | `OpenFinanceController` -> `FetchAccountsUseCase` -> `OpenFinanceWorkflowPort`; identity-access ports/adapters. | Expand use-case, command, response, value-object, and repository-port patterns across mediator, ACL, SDK, and identity slices. |
 | Clean code | Partial | Focused tests and clearer role names exist. | Replace placeholder logic, `System.out`, generic `Map` responses, and mock adapters in production profiles. |
 | JVM high-load resilience | Designed, not fully implemented | OpenShift manifests, Temporal/Kafka target, NFRs. | Add resource limits, heap policy, GC policy, queue bounds, virtual-thread policy, backpressure, and graceful shutdown tests. |
-| AI economics | Baseline implemented | `AiEconomicsCalculator`, `FteCostOptimizer`, `AiModelTier`, tests. | Add real token telemetry, atomic budget updates, prompt-route telemetry, cache metrics, and spend caps. |
-| Agent-native safety | Designed, partially implemented | Agent-FTE RACI, memory sanitizer, harness, `ProbabilisticToDeterministicSandwich`, kill-switch requirements. | Add trust scoring, memory freeze, policy-as-code, gateway prompt/tool checks, and sandbox enforcement. |
+| AI economics | Baseline implemented | `AiEconomicsCalculator`, `FteCostOptimizer`, `SemanticCacheGate`, `AiModelTier`, tests. | Add real token telemetry, atomic budget updates, persisted route/cache metrics, and spend caps. |
+| Agent-native safety | Designed, partially implemented | Agent-FTE RACI, memory sanitizer, harness, `SemanticCacheGate`, `ProbabilisticToDeterministicSandwich`, kill-switch requirements. | Add trust scoring, memory freeze, policy-as-code, gateway prompt/tool checks, pgvector adapter, and sandbox enforcement. |
 | AI-native bible governance | Baseline established | `docs/ai-native-pillars.md`, `docs/ai-native.md`, ADR-0005, HLD/LLD references. | Keep CODEX, ARB/CAB, data, integration, ACL, and diagrams synchronized on each AI/agent change. |
 
 ## 2. 12-Factor Assessment
@@ -73,7 +73,7 @@ Current:
 - `AiEconomicsCalculator` calculates cost from input/output tokens and model tier.
 - `FteCostOptimizer` consumes Agent-FTE budget based on prompt-length complexity.
 - Agent-FTE memory can store token consumption profile state.
-- `ModelAgnosticHarness` now applies deterministic sandwich exit behavior after inference: accepted output, degraded deterministic fallback, or HITL-required system alert.
+- `ModelAgnosticHarness` now applies `SemanticCacheGate` before inference and deterministic sandwich exit behavior after inference: semantic-cache hit, accepted output, degraded deterministic fallback, or HITL-required system alert.
 
 Required:
 
@@ -81,6 +81,7 @@ Required:
 - Add per-agent and per-Jira-epic budget caps.
 - Use atomic budget decrement to avoid race conditions.
 - Record route decisions: rule, cache, SLM, foundational LLM, security model, HITL.
+- Persist semantic-cache hit, miss, stale, bypass, write-rejected, and stored events with trace and epoch fields.
 - Add prompt optimization as replicated harness policy, not a single synchronous optimizer.
 - Add quality-adjusted ROI metrics so low token cost does not hide poor outputs or rework.
 

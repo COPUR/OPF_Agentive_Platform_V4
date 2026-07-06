@@ -15,7 +15,9 @@ skinparam sequence {
 actor "Agent-FTE / MCP Client" as Client
 participant "Deterministic Admission\nEnvelope + schema + consent\ntraceparent + epoch" as Admission
 participant "AI Security Control Plane\nDLP + prompt/tool policy" as Security
-participant "Model Router\nrule/cache/SLM/LLM" as Router
+participant "Deterministic Reuse\nSemanticCacheGate" as CacheGate
+database "Semantic Cache Store\npgvector target" as CacheStore
+participant "Model Router\nrule/SLM/LLM/HITL" as Router
 participant "Probabilistic Reasoning\nmodel or agent output" as Model
 participant "Sandwich Analyzer\nProbabilisticToDeterministicSandwich" as Sandwich
 participant "Deterministic Exit\ncontract, fallback, HITL" as Exit
@@ -24,14 +26,27 @@ database "Memory Bank\napproved writes only" as Memory
 
 Client -> Admission : task or tool request
 Admission -> Security : bounded context
-Security -> Router : safe route options
-Router -> Model : selected route
-Model --> Sandwich : probabilistic signal\nconfidence, rationale, risk flags
-Sandwich -> Exit : ACCEPTED, DEGRADED_TO_DETERMINISTIC_RULE,\nor HITL_REQUIRED
+Security -> CacheGate : sanitized prompt and scoped memory
+CacheGate -> CacheStore : cache-key policy,\nembedding, privacy partition,\nfreshness lookup
+
+alt HIT and fresh
+    CacheStore --> CacheGate : approved cached response
+    CacheGate -> Evidence : model.route=semantic_cache\nhit telemetry
+    CacheGate --> Exit : deterministic reuse contract
+else MISS, STALE, or BYPASS
+    CacheStore --> CacheGate : miss/stale/bypass status
+    CacheGate -> Evidence : miss/stale/bypass telemetry
+    CacheGate -> Router : model route needed
+    Router -> Model : selected route
+    Model --> Sandwich : probabilistic signal\nconfidence, rationale, risk flags
+    Sandwich -> Exit : ACCEPTED, DEGRADED_TO_DETERMINISTIC_RULE,\nor HITL_REQUIRED
+end
 
 alt ACCEPTED
     Exit -> Evidence : validated contract evidence
     Exit -> Memory : approved sanitized write
+    Exit -> CacheGate : approved write-back candidate
+    CacheGate -> CacheStore : store only if non-side-effect,\nprivacy scoped, fresh TTL
     Exit --> Client : execute validated contract
 else DEGRADED_TO_DETERMINISTIC_RULE
     Exit -> Evidence : degraded route evidence
@@ -44,6 +59,7 @@ end
 note over Admission,Exit
 The model is allowed to reason only in the middle.
 Admission and exit remain deterministic banking controls.
+The semantic cache gate can skip the middle only after deterministic reuse checks.
 end note
 
 @enduml

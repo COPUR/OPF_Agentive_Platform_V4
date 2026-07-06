@@ -29,7 +29,7 @@ Adopt the probabilistic-to-deterministic sandwich model:
 2. Probabilistic reasoning may classify, synthesize, summarize, and score confidence, but its output is only a bounded signal.
 3. Deterministic exit converts the signal into `ACCEPTED`, `DEGRADED_TO_DETERMINISTIC_RULE`, or `HITL_REQUIRED`.
 
-The baseline implementation is `ProbabilisticToDeterministicSandwich`, integrated into `ModelAgnosticHarness` before response persistence.
+The baseline implementation is `ProbabilisticToDeterministicSandwich`, integrated into `ModelAgnosticHarness` before response persistence. `SemanticCacheGate` now runs before model routing and offers only accepted sandwich output for cache write-back.
 
 ## Consequences
 
@@ -60,3 +60,4 @@ The baseline implementation is `ProbabilisticToDeterministicSandwich`, integrate
 - [API Definitions & AI Anatomy](../api_and_ai_anatomy_v4.md)
 - [Probabilistic Sandwich Model](../diagrams/rendered/Probabilistic_Deterministic_Sandwich_Model_v4.svg)
 - [Probabilistic Sandwich Sequence](../diagrams/rendered/Probabilistic_Deterministic_Sandwich_Sequence_v4.svg)
+- [ADR-0007: Deterministic Reuse / Semantic Cache Gate](adr-0007-deterministic-reuse-semantic-cache-gate-v4.md)

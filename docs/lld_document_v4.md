@@ -14,7 +14,11 @@ The following describes the exact routing paths for the AI components:
 - **`FteHarnessCoordinator`**: Acts as the central traffic controller. Receives prompts via `AgentFteWebSocketHandler` or `AgentIngestionKafkaListener`.
 - **`FteCostOptimizer`**: Before execution, the Coordinator delegates to the Optimizer to assert budget constraints using `AgentFteData`.
 - **Prompt Optimization Policy Target**: Prompt compression, context ranking, cache routing, and model-tier selection should be implemented as a stateless replicated harness/gateway policy. It must not become a central synchronous LLM provider.
-- **`ModelAgnosticHarness`**: The Temporal workflow executing the prompt. It retrieves the conversation context from `SessionMemory` inside MongoDB.
+- **`ModelAgnosticHarness`**: The model-agnostic execution boundary. It sanitizes history and prompts, calls `SemanticCacheGate` before model routing, invokes `AiModelClient` only on miss/stale/bypass, applies the sandwich exit decision, persists sanitized memory, and sends accepted responses back to the cache gate as write-back candidates.
+- **`SemanticCacheGate`**: First-class deterministic reuse path between AI Security and model routing. It composes `SemanticCachePolicy`, `EmbeddingGeneratorPort`, `SemanticCacheStorePort`, and `SemanticCacheTelemetryPort` to enforce cache-key policy, embedding generation, privacy scoping, freshness checks, hit/miss/stale telemetry, and write rejection for fallback/HITL outputs.
+- **`SemanticCachePolicy`**: Uses route, privacy scope, privacy partition, normalized intent, and SHA-256 key hash. Prompts with tokenized regulated data are session-private; side-effect intents are blocked from cache reuse.
+- **`DeterministicEmbeddingGenerator`**: Local 64-dimensional deterministic embedding baseline for tests and local mode. Production may replace the port with an approved embedding provider without changing the harness contract.
+- **`SemanticCacheStorePort`**: Current adapter is `InMemorySemanticCacheStore`; the production target is a `pgvector` adapter using the same port.
 - **`ProbabilisticToDeterministicSandwich`**: Deterministic exit primitive used by `ModelAgnosticHarness` after inference and sanitization. It converts model confidence, schema validity, policy safety, PII safety, memory trust, and side-effect intent into `ACCEPTED`, `DEGRADED_TO_DETERMINISTIC_RULE`, or `HITL_REQUIRED` before responses are returned or persisted.
 - **`12-Factor WebClient Ports`**: The Harness translates intent into programmatic actions via strictly decoupled Hexagonal outbound ports (`WebClientGithubAdapter`, `WebClientJiraAdapter`), loaded via Spring `@Value` configs.
 
@@ -25,6 +29,10 @@ Agents 6-10 extend the workflow beyond Scrum/telemetry into OPF delivery automat
 ![Agent Economy Control Loop](diagrams/rendered/Agent_Economy_Control_Loop_v4.svg)
 
 ![Agent-FTE Component Demand Timing](diagrams/rendered/Agent_FTE_Component_Demand_Timing_v4.svg)
+
+![Semantic Cache Gate Component](diagrams/rendered/Semantic_Cache_Gate_Component_v4.svg)
+
+![Semantic Cache Route Sequence](diagrams/rendered/Semantic_Cache_Route_Sequence_v4.svg)
 
 ![Probabilistic to Deterministic Sandwich Sequence](diagrams/rendered/Probabilistic_Deterministic_Sandwich_Sequence_v4.svg)
 
@@ -55,5 +63,6 @@ The current executable state model covers SCA consent and TPP admission. Payment
 ## 5. Database Schema (Silver Copy)
 - `party_data`: Target MongoDB document store for party profiles, consent records, TPP applications, and memory-bank records. Current consent and TPP repositories have in-memory adapters behind ports, with Mongo persistence tracked in the backlog.
 - `transaction_outbox`: Planned mediator persistence for unsynced events before Kafka publishing.
+- `semantic_cache_entries`: Production-target `pgvector` table for semantic cache entries with route, privacy scope, privacy partition, normalized intent, key hash, role/content, embedding, created/expires timestamps, and trace ID. The current executable baseline uses the `SemanticCacheStorePort` with `InMemorySemanticCacheStore`.
 
 ![OPF Data Memory Lifecycle](diagrams/rendered/OPF_Data_Memory_Lifecycle_v4.svg)

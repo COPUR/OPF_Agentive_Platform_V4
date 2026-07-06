@@ -1,0 +1,494 @@
+{"kind":"deck","id":"pr/mktw68","name":"Deck"}
+{"kind":"layout","layoutId":"/ppt/slideMasters/slideMaster1.xml","name":"Master","type":"master"}
+{"kind":"layout","layoutId":"/ppt/slideLayouts/slideLayout1.xml","name":"Title Slide","type":"title"}
+{"kind":"slide","id":"sl/2x4nap4r","slide":1,"title":"OPF Agentive Platform v3","textShapes":12}
+{"kind":"textbox","id":"sh/nap4r65w","slide":1,"name":"text","text":"OPF Agentive Platform v3","textPreview":"OPF Agentive Platform v3","textChars":24,"textLines":1,"bbox":[42,42,760,64]}
+{"kind":"textbox","id":"sh/cvixczed","slide":1,"name":"text","text":"Technology HLD revision","textPreview":"Technology HLD revision","textChars":23,"textLines":1,"bbox":[42,116,520,32]}
+{"kind":"textbox","id":"sh/5gbq1ory","slide":1,"name":"text","text":"A gateway-controlled, workflow-driven, agent-enabled Open Finance platform for CBUAE/Nebras-style regulated APIs and future partner API expansion.","textPreview":"A gateway-controlled, workflow-driven, agent-enabled Open Finance platform for CBUAE/Nebras-style regulated APIs and future partner API e...","textChars":146,"textLines":1,"bbox":[42,250,780,120]}
+{"kind":"shape","id":"sh/udg7adsj","slide":1,"name":"shape","bbox":[865,86,330,185]}
+{"kind":"shape","id":"sh/nyd0z610","slide":1,"name":"shape","bbox":[865,86,6,185]}
+{"kind":"textbox","id":"sh/cj6tovah","slide":1,"name":"text","text":"Revision focus","textPreview":"Revision focus","textChars":14,"textLines":1,"bbox":[885,102,290,28]}
+{"kind":"textbox","id":"sh/54zidony","slide":1,"name":"text","text":"More PUML evidence, deeper technical architecture, current Codex AI-DLC controls, and explicit hardening gates.","textPreview":"More PUML evidence, deeper technical architecture, current Codex AI-DLC controls, and explicit hardening gates.","textChars":111,"textLines":1,"bbox":[885,136,290,125]}
+{"kind":"shape","id":"sh/u9knih4b","slide":1,"name":"shape","bbox":[865,315,330,150]}
+{"kind":"shape","id":"sh/judg7ads","slide":1,"name":"shape","bbox":[865,315,6,150]}
+{"kind":"textbox","id":"sh/nyd0z610","slide":1,"name":"text","text":"Meeting posture","textPreview":"Meeting posture","textChars":15,"textLines":1,"bbox":[885,331,290,28]}
+{"kind":"textbox","id":"sh/udg7adsj","slide":1,"name":"text","text":"Use this as the HLD technology narrative. Keep the executive deck only as a supplement.","textPreview":"Use this as the HLD technology narrative. Keep the executive deck only as a supplement.","textChars":87,"textLines":1,"bbox":[885,365,290,90]}
+{"kind":"shape","id":"sh/54zidony","slide":1,"name":"shape","bbox":[42,552,180,28]}
+{"kind":"textbox","id":"sh/cj6tovah","slide":1,"name":"text","text":"Updated 2026-07-04","textPreview":"Updated 2026-07-04","textChars":18,"textLines":1,"bbox":[52,558,160,18]}
+{"kind":"shape","id":"sh/nap4r65w","slide":1,"name":"shape","bbox":[242,552,160,28]}
+{"kind":"textbox","id":"sh/upwb2hwf","slide":1,"name":"text","text":"v3 nomenclature","textPreview":"v3 nomenclature","textChars":15,"textLines":1,"bbox":[252,558,140,18]}
+{"kind":"shape","id":"sh/5gbq1ory","slide":1,"name":"shape","bbox":[422,552,220,28]}
+{"kind":"textbox","id":"sh/cvixczed","slide":1,"name":"text","text":"PUML rendered evidence","textPreview":"PUML rendered evidence","textChars":22,"textLines":1,"bbox":[432,558,200,18]}
+{"kind":"shape","id":"sh/jm1cfa9w","slide":1,"name":"shape","bbox":[42,672,1000,1]}
+{"kind":"textbox","id":"sh/u18jqh0f","slide":1,"name":"text","text":"Technology-oriented CEC to HLD review | updated 2026-07-04","textPreview":"Technology-oriented CEC to HLD review | updated 2026-07-04","textChars":58,"textLines":1,"bbox":[42,682,760,24]}
+{"kind":"textbox","id":"sh/25kb6xkf","slide":1,"name":"text","text":"01","textPreview":"01","textChars":2,"textLines":1,"bbox":[1185,682,52,24]}
+{"kind":"notes","id":"nt/2x4nap4r","slide":1,"text":"Open by acknowledging the revision: this version is intentionally more technology oriented. It uses the rendered PlantUML diagrams as architecture evidence and uses current Codex manual guidance for the AI-DLC slide."}
+{"kind":"slide","id":"sl/pg3ex0nu","slide":2,"title":"OPF Agentive Platform V4 | Technology HLD","textShapes":13}
+{"kind":"textbox","id":"sh/yxobm58z","slide":2,"name":"text","text":"OPF Agentive Platform V4 | Technology HLD","textPreview":"OPF Agentive Platform V4 | Technology HLD","textChars":41,"textLines":1,"bbox":[42,24,620,22]}
+{"kind":"textbox","id":"sh/5o7qpg3e","slide":2,"name":"text","text":"The technology thesis is one platform with four enforced boundaries","textPreview":"The technology thesis is one platform with four enforced boundaries","textChars":67,"textLines":1,"bbox":[42,54,1120,78]}
+{"kind":"shape","id":"sh/g3ex0nux","slide":2,"name":"shape","bbox":[52,170,280,300]}
+{"kind":"shape","id":"sh/r65wjudg","slide":2,"name":"shape","bbox":[52,170,6,300]}
+{"kind":"textbox","id":"sh/ylc7u54z","slide":2,"name":"text","text":"Gateway boundary","textPreview":"Gateway boundary","textChars":16,"textLines":1,"bbox":[72,186,240,28]}
+{"kind":"textbox","id":"sh/9cvixcze","slide":2,"name":"text","text":"Kong API/AI Gateway owns north-south policy, route families, rate limits, quotas, audit, developer portal metadata, and cache control.","textPreview":"Kong API/AI Gateway owns north-south policy, route families, rate limits, quotas, audit, developer portal metadata, and cache control.","textChars":134,"textLines":1,"bbox":[72,220,240,240]}
+{"kind":"shape","id":"sh/gr2p8nqx","slide":2,"name":"shape","bbox":[362,170,280,300]}
+{"kind":"shape","id":"sh/rytsvu9k","slide":2,"name":"shape","bbox":[362,170,6,300]}
+{"kind":"textbox","id":"sh/yd0z6103","slide":2,"name":"text","text":"Identity boundary","textPreview":"Identity boundary","textChars":17,"textLines":1,"bbox":[382,186,240,28]}
+{"kind":"textbox","id":"sh/wb2hwfyx","slide":2,"name":"text","text":"Portal identity is separate from regulated API identity. CAAP/OIDC/FAPI tokens, mTLS, DPoP, SCA, consent, and client binding belong to the regulated path.","textPreview":"Portal identity is separate from regulated API identity. CAAP/OIDC/FAPI tokens, mTLS, DPoP, SCA, consent, and client binding belong to th...","textChars":154,"textLines":1,"bbox":[382,220,240,240]}
+{"kind":"shape","id":"sh/lwval87e","slide":2,"name":"shape","bbox":[672,170,280,300]}
+{"kind":"shape","id":"sh/e9cvixcz","slide":2,"name":"shape","bbox":[672,170,6,300]}
+{"kind":"textbox","id":"sh/3q5o7qpg","slide":2,"name":"text","text":"Workflow boundary","textPreview":"Workflow boundary","textChars":17,"textLines":1,"bbox":[692,186,240,28]}
+{"kind":"textbox","id":"sh/w3m94fu1","slide":2,"name":"text","text":"Temporal and use-case ports isolate synchronous APIs from long-running admission, consent, account, payment, and agent workflow execution.","textPreview":"Temporal and use-case ports isolate synchronous APIs from long-running admission, consent, account, payment, and agent workflow execution.","textChars":138,"textLines":1,"bbox":[692,220,240,240]}
+{"kind":"shape","id":"sh/loj2t83i","slide":2,"name":"shape","bbox":[982,170,240,300]}
+{"kind":"shape","id":"sh/ex0nuxc3","slide":2,"name":"shape","bbox":[982,170,6,300]}
+{"kind":"textbox","id":"sh/3itgfmlk","slide":2,"name":"text","text":"Core boundary","textPreview":"Core boundary","textChars":13,"textLines":1,"bbox":[1002,186,200,28]}
+{"kind":"textbox","id":"sh/szqtcj6t","slide":2,"name":"text","text":"Mediator plus anti-corruption layer translate Open Finance intents into Finacle/FinOne calls without exposing core systems directly to partners.","textPreview":"Mediator plus anti-corruption layer translate Open Finance intents into Finacle/FinOne calls without exposing core systems directly to pa...","textChars":144,"textLines":1,"bbox":[1002,220,200,240]}
+{"kind":"shape","id":"sh/lkjm1cfa","slide":2,"name":"shape","bbox":[52,530,1170,60]}
+{"kind":"textbox","id":"sh/lc7u54zi","slide":2,"name":"text","text":"HLD rule: every external call must cross gateway policy, identity claims, consent or entitlement, observable workflow state, and core-protection translation.","textPreview":"HLD rule: every external call must cross gateway policy, identity claims, consent or entitlement, observable workflow state, and core-pro...","textChars":157,"textLines":1,"bbox":[74,548,1110,24]}
+{"kind":"shape","id":"sh/wra5gbq1","slide":2,"name":"shape","bbox":[42,672,1000,1]}
+{"kind":"textbox","id":"sh/36hcrmhk","slide":2,"name":"text","text":"Technology-oriented CEC to HLD review | updated 2026-07-04","textPreview":"Technology-oriented CEC to HLD review | updated 2026-07-04","textChars":58,"textLines":1,"bbox":[42,682,760,24]}
+{"kind":"textbox","id":"sh/eloj2t83","slide":2,"name":"text","text":"02","textPreview":"02","textChars":2,"textLines":1,"bbox":[1185,682,52,24]}
+{"kind":"notes","id":"nt/pg3ex0nu","slide":2,"text":"Set the technical frame. The value is not only individual services. The value is that the platform enforces four boundaries consistently."}
+{"kind":"slide","id":"sl/s72x4nap","slide":3,"title":"OPF Agentive Platform V4 | Technology HLD","textShapes":5}
+{"kind":"textbox","id":"sh/vmtwra5g","slide":3,"name":"text","text":"OPF Agentive Platform V4 | Technology HLD","textPreview":"OPF Agentive Platform V4 | Technology HLD","textChars":41,"textLines":1,"bbox":[42,24,620,22]}
+{"kind":"textbox","id":"sh/o7qpg3ex","slide":3,"name":"text","text":"C4 context shows the regulated actors and integration perimeter","textPreview":"C4 context shows the regulated actors and integration perimeter","textChars":63,"textLines":1,"bbox":[42,54,1120,78]}
+{"kind":"shape","id":"sh/dsji5sne","slide":3,"name":"shape","bbox":[42,134,1196,500]}
+{"kind":"shape","id":"sh/vy90je9c","slide":3,"name":"shape","bbox":[70,592,1138,46]}
+{"kind":"textbox","id":"sh/oj2t83it","slide":3,"name":"text","text":"External actors: TPPs, customers, HITL reviewers, AI/MCP clients  |  North-south ingress stays behind gateway and identity controls  |  Legacy banking systems remain protected dependencies","textPreview":"External actors: TPPs, customers, HITL reviewers, AI/MCP clients  |  North-south ingress stays behind gateway and identity controls  |  L...","textChars":188,"textLines":1,"bbox":[92,605,1090,20]}
+{"kind":"shape","id":"sh/d4vmtwra","slide":3,"name":"shape","bbox":[42,672,1000,1]}
+{"kind":"textbox","id":"sh/6hcrmhk3","slide":3,"name":"text","text":"Technology-oriented CEC to HLD review | updated 2026-07-04","textPreview":"Technology-oriented CEC to HLD review | updated 2026-07-04","textChars":58,"textLines":1,"bbox":[42,682,760,24]}
+{"kind":"textbox","id":"sh/z25kb6xk","slide":3,"name":"text","text":"03","textPreview":"03","textChars":2,"textLines":1,"bbox":[1185,682,52,24]}
+{"kind":"image","id":"im/onyd0z61","slide":3,"name":"","bbox":[304.37,142,671.26,484]}
+{"kind":"notes","id":"nt/s72x4nap","slide":3,"text":"Use this as the opening architecture diagram. Walk through actors first, then the platform boundary, then external regulated systems. The key message is perimeter control."}
+{"kind":"slide","id":"sl/val87ed8","slide":4,"title":"OPF Agentive Platform V4 | Technology HLD","textShapes":5}
+{"kind":"textbox","id":"sh/1gvy90je","slide":4,"name":"text","text":"OPF Agentive Platform V4 | Technology HLD","textPreview":"OPF Agentive Platform V4 | Technology HLD","textChars":41,"textLines":1,"bbox":[42,24,620,22]}
+{"kind":"textbox","id":"sh/qtcj6tov","slide":4,"name":"text","text":"Container view maps each runtime component to a route family","textPreview":"Container view maps each runtime component to a route family","textChars":60,"textLines":1,"bbox":[42,54,1120,78]}
+{"kind":"shape","id":"sh/je9cvixc","slide":4,"name":"shape","bbox":[42,134,1196,500]}
+{"kind":"shape","id":"sh/xs72x4na","slide":4,"name":"shape","bbox":[70,592,1138,46]}
+{"kind":"textbox","id":"sh/q1orytsv","slide":4,"name":"text","text":"Developer portal: /souq/tpps/apply  |  Regulated API: /open-banking/v3.1/aisp/accounts  |  Internal APIs: /internal/sca/* and /internal/keycloak/provision  |  Runtime services: Temporal, Kafka, MongoDB, Postgres/pgvector, Redis, Kong","textPreview":"Developer portal: /souq/tpps/apply  |  Regulated API: /open-banking/v3.1/aisp/accounts  |  Internal APIs: /internal/sca/* and /internal/k...","textChars":233,"textLines":1,"bbox":[92,605,1090,20]}
+{"kind":"shape","id":"sh/fmlkjm1c","slide":4,"name":"shape","bbox":[42,672,1000,1]}
+{"kind":"textbox","id":"sh/8jqh0fep","slide":4,"name":"text","text":"Technology-oriented CEC to HLD review | updated 2026-07-04","textPreview":"Technology-oriented CEC to HLD review | updated 2026-07-04","textChars":58,"textLines":1,"bbox":[42,682,760,24]}
+{"kind":"textbox","id":"sh/x4nap4r6","slide":4,"name":"text","text":"04","textPreview":"04","textChars":2,"textLines":1,"bbox":[1185,682,52,24]}
+{"kind":"image","id":"im/yhgn29gr","slide":4,"name":"","bbox":[346.94,142,586.12,484]}
+{"kind":"notes","id":"nt/val87ed8","slide":4,"text":"This slide is the technology anchor. It replaces the prior abstract HLD with the actual rendered C4 container view."}
+{"kind":"slide","id":"sl/mlkjm1cf","slide":5,"title":"OPF Agentive Platform V4 | Technology HLD","textShapes":10}
+{"kind":"textbox","id":"sh/vahoza1g","slide":5,"name":"text","text":"OPF Agentive Platform V4 | Technology HLD","textPreview":"OPF Agentive Platform V4 | Technology HLD","textChars":41,"textLines":1,"bbox":[42,24,620,22]}
+{"kind":"textbox","id":"sh/ovahoza1","slide":5,"name":"text","text":"Component view locates implemented controls","textPreview":"Component view locates implemented controls","textChars":43,"textLines":1,"bbox":[42,54,1120,78]}
+{"kind":"shape","id":"sh/dg7adsji","slide":5,"name":"shape","bbox":[52,150,430,360]}
+{"kind":"shape","id":"sh/z25kb6xk","slide":5,"name":"shape","bbox":[502,150,300,360]}
+{"kind":"shape","id":"sh/d8v6psfi","slide":5,"name":"shape","bbox":[822,150,406,360]}
+{"kind":"shape","id":"sh/vy90je9c","slide":5,"name":"shape","bbox":[52,536,360,74]}
+{"kind":"shape","id":"sh/nuxc3ylc","slide":5,"name":"shape","bbox":[52,536,6,74]}
+{"kind":"textbox","id":"sh/y90je9cv","slide":5,"name":"text","text":"identity-access","textPreview":"identity-access","textChars":15,"textLines":1,"bbox":[72,552,320,28]}
+{"kind":"textbox","id":"sh/5wjudg7a","slide":5,"name":"text","text":"ApiSecurityConfig, JWT converter, authorization manager, consent aggregate, TPP provisioning, local/Keycloak IdP adapters.","textPreview":"ApiSecurityConfig, JWT converter, authorization manager, consent aggregate, TPP provisioning, local/Keycloak IdP adapters.","textChars":122,"textLines":1,"bbox":[72,586,320,14]}
+{"kind":"shape","id":"sh/gbq1oryt","slide":5,"name":"shape","bbox":[460,536,360,74]}
+{"kind":"shape","id":"sh/n29gr2p8","slide":5,"name":"shape","bbox":[460,536,6,74]}
+{"kind":"textbox","id":"sh/yhgn29gr","slide":5,"name":"text","text":"ai-patterns","textPreview":"ai-patterns","textChars":11,"textLines":1,"bbox":[480,552,320,28]}
+{"kind":"textbox","id":"sh/58z25kb6","slide":5,"name":"text","text":"WebSocket handler, Kafka ingestion, sanitizer, FTE coordinator, model harness, memory bank, cost optimizer, WebClient adapters.","textPreview":"WebSocket handler, Kafka ingestion, sanitizer, FTE coordinator, model harness, memory bank, cost optimizer, WebClient adapters.","textChars":127,"textLines":1,"bbox":[480,586,320,14]}
+{"kind":"shape","id":"sh/gn29gr2p","slide":5,"name":"shape","bbox":[868,536,360,74]}
+{"kind":"shape","id":"sh/neloj2t8","slide":5,"name":"shape","bbox":[868,536,6,74]}
+{"kind":"textbox","id":"sh/ytsvu9kn","slide":5,"name":"text","text":"cognitive-layer","textPreview":"cognitive-layer","textChars":15,"textLines":1,"bbox":[888,552,320,28]}
+{"kind":"textbox","id":"sh/2x4nap4r","slide":5,"name":"text","text":"OpenFinanceController, FetchAccountsUseCase, workflow port, local adapter, Temporal adapter, circuit breaker, Agent3Scoper.","textPreview":"OpenFinanceController, FetchAccountsUseCase, workflow port, local adapter, Temporal adapter, circuit breaker, Agent3Scoper.","textChars":123,"textLines":1,"bbox":[888,586,320,14]}
+{"kind":"shape","id":"sh/vixczed8","slide":5,"name":"shape","bbox":[42,672,1000,1]}
+{"kind":"textbox","id":"sh/k3q5o7qp","slide":5,"name":"text","text":"Technology-oriented CEC to HLD review | updated 2026-07-04","textPreview":"Technology-oriented CEC to HLD review | updated 2026-07-04","textChars":58,"textLines":1,"bbox":[42,682,760,24]}
+{"kind":"textbox","id":"sh/donyd0z6","slide":5,"name":"text","text":"05","textPreview":"05","textChars":2,"textLines":1,"bbox":[1185,682,52,24]}
+{"kind":"image","id":"im/twra5gbq","slide":5,"name":"","bbox":[60,216.84,414,226.32]}
+{"kind":"image","id":"im/4byhgn29","slide":5,"name":"","bbox":[510,234.37,284,191.27]}
+{"kind":"image","id":"im/bq1oryts","slide":5,"name":"","bbox":[830,174.91,390,310.18]}
+{"kind":"notes","id":"nt/mlkjm1cf","slide":5,"text":"This is a PUML-derived zoom slide. It is more readable than showing the entire wide component diagram in one tiny strip."}
+{"kind":"slide","id":"sl/58z25kb6","slide":6,"title":"OPF Agentive Platform V4 | Technology HLD","textShapes":31}
+{"kind":"textbox","id":"sh/9cvixcze","slide":6,"name":"text","text":"OPF Agentive Platform V4 | Technology HLD","textPreview":"OPF Agentive Platform V4 | Technology HLD","textChars":41,"textLines":1,"bbox":[42,24,620,22]}
+{"kind":"textbox","id":"sh/ylc7u54z","slide":6,"name":"text","text":"The OpenAPI contract is the executable control surface","textPreview":"The OpenAPI contract is the executable control surface","textChars":54,"textLines":1,"bbox":[42,54,1120,78]}
+{"kind":"shape","id":"sh/r65wjudg","slide":6,"name":"shape","bbox":[60,155,210,44]}
+{"kind":"textbox","id":"sh/g3ex0nux","slide":6,"name":"text","text":"API family","textPreview":"API family","textChars":10,"textLines":1,"bbox":[70,169,190,16]}
+{"kind":"shape","id":"sh/5o7qpg3e","slide":6,"name":"shape","bbox":[270,155,360,44]}
+{"kind":"textbox","id":"sh/yxobm58z","slide":6,"name":"text","text":"Implemented route","textPreview":"Implemented route","textChars":17,"textLines":1,"bbox":[280,169,340,16]}
+{"kind":"shape","id":"sh/nih4byhg","slide":6,"name":"shape","bbox":[630,155,190,44]}
+{"kind":"textbox","id":"sh/g7adsji5","slide":6,"name":"text","text":"Audience","textPreview":"Audience","textChars":8,"textLines":1,"bbox":[640,169,170,16]}
+{"kind":"shape","id":"sh/9s36hcrm","slide":6,"name":"shape","bbox":[820,155,220,44]}
+{"kind":"textbox","id":"sh/d8v6psfi","slide":6,"name":"text","text":"Required scope","textPreview":"Required scope","textChars":14,"textLines":1,"bbox":[830,169,200,16]}
+{"kind":"shape","id":"sh/onyd0z61","slide":6,"name":"shape","bbox":[1040,155,180,44]}
+{"kind":"textbox","id":"sh/z25kb6xk","slide":6,"name":"text","text":"Identity","textPreview":"Identity","textChars":8,"textLines":1,"bbox":[1050,169,160,16]}
+{"kind":"shape","id":"sh/6hcrmhk3","slide":6,"name":"shape","bbox":[60,199,210,70]}
+{"kind":"textbox","id":"sh/dg7adsji","slide":6,"name":"text","text":"Developer portal","textPreview":"Developer portal","textChars":16,"textLines":1,"bbox":[70,216,190,34]}
+{"kind":"shape","id":"sh/ovahoza1","slide":6,"name":"shape","bbox":[270,199,360,70]}
+{"kind":"textbox","id":"sh/vahoza1g","slide":6,"name":"text","text":"POST /souq/tpps/apply","textPreview":"POST /souq/tpps/apply","textChars":21,"textLines":1,"bbox":[280,216,340,34]}
+{"kind":"shape","id":"sh/6tovahoz","slide":6,"name":"shape","bbox":[630,199,190,70]}
+{"kind":"textbox","id":"sh/dsji5sne","slide":6,"name":"text","text":"opf-developer-api","textPreview":"opf-developer-api","textChars":17,"textLines":1,"bbox":[640,216,170,34]}
+{"kind":"shape","id":"sh/o7qpg3ex","slide":6,"name":"shape","bbox":[820,199,220,70]}
+{"kind":"textbox","id":"sh/kjm1cfa9","slide":6,"name":"text","text":"portal:tpp.apply","textPreview":"portal:tpp.apply","textChars":16,"textLines":1,"bbox":[830,216,200,34]}
+{"kind":"shape","id":"sh/94fu18jq","slide":6,"name":"shape","bbox":[1040,199,180,70]}
+{"kind":"textbox","id":"sh/2hwfyxob","slide":6,"name":"text","text":"TPP","textPreview":"TPP","textChars":3,"textLines":1,"bbox":[1050,216,160,34]}
+{"kind":"shape","id":"sh/r2p8nqxs","slide":6,"name":"shape","bbox":[60,269,210,70]}
+{"kind":"textbox","id":"sh/gvy90je9","slide":6,"name":"text","text":"Internal SCA","textPreview":"Internal SCA","textChars":12,"textLines":1,"bbox":[70,286,190,34]}
+{"kind":"shape","id":"sh/9gr2p8nq","slide":6,"name":"shape","bbox":[270,269,360,70]}
+{"kind":"textbox","id":"sh/2p8nqxs7","slide":6,"name":"text","text":"POST/GET/DELETE /internal/sca/consent","textPreview":"POST/GET/DELETE /internal/sca/consent","textChars":37,"textLines":1,"bbox":[280,286,340,34]}
+{"kind":"shape","id":"sh/ra5gbq1o","slide":6,"name":"shape","bbox":[630,269,190,70]}
+{"kind":"textbox","id":"sh/kzupwb2h","slide":6,"name":"text","text":"opf-internal-api","textPreview":"opf-internal-api","textChars":16,"textLines":1,"bbox":[640,286,170,34]}
+{"kind":"shape","id":"sh/9knih4by","slide":6,"name":"shape","bbox":[820,269,220,70]}
+{"kind":"textbox","id":"sh/fa9w3m94","slide":6,"name":"text","text":"internal:consent.manage","textPreview":"internal:consent.manage","textChars":23,"textLines":1,"bbox":[830,286,200,34]}
+{"kind":"shape","id":"sh/qpg3ex0n","slide":6,"name":"shape","bbox":[1040,269,180,70]}
+{"kind":"textbox","id":"sh/xczed8v6","slide":6,"name":"text","text":"Internal, LFI, Agent-FTE","textPreview":"Internal, LFI, Agent-FTE","textChars":24,"textLines":1,"bbox":[1050,286,160,34]}
+{"kind":"shape","id":"sh/8v6psfil","slide":6,"name":"shape","bbox":[60,339,210,70]}
+{"kind":"textbox","id":"sh/fyxobm58","slide":6,"name":"text","text":"TPP provisioning","textPreview":"TPP provisioning","textChars":16,"textLines":1,"bbox":[70,356,190,34]}
+{"kind":"shape","id":"sh/qd4vmtwr","slide":6,"name":"shape","bbox":[270,339,360,70]}
+{"kind":"textbox","id":"sh/x4nap4r6","slide":6,"name":"text","text":"POST /internal/keycloak/provision","textPreview":"POST /internal/keycloak/provision","textChars":33,"textLines":1,"bbox":[280,356,340,34]}
+{"kind":"shape","id":"sh/8jqh0fep","slide":6,"name":"shape","bbox":[630,339,190,70]}
+{"kind":"textbox","id":"sh/fmlkjm1c","slide":6,"name":"text","text":"opf-internal-api","textPreview":"opf-internal-api","textChars":16,"textLines":1,"bbox":[640,356,170,34]}
+{"kind":"shape","id":"sh/q1orytsv","slide":6,"name":"shape","bbox":[820,339,220,70]}
+{"kind":"textbox","id":"sh/65wjudg7","slide":6,"name":"text","text":"internal:tpp.provision","textPreview":"internal:tpp.provision","textChars":22,"textLines":1,"bbox":[830,356,200,34]}
+{"kind":"shape","id":"sh/zqtcj6to","slide":6,"name":"shape","bbox":[1040,339,180,70]}
+{"kind":"textbox","id":"sh/obm58z25","slide":6,"name":"text","text":"Internal, LFI, Agent-FTE","textPreview":"Internal, LFI, Agent-FTE","textChars":24,"textLines":1,"bbox":[1050,356,160,34]}
+{"kind":"shape","id":"sh/hwfyxobm","slide":6,"name":"shape","bbox":[60,409,210,70]}
+{"kind":"textbox","id":"sh/6xkf6dcb","slide":6,"name":"text","text":"Open Finance AISP","textPreview":"Open Finance AISP","textChars":17,"textLines":1,"bbox":[70,426,190,34]}
+{"kind":"shape","id":"sh/zed8v6ps","slide":6,"name":"shape","bbox":[270,409,360,70]}
+{"kind":"textbox","id":"sh/oza1gvy9","slide":6,"name":"text","text":"GET /open-banking/v3.1/aisp/accounts","textPreview":"GET /open-banking/v3.1/aisp/accounts","textChars":36,"textLines":1,"bbox":[280,426,340,34]}
+{"kind":"shape","id":"sh/hk3q5o7q","slide":6,"name":"shape","bbox":[630,409,190,70]}
+{"kind":"textbox","id":"sh/al87ed8b","slide":6,"name":"text","text":"opf-open-finance-api","textPreview":"opf-open-finance-api","textChars":20,"textLines":1,"bbox":[640,426,170,34]}
+{"kind":"shape","id":"sh/z61032ls","slide":6,"name":"shape","bbox":[820,409,220,70]}
+{"kind":"textbox","id":"sh/lc7u54zi","slide":6,"name":"text","text":"openfinance:accounts.read","textPreview":"openfinance:accounts.read","textChars":25,"textLines":1,"bbox":[830,426,200,34]}
+{"kind":"shape","id":"sh/wra5gbq1","slide":6,"name":"shape","bbox":[1040,409,180,70]}
+{"kind":"textbox","id":"sh/36hcrmhk","slide":6,"name":"text","text":"TPP","textPreview":"TPP","textChars":3,"textLines":1,"bbox":[1050,426,160,34]}
+{"kind":"shape","id":"sh/eloj2t83","slide":6,"name":"shape","bbox":[120,520,1040,86]}
+{"kind":"shape","id":"sh/l0rqd4vm","slide":6,"name":"shape","bbox":[120,520,6,86]}
+{"kind":"textbox","id":"sh/wfyxobm5","slide":6,"name":"text","text":"Technology implication","textPreview":"Technology implication","textChars":22,"textLines":1,"bbox":[140,536,1000,28]}
+{"kind":"textbox","id":"sh/7u54zido","slide":6,"name":"text","text":"The contract should drive gateway policy, generated API docs, Spring Security tests, partner portal catalogue metadata, and CI contract validation. DPoP proof validation and mTLS enforcement remain hardening gates.","textPreview":"The contract should drive gateway policy, generated API docs, Spring Security tests, partner portal catalogue metadata, and CI contract v...","textChars":214,"textLines":1,"bbox":[140,570,1000,26]}
+{"kind":"shape","id":"sh/ed8bat47","slide":6,"name":"shape","bbox":[42,672,1000,1]}
+{"kind":"textbox","id":"sh/psfil0rq","slide":6,"name":"text","text":"Technology-oriented CEC to HLD review | updated 2026-07-04","textPreview":"Technology-oriented CEC to HLD review | updated 2026-07-04","textChars":58,"textLines":1,"bbox":[42,682,760,24]}
+{"kind":"textbox","id":"sh/w7mp0bi9","slide":6,"name":"text","text":"06","textPreview":"06","textChars":2,"textLines":1,"bbox":[1185,682,52,24]}
+{"kind":"notes","id":"nt/58z25kb6","slide":6,"text":"This replaces generic API platform discussion with concrete contract rows from the repository OpenAPI spec."}
+{"kind":"slide","id":"sl/0z61032l","slide":7,"title":"OPF Agentive Platform V4 | Technology HLD","textShapes":5}
+{"kind":"textbox","id":"sh/qd4vmtwr","slide":7,"name":"text","text":"OPF Agentive Platform V4 | Technology HLD","textPreview":"OPF Agentive Platform V4 | Technology HLD","textChars":41,"textLines":1,"bbox":[42,24,620,22]}
+{"kind":"textbox","id":"sh/x4nap4r6","slide":7,"name":"text","text":"Account access validates consent before workflow execution","textPreview":"Account access validates consent before workflow execution","textChars":58,"textLines":1,"bbox":[42,54,1120,78]}
+{"kind":"shape","id":"sh/8jqh0fep","slide":7,"name":"shape","bbox":[42,134,1196,500]}
+{"kind":"shape","id":"sh/qpg3ex0n","slide":7,"name":"shape","bbox":[70,592,1138,46]}
+{"kind":"textbox","id":"sh/xczed8v6","slide":7,"name":"text","text":"TPP request enters through Kong and Authorization/DPoP header path  |  Identity-access validates consent scope before cognitive execution  |  FetchAccountsUseCase crosses OpenFinanceWorkflowPort  |  Future path extends through mediator and ACL to Finacle","textPreview":"TPP request enters through Kong and Authorization/DPoP header path  |  Identity-access validates consent scope before cognitive execution...","textChars":254,"textLines":1,"bbox":[92,605,1090,20]}
+{"kind":"shape","id":"sh/8v6psfil","slide":7,"name":"shape","bbox":[42,672,1000,1]}
+{"kind":"textbox","id":"sh/je9cvixc","slide":7,"name":"text","text":"Technology-oriented CEC to HLD review | updated 2026-07-04","textPreview":"Technology-oriented CEC to HLD review | updated 2026-07-04","textChars":58,"textLines":1,"bbox":[42,682,760,24]}
+{"kind":"textbox","id":"sh/qtcj6tov","slide":7,"name":"text","text":"07","textPreview":"07","textChars":2,"textLines":1,"bbox":[1185,682,52,24]}
+{"kind":"image","id":"im/bm58z25k","slide":7,"name":"","bbox":[50,159.36,1180,449.27]}
+{"kind":"notes","id":"nt/0z61032l","slide":7,"text":"Use this diagram for engineering whiteboard fluency. It shows the exact AISP account route and where current vs future execution diverges."}
+{"kind":"slide","id":"sl/fu18jqh0","slide":8,"title":"OPF Agentive Platform V4 | Technology HLD","textShapes":8}
+{"kind":"textbox","id":"sh/1032lszq","slide":8,"name":"text","text":"OPF Agentive Platform V4 | Technology HLD","textPreview":"OPF Agentive Platform V4 | Technology HLD","textChars":41,"textLines":1,"bbox":[42,24,620,22]}
+{"kind":"textbox","id":"sh/u9knih4b","slide":8,"name":"text","text":"Consent and TPP lifecycle are stateful control assets","textPreview":"Consent and TPP lifecycle are stateful control assets","textChars":53,"textLines":1,"bbox":[42,54,1120,78]}
+{"kind":"shape","id":"sh/judg7ads","slide":8,"name":"shape","bbox":[42,136,850,506]}
+{"kind":"shape","id":"sh/1orytsvu","slide":8,"name":"shape","bbox":[922,136,316,506]}
+{"kind":"textbox","id":"sh/u18jqh0f","slide":8,"name":"text","text":"Technology readout","textPreview":"Technology readout","textChars":18,"textLines":1,"bbox":[944,158,260,24]}
+{"kind":"shape","id":"sh/jm1cfa9w","slide":8,"name":"shape","bbox":[944,211,8,8]}
+{"kind":"textbox","id":"sh/cvixczed","slide":8,"name":"text","text":"Consent lifecycle covers pending, authorised, expired, revoked, and re-authentication paths","textPreview":"Consent lifecycle covers pending, authorised, expired, revoked, and re-authentication paths","textChars":91,"textLines":1,"bbox":[966,204,228,52]}
+{"kind":"shape","id":"sh/5gbq1ory","slide":8,"name":"shape","bbox":[944,259,8,8]}
+{"kind":"textbox","id":"sh/18jqh0fe","slide":8,"name":"text","text":"TPP admission covers review, evidence, approval, rejection, and provisioning","textPreview":"TPP admission covers review, evidence, approval, rejection, and provisioning","textChars":76,"textLines":1,"bbox":[966,252,228,52]}
+{"kind":"shape","id":"sh/8nqxs72x","slide":8,"name":"shape","bbox":[944,307,8,8]}
+{"kind":"textbox","id":"sh/j2t83itg","slide":8,"name":"text","text":"Production requirement: Mongo-backed state, audit indexes, replay-safe events","textPreview":"Production requirement: Mongo-backed state, audit indexes, replay-safe events","textChars":77,"textLines":1,"bbox":[966,300,228,52]}
+{"kind":"shape","id":"sh/qh0fepkz","slide":8,"name":"shape","bbox":[42,672,1000,1]}
+{"kind":"textbox","id":"sh/1w7mp0bi","slide":8,"name":"text","text":"Technology-oriented CEC to HLD review | updated 2026-07-04","textPreview":"Technology-oriented CEC to HLD review | updated 2026-07-04","textChars":58,"textLines":1,"bbox":[42,682,760,24]}
+{"kind":"textbox","id":"sh/8bat47y1","slide":8,"name":"text","text":"08","textPreview":"08","textChars":2,"textLines":1,"bbox":[1185,682,52,24]}
+{"kind":"image","id":"im/4fu18jqh","slide":8,"name":"","bbox":[108.44,144,717.12,490]}
+{"kind":"notes","id":"nt/fu18jqh0","slide":8,"text":"The state machine slide is important for regulated confidence. It shows that SCA and TPP admission are stateful control assets, not one-off API calls."}
+{"kind":"slide","id":"sl/qh0fepkz","slide":9,"title":"OPF Agentive Platform V4 | Technology HLD","textShapes":5}
+{"kind":"textbox","id":"sh/vahoza1g","slide":9,"name":"text","text":"OPF Agentive Platform V4 | Technology HLD","textPreview":"OPF Agentive Platform V4 | Technology HLD","textChars":41,"textLines":1,"bbox":[42,24,620,22]}
+{"kind":"textbox","id":"sh/ovahoza1","slide":9,"name":"text","text":"TPP onboarding connects portal, reviewer, evidence, and IdP provisioning","textPreview":"TPP onboarding connects portal, reviewer, evidence, and IdP provisioning","textChars":72,"textLines":1,"bbox":[42,54,1120,78]}
+{"kind":"shape","id":"sh/dg7adsji","slide":9,"name":"shape","bbox":[42,134,1196,500]}
+{"kind":"shape","id":"sh/z25kb6xk","slide":9,"name":"shape","bbox":[70,592,1138,46]}
+{"kind":"textbox","id":"sh/onyd0z61","slide":9,"name":"text","text":"Developer portal starts admission workflow  |  Reviewer decision and evidence are persisted through TPP application model  |  Approved TPPs receive IdP client credentials via local or Keycloak adapter  |  Commercial entitlement and metering must attach here","textPreview":"Developer portal starts admission workflow  |  Reviewer decision and evidence are persisted through TPP application model  |  Approved TP...","textChars":257,"textLines":1,"bbox":[92,605,1090,20]}
+{"kind":"shape","id":"sh/d8v6psfi","slide":9,"name":"shape","bbox":[42,672,1000,1]}
+{"kind":"textbox","id":"sh/6dcbulwv","slide":9,"name":"text","text":"Technology-oriented CEC to HLD review | updated 2026-07-04","textPreview":"Technology-oriented CEC to HLD review | updated 2026-07-04","textChars":58,"textLines":1,"bbox":[42,682,760,24]}
+{"kind":"textbox","id":"sh/vy90je9c","slide":9,"name":"text","text":"09","textPreview":"09","textChars":2,"textLines":1,"bbox":[1185,682,52,24]}
+{"kind":"image","id":"im/wra5gbq1","slide":9,"name":"","bbox":[56.05,142,1167.9,484]}
+{"kind":"notes","id":"nt/qh0fepkz","slide":9,"text":"This is the HLD bridge between partner experience and regulated identity operations."}
+{"kind":"slide","id":"sl/29gr2p8n","slide":10,"title":"OPF Agentive Platform V4 | Technology HLD","textShapes":9}
+{"kind":"textbox","id":"sh/2p8nqxs7","slide":10,"name":"text","text":"OPF Agentive Platform V4 | Technology HLD","textPreview":"OPF Agentive Platform V4 | Technology HLD","textChars":41,"textLines":1,"bbox":[42,24,620,22]}
+{"kind":"textbox","id":"sh/9gr2p8nq","slide":10,"name":"text","text":"Developer portal architecture must align UI, OpenAPI, SDK, MCP, and gateway routes","textPreview":"Developer portal architecture must align UI, OpenAPI, SDK, MCP, and gateway routes","textChars":82,"textLines":1,"bbox":[42,54,1120,78]}
+{"kind":"shape","id":"sh/gvy90je9","slide":10,"name":"shape","bbox":[42,136,850,506]}
+{"kind":"shape","id":"sh/2hwfyxob","slide":10,"name":"shape","bbox":[922,136,316,506]}
+{"kind":"textbox","id":"sh/94fu18jq","slide":10,"name":"text","text":"Technology readout","textPreview":"Technology readout","textChars":18,"textLines":1,"bbox":[944,158,260,24]}
+{"kind":"shape","id":"sh/kjm1cfa9","slide":10,"name":"shape","bbox":[944,211,8,8]}
+{"kind":"textbox","id":"sh/rqd4vmtw","slide":10,"name":"text","text":"Current Vite portal has dashboard, catalogue, and TPP onboarding","textPreview":"Current Vite portal has dashboard, catalogue, and TPP onboarding","textChars":64,"textLines":1,"bbox":[966,204,228,52]}
+{"kind":"shape","id":"sh/25kb6xkf","slide":10,"name":"shape","bbox":[944,259,8,8]}
+{"kind":"textbox","id":"sh/4fu18jqh","slide":10,"name":"text","text":"Next.js developer portal and HITL dashboard are separate shells","textPreview":"Next.js developer portal and HITL dashboard are separate shells","textChars":63,"textLines":1,"bbox":[966,252,228,52]}
+{"kind":"shape","id":"sh/x0nuxc3y","slide":10,"name":"shape","bbox":[944,307,8,8]}
+{"kind":"textbox","id":"sh/m94fu18j","slide":10,"name":"text","text":"Route ownership must be environment-driven before production","textPreview":"Route ownership must be environment-driven before production","textChars":60,"textLines":1,"bbox":[966,300,228,52]}
+{"kind":"shape","id":"sh/fu18jqh0","slide":10,"name":"shape","bbox":[944,355,8,8]}
+{"kind":"textbox","id":"sh/83itgfml","slide":10,"name":"text","text":"Portal identity must stay separate from regulated API identity","textPreview":"Portal identity must stay separate from regulated API identity","textChars":62,"textLines":1,"bbox":[966,348,228,52]}
+{"kind":"shape","id":"sh/xobm58z2","slide":10,"name":"shape","bbox":[42,672,1000,1]}
+{"kind":"textbox","id":"sh/qxs72x4n","slide":10,"name":"text","text":"Technology-oriented CEC to HLD review | updated 2026-07-04","textPreview":"Technology-oriented CEC to HLD review | updated 2026-07-04","textChars":58,"textLines":1,"bbox":[42,682,760,24]}
+{"kind":"textbox","id":"sh/fil0rqd4","slide":10,"name":"text","text":"10","textPreview":"10","textChars":2,"textLines":1,"bbox":[1185,682,52,24]}
+{"kind":"image","id":"im/zupwb2hw","slide":10,"name":"","bbox":[50,210.52,834,356.96]}
+{"kind":"notes","id":"nt/29gr2p8n","slide":10,"text":"This responds to the expectation for a technology view of the portal instead of a generic lifecycle slide."}
+{"kind":"slide","id":"sl/re1w7mp0","slide":11,"title":"OPF Agentive Platform V4 | Technology HLD","textShapes":9}
+{"kind":"textbox","id":"sh/dg7adsji","slide":11,"name":"text","text":"OPF Agentive Platform V4 | Technology HLD","textPreview":"OPF Agentive Platform V4 | Technology HLD","textChars":41,"textLines":1,"bbox":[42,24,620,22]}
+{"kind":"textbox","id":"sh/6tovahoz","slide":11,"name":"text","text":"AI runtime controls model and tool execution","textPreview":"AI runtime controls model and tool execution","textChars":44,"textLines":1,"bbox":[42,54,1120,78]}
+{"kind":"shape","id":"sh/vahoza1g","slide":11,"name":"shape","bbox":[42,136,850,506]}
+{"kind":"shape","id":"sh/d8v6psfi","slide":11,"name":"shape","bbox":[922,136,316,506]}
+{"kind":"textbox","id":"sh/6hcrmhk3","slide":11,"name":"text","text":"Technology readout","textPreview":"Technology readout","textChars":18,"textLines":1,"bbox":[944,158,260,24]}
+{"kind":"shape","id":"sh/z25kb6xk","slide":11,"name":"shape","bbox":[944,211,8,8]}
+{"kind":"textbox","id":"sh/oj2t83it","slide":11,"name":"text","text":"Kong AI Gateway inspects prompt and tool ingress","textPreview":"Kong AI Gateway inspects prompt and tool ingress","textChars":48,"textLines":1,"bbox":[966,204,228,52]}
+{"kind":"shape","id":"sh/d4vmtwra","slide":11,"name":"shape","bbox":[944,259,8,8]}
+{"kind":"textbox","id":"sh/h4byhgn2","slide":11,"name":"text","text":"AiDataSanitizer and Agent3Scoper protect PII and context","textPreview":"AiDataSanitizer and Agent3Scoper protect PII and context","textChars":56,"textLines":1,"bbox":[966,252,228,52]}
+{"kind":"shape","id":"sh/sji5snel","slide":11,"name":"shape","bbox":[944,307,8,8]}
+{"kind":"textbox","id":"sh/3ylc7u54","slide":11,"name":"text","text":"Temporal workflows hold durable agent state","textPreview":"Temporal workflows hold durable agent state","textChars":43,"textLines":1,"bbox":[966,300,228,52]}
+{"kind":"shape","id":"sh/adsji5sn","slide":11,"name":"shape","bbox":[944,355,8,8]}
+{"kind":"textbox","id":"sh/lszqtcj6","slide":11,"name":"text","text":"FteCostOptimizer, memory, and fallback paths contain cost and failure","textPreview":"FteCostOptimizer, memory, and fallback paths contain cost and failure","textChars":69,"textLines":1,"bbox":[966,348,228,52]}
+{"kind":"shape","id":"sh/s72x4nap","slide":11,"name":"shape","bbox":[42,672,1000,1]}
+{"kind":"textbox","id":"sh/3m94fu18","slide":11,"name":"text","text":"Technology-oriented CEC to HLD review | updated 2026-07-04","textPreview":"Technology-oriented CEC to HLD review | updated 2026-07-04","textChars":58,"textLines":1,"bbox":[42,682,760,24]}
+{"kind":"textbox","id":"sh/a5gbq1or","slide":11,"name":"text","text":"11","textPreview":"11","textChars":2,"textLines":1,"bbox":[1185,682,52,24]}
+{"kind":"image","id":"im/2x4nap4r","slide":11,"name":"","bbox":[185.3,144,563.4,490]}
+{"kind":"notes","id":"nt/re1w7mp0","slide":11,"text":"This slide is the core AI architecture view. Keep the explanation practical: where payloads go, where they are cleaned, where state is durable, and where execution is stopped."}
+{"kind":"slide","id":"sl/4fu18jqh","slide":12,"title":"OPF Agentive Platform V4 | Technology HLD","textShapes":21}
+{"kind":"textbox","id":"sh/3m94fu18","slide":12,"name":"text","text":"OPF Agentive Platform V4 | Technology HLD","textPreview":"OPF Agentive Platform V4 | Technology HLD","textChars":41,"textLines":1,"bbox":[42,24,620,22]}
+{"kind":"textbox","id":"sh/s72x4nap","slide":12,"name":"text","text":"Codex AI-DLC should be wired as an engineering control plane","textPreview":"Codex AI-DLC should be wired as an engineering control plane","textChars":60,"textLines":1,"bbox":[42,54,1120,78]}
+{"kind":"shape","id":"sh/lszqtcj6","slide":12,"name":"shape","bbox":[58,154,260,120]}
+{"kind":"shape","id":"sh/adsji5sn","slide":12,"name":"shape","bbox":[58,154,6,120]}
+{"kind":"textbox","id":"sh/3ylc7u54","slide":12,"name":"text","text":"AGENTS.md","textPreview":"AGENTS.md","textChars":9,"textLines":1,"bbox":[78,170,220,28]}
+{"kind":"textbox","id":"sh/sji5snel","slide":12,"name":"text","text":"Repo rules, verification commands, architecture boundaries","textPreview":"Repo rules, verification commands, architecture boundaries","textChars":58,"textLines":1,"bbox":[78,204,220,60]}
+{"kind":"shape","id":"sh/h4byhgn2","slide":12,"name":"shape","bbox":[358,154,260,120]}
+{"kind":"shape","id":"sh/ap4r65wj","slide":12,"name":"shape","bbox":[358,154,6,120]}
+{"kind":"textbox","id":"sh/za1gvy90","slide":12,"name":"text","text":"Skills","textPreview":"Skills","textChars":6,"textLines":1,"bbox":[378,170,220,28]}
+{"kind":"textbox","id":"sh/z61032ls","slide":12,"name":"text","text":"Repeatable workflows for architecture review, HLD decks, refactors, tests","textPreview":"Repeatable workflows for architecture review, HLD decks, refactors, tests","textChars":73,"textLines":1,"bbox":[378,204,220,60]}
+{"kind":"shape","id":"sh/al87ed8b","slide":12,"name":"shape","bbox":[658,154,260,120]}
+{"kind":"shape","id":"sh/hcrmhk3q","slide":12,"name":"shape","bbox":[658,154,6,120]}
+{"kind":"textbox","id":"sh/orytsvu9","slide":12,"name":"text","text":"MCP","textPreview":"MCP","textChars":3,"textLines":1,"bbox":[678,170,220,28]}
+{"kind":"textbox","id":"sh/zupwb2hw","slide":12,"name":"text","text":"Live access to docs, diagrams, design, GitHub, browser, and project tools","textPreview":"Live access to docs, diagrams, design, GitHub, browser, and project tools","textChars":73,"textLines":1,"bbox":[678,204,220,60]}
+{"kind":"shape","id":"sh/a9w3m94f","slide":12,"name":"shape","bbox":[958,154,260,120]}
+{"kind":"shape","id":"sh/h0fepkzu","slide":12,"name":"shape","bbox":[958,154,6,120]}
+{"kind":"textbox","id":"sh/sfil0rqd","slide":12,"name":"text","text":"Hooks","textPreview":"Hooks","textChars":5,"textLines":1,"bbox":[978,170,220,28]}
+{"kind":"textbox","id":"sh/zqtcj6to","slide":12,"name":"text","text":"Pre/post tool policy, secret checks, evidence capture, release gates","textPreview":"Pre/post tool policy, secret checks, evidence capture, release gates","textChars":68,"textLines":1,"bbox":[978,204,220,60]}
+{"kind":"shape","id":"sh/65wjudg7","slide":12,"name":"shape","bbox":[58,324,260,120]}
+{"kind":"shape","id":"sh/ed8bat47","slide":12,"name":"shape","bbox":[58,324,6,120]}
+{"kind":"textbox","id":"sh/7u54zido","slide":12,"name":"text","text":"Permissions","textPreview":"Permissions","textChars":11,"textLines":1,"bbox":[78,340,220,28]}
+{"kind":"textbox","id":"sh/wfyxobm5","slide":12,"name":"text","text":"Read/write/deny filesystem and network profiles for regulated work","textPreview":"Read/write/deny filesystem and network profiles for regulated work","textChars":66,"textLines":1,"bbox":[78,374,220,60]}
+{"kind":"shape","id":"sh/l0rqd4vm","slide":12,"name":"shape","bbox":[358,324,260,120]}
+{"kind":"shape","id":"sh/eloj2t83","slide":12,"name":"shape","bbox":[358,324,6,120]}
+{"kind":"textbox","id":"sh/36hcrmhk","slide":12,"name":"text","text":"Subagents","textPreview":"Subagents","textChars":9,"textLines":1,"bbox":[378,340,220,28]}
+{"kind":"textbox","id":"sh/wra5gbq1","slide":12,"name":"text","text":"Parallel security, API, data, platform, and frontend review lanes","textPreview":"Parallel security, API, data, platform, and frontend review lanes","textChars":65,"textLines":1,"bbox":[378,374,220,60]}
+{"kind":"shape","id":"sh/lc7u54zi","slide":12,"name":"shape","bbox":[658,324,260,120]}
+{"kind":"shape","id":"sh/epkzupwb","slide":12,"name":"shape","bbox":[658,324,6,120]}
+{"kind":"textbox","id":"sh/7adsji5s","slide":12,"name":"text","text":"Memories","textPreview":"Memories","textChars":8,"textLines":1,"bbox":[678,340,220,28]}
+{"kind":"textbox","id":"sh/tgfmlkjm","slide":12,"name":"text","text":"Local recall for stable project context, not a substitute for rules","textPreview":"Local recall for stable project context, not a substitute for rules","textChars":67,"textLines":1,"bbox":[678,374,220,60]}
+{"kind":"shape","id":"sh/4vmtwra5","slide":12,"name":"shape","bbox":[958,324,260,120]}
+{"kind":"shape","id":"sh/bat47y1k","slide":12,"name":"shape","bbox":[958,324,6,120]}
+{"kind":"textbox","id":"sh/mp0bi9s3","slide":12,"name":"text","text":"Governance","textPreview":"Governance","textChars":10,"textLines":1,"bbox":[978,340,220,28]}
+{"kind":"textbox","id":"sh/tsvu9kni","slide":12,"name":"text","text":"Analytics and compliance logs for adoption, audit, and investigations","textPreview":"Analytics and compliance logs for adoption, audit, and investigations","textChars":69,"textLines":1,"bbox":[978,374,220,60]}
+{"kind":"shape","id":"sh/47y1kre1","slide":12,"name":"shape","bbox":[90,536,1100,62]}
+{"kind":"textbox","id":"sh/bm58z25k","slide":12,"name":"text","text":"Project application: use Codex to generate ADRs, threat models, OpenAPI checks, PUML updates, runbooks, evidence packs, and code reviews, while release authority stays in git and CAB/ARB workflows.","textPreview":"Project application: use Codex to generate ADRs, threat models, OpenAPI checks, PUML updates, runbooks, evidence packs, and code reviews,...","textChars":197,"textLines":1,"bbox":[120,552,1040,30]}
+{"kind":"shape","id":"sh/m1cfa9w3","slide":12,"name":"shape","bbox":[42,672,1000,1]}
+{"kind":"textbox","id":"sh/twra5gbq","slide":12,"name":"text","text":"Technology-oriented CEC to HLD review | updated 2026-07-04","textPreview":"Technology-oriented CEC to HLD review | updated 2026-07-04","textChars":58,"textLines":1,"bbox":[42,682,760,24]}
+{"kind":"textbox","id":"sh/4byhgn29","slide":12,"name":"text","text":"12","textPreview":"12","textChars":2,"textLines":1,"bbox":[1185,682,52,24]}
+{"kind":"notes","id":"nt/4fu18jqh","slide":12,"text":"This is the updated Codex slide. It is grounded in the current Codex manual: skills, MCP, hooks, permissions, subagents, memories, and governance. Emphasize that Codex is part of the delivery control plane, not the runtime banking control plane."}
+{"kind":"slide","id":"sl/lwval87e","slide":13,"title":"OPF Agentive Platform V4 | Technology HLD","textShapes":5}
+{"kind":"textbox","id":"sh/ed8bat47","slide":13,"name":"text","text":"OPF Agentive Platform V4 | Technology HLD","textPreview":"OPF Agentive Platform V4 | Technology HLD","textChars":41,"textLines":1,"bbox":[42,24,620,22]}
+{"kind":"textbox","id":"sh/l0rqd4vm","slide":13,"name":"text","text":"MCP Nebras sequence makes the prototype boundary explicit","textPreview":"MCP Nebras sequence makes the prototype boundary explicit","textChars":57,"textLines":1,"bbox":[42,54,1120,78]}
+{"kind":"shape","id":"sh/wfyxobm5","slide":13,"name":"shape","bbox":[42,134,1196,500]}
+{"kind":"shape","id":"sh/eloj2t83","slide":13,"name":"shape","bbox":[70,592,1138,46]}
+{"kind":"textbox","id":"sh/lc7u54zi","slide":13,"name":"text","text":"MCP exposes nebras_initiate_consent and payment-intent style tools  |  Current fallback returns local responses and mock intent ids  |  Target path calls gateway-backed consent and PISP APIs  |  Tool outputs must be sanitized and revalidated before reuse","textPreview":"MCP exposes nebras_initiate_consent and payment-intent style tools  |  Current fallback returns local responses and mock intent ids  |  T...","textChars":254,"textLines":1,"bbox":[92,605,1090,20]}
+{"kind":"shape","id":"sh/wra5gbq1","slide":13,"name":"shape","bbox":[42,672,1000,1]}
+{"kind":"textbox","id":"sh/7adsji5s","slide":13,"name":"text","text":"Technology-oriented CEC to HLD review | updated 2026-07-04","textPreview":"Technology-oriented CEC to HLD review | updated 2026-07-04","textChars":58,"textLines":1,"bbox":[42,682,760,24]}
+{"kind":"textbox","id":"sh/epkzupwb","slide":13,"name":"text","text":"13","textPreview":"13","textChars":2,"textLines":1,"bbox":[1185,682,52,24]}
+{"kind":"image","id":"im/r2p8nqxs","slide":13,"name":"","bbox":[272.84,142,734.32,484]}
+{"kind":"notes","id":"nt/lwval87e","slide":13,"text":"This diagram is useful because it marks current prototype fallback versus target integration. That honesty was missing from the weaker prior deck."}
+{"kind":"slide","id":"sl/25kb6xkf","slide":14,"title":"OPF Agentive Platform V4 | Technology HLD","textShapes":22}
+{"kind":"textbox","id":"sh/val87ed8","slide":14,"name":"text","text":"OPF Agentive Platform V4 | Technology HLD","textPreview":"OPF Agentive Platform V4 | Technology HLD","textChars":41,"textLines":1,"bbox":[42,24,620,22]}
+{"kind":"textbox","id":"sh/kre1w7mp","slide":14,"name":"text","text":"Data and workflow backbone defines the next hardening tranche","textPreview":"Data and workflow backbone defines the next hardening tranche","textChars":61,"textLines":1,"bbox":[42,54,1120,78]}
+{"kind":"textbox","id":"sh/dcbulwva","slide":14,"name":"text","text":"Domain","textPreview":"Domain","textChars":6,"textLines":1,"bbox":[60,150,180,22]}
+{"kind":"textbox","id":"sh/2x4nap4r","slide":14,"name":"text","text":"Current implementation","textPreview":"Current implementation","textChars":22,"textLines":1,"bbox":[270,150,330,22]}
+{"kind":"textbox","id":"sh/vixczed8","slide":14,"name":"text","text":"Production hardening","textPreview":"Production hardening","textChars":20,"textLines":1,"bbox":[650,150,460,22]}
+{"kind":"shape","id":"sh/k3q5o7qp","slide":14,"name":"shape","bbox":[60,180,1120,60]}
+{"kind":"shape","id":"sh/donyd0z6","slide":14,"name":"shape","bbox":[60,180,6,60]}
+{"kind":"textbox","id":"sh/29gr2p8n","slide":14,"name":"text","text":"Temporal state","textPreview":"Temporal state","textChars":14,"textLines":1,"bbox":[82,198,170,20]}
+{"kind":"textbox","id":"sh/vu9knih4","slide":14,"name":"text","text":"PostgreSQL today in sandbox","textPreview":"PostgreSQL today in sandbox","textChars":27,"textLines":1,"bbox":[270,195,330,28]}
+{"kind":"textbox","id":"sh/3ylc7u54","slide":14,"name":"text","text":"Worker registration, retries, compensation, workflow visibility","textPreview":"Worker registration, retries, compensation, workflow visibility","textChars":63,"textLines":1,"bbox":[650,195,490,28]}
+{"kind":"shape","id":"sh/adsji5sn","slide":14,"name":"shape","bbox":[60,252,1120,60]}
+{"kind":"shape","id":"sh/h4byhgn2","slide":14,"name":"shape","bbox":[60,252,6,60]}
+{"kind":"textbox","id":"sh/sji5snel","slide":14,"name":"text","text":"Consent and TPP state","textPreview":"Consent and TPP state","textChars":21,"textLines":1,"bbox":[82,270,170,20]}
+{"kind":"textbox","id":"sh/3m94fu18","slide":14,"name":"text","text":"In-memory plus ports in current service","textPreview":"In-memory plus ports in current service","textChars":39,"textLines":1,"bbox":[270,267,330,28]}
+{"kind":"textbox","id":"sh/a5gbq1or","slide":14,"name":"text","text":"Mongo documents, indexes, audit trail, retention policy","textPreview":"Mongo documents, indexes, audit trail, retention policy","textChars":55,"textLines":1,"bbox":[650,267,490,28]}
+{"kind":"shape","id":"sh/lszqtcj6","slide":14,"name":"shape","bbox":[60,324,1120,60]}
+{"kind":"shape","id":"sh/s72x4nap","slide":14,"name":"shape","bbox":[60,324,6,60]}
+{"kind":"textbox","id":"sh/zidonyd0","slide":14,"name":"text","text":"Semantic cache","textPreview":"Semantic cache","textChars":14,"textLines":1,"bbox":[82,342,170,20]}
+{"kind":"textbox","id":"sh/a1gvy90j","slide":14,"name":"text","text":"pgvector seed exists in sandbox","textPreview":"pgvector seed exists in sandbox","textChars":31,"textLines":1,"bbox":[270,339,330,28]}
+{"kind":"textbox","id":"sh/ylc7u54z","slide":14,"name":"text","text":"App-path semantic cache, trust score, guardrails before write","textPreview":"App-path semantic cache, trust score, guardrails before write","textChars":61,"textLines":1,"bbox":[650,339,490,28]}
+{"kind":"shape","id":"sh/r65wjudg","slide":14,"name":"shape","bbox":[60,396,1120,60]}
+{"kind":"shape","id":"sh/gr2p8nqx","slide":14,"name":"shape","bbox":[60,396,6,60]}
+{"kind":"textbox","id":"sh/9cvixcze","slide":14,"name":"text","text":"Event flow","textPreview":"Event flow","textChars":10,"textLines":1,"bbox":[82,414,170,20]}
+{"kind":"textbox","id":"sh/yxobm58z","slide":14,"name":"text","text":"Kafka listener surfaces exist","textPreview":"Kafka listener surfaces exist","textChars":29,"textLines":1,"bbox":[270,411,330,28]}
+{"kind":"textbox","id":"sh/nih4byhg","slide":14,"name":"text","text":"Outbox, DLQ, idempotency, poison-message handling","textPreview":"Outbox, DLQ, idempotency, poison-message handling","textChars":49,"textLines":1,"bbox":[650,411,490,28]}
+{"kind":"shape","id":"sh/g3ex0nux","slide":14,"name":"shape","bbox":[60,468,1120,60]}
+{"kind":"shape","id":"sh/5o7qpg3e","slide":14,"name":"shape","bbox":[60,468,6,60]}
+{"kind":"textbox","id":"sh/y1kre1w7","slide":14,"name":"text","text":"Core execution","textPreview":"Core execution","textChars":14,"textLines":1,"bbox":[82,486,170,20]}
+{"kind":"textbox","id":"sh/rmhk3q5o","slide":14,"name":"text","text":"Mediator and ACL are scaffolds","textPreview":"Mediator and ACL are scaffolds","textChars":30,"textLines":1,"bbox":[270,483,330,28]}
+{"kind":"textbox","id":"sh/dsji5sne","slide":14,"name":"text","text":"Payment state machine, Finacle adapter, observable final state","textPreview":"Payment state machine, Finacle adapter, observable final state","textChars":62,"textLines":1,"bbox":[650,483,490,28]}
+{"kind":"shape","id":"sh/o7qpg3ex","slide":14,"name":"shape","bbox":[42,672,1000,1]}
+{"kind":"textbox","id":"sh/vmtwra5g","slide":14,"name":"text","text":"Technology-oriented CEC to HLD review | updated 2026-07-04","textPreview":"Technology-oriented CEC to HLD review | updated 2026-07-04","textChars":58,"textLines":1,"bbox":[42,682,760,24]}
+{"kind":"textbox","id":"sh/61032lsz","slide":14,"name":"text","text":"14","textPreview":"14","textChars":2,"textLines":1,"bbox":[1185,682,52,24]}
+{"kind":"notes","id":"nt/25kb6xkf","slide":14,"text":"This replaces the previous weak implementation-truth slide with a technology backbone matrix."}
+{"kind":"slide","id":"sl/7y1kre1w","slide":15,"title":"OPF Agentive Platform V4 | Technology HLD","textShapes":5}
+{"kind":"textbox","id":"sh/90je9cvi","slide":15,"name":"text","text":"OPF Agentive Platform V4 | Technology HLD","textPreview":"OPF Agentive Platform V4 | Technology HLD","textChars":41,"textLines":1,"bbox":[42,24,620,22]}
+{"kind":"textbox","id":"sh/yd0z6103","slide":15,"name":"text","text":"Sandbox and production topology are distinct","textPreview":"Sandbox and production topology are distinct","textChars":44,"textLines":1,"bbox":[42,54,1120,78]}
+{"kind":"shape","id":"sh/rytsvu9k","slide":15,"name":"shape","bbox":[42,134,1196,500]}
+{"kind":"shape","id":"sh/9s36hcrm","slide":15,"name":"shape","bbox":[70,592,1138,46]}
+{"kind":"textbox","id":"sh/y1kre1w7","slide":15,"name":"text","text":"Docker Compose sandbox: Kong, Keycloak, Temporal, Kafka, Redis, MongoDB, Postgres/pgvector  |  OpenShift baseline: namespace, Istio gateway, Keycloak, Temporal, Kafka, Postgres  |  Open decision: reconcile ROSA/OpenShift language with EKS Terraform drift  |  Production adds PDB/HPA, network policies, secrets, DR/BCP, and GitOps","textPreview":"Docker Compose sandbox: Kong, Keycloak, Temporal, Kafka, Redis, MongoDB, Postgres/pgvector  |  OpenShift baseline: namespace, Istio gatew...","textChars":329,"textLines":1,"bbox":[92,605,1090,20]}
+{"kind":"shape","id":"sh/rmhk3q5o","slide":15,"name":"shape","bbox":[42,672,1000,1]}
+{"kind":"textbox","id":"sh/g3ex0nux","slide":15,"name":"text","text":"Technology-oriented CEC to HLD review | updated 2026-07-04","textPreview":"Technology-oriented CEC to HLD review | updated 2026-07-04","textChars":58,"textLines":1,"bbox":[42,682,760,24]}
+{"kind":"textbox","id":"sh/5o7qpg3e","slide":15,"name":"text","text":"15","textPreview":"15","textChars":2,"textLines":1,"bbox":[1185,682,52,24]}
+{"kind":"image","id":"im/ixczed8v","slide":15,"name":"","bbox":[50,163.34,1180,441.31]}
+{"kind":"notes","id":"nt/7y1kre1w","slide":15,"text":"This directly addresses the weak prior platform slide. It puts the deployment PUML render in the center and names the exact drift."}
+{"kind":"slide","id":"sl/8z25kb6x","slide":16,"title":"OPF Agentive Platform V4 | Technology HLD","textShapes":16}
+{"kind":"textbox","id":"sh/epkzupwb","slide":16,"name":"text","text":"OPF Agentive Platform V4 | Technology HLD","textPreview":"OPF Agentive Platform V4 | Technology HLD","textChars":41,"textLines":1,"bbox":[42,24,620,22]}
+{"kind":"textbox","id":"sh/pg3ex0nu","slide":16,"name":"text","text":"Security and observability must become pipeline-enforced release gates","textPreview":"Security and observability must become pipeline-enforced release gates","textChars":70,"textLines":1,"bbox":[42,54,1120,78]}
+{"kind":"shape","id":"sh/wval87ed","slide":16,"name":"shape","bbox":[58,154,535,92]}
+{"kind":"shape","id":"sh/7mp0bi9s","slide":16,"name":"shape","bbox":[58,154,6,92]}
+{"kind":"textbox","id":"sh/e1w7mp0b","slide":16,"name":"text","text":"FAPI 2.0 and CAAP","textPreview":"FAPI 2.0 and CAAP","textChars":17,"textLines":1,"bbox":[78,170,495,28]}
+{"kind":"textbox","id":"sh/psfil0rq","slide":16,"name":"text","text":"Executable conformance tests, gateway policy parity, issuer/audience/scope/client-binding checks","textPreview":"Executable conformance tests, gateway policy parity, issuer/audience/scope/client-binding checks","textChars":96,"textLines":1,"bbox":[78,204,495,32]}
+{"kind":"shape","id":"sh/w7mp0bi9","slide":16,"name":"shape","bbox":[643,154,535,92]}
+{"kind":"shape","id":"sh/7u54zido","slide":16,"name":"shape","bbox":[643,154,6,92]}
+{"kind":"textbox","id":"sh/ed8bat47","slide":16,"name":"text","text":"mTLS and DPoP","textPreview":"mTLS and DPoP","textChars":13,"textLines":1,"bbox":[663,170,495,28]}
+{"kind":"textbox","id":"sh/onyd0z61","slide":16,"name":"text","text":"Gateway and service-mesh mTLS, DPoP proof JWT validation, replay protection, certificate rotation","textPreview":"Gateway and service-mesh mTLS, DPoP proof JWT validation, replay protection, certificate rotation","textChars":97,"textLines":1,"bbox":[663,204,495,32]}
+{"kind":"shape","id":"sh/d8v6psfi","slide":16,"name":"shape","bbox":[58,284,535,92]}
+{"kind":"shape","id":"sh/6hcrmhk3","slide":16,"name":"shape","bbox":[58,284,6,92]}
+{"kind":"textbox","id":"sh/z25kb6xk","slide":16,"name":"text","text":"SCA and liability","textPreview":"SCA and liability","textChars":17,"textLines":1,"bbox":[78,300,495,28]}
+{"kind":"textbox","id":"sh/ovahoza1","slide":16,"name":"text","text":"Consent evidence, SCA state, re-authentication signal, TPP/LFI/customer liability cascade","textPreview":"Consent evidence, SCA state, re-authentication signal, TPP/LFI/customer liability cascade","textChars":89,"textLines":1,"bbox":[78,334,495,32]}
+{"kind":"shape","id":"sh/dg7adsji","slide":16,"name":"shape","bbox":[643,284,535,92]}
+{"kind":"shape","id":"sh/6tovahoz","slide":16,"name":"shape","bbox":[643,284,6,92]}
+{"kind":"textbox","id":"sh/vahoza1g","slide":16,"name":"text","text":"Observability","textPreview":"Observability","textChars":13,"textLines":1,"bbox":[663,300,495,28]}
+{"kind":"textbox","id":"sh/o7qpg3ex","slide":16,"name":"text","text":"Dynatrace or OpenTelemetry, x-fapi-interaction-id, consent id, workflow id, partner id","textPreview":"Dynatrace or OpenTelemetry, x-fapi-interaction-id, consent id, workflow id, partner id","textChars":86,"textLines":1,"bbox":[663,334,495,32]}
+{"kind":"shape","id":"sh/dsji5sne","slide":16,"name":"shape","bbox":[58,414,535,92]}
+{"kind":"shape","id":"sh/hk3q5o7q","slide":16,"name":"shape","bbox":[58,414,6,92]}
+{"kind":"textbox","id":"sh/oza1gvy9","slide":16,"name":"text","text":"Resilience","textPreview":"Resilience","textChars":10,"textLines":1,"bbox":[78,430,495,28]}
+{"kind":"textbox","id":"sh/zed8v6ps","slide":16,"name":"text","text":"Temporal retry policy, Kafka DLQ, circuit breaker, fallback mode, DR/BCP runbooks","textPreview":"Temporal retry policy, Kafka DLQ, circuit breaker, fallback mode, DR/BCP runbooks","textChars":81,"textLines":1,"bbox":[78,464,495,32]}
+{"kind":"shape","id":"sh/6xkf6dcb","slide":16,"name":"shape","bbox":[643,414,535,92]}
+{"kind":"shape","id":"sh/hwfyxobm","slide":16,"name":"shape","bbox":[643,414,6,92]}
+{"kind":"textbox","id":"sh/obm58z25","slide":16,"name":"text","text":"Evidence reuse","textPreview":"Evidence reuse","textChars":14,"textLines":1,"bbox":[663,430,495,28]}
+{"kind":"textbox","id":"sh/zqtcj6to","slide":16,"name":"text","text":"CAB, ARB, SOC 2, cATO, CPS, PDPL, BCBS 239, SOX-style control evidence","textPreview":"CAB, ARB, SOC 2, cATO, CPS, PDPL, BCBS 239, SOX-style control evidence","textChars":70,"textLines":1,"bbox":[663,464,495,32]}
+{"kind":"shape","id":"sh/65wjudg7","slide":16,"name":"shape","bbox":[42,672,1000,1]}
+{"kind":"textbox","id":"sh/h0fepkzu","slide":16,"name":"text","text":"Technology-oriented CEC to HLD review | updated 2026-07-04","textPreview":"Technology-oriented CEC to HLD review | updated 2026-07-04","textChars":58,"textLines":1,"bbox":[42,682,760,24]}
+{"kind":"textbox","id":"sh/sfil0rqd","slide":16,"name":"text","text":"16","textPreview":"16","textChars":2,"textLines":1,"bbox":[1185,682,52,24]}
+{"kind":"notes","id":"nt/8z25kb6x","slide":16,"text":"This replaces the prior ADR-style slide with a technical release-gate view. Make it clear that these are not optional documentation tasks."}
+{"kind":"slide","id":"sl/54zidony","slide":17,"title":"OPF Agentive Platform V4 | Technology HLD","textShapes":32}
+{"kind":"textbox","id":"sh/m94fu18j","slide":17,"name":"text","text":"OPF Agentive Platform V4 | Technology HLD","textPreview":"OPF Agentive Platform V4 | Technology HLD","textChars":41,"textLines":1,"bbox":[42,24,620,22]}
+{"kind":"textbox","id":"sh/x0nuxc3y","slide":17,"name":"text","text":"Technology ADRs should settle platform drift before build-out","textPreview":"Technology ADRs should settle platform drift before build-out","textChars":61,"textLines":1,"bbox":[42,54,1120,78]}
+{"kind":"textbox","id":"sh/4fu18jqh","slide":17,"name":"text","text":"ADR","textPreview":"ADR","textChars":3,"textLines":1,"bbox":[58,148,80,20]}
+{"kind":"textbox","id":"sh/fil0rqd4","slide":17,"name":"text","text":"Decision","textPreview":"Decision","textChars":8,"textLines":1,"bbox":[160,148,260,20]}
+{"kind":"textbox","id":"sh/qxs72x4n","slide":17,"name":"text","text":"Options","textPreview":"Options","textChars":7,"textLines":1,"bbox":[460,148,330,20]}
+{"kind":"textbox","id":"sh/xobm58z2","slide":17,"name":"text","text":"Why it matters","textPreview":"Why it matters","textChars":14,"textLines":1,"bbox":[820,148,330,20]}
+{"kind":"shape","id":"sh/83itgfml","slide":17,"name":"shape","bbox":[58,176,1164,56]}
+{"kind":"textbox","id":"sh/fepkzupw","slide":17,"name":"text","text":"ADR-001","textPreview":"ADR-001","textChars":7,"textLines":1,"bbox":[74,194,72,18]}
+{"kind":"textbox","id":"sh/mtwra5gb","slide":17,"name":"text","text":"Gateway control plane","textPreview":"Gateway control plane","textChars":21,"textLines":1,"bbox":[160,192,250,20]}
+{"kind":"textbox","id":"sh/oj2t83it","slide":17,"name":"text","text":"Kong Konnect vs self-managed Kong","textPreview":"Kong Konnect vs self-managed Kong","textChars":33,"textLines":1,"bbox":[460,190,330,24]}
+{"kind":"textbox","id":"sh/d4vmtwra","slide":17,"name":"text","text":"Policy parity, developer portal, quotas, audit","textPreview":"Policy parity, developer portal, quotas, audit","textChars":46,"textLines":1,"bbox":[820,190,350,24]}
+{"kind":"shape","id":"sh/6dcbulwv","slide":17,"name":"shape","bbox":[58,244,1164,56]}
+{"kind":"textbox","id":"sh/vy90je9c","slide":17,"name":"text","text":"ADR-002","textPreview":"ADR-002","textChars":7,"textLines":1,"bbox":[74,262,72,18]}
+{"kind":"textbox","id":"sh/o7qpg3ex","slide":17,"name":"text","text":"Identity split","textPreview":"Identity split","textChars":14,"textLines":1,"bbox":[160,260,250,20]}
+{"kind":"textbox","id":"sh/dsji5sne","slide":17,"name":"text","text":"Entra External ID vs CAAP/OIDC/FAPI boundary","textPreview":"Entra External ID vs CAAP/OIDC/FAPI boundary","textChars":44,"textLines":1,"bbox":[460,258,330,24]}
+{"kind":"textbox","id":"sh/61032lsz","slide":17,"name":"text","text":"No portal token reuse for regulated APIs","textPreview":"No portal token reuse for regulated APIs","textChars":40,"textLines":1,"bbox":[820,258,350,24]}
+{"kind":"shape","id":"sh/vmtwra5g","slide":17,"name":"shape","bbox":[58,312,1164,56]}
+{"kind":"textbox","id":"sh/ovahoza1","slide":17,"name":"text","text":"ADR-003","textPreview":"ADR-003","textChars":7,"textLines":1,"bbox":[74,330,72,18]}
+{"kind":"textbox","id":"sh/dg7adsji","slide":17,"name":"text","text":"Deployment platform","textPreview":"Deployment platform","textChars":19,"textLines":1,"bbox":[160,328,250,20]}
+{"kind":"textbox","id":"sh/1kre1w7m","slide":17,"name":"text","text":"ROSA/OpenShift vs EKS drift","textPreview":"ROSA/OpenShift vs EKS drift","textChars":27,"textLines":1,"bbox":[460,326,330,24]}
+{"kind":"textbox","id":"sh/c3ylc7u5","slide":17,"name":"text","text":"One IaC path, one GitOps path, one evidence model","textPreview":"One IaC path, one GitOps path, one evidence model","textChars":49,"textLines":1,"bbox":[820,326,350,24]}
+{"kind":"shape","id":"sh/ji5snelo","slide":17,"name":"shape","bbox":[58,380,1164,56]}
+{"kind":"textbox","id":"sh/uxc3ylc7","slide":17,"name":"text","text":"ADR-004","textPreview":"ADR-004","textChars":7,"textLines":1,"bbox":[74,398,72,18]}
+{"kind":"textbox","id":"sh/1cfa9w3m","slide":17,"name":"text","text":"Data stores","textPreview":"Data stores","textChars":11,"textLines":1,"bbox":[160,396,250,20]}
+{"kind":"textbox","id":"sh/crmhk3q5","slide":17,"name":"text","text":"Aurora/Postgres/Mongo/pgvector sequencing","textPreview":"Aurora/Postgres/Mongo/pgvector sequencing","textChars":41,"textLines":1,"bbox":[460,394,330,24]}
+{"kind":"textbox","id":"sh/j6tovaho","slide":17,"name":"text","text":"Production ownership, retention, encryption, tenancy","textPreview":"Production ownership, retention, encryption, tenancy","textChars":52,"textLines":1,"bbox":[820,394,350,24]}
+{"kind":"shape","id":"sh/ulwval87","slide":17,"name":"shape","bbox":[58,448,1164,56]}
+{"kind":"textbox","id":"sh/18jqh0fe","slide":17,"name":"text","text":"ADR-005","textPreview":"ADR-005","textChars":7,"textLines":1,"bbox":[74,466,72,18]}
+{"kind":"textbox","id":"sh/8nqxs72x","slide":17,"name":"text","text":"AI guardrails","textPreview":"AI guardrails","textChars":13,"textLines":1,"bbox":[160,464,250,20]}
+{"kind":"textbox","id":"sh/mhk3q5o7","slide":17,"name":"text","text":"Kong AI, GuardrailPort, Agent3Scoper, sandbox","textPreview":"Kong AI, GuardrailPort, Agent3Scoper, sandbox","textChars":45,"textLines":1,"bbox":[460,462,330,24]}
+{"kind":"textbox","id":"sh/b2hwfyxo","slide":17,"name":"text","text":"Prompt injection, PII, tool execution, kill switch","textPreview":"Prompt injection, PII, tool execution, kill switch","textChars":50,"textLines":1,"bbox":[820,462,350,24]}
+{"kind":"shape","id":"sh/4nap4r65","slide":17,"name":"shape","bbox":[58,516,1164,56]}
+{"kind":"textbox","id":"sh/t83itgfm","slide":17,"name":"text","text":"ADR-006","textPreview":"ADR-006","textChars":7,"textLines":1,"bbox":[74,534,72,18]}
+{"kind":"textbox","id":"sh/m58z25kb","slide":17,"name":"text","text":"Payment backbone","textPreview":"Payment backbone","textChars":16,"textLines":1,"bbox":[160,532,250,20]}
+{"kind":"textbox","id":"sh/bq1oryts","slide":17,"name":"text","text":"Mediator outbox and ACL integration","textPreview":"Mediator outbox and ACL integration","textChars":35,"textLines":1,"bbox":[460,530,330,24]}
+{"kind":"textbox","id":"sh/4byhgn29","slide":17,"name":"text","text":"PISP readiness, idempotency, final-state observability","textPreview":"PISP readiness, idempotency, final-state observability","textChars":54,"textLines":1,"bbox":[820,530,350,24]}
+{"kind":"shape","id":"sh/twra5gbq","slide":17,"name":"shape","bbox":[42,672,1000,1]}
+{"kind":"textbox","id":"sh/m1cfa9w3","slide":17,"name":"text","text":"Technology-oriented CEC to HLD review | updated 2026-07-04","textPreview":"Technology-oriented CEC to HLD review | updated 2026-07-04","textChars":58,"textLines":1,"bbox":[42,682,760,24]}
+{"kind":"textbox","id":"sh/bm58z25k","slide":17,"name":"text","text":"17","textPreview":"17","textChars":2,"textLines":1,"bbox":[1185,682,52,24]}
+{"kind":"notes","id":"nt/54zidony","slide":17,"text":"This is a technology decision matrix. It is intentionally concrete and replaces the weaker abstract decision slide."}
+{"kind":"slide","id":"sl/m58z25kb","slide":18,"title":"OPF Agentive Platform V4 | Technology HLD","textShapes":11}
+{"kind":"textbox","id":"sh/mhk3q5o7","slide":18,"name":"text","text":"OPF Agentive Platform V4 | Technology HLD","textPreview":"OPF Agentive Platform V4 | Technology HLD","textChars":41,"textLines":1,"bbox":[42,24,620,22]}
+{"kind":"textbox","id":"sh/t83itgfm","slide":18,"name":"text","text":"Current implementation is a good architecture slice with specific hardening gaps","textPreview":"Current implementation is a good architecture slice with specific hardening gaps","textChars":80,"textLines":1,"bbox":[42,54,1120,78]}
+{"kind":"shape","id":"sh/4nap4r65","slide":18,"name":"shape","bbox":[90,174,330,300]}
+{"kind":"shape","id":"sh/bq1oryts","slide":18,"name":"shape","bbox":[90,174,6,300]}
+{"kind":"textbox","id":"sh/m58z25kb","slide":18,"name":"text","text":"Green: implemented evidence","textPreview":"Green: implemented evidence","textChars":27,"textLines":1,"bbox":[110,190,290,28]}
+{"kind":"textbox","id":"sh/twra5gbq","slide":18,"name":"text","text":"Root Maven tests, AISP account use case, consent lifecycle, TPP admission, JWT claim gates, OpenAPI contract, Vite portal, local AI adapters, PUML renders.","textPreview":"Root Maven tests, AISP account use case, consent lifecycle, TPP admission, JWT claim gates, OpenAPI contract, Vite portal, local AI adapt...","textChars":155,"textLines":1,"bbox":[110,224,290,240]}
+{"kind":"shape","id":"sh/4byhgn29","slide":18,"name":"shape","bbox":[480,174,330,300]}
+{"kind":"shape","id":"sh/bm58z25k","slide":18,"name":"shape","bbox":[480,174,6,300]}
+{"kind":"textbox","id":"sh/m1cfa9w3","slide":18,"name":"text","text":"Amber: partially wired","textPreview":"Amber: partially wired","textChars":22,"textLines":1,"bbox":[500,190,290,28]}
+{"kind":"textbox","id":"sh/cfa9w3m9","slide":18,"name":"text","text":"Temporal ports, Kong sandbox, MCP tools, SDK proofs, MemoryBank/Mongo, sanitizer, WebSocket, Kafka listener, Keycloak adapter.","textPreview":"Temporal ports, Kong sandbox, MCP tools, SDK proofs, MemoryBank/Mongo, sanitizer, WebSocket, Kafka listener, Keycloak adapter.","textChars":126,"textLines":1,"bbox":[500,224,290,240]}
+{"kind":"shape","id":"sh/1032lszq","slide":18,"name":"shape","bbox":[870,174,330,300]}
+{"kind":"shape","id":"sh/u9knih4b","slide":18,"name":"shape","bbox":[870,174,6,300]}
+{"kind":"textbox","id":"sh/judg7ads","slide":18,"name":"text","text":"Red: release blockers","textPreview":"Red: release blockers","textChars":21,"textLines":1,"bbox":[890,190,290,28]}
+{"kind":"textbox","id":"sh/c7u54zid","slide":18,"name":"text","text":"DPoP validation, gateway mTLS, Kong policy parity, Mongo persistence, outbox/DLQ, PISP endpoints, OTel/Dynatrace, DR/BCP, ADR registry, threat models.","textPreview":"DPoP validation, gateway mTLS, Kong policy parity, Mongo persistence, outbox/DLQ, PISP endpoints, OTel/Dynatrace, DR/BCP, ADR registry, t...","textChars":150,"textLines":1,"bbox":[890,224,290,240]}
+{"kind":"shape","id":"sh/1orytsvu","slide":18,"name":"shape","bbox":[102,538,1076,56]}
+{"kind":"textbox","id":"sh/u18jqh0f","slide":18,"name":"text","text":"Presentation stance: do not overclaim production readiness. Show the implemented slice, the target architecture, and the exact release blockers.","textPreview":"Presentation stance: do not overclaim production readiness. Show the implemented slice, the target architecture, and the exact release bl...","textChars":144,"textLines":1,"bbox":[124,554,1030,24]}
+{"kind":"shape","id":"sh/jm1cfa9w","slide":18,"name":"shape","bbox":[42,672,1000,1]}
+{"kind":"textbox","id":"sh/cvixczed","slide":18,"name":"text","text":"Technology-oriented CEC to HLD review | updated 2026-07-04","textPreview":"Technology-oriented CEC to HLD review | updated 2026-07-04","textChars":58,"textLines":1,"bbox":[42,682,760,24]}
+{"kind":"textbox","id":"sh/5gbq1ory","slide":18,"name":"text","text":"18","textPreview":"18","textChars":2,"textLines":1,"bbox":[1185,682,52,24]}
+{"kind":"notes","id":"nt/m58z25kb","slide":18,"text":"This slide preserves credible honesty but with more technical specificity than the old slide 14."}
+{"kind":"slide","id":"sl/bat47y1k","slide":19,"title":"OPF Agentive Platform V4 | Technology HLD","textShapes":20}
+{"kind":"textbox","id":"sh/1gvy90je","slide":19,"name":"text","text":"OPF Agentive Platform V4 | Technology HLD","textPreview":"OPF Agentive Platform V4 | Technology HLD","textChars":41,"textLines":1,"bbox":[42,24,620,22]}
+{"kind":"textbox","id":"sh/qtcj6tov","slide":19,"name":"text","text":"The technical roadmap should harden runtime slices before expanding scope","textPreview":"The technical roadmap should harden runtime slices before expanding scope","textChars":73,"textLines":1,"bbox":[42,54,1120,78]}
+{"kind":"shape","id":"sh/je9cvixc","slide":19,"name":"shape","bbox":[60,180,195,292]}
+{"kind":"textbox","id":"sh/87ed8bat","slide":19,"name":"text","text":"0","textPreview":"0","textChars":1,"textLines":1,"bbox":[78,206,48,48]}
+{"kind":"textbox","id":"sh/xs72x4na","slide":19,"name":"text","text":"Executable local mode","textPreview":"Executable local mode","textChars":21,"textLines":1,"bbox":[78,282,155,42]}
+{"kind":"textbox","id":"sh/q1orytsv","slide":19,"name":"text","text":"Worker registration, route configs, generated docs, one known dev command","textPreview":"Worker registration, route configs, generated docs, one known dev command","textChars":73,"textLines":1,"bbox":[78,346,150,90]}
+{"kind":"shape","id":"sh/fmlkjm1c","slide":19,"name":"shape","bbox":[295,180,195,292]}
+{"kind":"textbox","id":"sh/8jqh0fep","slide":19,"name":"text","text":"1","textPreview":"1","textChars":1,"textLines":1,"bbox":[313,206,48,48]}
+{"kind":"textbox","id":"sh/x4nap4r6","slide":19,"name":"text","text":"Gateway and identity","textPreview":"Gateway and identity","textChars":20,"textLines":1,"bbox":[313,282,155,42]}
+{"kind":"textbox","id":"sh/1w7mp0bi","slide":19,"name":"text","text":"Kong route split, policy parity, mTLS, DPoP validator, CAAP/FAPI tests","textPreview":"Kong route split, policy parity, mTLS, DPoP validator, CAAP/FAPI tests","textChars":70,"textLines":1,"bbox":[313,346,150,90]}
+{"kind":"shape","id":"sh/8bat47y1","slide":19,"name":"shape","bbox":[530,180,195,292]}
+{"kind":"textbox","id":"sh/jqh0fepk","slide":19,"name":"text","text":"2","textPreview":"2","textChars":1,"textLines":1,"bbox":[548,206,48,48]}
+{"kind":"textbox","id":"sh/q5o7qpg3","slide":19,"name":"text","text":"Data backbone","textPreview":"Data backbone","textChars":13,"textLines":1,"bbox":[548,282,155,42]}
+{"kind":"textbox","id":"sh/18jqh0fe","slide":19,"name":"text","text":"Mongo persistence, audit indexes, outbox, DLQ, idempotency, semantic cache trust","textPreview":"Mongo persistence, audit indexes, outbox, DLQ, idempotency, semantic cache trust","textChars":80,"textLines":1,"bbox":[548,346,150,90]}
+{"kind":"shape","id":"sh/8nqxs72x","slide":19,"name":"shape","bbox":[765,180,195,292]}
+{"kind":"textbox","id":"sh/j2t83itg","slide":19,"name":"text","text":"3","textPreview":"3","textChars":1,"textLines":1,"bbox":[783,206,48,48]}
+{"kind":"textbox","id":"sh/qh0fepkz","slide":19,"name":"text","text":"Payment and core","textPreview":"Payment and core","textChars":16,"textLines":1,"bbox":[783,282,155,42]}
+{"kind":"textbox","id":"sh/1cfa9w3m","slide":19,"name":"text","text":"PISP contracts, mediator workflow, Finacle adapter, compensation, final state","textPreview":"PISP contracts, mediator workflow, Finacle adapter, compensation, final state","textChars":77,"textLines":1,"bbox":[783,346,150,90]}
+{"kind":"shape","id":"sh/crmhk3q5","slide":19,"name":"shape","bbox":[1000,180,195,292]}
+{"kind":"textbox","id":"sh/sfil0rqd","slide":19,"name":"text","text":"4","textPreview":"4","textChars":1,"textLines":1,"bbox":[1018,206,48,48]}
+{"kind":"textbox","id":"sh/h0fepkzu","slide":19,"name":"text","text":"Production operations","textPreview":"Production operations","textChars":21,"textLines":1,"bbox":[1018,282,155,42]}
+{"kind":"textbox","id":"sh/a9w3m94f","slide":19,"name":"text","text":"Dynatrace/OTel, SLOs, DR/BCP, GitOps, IaC alignment, evidence packs","textPreview":"Dynatrace/OTel, SLOs, DR/BCP, GitOps, IaC alignment, evidence packs","textChars":67,"textLines":1,"bbox":[1018,346,150,90]}
+{"kind":"shape","id":"sh/zupwb2hw","slide":19,"name":"shape","bbox":[60,530,1130,5]}
+{"kind":"textbox","id":"sh/orytsvu9","slide":19,"name":"text","text":"Sequencing rule: regulated Open Finance controls first, TPP-as-a-Service next, direct-to-partner commercial APIs after the control plane is reusable.","textPreview":"Sequencing rule: regulated Open Finance controls first, TPP-as-a-Service next, direct-to-partner commercial APIs after the control plane ...","textChars":149,"textLines":1,"bbox":[92,552,1060,28]}
+{"kind":"shape","id":"sh/hcrmhk3q","slide":19,"name":"shape","bbox":[42,672,1000,1]}
+{"kind":"textbox","id":"sh/al87ed8b","slide":19,"name":"text","text":"Technology-oriented CEC to HLD review | updated 2026-07-04","textPreview":"Technology-oriented CEC to HLD review | updated 2026-07-04","textChars":58,"textLines":1,"bbox":[42,682,760,24]}
+{"kind":"textbox","id":"sh/z61032ls","slide":19,"name":"text","text":"19","textPreview":"19","textChars":2,"textLines":1,"bbox":[1185,682,52,24]}
+{"kind":"notes","id":"nt/bat47y1k","slide":19,"text":"This roadmap is intentionally technology-oriented and more precise than the earlier phase slide."}
+{"kind":"slide","id":"sl/j2t83itg","slide":20,"title":"OPF Agentive Platform V4 | Technology HLD","textShapes":12}
+{"kind":"textbox","id":"sh/t83itgfm","slide":20,"name":"text","text":"OPF Agentive Platform V4 | Technology HLD","textPreview":"OPF Agentive Platform V4 | Technology HLD","textChars":41,"textLines":1,"bbox":[42,24,620,22]}
+{"kind":"textbox","id":"sh/mhk3q5o7","slide":20,"name":"text","text":"Decision ask: approve the HLD and assign technical owners","textPreview":"Decision ask: approve the HLD and assign technical owners","textChars":57,"textLines":1,"bbox":[42,54,1120,78]}
+{"kind":"shape","id":"sh/b2hwfyxo","slide":20,"name":"shape","bbox":[70,160,350,210]}
+{"kind":"shape","id":"sh/4byhgn29","slide":20,"name":"shape","bbox":[70,160,6,210]}
+{"kind":"textbox","id":"sh/twra5gbq","slide":20,"name":"text","text":"Architecture approval","textPreview":"Architecture approval","textChars":21,"textLines":1,"bbox":[90,176,310,28]}
+{"kind":"textbox","id":"sh/m58z25kb","slide":20,"name":"text","text":"Approve the V4 HLD boundaries: gateway, identity, workflow, data, agent runtime, mediator, ACL, and legacy integration.","textPreview":"Approve the V4 HLD boundaries: gateway, identity, workflow, data, agent runtime, mediator, ACL, and legacy integration.","textChars":119,"textLines":1,"bbox":[90,210,310,150]}
+{"kind":"shape","id":"sh/bq1oryts","slide":20,"name":"shape","bbox":[465,160,350,210]}
+{"kind":"shape","id":"sh/47y1kre1","slide":20,"name":"shape","bbox":[465,160,6,210]}
+{"kind":"textbox","id":"sh/tsvu9kni","slide":20,"name":"text","text":"ADR ownership","textPreview":"ADR ownership","textChars":13,"textLines":1,"bbox":[485,176,310,28]}
+{"kind":"textbox","id":"sh/90je9cvi","slide":20,"name":"text","text":"Assign owners for six ADRs: gateway, identity, platform, data tier, AI guardrails, and payment backbone.","textPreview":"Assign owners for six ADRs: gateway, identity, platform, data tier, AI guardrails, and payment backbone.","textChars":104,"textLines":1,"bbox":[485,210,310,150]}
+{"kind":"shape","id":"sh/gfmlkjm1","slide":20,"name":"shape","bbox":[860,160,350,210]}
+{"kind":"shape","id":"sh/rytsvu9k","slide":20,"name":"shape","bbox":[860,160,6,210]}
+{"kind":"textbox","id":"sh/yd0z6103","slide":20,"name":"text","text":"Release gates","textPreview":"Release gates","textChars":13,"textLines":1,"bbox":[880,176,310,28]}
+{"kind":"textbox","id":"sh/9s36hcrm","slide":20,"name":"text","text":"Make DPoP, mTLS, Kong parity, persistence, outbox, observability, DR/BCP, and threat models mandatory for regulated production.","textPreview":"Make DPoP, mTLS, Kong parity, persistence, outbox, observability, DR/BCP, and threat models mandatory for regulated production.","textChars":127,"textLines":1,"bbox":[880,210,310,150]}
+{"kind":"shape","id":"sh/g7adsji5","slide":20,"name":"shape","bbox":[120,462,1040,84]}
+{"kind":"textbox","id":"sh/rmhk3q5o","slide":20,"name":"text","text":"Close the review with a technology decision, not a generic endorsement. The platform can proceed if the hardening gates and owners are explicit.","textPreview":"Close the review with a technology decision, not a generic endorsement. The platform can proceed if the hardening gates and owners are ex...","textChars":144,"textLines":1,"bbox":[160,486,960,28]}
+{"kind":"textbox","id":"sh/y1kre1w7","slide":20,"name":"text","text":"Sources: README.md, docs/system_architecture_v4.md, docs/technology_architecture_v4.md, docs/api_and_ai_anatomy_v4.md, docs/data_architecture_v4.md, docs/hld_document_v4.md and rendered PUML diagrams.","textPreview":"Sources: README.md, docs/system_architecture_v4.md, docs/technology_architecture_v4.md, docs/api_and_ai_anatomy_v4.md, docs/data_architec...","textChars":200,"textLines":1,"bbox":[80,620,1120,20]}
+{"kind":"shape","id":"sh/5o7qpg3e","slide":20,"name":"shape","bbox":[42,672,1000,1]}
+{"kind":"textbox","id":"sh/g3ex0nux","slide":20,"name":"text","text":"Technology-oriented CEC to HLD review | updated 2026-07-04","textPreview":"Technology-oriented CEC to HLD review | updated 2026-07-04","textChars":58,"textLines":1,"bbox":[42,682,760,24]}
+{"kind":"textbox","id":"sh/cfa9w3m9","slide":20,"name":"text","text":"20","textPreview":"20","textChars":2,"textLines":1,"bbox":[1185,682,52,24]}
+{"kind":"notes","id":"nt/j2t83itg","slide":20,"text":"End with a crisp ask: approve the HLD direction, assign ADR owners, and treat release gates as mandatory."}
+{"kind":"slide","id":"sl/1voddq","slide":21,"title":"V4 AI ECONOMICS AND SAFETY UPDATE","textShapes":10}
+{"kind":"shape","id":"sh/b2hwfyxo","slide":21,"name":"semantic-cache-accent","bbox":[0,0,18,720]}
+{"kind":"textbox","id":"sh/4nap4r65","slide":21,"name":"semantic-cache-kicker","text":"V4 AI ECONOMICS AND SAFETY UPDATE","textPreview":"V4 AI ECONOMICS AND SAFETY UPDATE","textChars":33,"textLines":1,"bbox":[64,46,620,28]}
+{"kind":"textbox","id":"sh/t83itgfm","slide":21,"name":"semantic-cache-title","text":"Semantic cache is now a deterministic reuse gate","textPreview":"Semantic cache is now a deterministic reuse gate","textChars":48,"textLines":1,"bbox":[64,86,990,58]}
+{"kind":"textbox","id":"sh/m58z25kb","slide":21,"name":"semantic-cache-subtitle","text":"The V4 harness checks approved intent embeddings after AI Security screening and before any model call. A hit reduces latency and token cost only when privacy scope, freshness, and similarity controls pass.","textPreview":"The V4 harness checks approved intent embeddings after AI Security screening and before any model call. A hit reduces latency and token c...","textChars":206,"textLines":1,"bbox":[66,152,1050,58]}
+{"kind":"shape","id":"sh/bq1oryts","slide":21,"name":"semantic-cache-component-frame","bbox":[60,238,560,315]}
+{"kind":"shape","id":"sh/4byhgn29","slide":21,"name":"semantic-cache-sequence-frame","bbox":[660,238,560,315]}
+{"kind":"textbox","id":"sh/bm58z25k","slide":21,"name":"semantic-cache-fact-title-0","text":"Policy","textPreview":"Policy","textChars":6,"textLines":1,"bbox":[64,590,110,26]}
+{"kind":"textbox","id":"sh/val87ed8","slide":21,"name":"semantic-cache-fact-body-0","text":"Route, privacy partition, side-effect class, TTL, and similarity threshold.","textPreview":"Route, privacy partition, side-effect class, TTL, and similarity threshold.","textChars":75,"textLines":1,"bbox":[176,589,270,48]}
+{"kind":"textbox","id":"sh/6psfil0r","slide":21,"name":"semantic-cache-fact-title-1","text":"Telemetry","textPreview":"Telemetry","textChars":9,"textLines":1,"bbox":[462,590,110,26]}
+{"kind":"textbox","id":"sh/dcbulwva","slide":21,"name":"semantic-cache-fact-body-1","text":"HIT, MISS, STALE, BYPASS, WRITE_REJECTED, and STORED events.","textPreview":"HIT, MISS, STALE, BYPASS, WRITE_REJECTED, and STORED events.","textChars":60,"textLines":1,"bbox":[574,589,270,48]}
+{"kind":"textbox","id":"sh/kre1w7mp","slide":21,"name":"semantic-cache-fact-title-2","text":"Fallback","textPreview":"Fallback","textChars":8,"textLines":1,"bbox":[860,590,110,26]}
+{"kind":"textbox","id":"sh/vixczed8","slide":21,"name":"semantic-cache-fact-body-2","text":"Fallback and HITL outputs are never cached; misses route to SLM/LLM/HITL.","textPreview":"Fallback and HITL outputs are never cached; misses route to SLM/LLM/HITL.","textChars":73,"textLines":1,"bbox":[972,589,270,48]}
+{"kind":"textbox","id":"sh/2x4nap4r","slide":21,"name":"semantic-cache-footer","text":"Source: docs/diagrams/semantic_cache_gate_component_v4.puml and semantic_cache_route_sequence_v4.puml","textPreview":"Source: docs/diagrams/semantic_cache_gate_component_v4.puml and semantic_cache_route_sequence_v4.puml","textChars":101,"textLines":1,"bbox":[64,672,960,18]}
+{"kind":"image","id":"im/cvixczed","slide":21,"name":"","alt":"Semantic cache gate component view","bbox":[72,250,536,291]}
+{"kind":"image","id":"im/jm1cfa9w","slide":21,"name":"","alt":"Semantic cache route sequence","bbox":[672,250,536,291]}
+{"kind":"notes","id":"nt/1voddq","slide":21,"text":"Use this slide as the V4 semantic-cache update.\n\nThe important change is architectural placement: deterministic reuse now sits after sanitizer and AI Security screening, before model routing.\n\nA cache hit avoids model spend only when cache-key policy, privacy scope, freshness, and similarity checks pass. Miss, stale, bypass, fallback, and HITL paths remain auditable."}

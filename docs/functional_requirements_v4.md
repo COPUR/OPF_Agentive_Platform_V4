@@ -71,6 +71,7 @@ This document defines the functional requirement baseline for OPF_Agentive_Platf
 | Enforce Agent-FTE token and budget gates before model execution. | Implemented baseline | `FteCostOptimizer`; tests. |
 | Calculate model-tier inference cost from token usage. | Implemented baseline | `AiEconomicsCalculator`; tests. |
 | Add prompt optimization as replicated harness/gateway policy rather than a central optimizer LLM. | Target | ADR-0004 and Agent Economics design. |
+| Reuse approved repeated AI intents before model routing through semantic cache gate. | Implemented baseline | `SemanticCacheGate`; `SemanticCachePolicy`; `DeterministicEmbeddingGenerator`; semantic-cache tests. |
 | Persist actual token telemetry by Agent-FTE, model route, workflow ID, W3C trace, epoch, and Jira epic. | Backlog | Agent Economy backlog. |
 
 ## FR-9 Probabilistic-To-Deterministic Sandwich Control
@@ -78,5 +79,6 @@ This document defines the functional requirement baseline for OPF_Agentive_Platf
 | Requirement | Status | Evidence |
 |---|---|---|
 | Convert model output into accepted, deterministic fallback, or HITL-required outcome before memory persistence. | Implemented baseline | `ModelAgnosticHarness`; `ProbabilisticToDeterministicSandwich`; unit tests. |
+| Reject fallback and HITL responses from semantic-cache write-back. | Implemented baseline | `SemanticCacheGate`; `ModelAgnosticHarnessSemanticCacheTest`; `SemanticCacheGateTest`. |
 | Render HLD and sequence views for the sandwich model. | Implemented baseline | `Probabilistic_Deterministic_Sandwich_Model_v4` and `Probabilistic_Deterministic_Sandwich_Sequence_v4`. |
 | Enforce OpenAPI/MCP schema, policy-as-code, real confidence telemetry, and side-effect thresholds through the sandwich analyzer. | Backlog hardening | Gap backlog and AI-native communication bible. |

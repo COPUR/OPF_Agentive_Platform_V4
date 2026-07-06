@@ -54,6 +54,7 @@ This backlog turns the role-fit gap analysis into executable work. Items are gro
 - [ ] Add OpenTelemetry tracing across gateway, cognitive, mediator, identity, and ACL services.
 - [ ] Define SLO/SLI documents for availability, latency, consent completion, admission turnaround, and AI safety gates.
 - [ ] Add model-route SLOs for deterministic, cache, local SLM, foundational LLM, vendor model, and HITL paths.
+- [x] Add baseline semantic-cache HIT/MISS/STALE/BYPASS/WRITE telemetry at the harness boundary.
 - [ ] Add structured audit events for security decisions, consent decisions, agent actions, and admin overrides.
 - [ ] Generate CAB/ARB evidence packs from CI test, scan, and deployment outputs.
 - [ ] Add log redaction tests and runtime log-sanitizer enforcement.
@@ -66,6 +67,8 @@ This backlog turns the role-fit gap analysis into executable work. Items are gro
 - [ ] Capture actual model input/output tokens at the model-client boundary and persist them with W3C trace context, epoch, Jira epic, and Agent-FTE role.
 - [ ] Make Agent-FTE budget consumption atomic and concurrency-safe.
 - [ ] Add prompt optimization as a stateless harness/gateway policy with deterministic fallback templates.
+- [x] Implement baseline semantic-cache gate before model routing with cache-key policy, deterministic embeddings, privacy scoping, freshness checks, telemetry, and write-back rejection.
+- [ ] Replace local in-memory semantic-cache adapter with production `pgvector` adapter and persist route telemetry by W3C trace, epoch, Jira epic, and Agent-FTE role.
 - [ ] Implement a shared MCP tool envelope for model-agnostic agent communication, side-effect classification, memory scope, route metadata, and HITL approval evidence.
 - [ ] Add MCP contract tests for Claude Desktop, local SLM clients, deterministic test clients, and future private hosted model clients.
 - [x] Add baseline probabilistic-to-deterministic sandwich decision primitive with unit tests.
@@ -105,3 +108,4 @@ This backlog turns the role-fit gap analysis into executable work. Items are gro
 - 2026-07-05: Updated CODEX, ARB, CAB, HLD, LLD, system, API/anatomy, data, integration, ACL, ADR, and PlantUML references for AI-native bibles, agent demand timing, ADM/SDLC sequencing, BaaS provider language, data lifecycle, and refreshed SVG/PNG render expectations.
 - 2026-07-05: Promoted AI Security into first-class visuals by adding the AI Security Control Plane diagram, updating cognitive, MCP communication, HLD, CODEX, system, API anatomy, AI-native bible, and governance visuals, and refreshing executive deck slide 9 with an explicit AI Security control-plane view.
 - 2026-07-05: Added the probabilistic-to-deterministic sandwich model with Java decision primitive, harness integration in `ModelAgnosticHarness`, unit tests, PlantUML component and sequence sources, SVG/PNG renders, and documentation references across CODEX, HLD, LLD, API anatomy, system architecture, technology, FR/NFR, ARB/CAB, delivery, traceability, AI-native bibles, and diagram catalogue.
+- 2026-07-06: Implemented the deterministic reuse / semantic cache gate in `ai-patterns`: `SemanticCacheGate`, `SemanticCachePolicy`, deterministic embedding generation, privacy-scoped cache keys, in-memory store adapter, telemetry port, harness integration, TDD coverage, UML component/sequence views, and refreshed documentation.

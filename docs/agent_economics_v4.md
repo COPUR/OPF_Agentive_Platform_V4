@@ -50,7 +50,7 @@ The current code has two relevant baselines:
 - `AiEconomicsCalculator` calculates monetary cost using `AiModelTier` rates.
 - `FteCostOptimizer` authorizes and consumes Agent-FTE budget by inferred task complexity.
 
-The current model is a useful baseline, but it needs production hardening: real token metering from model responses, atomic budget consumption, per-trace cost attribution, route-level latency, cache hit rate, concurrency controls, and policy-backed model routing.
+The current model is a useful baseline. `SemanticCacheGate` now adds executable hit/miss/stale/write telemetry in local mode, but production hardening still requires real token metering from model responses, atomic budget consumption, per-trace cost attribution, route-level latency, persisted cache hit rate, concurrency controls, and policy-backed model routing.
 
 ## 4. Draft Package Planning Estimate
 
@@ -80,7 +80,7 @@ Interpretation: raw model inference for one drafted evidence package is not the 
 |---|---|---|---|
 | Pre-flight budget | Estimated tokens and cost by agent and Jira epic | Agent5 | Block or route to HITL before expensive execution. |
 | Model cascade | Percentage routed to deterministic, cache, SLM, foundational model, HITL | Agent5, Agent7 | Use the cheapest safe route first. |
-| Semantic cache | Hit rate, stale-hit rejection, privacy-safe reuse | Agent5, Agent8 | Reduce repeated analysis cost without leaking regulated context. |
+| Semantic cache | Hit rate, stale-hit rejection, privacy-safe reuse, write rejection | Agent5, Agent8 | Reduce repeated analysis cost without leaking regulated context; implemented baseline uses `SemanticCacheGate`, production target persists pgvector and trace telemetry. |
 | Context budget | Prompt tokens, retrieved-memory tokens, tool-result tokens | Agent5 | Keep context scoped to the task and evidence links. |
 | Quality gate | Rework rate, failed checks, hallucinated references | Agent3, Agent6 | Measure value, not just low spend. |
 | Approval gate | HITL approval cycle time and exception count | Agent4 | Human accountability for irreversible or regulated actions. |
@@ -153,5 +153,5 @@ The investment is justified when the platform becomes a repeatable control facto
 2. Introduce prompt optimization as a stateless harness policy with fallback templates, not a central blocking LLM.
 3. Add atomic budget consumption and per-agent daily/monthly spend caps.
 4. Add JVM high-load guidance to HLD/LLD templates and CI checks.
-5. Add SLOs for AI latency, model-route cost, cache hit rate, and approval cycle time.
+5. Add SLOs for AI latency, model-route cost, semantic-cache hit/stale/write-rejection rate, and approval cycle time.
 6. Connect Agent Economy metrics to CAB/ARB evidence and DORA dashboards.
