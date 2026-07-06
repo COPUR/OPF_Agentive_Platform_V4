@@ -85,6 +85,8 @@ The platform natively exposes its Agentive workflows to external AI agents throu
 
 ![MCP Nebras Sequence](docs/diagrams/rendered/MCP_Nebras_Sequence_v4.svg)
 
+![MCP Nebras Agentive Platform Flow](docs/diagrams/rendered/MCP_Nebras_Agentive_Platform_Flow_v4.svg)
+
 ![Model-Agnostic MCP Agent Communication](docs/diagrams/rendered/Model_Agnostic_MCP_Agent_Communication_v4.svg)
 
 ## Chapter 8: Strategic Analysis & AI Productivity

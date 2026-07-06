@@ -45,7 +45,7 @@
 - Technical appendix: `outputs/opf_agentive_platform_v4_cec_hld_technical_appendix.md`
 - Contact sheet: `outputs/opf_agentive_platform_v4_cec_hld_executive_deck_contact_sheet.png`
 
-The deck now contains 26 slides. Slides 7, 8, 9, 10, 11, and 13 contain the requested holistic, operating, and control views: OPF Enterprise Context Architecture, Technology Control Spine, Agent-FTE Operating Model, AI Security Control Plane, Agent ROI Scorecard, and Agent Skill Promotion Spine. Slides 14-19 add HLD depth with wire-light C4 component views before the data, agent workforce, economics, governance, roadmap, and decision slides. Slide 26 adds the current V4 semantic-cache gate implementation update.
+The deck now contains 31 slides. Slides 7, 8, 9, 10, 11, and 13 contain the requested holistic, operating, and control views: OPF Enterprise Context Architecture, Technology Control Spine, Agent-FTE Operating Model, AI Security Control Plane, Agent ROI Scorecard, and Agent Skill Promotion Spine. Slides 14-19 add HLD depth with wire-light C4 component views before the data, agent workforce, economics, governance, roadmap, and decision ask. Slide 26 now adds the holistic MCP Nebras-to-Agentive-Platform flow showing AI Security, deterministic semantic-cache reuse, AI Gateway routing, sandwich exit, Agent-FTE execution, BaaS ACL, evidence, memory, trace, and epoch in one CEC-level route. Slides 27-31 provide the professional decision close: investment case, CapEx/OpEx split, ROI model, Codex leverage, and leadership approval ask.
 
 ## Validation Summary
 
@@ -59,8 +59,10 @@ The deck now contains 26 slides. Slides 7, 8, 9, 10, 11, and 13 contain the requ
 | PowerPoint slide overflow test | Passed |
 | PowerPoint final-file render to PNG | Passed |
 | Visual contact-sheet review | Passed |
-| Full PUML walkthrough deck regeneration from 46 diagram catalogue entries | Passed |
+| Full PUML walkthrough deck regeneration from 47 diagram catalogue entries | Passed |
 | Semantic-cache update slide added to all V4 leadership/HLD presentations | Passed |
+| CEC/HLD executive deck slide 26 refreshed with holistic MCP Nebras-to-Agentive-Platform flow | Passed |
+| CEC/HLD executive deck closing sequence added for investment, CapEx/OpEx, ROI, Codex leverage, and final decision | Passed |
 | Decompressed PowerPoint XML naming scan | Passed |
 | Repository Maven test reactor | Passed |
 | Whitespace/conflict-marker check | Passed |

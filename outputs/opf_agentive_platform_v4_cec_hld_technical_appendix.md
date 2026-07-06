@@ -41,7 +41,7 @@ The deck and briefing were grounded in the repository documentation, diagrams, s
 | Probabilistic-to-deterministic sandwich | `ProbabilisticToDeterministicSandwich` integrated in `ModelAgnosticHarness`; accepted, degraded, or HITL-required behavior before memory persistence. | Concrete OpenAPI/MCP schema validation, policy-as-code, real confidence telemetry, memory trust scoring, and side-effect-specific thresholds. |
 | JVM / High Load | Java 17, Spring Boot 3.x, Temporal/Kafka topology, OpenShift target. | Service-class heap, GC, queue, worker, Kafka, backpressure, graceful shutdown, and isolation policies. |
 
-The refreshed deck now uses 26 slides. Slides 1-6 establish the CEC-level investment, motivation, architecture equation, and human accountability model. Slides 7-13 add the requested CEC-to-HLD operating views: Enterprise Context Architecture, Technology Control Spine, Agent-FTE Operating Model, AI Security Control Plane, Agent ROI Scorecard, BaaS provider ACL boundary, and Agent Skill Promotion Spine. Slides 14-19 provide the HLD bridge with minimalist C4-style component views for bounded contexts, resource access, payment, ACL, and agentive evidence. Slides 20-25 close on data, workforce, economics, traceability, roadmap, and decision ask. Slide 26 adds the semantic-cache gate implementation update.
+The refreshed deck now uses 31 slides. Slides 1-6 establish the CEC-level investment, motivation, architecture equation, and human accountability model. Slides 7-13 add the requested CEC-to-HLD operating views: Enterprise Context Architecture, Technology Control Spine, Agent-FTE Operating Model, AI Security Control Plane, Agent ROI Scorecard, BaaS provider ACL boundary, and Agent Skill Promotion Spine. Slides 14-19 provide the HLD bridge with minimalist C4-style component views for bounded contexts, resource access, payment, ACL, and agentive evidence. Slides 20-26 close the technical narrative on data, workforce, economics, traceability, roadmap, decision ask, and the holistic MCP Nebras-to-Agentive-Platform route across AI Security, deterministic semantic-cache reuse, AI Gateway routing, sandwich exit, Agent-FTE execution, BaaS ACL, evidence, memory, trace, and epoch. Slides 27-31 convert the HLD case into an investment and decision close: reusable control factory, CapEx/OpEx, ROI, Codex leverage, and leadership approval.
 
 ## Agent-FTE Operating Model
 
@@ -73,6 +73,7 @@ The HLD extension added and rendered these wire-light component views:
 - `ai_security_control_plane_v4.puml`
 - `semantic_cache_gate_component_v4.puml`
 - `semantic_cache_route_sequence_v4.puml`
+- `mcp_nebras_agentive_platform_flow_v4.puml`
 - `probabilistic_deterministic_sandwich_model_v4.puml`
 - `probabilistic_deterministic_sandwich_sequence_v4.puml`
 - `opf_agent_roi_scorecard_v4.puml`

@@ -1,0 +1,55 @@
+@startuml MCP_Nebras_Agentive_Platform_Flow_v4
+title MCP Nebras to Agentive Platform AI-Native Flow V4
+
+left to right direction
+skinparam backgroundColor #f8fafc
+skinparam shadowing false
+skinparam roundcorner 14
+skinparam defaultFontName Arial
+skinparam defaultFontSize 18
+skinparam defaultTextAlignment center
+skinparam linetype ortho
+skinparam ArrowColor #334155
+skinparam componentStyle rectangle
+skinparam package {
+  BorderColor #cbd5e1
+  FontColor #0b1f3a
+  BackgroundColor #ffffff
+}
+skinparam component {
+  BackgroundColor #ffffff
+  BorderColor #94a3b8
+  FontColor #0b1f3a
+}
+skinparam database {
+  BackgroundColor #fff7ed
+  BorderColor #c2410c
+  FontColor #0b1f3a
+}
+
+component "1. MCP Nebras Intake\nMCP client invokes Nebras tool\nJSON-RPC schema validation\nMCP Agent Gateway envelope" as Intake #dbeafe
+component "2. Harness + AI Security\nidentity, scope, traceparent, epoch\nprompt injection and DLP screening\nmemory and tool policy checks" as Security #dcfce7
+component "3. Deterministic Reuse\nSemantic Cache Gate\ncache-key policy, embedding\nprivacy scope, freshness, telemetry" as CacheGate #fef9c3
+database "Scoped Semantic Cache\napproved answer hash\nembedding vector\nTTL and privacy partition" as CacheStore #fef3c7
+component "4. AI Gateway Route\nmodel/provider agnostic envelope\ncost, latency, policy route\nSLM, LLM, private model, HITL" as AiGateway #fffbeb
+component "5. Sandwich Exit\nprobabilistic answer becomes\ndeterministic contract decision\naccepted, fallback, or HITL" as Sandwich #e0f2fe
+component "6. Agent-FTE Execution\nAgent6 OPF Architect\nAgent8 Data Architect\nAgent9 SRE Architect\nOPF domains + BaaS ACL ports" as Execution #fed7aa
+component "7. Evidence + Response\nADR, HLD, LLD, tests\nW3C trace, epoch, token cost\nsafe cache write-back\nMCP answer and route state" as Evidence #e0f2fe
+
+Intake --> Security
+Security --> CacheGate
+CacheGate --> CacheStore
+CacheStore --> CacheGate
+CacheGate --> Evidence : approved hit
+CacheGate --> AiGateway : miss / stale / bypass
+AiGateway --> Sandwich
+Sandwich --> Execution : accepted
+Sandwich --> Evidence : fallback / HITL
+Execution --> Evidence
+
+legend bottom
+First-class deterministic reuse sits between AI Security and AI Gateway routing.
+All probabilistic model output exits through the sandwich analyzer before agents, OPF domains, BaaS provider ACL, memory, or cache write-back.
+endlegend
+
+@enduml

@@ -81,5 +81,22 @@ The roadmap distinguishes prototype scope from production scope. First harden id
 ## Slide 25: Decision ask: approve the baseline and fund the hardening
 Close with a crisp ask. Approval is not a blanket production release. It is approval of the architecture baseline, funding for production hardening, assignment of accountable owners, and access to the systems needed for BaaS provider integration and CI/CD evidence.
 
-## Slide 26: Semantic cache is now a deterministic reuse gate
-Use this as the V4 implementation update. The important architectural move is placement: semantic cache now sits after sanitizer and AI Security screening, before model routing. A cache hit is allowed only when cache-key policy, privacy partition, freshness, and similarity checks pass. Miss, stale, bypass, fallback, and HITL paths stay visible through telemetry, so the cost story and the safety story are the same control path.
+## Slide 26: Nebras, cache, models, agents, and BaaS stay on one governed route
+Use this as the holistic CEC-level AI-native control-flow slide. The message is that Nebras, MCP, AI Security, semantic cache, model routing, Agent-FTE execution, OPF domains, BaaS provider ACL, evidence, and memory are not separate experiments. They are one governed route.
+
+The first leadership takeaway is cost and latency control: deterministic reuse happens before model routing when policy, privacy, freshness, and telemetry pass. The second takeaway is safety: probabilistic output must pass the sandwich analyzer before it can reach agents, OPF domains, BaaS ACL ports, memory, or cache write-back. The third takeaway is auditability: the response carries route state, W3C trace, epoch, token cost, HITL status, and evidence references.
+
+## Slide 27: The investment case is a reusable control factory
+Shift from technical explanation to investment logic. The platform is not asking leadership to fund one more integration. It creates reusable controls for regulated Open Finance, BaaS provider integration, direct partner APIs, and governed AI delivery. The stakeholder message is simple: fund the platform once, then reuse its controls across every OPF domain instead of paying for repeated one-off integrations and manual evidence cycles.
+
+## Slide 28: CapEx builds the spine; OpEx runs the control loop
+Use this slide with finance, technology, risk, and product together. CapEx funds reusable assets: gateway policy, identity, consent, ACL patterns, Agent-FTE harnesses, Codex evidence workflows, data lineage, outbox, observability, and runbooks. OpEx funds the control loop: policy drift checks, token budgets, model routing, SRE, approval queues, audit evidence, and skill governance. This positions the platform as a product line, not a hidden project cost center.
+
+## Slide 29: ROI improves when evidence becomes reusable
+This is the ROI slide, and it should be presented as a measured operating model rather than a fixed promise. The economic argument is governed throughput: approved packages, fewer review loops, reusable evidence, reduced audit preparation, lower integration rework, and controlled model/token spend. The illustrative scenario shows how even modest review/rework reduction can release meaningful architecture and engineering capacity before risk benefits are counted.
+
+## Slide 30: Codex turns architecture work into governed evidence
+Use this as the Codex value slide. Codex is not positioned as an uncontrolled agent. It is the front-deployed engineering cockpit where code, ADRs, diagrams, tests, CI evidence, decks, and validation stay synchronized. The Agent-FTE harness keeps model routing, semantic cache, memory, token budget, tool access, and HITL approval explicit. The message is that architecture becomes reusable evidence, not just meeting output.
+
+## Slide 31: Approve the platform as a funded control factory
+End here and ask for a decision. The requested approval is bounded: approve V4 as the governed architecture baseline, fund the first 90-day production hardening release, assign named owners, and unblock the required BaaS provider, CMDB, Jira, Slack, Confluence, IdP, gateway, secrets, telemetry, and evidence-store integrations. Close by making the cost of inaction visible: repeated integration spend, fragmented AI experiments, manual governance rework, and slower regulated delivery.

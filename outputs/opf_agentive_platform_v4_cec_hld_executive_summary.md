@@ -8,7 +8,7 @@ The investment case is controlled acceleration. The bank can move faster on Open
 
 The refreshed Agent Economy position is that Agent-FTEs should be funded as a governed control factory, not as unconstrained automation. Prompt optimization should be a replicated harness policy with deterministic fallback, model routing, budget caps, and HITL escalation. It should not become a single central optimizer LLM provider.
 
-The refreshed CEC/HLD deck adds four explicit operating diagrams for the Technology Control Spine, Agent-FTE Operating Model, Agent ROI Scorecard, and Agent Skill Promotion Spine. It also adds a deeper HLD bridge: bounded contexts, resource access, payment orchestration, ACL, and agentive evidence are shown as minimalist C4-style component views rather than dense wire diagrams. This keeps the executive narrative clear while giving engineering leadership enough structure to discuss ownership, ports, tests, NFRs, economics, skill governance, and production hardening.
+The refreshed CEC/HLD deck adds four explicit operating diagrams for the Technology Control Spine, Agent-FTE Operating Model, Agent ROI Scorecard, and Agent Skill Promotion Spine. It also adds a holistic MCP Nebras-to-Agentive-Platform flow so leadership can see AI Security, deterministic semantic-cache reuse, AI Gateway routing, sandwich exit, Agent-FTE execution, BaaS ACL, evidence, memory, trace, and epoch as one governed route. The deeper HLD bridge shows bounded contexts, resource access, payment orchestration, ACL, and agentive evidence as minimalist C4-style component views rather than dense wire diagrams. The closing sequence now turns the technical case into an internal investment case: reusable control factory, CapEx/OpEx funding split, ROI model, Codex-enabled evidence leverage, and a concrete leadership decision ask.
 
 ## Current Implemented Baseline
 
@@ -30,8 +30,8 @@ The platform is not production-complete yet. P0/P1 hardening remains around DPoP
 
 The planning estimate for one CEC/HLD evidence package is approximately 985k input tokens and 242k output tokens across Agent1-Agent10, with an illustrative local-code-tier inference estimate of 5.8714 cost units including a guardrail/DLP pass. The material economic risk is not this draft cost; it is uncontrolled rework loops, repeated full-context analysis, model escalation for simple tasks, and unbounded agent-to-agent fan-out.
 
-ROI should be measured through lead-time reduction, review-cycle reduction, evidence reuse, rework avoided, risk defects avoided, approval cycle time, and token spend per approved architecture package.
+ROI should be measured through lead-time reduction, review-cycle reduction, evidence reuse, rework avoided, risk defects avoided, approval cycle time, and token spend per approved architecture package. The deck uses an illustrative scenario rather than a hard promise: 12 CEC/HLD packages per year, 350-550 baseline hours each, and 30-45% avoidable review/rework implies 1,260-2,970 hours released before risk benefits are counted.
 
 ## Decision Needed
 
-Leadership should approve OPF_Agentive_Platform_V4 as the governed architecture baseline, fund the security/resilience/observability/economics hardening path, assign accountable owners for the Front Deployed Engineer, ARB/CAB, product, compliance, data, SRE, finance, and platform roles, and unblock BaaS provider sandbox, CMDB, Jira, Slack, Confluence, IdP, gateway, and evidence-store integrations.
+Leadership should approve OPF_Agentive_Platform_V4 as the governed architecture baseline, fund the first 90-day production hardening release, assign accountable owners for the Front Deployed Engineer, ARB/CAB, product, compliance, data, SRE, finance, and platform roles, and unblock BaaS provider sandbox, CMDB, Jira, Slack, Confluence, IdP, gateway, secrets, telemetry, and evidence-store integrations.

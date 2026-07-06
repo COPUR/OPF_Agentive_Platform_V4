@@ -34,6 +34,7 @@ java -jar plantuml.jar -tpng -o rendered/png docs/diagrams/*.puml
 | `event_ingestion_sequence_v4.puml` | `rendered/Event_Ingestion_Sequence_v4.svg` | Kafka event ingestion through sanitizer, Agent-FTE coordinator, token budget, and memory bank. |
 | `deployment_sandbox_v4.puml` | `rendered/Deployment_Sandbox_v4.svg` | Docker Compose sandbox and OpenShift baseline manifest topology. |
 | `mcp_nebras_sequence_v4.puml` | `rendered/MCP_Nebras_Sequence_v4.svg` | MCP tool flow with prototype fallback and future gateway integration. |
+| `mcp_nebras_agentive_platform_flow_v4.puml` | `rendered/MCP_Nebras_Agentive_Platform_Flow_v4.svg` | End-to-end MCP Nebras to Agentive Platform AI-native flow showing MCP gateway admission, AI Security, deterministic semantic-cache reuse, AI Gateway/model routing, sandwich exit, Agent-FTE execution, OPF domains, BaaS provider ACL, and trace/epoch evidence. |
 | `model_agnostic_mcp_agent_communication_v4.puml` | `rendered/Model_Agnostic_MCP_Agent_Communication_v4.svg` | Model-agnostic MCP agent communication across tool boundary, harness policy, deterministic semantic-cache reuse, model routing, Temporal execution, memory, evidence, OPF services, and BaaS provider ACL. |
 | `nebras_sdk_class_v4.puml` | `rendered/Nebras_SDK_Class_Diagram_v4.svg` | Current Java SDK class model. |
 | `nebras_sdk_sequence_v4.puml` | `rendered/Nebras_SDK_Sequence_Diagram_v4.svg` | Current SDK prototype sequence and future runtime integration points. |
