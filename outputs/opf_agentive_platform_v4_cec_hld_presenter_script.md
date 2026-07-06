@@ -1,7 +1,7 @@
 # OPF_Agentive_Platform_V4 CEC / HLD Presenter Script
 
-## Slide 1: OPF_Agentive_Platform_V4
-Open with the business motivation: this is not only another API layer. OPF_Agentive_Platform_V4 is a governed Open Finance delivery and control platform that separates partner-facing speed from regulated banking risk. The investment is timely because banks are being pulled in two directions at once: Open Finance requires stronger API evidence, while agentic AI can accelerate delivery only if it is governed, measured, and fail-closed.
+## Slide 1: Enterprise Agentive OPF Platform
+Open with the business motivation: this is not only another API layer. Enterprise Agentive OPF Platform is the V4 governed Open Finance delivery and control platform that separates partner-facing speed from regulated banking risk. The investment is timely because banks are being pulled in two directions at once: Open Finance requires stronger API evidence, while agentic AI can accelerate delivery only if it is governed, measured, and fail-closed.
 
 ## Slide 2: The investment thesis is controlled acceleration
 The thesis has three parts. Speed comes from repeatable Open Finance patterns. Control comes from identity, consent, evidence, and approval gates. Leverage comes from agents doing responsible analysis and artifact generation while the Front Deployed Engineer and formal governance bodies remain accountable.

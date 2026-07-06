@@ -249,18 +249,18 @@ async function main() {
     const slide = deck.slides.add();
     slide.background.fill = colors.bg;
     addRule(slide, "cover-left", { left: 0, top: 0, width: 18, height: H }, colors.teal);
-    addText(slide, "cover-kicker", "FULL DIAGRAM WALKTHROUGH", { left: 76, top: 72, width: 540, height: 28 }, {
+    addText(slide, "cover-kicker", "ENTERPRISE ARCHITECTURE WALKTHROUGH", { left: 76, top: 72, width: 540, height: 28 }, {
       fontSize: 15,
       color: colors.teal,
       bold: true,
     });
-    addText(slide, "cover-title", "OPF_Agentive_Platform_V4", { left: 76, top: 142, width: 820, height: 76 }, {
+    addText(slide, "cover-title", "Enterprise Agentive OPF Platform", { left: 76, top: 142, width: 820, height: 76 }, {
       fontSize: 50,
       color: colors.ink,
       bold: true,
     });
-    addText(slide, "cover-subtitle", "Holistic, C4, integration, AI security, semantic cache, agentive SDLC, DevSecOps, traceability, and runtime evidence diagrams.", { left: 78, top: 236, width: 760, height: 74 }, {
-      fontSize: 22,
+    addText(slide, "cover-subtitle", "Why invest now? Open Finance, BaaS integration, and agentic delivery are converging into one governance challenge. V4 gives leadership a fundable platform that moves API and AI delivery faster while preserving consent, security, evidence, and CEC-to-LLD traceability.", { left: 78, top: 236, width: 760, height: 124 }, {
+      fontSize: 20,
       color: colors.text,
     });
     addRect(slide, "cover-card", { left: 850, top: 124, width: 330, height: 360 }, colors.white, colors.line);
@@ -288,7 +288,7 @@ async function main() {
       color: colors.muted,
     });
     footer(slide, 1, totalSlides);
-    setNotes(slide, "Open this as a walkthrough from holistic architecture to detailed component and agentic model views. The deck is generated from the V4 PlantUML catalogue and current PNG renders.");
+    setNotes(slide, "Open with the investment motivation: Open Finance, BaaS provider integration, and agentic delivery are now one governance problem. The walkthrough shows leadership how V4 converts that pressure into a fundable platform with traceable CEC-to-LLD evidence, controlled AI acceleration, and accountable delivery.");
   }
 
   {
@@ -361,7 +361,7 @@ async function main() {
     `- Catalogue entries parsed: ${catalogue.length}`,
     `- Slides generated: ${totalSlides}`,
     "- Source of truth: `docs/diagrams/README.md`",
-    "- Diagram image source: `docs/diagrams/rendered/png/*_v4.png`",
+    "- Diagram image source: rendered PNG catalogue under `docs/diagrams/rendered/png`",
     "- Nomenclature target: `OPF_Agentive_Platform_V4`",
     "- External protocol versions such as `/open-banking/v3.1` are preserved intentionally.",
     "",
