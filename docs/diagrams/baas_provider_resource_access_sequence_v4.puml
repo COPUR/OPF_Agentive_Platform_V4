@@ -1,0 +1,47 @@
+@startuml BaaS_Provider_Resource_Access_Sequence_v4
+title BaaS Provider - Consent-Bound Resource Access
+
+actor "TPP Client" as TPP
+participant "Kong API Gateway" as Kong
+participant "IDAP / Consent Decision\nidentity-access" as IDAP
+participant "OpenFinanceController\nor LoanResourceController" as Controller
+participant "Resource Use Case\nAccount or Loan" as UseCase
+participant "CustomerEntitlementPort" as Entitlement
+participant "BaaS provider ACL Adapter\nAccount or Loan" as ACL
+participant "BaaS provider API" as BaasProviderSystem
+participant "Response Mapper\nData/Links/Meta" as Mapper
+participant "AuditPort" as Audit
+
+TPP -> Kong : GET resource\nAuthorization, DPoP,\nx-fapi-interaction-id
+Kong -> Kong : mTLS, route,\nheader normalization,\ncoarse token checks
+Kong -> IDAP : validate token,\nTPP trust, consent,\nscope and binding
+IDAP --> Kong : ConsentDecision permit/deny
+
+alt permit
+    Kong -> Controller : forward request context
+    Controller -> UseCase : query(OpenFinanceRequestContext,\nresource filters)
+    UseCase -> IDAP : check active consent,\nresource scope, expiry
+    IDAP --> UseCase : permit
+    UseCase -> Entitlement : verify customer owns or\ncan access resource
+    Entitlement -> ACL : translate entitlement query
+    ACL -> BaasProviderSystem : customer/account/loan lookup
+    BaasProviderSystem --> ACL : internal entitlement data
+    ACL --> Entitlement : entitlement decision
+    Entitlement --> UseCase : permit
+    UseCase -> ACL : fetch account, balance,\ntransaction, loan, schedule,\nor payoff data
+    ACL -> BaasProviderSystem : BaaS provider API call with\nservice credentials
+    BaasProviderSystem --> ACL : internal BaaS provider payload
+    ACL --> UseCase : OpenFinance domain DTOs\nwith provider resource IDs
+    UseCase -> Mapper : minimize fields by consent
+    Mapper --> UseCase : Data/Links/Meta fragment
+    UseCase -> Audit : AccountDataAccessed\nor LoanDataAccessed
+    Audit --> UseCase : audit pointer
+    UseCase --> Controller : response model
+    Controller --> Kong : 200 OpenFinance envelope
+    Kong --> TPP : 200 OK
+else deny
+    IDAP -> Audit : deny decision evidence
+    Kong --> TPP : 401/403/404 safe error\nwith interaction id
+end
+
+@enduml

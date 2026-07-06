@@ -1,0 +1,107 @@
+# OPF_Agentive_Platform_V4 Gap To-Do List
+
+This backlog turns the role-fit gap analysis into executable work. Items are grouped by the regulated banking capability they unblock.
+
+## P0 - Regulated Security Boundary
+
+- [x] Implement Spring Security resource-server configuration for public and internal APIs.
+- [x] Validate OAuth2/OIDC JWT issuer, audience, scopes, expiry, and client binding.
+- [ ] Add DPoP proof validation for SDK/API calls.
+- [ ] Add mTLS enforcement at Kong and service-mesh boundaries.
+- [ ] Model CAAP/FAPI2 required controls as executable tests and pipeline gates.
+- [ ] Extend TPP, LFI, customer, internal operator, and Agent-FTE identity separation across all services and gateways.
+
+## P0 - AI Data Protection
+
+- [x] Add first-pass prompt and memory sanitizer for EID, IBAN/account references, emails, phones, and amount fields.
+- [x] Sanitize Kafka Open Finance event payloads before agent dispatch.
+- [x] Sanitize user prompts, retrieved memory history, and model responses before persistence.
+- [ ] Replace regex-only sanitization with structured JSON field classification for Open Finance payloads.
+- [ ] Add irreversible token mapping and deterministic reconstruction for approved downstream execution.
+- [ ] Add prompt-injection, context-poisoning, and raw-PII regression corpus.
+- [x] Wire the probabilistic-to-deterministic sandwich analyzer into `ModelAgnosticHarness` response handling before memory persistence.
+- [ ] Extend the sandwich analyzer into MCP tool execution, concrete OpenAPI/MCP schema validation, memory-write admission, and regulated side-effect enforcement.
+
+## P0 - Consent And TPP Admission
+
+- [x] Replace mock SCA status with consent state machine persistence.
+- [x] Add consent expiry, revocation, re-authentication, and scope validation.
+- [ ] Replace in-memory consent repository with MongoDB-backed consent persistence and indexes.
+- [x] Replace mock Keycloak credentials with real IdP client provisioning adapter.
+- [x] Add TPP admission risk states, reviewer decisions, evidence capture, and audit trails.
+- [ ] Add Keycloak Admin API integration test and secret-source binding for `opf.idp.provider=keycloak`.
+- [x] Publish OpenAPI contracts for `/souq/tpps/*`, `/internal/sca/*`, and Open Finance resource APIs.
+- [ ] Add OpenAPI contract validation and generated API docs to CI.
+
+## P1 - API Platform And Kong
+
+- [ ] Split Kong routes by Open Finance API family, partner portal, developer portal, and AI ingress.
+- [ ] Add TPP-level quotas, rate limits, spike arrest, and replay protections.
+- [ ] Add Kong audit logging with correlation IDs and consent IDs.
+- [ ] Add developer portal API catalogue metadata and onboarding workflow states.
+- [ ] Define error models and standards-aligned response envelopes.
+
+## P1 - Platform Resilience
+
+- [ ] Implement mediator transactional outbox persistence and publisher.
+- [ ] Add Kafka retry, DLQ, poison-message handling, and idempotency keys.
+- [ ] Add Temporal retry policies, compensation paths, and long-running workflow observability.
+- [ ] Define DR/BCP runbooks for Kafka, Temporal, MongoDB, Postgres, and gateway failure modes.
+- [ ] Add pod disruption budgets, HPA, resource requests/limits, and network policies.
+
+## P1 - Observability And Evidence
+
+- [ ] Add OpenTelemetry tracing across gateway, cognitive, mediator, identity, and ACL services.
+- [ ] Define SLO/SLI documents for availability, latency, consent completion, admission turnaround, and AI safety gates.
+- [ ] Add model-route SLOs for deterministic, cache, local SLM, foundational LLM, vendor model, and HITL paths.
+- [ ] Add structured audit events for security decisions, consent decisions, agent actions, and admin overrides.
+- [ ] Generate CAB/ARB evidence packs from CI test, scan, and deployment outputs.
+- [ ] Add log redaction tests and runtime log-sanitizer enforcement.
+
+## P1 - Agent Economics And JVM Resilience
+
+- [x] Create Agent Economy model, prompt optimization decision, draft token/cost planning estimate, and ROI formulas.
+- [x] Add ADR-0004 for non-SPOF prompt optimization and Agent-FTE cost governance.
+- [x] Add Agent Economy and CEC investment strategy diagrams with SVG/PNG renders.
+- [ ] Capture actual model input/output tokens at the model-client boundary and persist them with W3C trace context, epoch, Jira epic, and Agent-FTE role.
+- [ ] Make Agent-FTE budget consumption atomic and concurrency-safe.
+- [ ] Add prompt optimization as a stateless harness/gateway policy with deterministic fallback templates.
+- [ ] Implement a shared MCP tool envelope for model-agnostic agent communication, side-effect classification, memory scope, route metadata, and HITL approval evidence.
+- [ ] Add MCP contract tests for Claude Desktop, local SLM clients, deterministic test clients, and future private hosted model clients.
+- [x] Add baseline probabilistic-to-deterministic sandwich decision primitive with unit tests.
+- [ ] Add JVM sizing, heap, GC, thread pool, queue, Temporal worker, Kafka consumer, and graceful shutdown guidance to every OPF microservice HLD/LLD.
+- [ ] Replace placeholder identity resolution and console logging in implemented slices with principal mapping and structured trace-linked audit events.
+
+## P2 - Governance And Delivery System
+
+- [x] Add TDD and documentation evidence guardrail with PR checklist and CI verifier.
+- [x] Refactor PUML/C4 diagrams, render SVGs, and verify markdown diagram references.
+- [x] Expand Agent-FTE workforce catalogue to Agents 1-10 with OPF microservice, DevSecOps, data, SRE, and business architecture roles.
+- [x] Create BaaS provider integration system design, LLD, C4 diagrams, ACL sequences, and CI/CD pipeline design.
+- [x] Create ADR registry with status, owner, context, decision, consequences, and links to tests.
+- [ ] Add threat models for Open Finance APIs, TPP onboarding, agent memory, and model/tool execution.
+- [x] Add architecture conformance tests for module boundaries and banned dependencies.
+- [x] Add CI workflows for Maven, npm, IaC validation, container scans, and documentation link checks.
+- [x] Create release checklist aligned to CAB, CEC, risk, audit, and compliance sign-off.
+- [x] Add Agent-FTE RACI matrix for employed agents, document ownership, SDLC evidence outputs, and HITL accountability.
+- [x] Add dedicated functional and non-functional requirement baselines for HLD, ARB, CAB, and executive presentation alignment.
+
+## Completed Evidence Log
+
+- 2026-07-02: `identity-access/party-data-service` added `ApiSecurityConfig`, `OpenFinanceJwtAuthenticationConverter`, and `JwtClaimAuthorizationManager` to enforce stateless JWT resource-server gates for `/internal/sca/**`, `/internal/keycloak/provision`, `/souq/tpps/**`, and `/open-banking/v3.1/aisp/accounts`. Tests cover unauthenticated access, wrong identity family, missing scope, issuer, audience, expiry, client binding, and fail-closed decoder configuration.
+- 2026-07-04: `ai-patterns` added `AgentFteCatalog` and expanded the employed workforce to 10 Agent-FTEs. Tests cover catalogue size, Agents 6-10 requested specialisms, Agent5 SRE/DORA collaboration with Agent7, onboarding of 10 memory profiles, and seeded identities for Agents 6-10.
+- 2026-07-05: Added BaaS provider integration design documents and PlantUML diagrams covering OPF/IDAP controllers, mediator/outbox, typed ACL ports, BaaS provider account/loan/payment/risk APIs, resource access, payment submission, and CI/CD gates.
+- 2026-07-05: Expanded `SdlcArchitectureWorkflow` into the full PRD/BRD-to-production agentive SDLC flow, added workflow/activity routing tests, created the ADR registry, W3C traceability design, DevSecOps pipeline workflow, Slack/Jira/Confluence HITL design, and rendered Agentive SDLC diagrams.
+- 2026-07-05: Added epoch traceability fields (`epochSeconds`, `epochMillis`, `occurredAt`) to the SDLC traceability workflow prompt, tests, W3C traceability design, ADRs, CAB evidence requirements, CI evidence manifest, and Agentive traceability diagrams.
+- 2026-07-05: Added [Agent-FTE RACI Matrix](agent_fte_raci_matrix_v4.md) covering employed agent lifecycle governance, project document ownership, SDLC evidence outputs, and HITL accountability rules.
+- 2026-07-05: Added [Functional Requirements](functional_requirements_v4.md) and [Non-Functional Requirements](non_functional_requirements_v4.md), linked them from the master index and RACI matrix, and standardized current materials on CBUAE Open Finance naming.
+- 2026-07-05: Produced the CEC / executive-to-HLD presentation pack, regenerated the final PowerPoint contact sheet, and documented presentation fixes and validation in `outputs/opf_agentive_platform_v4_cec_hld_fixes_and_validation.md`.
+- 2026-07-05: Renamed provider integration documents, C4/sequence/CI-CD diagrams, rendered assets, and presentation content to use `BaaS provider` consistently across repository text, filenames, diagram renders, and PowerPoint XML.
+- 2026-07-05: Added [Agent Economics](agent_economics_v4.md), [Architecture Quality Review](architecture_quality_review_v4.md), ADR-0004, Agent Economy control-loop diagrams, and CEC investment strategy diagrams to clarify prompt optimization, token/cost estimation, ROI, JVM/12-factor hardening, and production-readiness gates.
+- 2026-07-05: Re-rendered all PlantUML SVG/PNG artifacts, reran deck overflow and package naming checks, and passed the full Maven test reactor; local coverage instrumentation emitted a JaCoCo/JDK compatibility warning that remains in the Agent7 CI hardening backlog.
+- 2026-07-05: Added [AI-Native MCP Agent Communication](ai-native.md), a model-agnostic MCP/harness communication contract, new C4-style communication diagram, and documentation references across README, MCP, HLD, technology, API anatomy, SDLC, delivery standard, and agent-native requirements.
+- 2026-07-05: Added Agent-FTE component demand timing and ADM/SDLC role sequence diagrams with documentation updates showing eager-demand, on-demand, load-demand, SDLC, and ADM agent participation.
+- 2026-07-05: Marked `docs/ai-native-pillars.md` and `docs/ai-native.md` as the paired AI-native architecture bibles: strategic principles and runtime communication contract.
+- 2026-07-05: Updated CODEX, ARB, CAB, HLD, LLD, system, API/anatomy, data, integration, ACL, ADR, and PlantUML references for AI-native bibles, agent demand timing, ADM/SDLC sequencing, BaaS provider language, data lifecycle, and refreshed SVG/PNG render expectations.
+- 2026-07-05: Promoted AI Security into first-class visuals by adding the AI Security Control Plane diagram, updating cognitive, MCP communication, HLD, CODEX, system, API anatomy, AI-native bible, and governance visuals, and refreshing executive deck slide 9 with an explicit AI Security control-plane view.
+- 2026-07-05: Added the probabilistic-to-deterministic sandwich model with Java decision primitive, harness integration in `ModelAgnosticHarness`, unit tests, PlantUML component and sequence sources, SVG/PNG renders, and documentation references across CODEX, HLD, LLD, API anatomy, system architecture, technology, FR/NFR, ARB/CAB, delivery, traceability, AI-native bibles, and diagram catalogue.

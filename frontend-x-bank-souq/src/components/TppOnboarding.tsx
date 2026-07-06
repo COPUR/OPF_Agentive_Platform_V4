@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 
 export function TppOnboarding() {
   const [step, setStep] = useState(1);

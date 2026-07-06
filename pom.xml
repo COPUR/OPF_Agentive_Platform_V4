@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.xbank.opf</groupId>
+    <artifactId>opf-agentive-platform-v4</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <name>OPF_Agentive_Platform_V4</name>
+
+    <modules>
+        <module>cognitive-layer</module>
+        <module>ai-patterns</module>
+        <module>mediator-layer</module>
+        <module>anti-corruption-layer</module>
+        <module>identity-access/party-data-service</module>
+        <module>opf-nebras-java-sdk</module>
+    </modules>
+</project>

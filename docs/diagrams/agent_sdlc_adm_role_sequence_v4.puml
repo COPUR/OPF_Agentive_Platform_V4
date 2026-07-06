@@ -1,0 +1,100 @@
+@startuml Agent_SDLC_ADM_Role_Sequence_v4
+title OPF Agent Roles Across ADM And SDLC Cycles V4
+autonumber
+
+skinparam backgroundColor #f8fafc
+skinparam shadowing false
+skinparam sequence {
+    ArrowColor #334155
+    LifeLineBorderColor #94a3b8
+    ParticipantBorderColor #cbd5e1
+    ParticipantBackgroundColor #ffffff
+    ActorBorderColor #64748b
+    ActorBackgroundColor #ffffff
+}
+
+actor "Business Unit\nProduct / Risk" as Business
+actor "Front Deployed\nEngineer" as FDE
+participant "Jira\nPRD/BRD + HITL" as Jira
+participant "Temporal\nAgentive SDLC Workflow" as Temporal
+participant "Agent1\nIngestion" as A1
+participant "Agent10\nBusiness Architect" as A10
+participant "Agent2\nTopology" as A2
+participant "Agent6\nOPF Microservice Architect" as A6
+participant "Agent8\nData Architect" as A8
+participant "Agent9\nSRE Architect" as A9
+participant "Agent7\nDevSecOps Architect" as A7
+participant "Agent3\nCompliance" as A3
+participant "Agent4\nSignoff" as A4
+participant "CI/CD\nDevSecOps Gates" as CICD
+participant "Confluence\nArchitecture Evidence" as Confluence
+participant "Agent5\nDORA, ROI, Memory" as A5
+
+Business -> Jira : Motivation and investment demand\nOPF capability, ROI, risk, timeline
+Jira -> Temporal : Start traceable delivery cycle\ntraceparent + epoch + source links
+
+group ADM Preliminary + Architecture Vision / SDLC Discover
+    Temporal -> A1 : Ingest PRD/BRD, Nebras,\nConfluence, CMDB, constraints
+    A1 --> Temporal : sanitized evidence pack\nacceptance criteria
+    Temporal -> A10 : Define business motivation,\ncapability map, value thesis
+    A10 --> Temporal : architecture vision,\nepics, operating model
+end
+
+group ADM Business Architecture / SDLC Plan
+    Temporal -> A10 : Refine journeys,\nLFI/TPP/customer outcomes
+    A10 -> A3 : request early control lens
+    A3 --> A10 : CBUAE/FAPI/CAAP/PCI\nrisk and compliance concerns
+    A10 --> Temporal : business architecture baseline
+end
+
+group ADM Information Systems Architecture / SDLC Design
+    Temporal -> A2 : Build topology and dependency map
+    A2 --> Temporal : C4 context/container,\ncontract inventory
+    Temporal -> A6 : Design OPF domains and microservices
+    A6 --> Temporal : HLD/LLD, DDD aggregates,\nhexagonal ports, ACL, mediator
+    Temporal -> A8 : Define data architecture
+    A8 --> Temporal : ownership, lineage,\nretention, silver copies
+end
+
+group ADM Technology Architecture / SDLC Engineer
+    Temporal -> A9 : Estimate load and resilience
+    A9 --> Temporal : T-shirt sizing, SLO/SLI,\nJVM and capacity guidance
+    Temporal -> A7 : Define deployment and DevSecOps
+    A7 --> Temporal : CI/CD, scans, SBOM,\nIaC, rollback, evidence gates
+    Temporal -> A6 : Create TDD implementation plan
+    A6 --> Temporal : red-green-refactor backlog\ncontract and adapter tests
+end
+
+group ADM Opportunities, Solutions, Migration / SDLC Build
+    Temporal -> A3 : Validate design and control evidence
+    A3 --> Temporal : pass/fail, remediations,\nderogations for HITL
+    Temporal -> A4 : Coordinate stakeholder approval
+    A4 -> Jira : Create ARB/CAB/risk/product\napproval tasks
+    FDE -> Jira : approve, reject,\nor request changes
+    Jira --> Temporal : HITL decision
+end
+
+group ADM Implementation Governance / SDLC Test And Release
+    Temporal -> CICD : Run tests, architecture checks,\nsecurity scans, diagram renders
+    CICD --> Temporal : test, scan, render,\nartifact evidence
+    Temporal -> A4 : publish approved package
+    A4 -> Confluence : HLD, LLD, ADRs,\ndiagrams, traces, CAB evidence
+    Confluence --> Temporal : published page IDs
+end
+
+group ADM Architecture Change Management / SDLC Operate And Learn
+    Temporal -> A5 : Measure DORA, token cost,\nquality, drift, rework
+    A5 -> A9 : reliability and capacity feedback
+    A9 --> A5 : SLO breaches, sizing changes,\nnext-release refactors
+    A5 -> Jira : Create improvement backlog\nand skill/memory proposal
+    FDE -> Jira : approve regulated memory\nor skill promotion
+end
+
+Temporal --> Business : Approved end-to-end solution pack\nvalue, design, controls, roadmap
+
+note over Temporal,A5
+  The SDLC cycle produces working evidence and deployable controls.
+  The ADM cycle keeps architecture motivation, governance, migration, and change management aligned.
+end note
+
+@enduml

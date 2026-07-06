@@ -1,4 +1,23 @@
-# Architecture Manifesto: The Shift to AI-Native & Autonomous Systems
+# AI-Native Architecture Pillars Bible V4
+**Project:** OPF_Agentive_Platform_V4
+**Status:** Canonical strategic AI-native architecture bible
+
+This bible defines the strategic AI-native architecture principles for OPF_Agentive_Platform_V4. It explains why AI workloads cannot be treated as ordinary stateless microservices, which physical and economic constraints drive the architecture, and which pillars every AI-native design decision must preserve.
+
+It is paired with [AI-Native MCP Agent Communication](ai-native.md), the runtime communication bible that turns these principles into model-agnostic MCP, harness, memory, HITL, traceability, and evidence contracts.
+
+![AI-Native Bible Governance](diagrams/rendered/AI_Native_Bible_Governance_v4.svg)
+
+![AI Security Control Plane](diagrams/rendered/AI_Security_Control_Plane_v4.svg)
+
+![Probabilistic to Deterministic Sandwich Model](diagrams/rendered/Probabilistic_Deterministic_Sandwich_Model_v4.svg)
+
+## Canonical Role
+
+| Bible | Purpose | Governs |
+|---|---|---|
+| `docs/ai-native-pillars.md` | Strategic AI-native principles and investment logic. | Architecture thesis, workload constraints, cognitive security, model cascades, graceful degradation, human approval, and AI economics direction. |
+| `docs/ai-native.md` | Runtime AI-native communication contract. | MCP tool calls, agent handoff envelopes, model routing, memory banks, HITL gates, W3C traceability, epoch evidence, and kill-switch behavior. |
 
 ## 1. Executive Summary
 The illusion of the "Magic Cloud" is over. Treating Artificial Intelligence (AI) operations as predictable, standard microservice workloads (T-Shirt sizing) and forcing them into traditional cloud architecture is a fundamental design flaw. As systems scale, this lazy architectural approach leads to uncontrollable costs and performance erosion. The true challenge lies not in algorithms, but in overcoming physical bottlenecks like Time-to-First-Token (TTFT) latency, GPU memory bandwidth, and thermodynamic limits.
@@ -27,13 +46,14 @@ Agent-based AI systems execute probabilistically, making static autoscaling tool
 
 ---
 
-## 3. The 5 Pillars of Next-Gen AI-Native Architecture
+## 3. The 6 Pillars of Next-Gen AI-Native Architecture
 
 1.  **Compute-Aware Routing & Model Cascades (Mixture of Experts):** Waking up massive LLMs for simple tasks is architectural malpractice. Implement smart routing layers to direct simple requests to ultra-fast Small Language Models (SLMs).
 2.  **Semantic Caching:** Deploy vector-based caches that understand the contextual meaning of prompts. Returning cached answers for semantically similar questions dramatically cuts hardware costs and model fatigue.
 3.  **Cognitive Security & Streaming DLP:** Traditional WAFs are blind to Prompt Injection. Architecture requires a dedicated "Security LLM" layer to inspect requests *before* they hit the primary models.
 4.  **Graceful Cognitive Degradation (Circuit Breakers):** Instead of throwing fatal errors during outages, systems must gracefully fall back to locally quantized models or deterministic, rule-based systems.
 5.  **Cognitive Orchestration & Human-in-the-Loop:** Ensure full traceability as agents communicate. Enforce mandatory human approval loops for sensitive, "gray area" decisions.
+6.  **Probabilistic-to-Deterministic Sandwiching:** AI reasoning may classify, summarize, and propose, but deterministic admission and exit gates decide whether the result becomes an API payload, memory write, evidence artifact, degraded rule path, or HITL escalation.
 
 ---
 

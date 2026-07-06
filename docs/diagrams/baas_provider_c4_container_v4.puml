@@ -1,0 +1,74 @@
+@startuml BaaS_Provider_C4_Container_v4
+title BaaS Provider Integration - C4 Container View
+
+left to right direction
+skinparam backgroundColor #f8fafc
+skinparam shadowing false
+skinparam roundcorner 18
+skinparam linetype ortho
+skinparam defaultFontName Arial
+skinparam defaultTextAlignment center
+skinparam rectangle {
+    BackgroundColor #ffffff
+    BorderColor #cbd5e1
+    FontColor #0b1f3a
+}
+skinparam database {
+    BackgroundColor #f1f5f9
+    BorderColor #94a3b8
+    FontColor #0b1f3a
+}
+skinparam queue {
+    BackgroundColor #f1f5f9
+    BorderColor #94a3b8
+    FontColor #0b1f3a
+}
+skinparam actor {
+    BorderColor #334155
+    FontColor #0b1f3a
+}
+skinparam ArrowColor #64748b
+skinparam ArrowThickness 1
+
+actor "TPP Client" as TPP
+actor "Customer" as Customer
+actor "Platform / HITL\nReviewer" as Reviewer
+
+rectangle "Channels" #eef6ff {
+    rectangle "Developer Portal\nTPP catalogue and HITL" as Portal
+    rectangle "Nebras SDK / MCP\nTool facade" as SdkMcp
+}
+
+rectangle "OPF_Agentive_Platform_V4\nregulated facade" #e0f2fe {
+    rectangle "Gateway and identity\nKong, IDAP, consent,\nTPP and token gates" as GatewayIdentity
+    rectangle "Use-case services\nResource APIs, payment mediator,\noutbox and status projection" as UseCases
+}
+
+rectangle "Anti-Corruption Layer\nadapter boundary" #d9f3f5 {
+    rectangle "Typed provider ports\nAccount, loan, payment,\nentitlement and risk" as ACL
+}
+
+rectangle "BaaS provider estate\nsystem of record" #f1f5f9 {
+    rectangle "Provider API groups\nAccount, loan, payment,\ncustomer and risk" as ProviderApis
+    database "Provider stores\nauthoritative records" as ProviderStores
+}
+
+rectangle "Control and evidence services\nKafka/outbox | Temporal workflows | Vault secrets\nTelemetry evidence | CI/CD gates | Keycloak/Entra SCA" as ControlServices #ecfdf5
+
+TPP --> SdkMcp
+TPP --> GatewayIdentity
+Reviewer --> Portal
+Portal --> GatewayIdentity
+SdkMcp --> GatewayIdentity
+Customer --> ControlServices
+
+GatewayIdentity --> UseCases
+UseCases --> ACL
+ACL --> ProviderApis
+ProviderApis --> ProviderStores
+
+GatewayIdentity --> ControlServices
+UseCases --> ControlServices
+ACL --> ControlServices
+
+@enduml

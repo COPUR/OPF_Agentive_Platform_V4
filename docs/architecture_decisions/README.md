@@ -1,0 +1,27 @@
+# Architecture Decision Registry V4
+
+This registry is the durable decision index for OPF_Agentive_Platform_V4. Every architecture-significant change must add or update an ADR and link to the HLD, LLD, diagrams, tests, CI evidence, and Jira/Confluence approval chain.
+
+| ADR | Status | Owner | Decision |
+|---|---|---|---|
+| [ADR-0001](adr-0001-agentive-opf-sdlc-v4.md) | Accepted | Agent2, Agent4, Front Deployed Engineer | Use a Temporal-backed agentive SDLC workflow from Jira PRD/BRD to Confluence-published delivery evidence. |
+| [ADR-0002](adr-0002-w3c-traceability-v4.md) | Accepted | Agent1, Agent5, Agent7 | Use W3C trace context as the cross-tool evidence spine for OPF delivery and runtime records. |
+| [ADR-0003](adr-0003-devsecops-hitl-publication-v4.md) | Accepted | Agent4, Agent7, Front Deployed Engineer | Gate CI/CD, Slack collaboration, Jira HITL approvals, and Confluence publication before environment promotion. |
+| [ADR-0004](adr-0004-agent-economics-and-prompt-optimization-v4.md) | Accepted | Agent5, Agent7, Front Deployed Engineer | Govern Agent-FTE token economics and prompt optimization through replicated harness policy, model routing, budget caps, and HITL escalation rather than a central optimizer SPOF. |
+| [ADR-0005](adr-0005-ai-native-bibles-and-agent-governance-v4.md) | Accepted | Agent3, Agent5, Agent7, Front Deployed Engineer | Treat `docs/ai-native-pillars.md` and `docs/ai-native.md` as paired canonical AI-native bibles for strategy and runtime communication controls. |
+| [ADR-0006](adr-0006-probabilistic-deterministic-sandwich-v4.md) | Accepted | Agent3, Agent6, Agent7, Front Deployed Engineer | Convert probabilistic model output into accepted, deterministic fallback, or HITL-required behavior before memory writes or regulated side effects. |
+
+## ADR Template
+
+Each ADR must include:
+
+- Status: proposed, accepted, superseded, or rejected.
+- Date.
+- Owner and approvers.
+- Context.
+- Options considered.
+- Decision.
+- Consequences.
+- Security, compliance, resilience, and data impacts.
+- Test and CI evidence.
+- Documentation, diagram, Jira, Slack, Confluence, and traceability links.

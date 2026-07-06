@@ -38,6 +38,11 @@ buildNumber.properties
 __pycache__/
 *.py[cod]
 
+# Node
+node_modules/
+dist/
+.next/
+
 # IntelliJ IDEA
 .idea/
 *.iml

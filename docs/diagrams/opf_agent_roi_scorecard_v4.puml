@@ -1,0 +1,24 @@
+@startuml OPF_Agent_ROI_Scorecard_v4
+title OPF Agent ROI Scorecard V4
+
+skinparam backgroundColor #f8fafc
+skinparam shadowing false
+skinparam roundcorner 16
+skinparam defaultFontName Arial
+skinparam defaultTextAlignment center
+skinparam rectangle {
+    BackgroundColor #ffffff
+    BorderColor #cbd5e1
+    FontColor #0b1f3a
+}
+
+rectangle "Speed\nlead time to HLD/LLD\napproved package cycle time\nreduce review wait" as Speed #dbeafe
+rectangle "Quality\nrework and defects\nfailed gates, reopened ADRs\nmove checks left" as Quality #d9f3f5
+rectangle "Risk\nevidence completeness\ntrace, approvals, scan pass rate\naudit-ready by default" as Risk #dcfce7
+rectangle "Economics\nAI and platform spend\ntokens, cache hit, model route\ncost per approved pack" as Economics #fef3c7
+rectangle "Reuse\nreusable controls and assets\nADR/API/diagram reuse ratio\ncompound delivery leverage" as Reuse #f1f5f9
+
+legend bottom
+ROI = avoided delivery effort + rework avoided + evidence reuse + risk reduction - AI/platform/HITL cost.
+endlegend
+@enduml

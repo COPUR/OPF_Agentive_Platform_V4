@@ -1,0 +1,42 @@
+@startuml OPF_ACL_Provider_C4_Component_v4
+title OPF Provider ACL - C4 Component View
+
+left to right direction
+skinparam backgroundColor #f8fafc
+skinparam shadowing false
+skinparam roundcorner 16
+skinparam defaultFontName Arial
+skinparam defaultTextAlignment center
+skinparam component {
+    BackgroundColor #ffffff
+    BorderColor #cbd5e1
+    FontColor #0b1f3a
+}
+skinparam package {
+    BorderColor #cbd5e1
+    FontColor #0b1f3a
+}
+
+package "Open Finance Side" #dbeafe {
+    component "Typed ports\nAccountAccessPort\nLoanAccessPort\nPaymentPort\nRiskDecisionPort" as Ports
+}
+
+package "Anti-Corruption Components" #d9f3f5 {
+    component "Model mapper\nOPF DTOs\nidentifier normalization\ncurrency/date policy" as Mapper
+    component "Resilience adapter\ntimeouts\nretry budget\ncircuit breaker\nerror taxonomy" as Resilience
+}
+
+package "Provider Side" #f1f5f9 {
+    component "Provider API facade\naccount, loan, payment,\ncustomer, risk" as Provider
+}
+
+package "Cross-Cutting Evidence" #dcfce7 {
+    component "Contract tests\nsandbox stubs\nschema compatibility" as Contracts
+    component "Security\nVault credentials\nPII-safe logs\nmTLS target" as Security
+    component "Operations\nroute SLOs\nadapter metrics\nrelease evidence" as Ops
+}
+
+legend bottom
+The ACL is the change absorber. Provider payloads, identifiers, errors, and credentials do not leak into OPF contracts.
+endlegend
+@enduml

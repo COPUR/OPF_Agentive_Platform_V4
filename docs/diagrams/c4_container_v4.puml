@@ -1,0 +1,77 @@
+@startuml C4_Container_v4
+title OPF_Agentive_Platform_V4 - Container View
+
+skinparam rectangle {
+    BackgroundColor #438dd5
+    FontColor white
+}
+skinparam database {
+    BackgroundColor #f4f6f8
+    BorderColor #438dd5
+}
+
+actor "TPP Developer" as Dev
+actor "Customer" as Customer
+actor "HITL Reviewer" as Reviewer
+actor "AI Agent\n(MCP Client)" as AiAgent
+
+rectangle "OPF_Agentive_Platform_V4" {
+    rectangle "Developer Portal\nfrontend-x-bank-souq\n<<React/Vite>>" as Portal
+    rectangle "Presentation Apps\nNext.js shells\n<<planned portal/hitl>>" as Presentation
+    rectangle "Kong Gateway\nDB-less sandbox config\n<<API + AI ingress>>" as Kong
+    rectangle "Cognitive Layer\ncognitive-layer\n<<Spring Boot + Temporal ports>>" as Cognitive
+    rectangle "Identity Access\nparty-data-service\n<<Spring Boot hexagonal + resource server>>" as Identity
+    rectangle "AI Patterns\nai-patterns\n<<Agent-FTE harness>>" as AiPatterns
+    rectangle "Mediator Layer\nmediator-layer\n<<CQRS / outbox scaffold>>" as Mediator
+    rectangle "Anti-Corruption Layer\nanti-corruption-layer\n<<BaaS provider adapters>>" as ACL
+    rectangle "Nebras MCP Server\nopf-nebras-mcp-server\n<<TypeScript MCP>>" as MCP
+    rectangle "Nebras Java SDK\nopf-nebras-java-sdk\n<<client stub>>" as SDK
+
+    database "MongoDB\nParty data, consent,\nTPP applications, memory" as Mongo
+    database "PostgreSQL pgvector\nSemantic cache / Temporal DB" as Postgres
+    database "Redis\nCache" as Redis
+    queue "Kafka\ncbuae.openfinance.events" as Kafka
+    rectangle "Temporal Server\nDurable workflows" as Temporal
+}
+
+rectangle "External / Regulated Systems" {
+    rectangle "Keycloak / Entra External ID\nIdP boundary" as IdP
+    rectangle "BaaS Provider Core APIs\naccount, customer,\nloan, payment, risk" as Core
+    rectangle "GitHub / Jira\nDelivery tooling" as Tools
+}
+
+Dev --> Portal : TPP onboarding and API catalogue
+Reviewer --> Portal : Review high-risk admission
+Customer --> Kong : SCA redirect / consent action
+AiAgent --> MCP : Tool discovery and execution
+SDK --> Kong : DPoP + bearer API calls
+Portal --> Kong : /souq/tpps/apply
+MCP --> Kong : Open Finance tool intents
+Kong --> Cognitive : /open-banking/v3.1/aisp/accounts
+Kong --> Identity : /internal/sca/*\n/internal/keycloak/provision\nJWT claim gates
+Cognitive --> Temporal : OpenFinanceWorkflowPort
+Cognitive --> AiPatterns : Agent orchestration and sanitization
+AiPatterns --> Mongo : Session memory via MemoryBank
+AiPatterns --> Kafka : Agent task/event topics
+AiPatterns --> Tools : WebClient ports
+Identity --> Mongo : Consent and TPP repositories\nin-memory now, Mongo target
+Identity --> IdP : IdpClientProvisioningPort\nlocal or Keycloak adapter
+Mediator --> Kafka : Outbox/event flow target
+Mediator --> ACL : Banking execution intent
+ACL --> Core : typed provider adapter\nREST/SOAP translation
+Temporal --> Postgres : Workflow state
+Kong --> Redis : Gateway/cache target
+Kafka --> AiPatterns : Autonomous ingestion
+
+note right of Identity
+  Implemented V4 baseline:
+  - Spring Security resource server
+  - issuer/audience/scope gates
+  - identity type and client binding
+  - consent lifecycle
+  - scope validation
+  - TPP risk/reviewer/evidence/audit
+  - local + Keycloak IdP adapters
+end note
+
+@enduml

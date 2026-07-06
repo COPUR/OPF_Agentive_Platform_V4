@@ -1,0 +1,40 @@
+@startuml OPF_Agent_FTE_Operating_Model_v4
+title OPF Agent-FTE Operating Model V4
+
+left to right direction
+skinparam backgroundColor #f8fafc
+skinparam shadowing false
+skinparam roundcorner 16
+skinparam defaultFontName Arial
+skinparam defaultTextAlignment center
+skinparam component {
+    BackgroundColor #ffffff
+    BorderColor #cbd5e1
+    FontColor #0b1f3a
+}
+skinparam package {
+    BorderColor #cbd5e1
+    FontColor #0b1f3a
+}
+
+package "Demand And Accountability" #dbeafe {
+    component "Business intake\nJira PRD/BRD\nNebras reports\nCMDB context" as Intake
+    component "Human authority\nFront Deployed Engineer\nARB/CAB/risk/product\nJira approval ledger" as HITL
+}
+
+package "Agent-FTE Workforce" #d9f3f5 {
+    component "Plan\nAgent1 ingestion\nAgent10 business\nAgent2 topology" as Plan
+    component "Design\nAgent6 microservices\nAgent8 data lifecycle\nAgent3 compliance" as Design
+    component "Release\nAgent7 DevSecOps\nAgent9 SRE sizing\nAgent5 telemetry" as Release
+}
+
+package "Harness Controls" #dcfce7 {
+    component "Model router\ndeterministic first\ncache, SLM, LLM\nHITL escalation" as Router
+    component "Memory boundary\nscoped retrieval\nsanitizer\ntrust-score target" as Memory
+    component "Budget and audit\ntoken pre-check\ntrace and epoch\ncost per package" as Budget
+}
+
+legend bottom
+Agents are model agnostic; identity, memory, budget, tools, approvals, and evidence are governed by the harness.
+endlegend
+@enduml

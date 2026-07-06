@@ -83,4 +83,32 @@ class ModelAgnosticHarnessTest {
         assertFalse(savedMessageCaptor.getAllValues().get(0).getContent().contains("9934123"));
         assertFalse(savedMessageCaptor.getAllValues().get(1).getContent().contains("7788990"));
     }
+
+    @Test
+    void executeWithMemory_requiresHitlWhenModelReturnsBlankOutput() {
+        String sessionId = "sess-hitl";
+        when(mockMemoryBank.getHistory(sessionId)).thenReturn(List.of());
+        when(mockClient.executeInference(anyString(), anyList(), anyString()))
+                .thenReturn(new AiMessage("assistant", " "));
+
+        String result = harness.executeWithMemory(sessionId, "system", "Approve payment release");
+
+        assertTrue(result.startsWith("SYSTEM_ALERT: Deterministic sandwich gate requires HITL"));
+
+        ArgumentCaptor<AiMessage> savedMessageCaptor = ArgumentCaptor.forClass(AiMessage.class);
+        verify(mockMemoryBank, times(2)).saveMessage(eq(sessionId), savedMessageCaptor.capture());
+        assertTrue(savedMessageCaptor.getAllValues().get(1).getContent().contains("HITL"));
+    }
+
+    @Test
+    void executeWithMemory_degradesUncertainModelOutputToDeterministicFallback() {
+        String sessionId = "sess-fallback";
+        when(mockMemoryBank.getHistory(sessionId)).thenReturn(List.of());
+        when(mockClient.executeInference(anyString(), anyList(), anyString()))
+                .thenReturn(new AiMessage("assistant", "Maybe this design is acceptable"));
+
+        String result = harness.executeWithMemory(sessionId, "system", "Create HLD summary");
+
+        assertEquals("DETERMINISTIC_FALLBACK: Model confidence below execution threshold", result);
+    }
 }

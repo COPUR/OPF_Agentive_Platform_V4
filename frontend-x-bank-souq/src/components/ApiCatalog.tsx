@@ -1,5 +1,3 @@
-import React from 'react';
-
 export function ApiCatalog() {
   return (
     <div>
@@ -16,7 +14,7 @@ export function ApiCatalog() {
           </div>
           <h4 style={{ color: 'var(--accent-cyan)', marginTop: '4px' }}>Type: SALARY_BATCH</h4>
           <p style={{ marginTop: '16px', color: 'var(--text-secondary)' }}>
-            Execute bulk corporate payrolls. Automatically invokes the Reasoning LLM for anomaly detection and PII scrubbing before routing to legacy Finacle.
+            Execute bulk corporate payrolls. Automatically invokes the Reasoning LLM for anomaly detection and PII scrubbing before routing to BaaS provider core.
           </p>
           <div style={{ marginTop: '24px', padding: '12px', background: 'rgba(0,0,0,0.3)', borderRadius: '8px', fontFamily: 'monospace', color: '#9ca3af' }}>
             POST /domestic-payments

@@ -1,0 +1,53 @@
+@startuml OPF_Bounded_Context_Component_Map_v4
+title OPF Microservices Bounded Context Component Map
+
+left to right direction
+skinparam backgroundColor #f8fafc
+skinparam shadowing false
+skinparam roundcorner 16
+skinparam defaultFontName Arial
+skinparam defaultTextAlignment center
+skinparam component {
+    BackgroundColor #ffffff
+    BorderColor #cbd5e1
+    FontColor #0b1f3a
+}
+skinparam package {
+    BorderColor #cbd5e1
+    FontColor #0b1f3a
+}
+
+package "Identity And Consent" #dbeafe {
+    component "TPP onboarding" as TPP
+    component "SCA and consent" as Consent
+    component "Claim gates" as Claims
+}
+
+package "Resource Access" #d9f3f5 {
+    component "Account reads" as Accounts
+    component "Loan payoff reads" as Loans
+    component "Read projection" as Projection
+}
+
+package "Payment Orchestration" #fef3c7 {
+    component "Payment command" as Command
+    component "Saga coordinator" as Saga
+    component "Status projection" as Status
+}
+
+package "Provider ACL" #f1f5f9 {
+    component "Typed ports" as Ports
+    component "Provider adapters" as Adapters
+    component "Error taxonomy" as Errors
+}
+
+package "Evidence And Operations" #dcfce7 {
+    component "W3C trace and epoch" as Trace
+    component "SLO and DORA" as Slo
+    component "CAB evidence" as Cab
+}
+
+legend bottom
+Depth is expressed by component ownership, ports, data expectations, tests, and evidence obligations.
+endlegend
+@enduml

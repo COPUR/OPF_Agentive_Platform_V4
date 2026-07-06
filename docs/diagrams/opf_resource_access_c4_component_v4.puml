@@ -1,0 +1,42 @@
+@startuml OPF_Resource_Access_C4_Component_v4
+title OPF Resource Access - C4 Component View
+
+left to right direction
+skinparam backgroundColor #f8fafc
+skinparam shadowing false
+skinparam roundcorner 16
+skinparam defaultFontName Arial
+skinparam defaultTextAlignment center
+skinparam component {
+    BackgroundColor #ffffff
+    BorderColor #cbd5e1
+    FontColor #0b1f3a
+}
+skinparam package {
+    BorderColor #cbd5e1
+    FontColor #0b1f3a
+}
+
+package "API Boundary" #dbeafe {
+    component "OpenFinanceResourceController\nOpenAPI binding\nrequest validation\ninteraction ID" as Controller
+}
+
+package "Application Components" #d9f3f5 {
+    component "ConsentAuthorizationUseCase\nscope, expiry, principal binding" as Consent
+    component "ResourceAggregationUseCase\naccount, transaction, loan, payoff" as Aggregation
+}
+
+package "Ports And Adapters" #dcfce7 {
+    component "AccountAccessPort\nLoanAccessPort\nEntitlementPort\nAuditEvidencePort" as Ports
+    component "Provider ACL Adapter\nsilver-copy projection\nOpenTelemetry writer" as Adapters
+}
+
+package "HLD Evidence" #fef3c7 {
+    component "TDD focus\nconsent denial\nprovider timeout\nPII masking" as Tests
+    component "NFR focus\np95 latency\nfreshness metadata\nlineage evidence" as Nfr
+}
+
+legend bottom
+Use this view for ownership and test scope. Sequence and retry timing stay in LLD diagrams.
+endlegend
+@enduml

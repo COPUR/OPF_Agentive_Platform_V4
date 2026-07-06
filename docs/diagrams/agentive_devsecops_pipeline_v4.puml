@@ -1,0 +1,49 @@
+@startuml Agentive_DevSecOps_Pipeline_v4
+title OPF Agentive DevSecOps Pipeline V4
+
+skinparam rectangle {
+    BackgroundColor #2f6f73
+    FontColor white
+}
+skinparam database {
+    BackgroundColor #f4f6f8
+    BorderColor #2f6f73
+}
+
+actor "Developer /\nAgent-FTE" as Dev
+rectangle "Pull Request\nwith ADR, docs,\ntests, trace ID" as PR
+rectangle "Change Evidence\nTDD and docs verifier" as EvidenceGate
+rectangle "Java TDD Gates\nMaven module tests" as Java
+rectangle "Frontend + MCP Gates\nnpm build/type checks" as Frontend
+rectangle "Hexagonal Boundary\nDomain dependency scan" as Hex
+rectangle "OpenAPI Contract\nversion smoke check" as Contract
+rectangle "PlantUML + Markdown\nrender and link checks" as Docs
+rectangle "Security Gates\nsecrets, SCA, IaC,\ncontainer/fs scan" as Security
+database "Evidence Pack\nCAB/ARB/audit" as Evidence
+rectangle "Jira HITL Approval\nFront Deployed Engineer" as Jira
+rectangle "Confluence Publication\napproved docs" as Confluence
+rectangle "GitOps Promotion\nsandbox to prod" as GitOps
+rectangle "Runtime Verification\nsmoke, SLO, rollback" as Runtime
+
+Dev --> PR : commit delivery pack
+PR --> EvidenceGate
+EvidenceGate --> Java
+Java --> Frontend
+Frontend --> Hex
+Hex --> Contract
+Contract --> Docs
+Docs --> Security
+Security --> Evidence
+Evidence --> Jira : approval request
+Jira --> Confluence : publish approved pack
+Confluence --> GitOps : promotion allowed
+GitOps --> Runtime : deploy
+Runtime --> Evidence : deployment evidence,\nDORA/SLO snapshot,\nrollback status
+
+note bottom of Security
+  Failing test, scan, documentation,
+  contract, traceability, or approval
+  evidence blocks promotion.
+end note
+
+@enduml

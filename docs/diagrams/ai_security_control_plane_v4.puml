@@ -1,0 +1,75 @@
+@startuml AI_Security_Control_Plane_v4
+title OPF AI Security Control Plane V4
+
+left to right direction
+skinparam backgroundColor #f8fafc
+skinparam shadowing false
+skinparam roundcorner 14
+skinparam defaultFontName Arial
+skinparam defaultTextAlignment center
+skinparam component {
+    BackgroundColor #ffffff
+    BorderColor #cbd5e1
+    FontColor #0b1f3a
+}
+skinparam package {
+    BorderColor #cbd5e1
+    FontColor #0b1f3a
+}
+skinparam database {
+    BackgroundColor #ffffff
+    BorderColor #94a3b8
+}
+
+package "AI Inputs" #dbeafe {
+    component "MCP tool call\nagent prompt\nretrieved memory\ntool result" as Inputs
+}
+
+package "AI Security Control Plane" #fee2e2 {
+    component "Prompt Injection\nand jailbreak detection" as Injection
+    component "Streaming DLP\nPII detection,\nredaction, tokenization" as Dlp
+    component "Context Poisoning\nand memory trust scoring" as Poisoning
+    component "Tool Policy\nallow-list, schema,\nside-effect class" as ToolPolicy
+    component "Compliance Policy\nconsent, FAPI,\nCAAP, audit" as Compliance
+}
+
+package "Harness Decision" #dcfce7 {
+    component "Model Router\nrule, cache, SLM,\nLLM, HITL" as Router
+    component "Sandwich Analyzer\nconfidence, schema,\npolicy, memory trust,\nside-effect class" as Sandwich
+    component "Fail-Closed Gate\nblock, degrade,\nHITL escalation" as Gate
+    component "FteHarnessCoordinator\nbudget, role,\nevidence" as Harness
+}
+
+package "Governed Outputs" #fef9c3 {
+    component "Safe Prompt Context\nscoped and minimized" as SafeContext
+    component "Approved Tool Action\nor no side effect" as ToolAction
+    database "Evidence Ledger\ntraceparent, epoch,\npolicy result, approval" as Evidence
+    database "Memory Bank\napproved writes only" as Memory
+}
+
+Inputs --> Injection
+Inputs --> Dlp
+Inputs --> Poisoning
+Inputs --> ToolPolicy
+Inputs --> Compliance
+Injection --> Gate : unsafe or clean
+Dlp --> SafeContext : redacted context
+Poisoning --> Memory : trust-scored write
+ToolPolicy --> Gate : side-effect decision
+Compliance --> Gate : consent and policy
+Gate --> Router : allowed route
+Gate --> Evidence : block/degrade/HITL
+Router --> Sandwich : probabilistic signal
+Sandwich --> Harness : accepted contract\nor fallback/HITL
+Sandwich --> Evidence : confidence and\nexit status
+Harness --> ToolAction : approved execution
+Harness --> Evidence : route, cost,\npolicy evidence
+SafeContext --> Harness : bounded context
+Memory --> Harness : scoped retrieval
+
+legend bottom
+AI Security is a runtime control plane, not only documentation.
+It sits before model execution, memory writes, tool calls, and regulated side effects.
+endlegend
+
+@enduml

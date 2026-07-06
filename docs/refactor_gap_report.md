@@ -1,4 +1,4 @@
-# OPF Agentive Platform V3 Refactor Gap Report
+# OPF_Agentive_Platform_V4 Refactor Gap Report
 
 Generated: 2026-07-02
 Last refreshed: 2026-07-04 for Agent-FTE workforce expansion.
@@ -7,7 +7,7 @@ Last refreshed: 2026-07-04 for Agent-FTE workforce expansion.
 
 This report analyzes the current work in the repository, with special attention to every Markdown and PlantUML source file. Compiled `.class` files were intentionally excluded from the review. Build output under `target/` and installed dependencies under `node_modules/` were not treated as source.
 
-Note: this report reflects the V3 tree after the documentation rename, gap backlog, first-pass sanitizer implementation, and first executable-baseline refactor slice.
+Note: this report reflects the V4 tree after the documentation rename, gap backlog, first-pass sanitizer implementation, and first executable-baseline refactor slice.
 
 Reviewed source inventory from the original report, with targeted 2026-07-04 refresh notes:
 
@@ -55,52 +55,52 @@ The highest-priority refactor is to make the platform executable end to end in o
 | File | Purpose | Main finding |
 | --- | --- | --- |
 | `README.md` | Master architecture walkthrough | Good narrative, but describes Kong/Kong AI, kill switch, MCP, data sovereignty, and deployed modules as more complete than current code supports. |
-| `docs/ai-native-pillars.md` | AI-native manifesto | Strategic, useful context; not linked to implementable acceptance criteria. |
-| `docs/cab_document_v3.md` | CAB risk/rollback summary | Now aligns to Kong gateway and mixed React/Vite plus Next.js portal surfaces; GitOps rollback remains target-state rather than implemented CI/CD. |
-| `docs/business_context_and_regulations_v3.md` | Business/regulatory context | Uses both CBUAE and OPF language; agent compliance validation is documented but only partly modeled. |
-| `docs/system_architecture_v3.md` | System architecture | Updated to distinguish the current React/Vite portal, Next.js shells, and remaining gateway/security/data hardening work. |
+| `docs/ai-native-pillars.md` | AI-native architecture pillars bible | Canonical strategic AI-native bible; paired with `docs/ai-native.md` for runtime MCP, harness, memory, HITL, traceability, and evidence acceptance criteria. |
+| `docs/cab_document_v4.md` | CAB risk/rollback summary | Now aligns to Kong gateway and mixed React/Vite plus Next.js portal surfaces; GitOps rollback remains target-state rather than implemented CI/CD. |
+| `docs/business_context_and_regulations_v4.md` | Business/regulatory context | Standardized on CBUAE Open Finance naming; agent compliance validation is documented but only partly modeled. |
+| `docs/system_architecture_v4.md` | System architecture | Updated to distinguish the current React/Vite portal, Next.js shells, and remaining gateway/security/data hardening work. |
 | `docs/agent-native-arch.md` | Technical requirements | Lists requirements for gateway, memory, WASM/gVisor, SPIFFE kill switch, and trust scoring; most are not implemented. |
-| `docs/technology_architecture_v3.md` | Concrete stack | Updated to Java 17, current React/Vite portal, Next.js shells, Kong target, and explicit identity adapter boundaries. |
-| `docs/data_architecture_v3.md` | Data topology | Documents memory banks, pgvector cache, Temporal state, CQRS, outbox, CDC, PII tokenization; only memory-bank prototype and sandbox seed exist. |
-| `docs/ai_productivity_tracking_v3.md` | AI productivity metrics | Mostly aspirational; no repository-wide code attribution, IDE tracking, or DORA telemetry implementation found. |
-| `docs/agent_fte_workforce_v3.md` | Agent workforce model | Captures the 10 employed agents, skill-source research, OPF microservice architecture factory, DevSecOps, SRE, data, business, and compliance operating model. |
-| `docs/api_and_ai_anatomy_v3.md` | API and AI architecture | Now points to the versioned OpenAPI contract and distinguishes implemented AISP/consent/TPP endpoints from target PISP endpoints. |
-| `docs/hld_document_v3.md` | High-level flows | Updated for `FetchAccountsUseCase`, `OpenFinanceWorkflowPort`, consent lifecycle, TPP provisioning, and planned PISP/outbox scope. |
-| `docs/lld_document_v3.md` | Low-level interactions | Updated for the current component diagram and consent/TPP state machines while keeping payment saga as backlog. |
-| `docs/arb_document_v3.md` | ARB decisions | Useful tech debt framing; needs updates for actual mocks, missing tests, and deployment drift. |
-| `docs/nebras_mcp_integration_v3.md` | MCP guide | Now partially matches `opf-nebras-mcp-server`, but the MCP tools return local mock responses rather than calling backend workflows. |
-| `docs/deployment_plan_v3.md` | Deployment plan | Mixes EKS/ROSA/OpenShift/local K3s. Current Terraform uses EKS resources while naming them ROSA. |
-| `docs/nebras_sdk_migration_guide_v3.md` | SDK migration guide | Aligns with SDK classes but describes DPoP/OAuth/API calls as real; SDK currently generates mock tokens and fake intent IDs. |
-| `docs/presentation_v3.md` | Marp deck | Good executive deck; inherits the same target-vs-implementation overstatement. |
-| `docs/gap_todo_v3.md` | Prioritized gap backlog | Strongly aligned with the review findings. Correctly marks first-pass sanitizer, consent, TPP admission/provisioning, OpenAPI contract, and delivery-governance work as done while leaving persistence, security, API platform, resilience, and observability work open. |
+| `docs/technology_architecture_v4.md` | Concrete stack | Updated to Java 17, current React/Vite portal, Next.js shells, Kong target, and explicit identity adapter boundaries. |
+| `docs/data_architecture_v4.md` | Data topology | Documents memory banks, pgvector cache, Temporal state, CQRS, outbox, CDC, PII tokenization; only memory-bank prototype and sandbox seed exist. |
+| `docs/ai_productivity_tracking_v4.md` | AI productivity metrics | Mostly aspirational; no repository-wide code attribution, IDE tracking, or DORA telemetry implementation found. |
+| `docs/agent_fte_workforce_v4.md` | Agent workforce model | Captures the 10 employed agents, skill-source research, OPF microservice architecture factory, DevSecOps, SRE, data, business, and compliance operating model. |
+| `docs/api_and_ai_anatomy_v4.md` | API and AI architecture | Now points to the versioned OpenAPI contract and distinguishes implemented AISP/consent/TPP endpoints from target PISP endpoints. |
+| `docs/hld_document_v4.md` | High-level flows | Updated for `FetchAccountsUseCase`, `OpenFinanceWorkflowPort`, consent lifecycle, TPP provisioning, and planned PISP/outbox scope. |
+| `docs/lld_document_v4.md` | Low-level interactions | Updated for the current component diagram and consent/TPP state machines while keeping payment saga as backlog. |
+| `docs/arb_document_v4.md` | ARB decisions | Useful tech debt framing; needs updates for actual mocks, missing tests, and deployment drift. |
+| `docs/nebras_mcp_integration_v4.md` | MCP guide | Now partially matches `opf-nebras-mcp-server`, but the MCP tools return local mock responses rather than calling backend workflows. |
+| `docs/deployment_plan_v4.md` | Deployment plan | Mixes EKS/ROSA/OpenShift/local K3s. Current Terraform uses EKS resources while naming them ROSA. |
+| `docs/nebras_sdk_migration_guide_v4.md` | SDK migration guide | Aligns with SDK classes but describes DPoP/OAuth/API calls as real; SDK currently generates mock tokens and fake intent IDs. |
+| `docs/presentation_v4.md` | Marp deck | Good executive deck; inherits the same target-vs-implementation overstatement. |
+| `docs/gap_todo_v4.md` | Prioritized gap backlog | Strongly aligned with the review findings. Correctly marks first-pass sanitizer, consent, TPP admission/provisioning, OpenAPI contract, and delivery-governance work as done while leaving persistence, security, API platform, resilience, and observability work open. |
 | `docs/refactor_gap_report.md` | This generated report | Captures the current implementation/documentation gap analysis and phased refactor plan. |
-| `frontend-x-bank-souq/README.md` | Vite template README | Still generic Vite scaffold text; does not document the actual portal. |
-| `presentation-layer/developer-portal/README.md` | Next.js scaffold README | Generic scaffold text, not project documentation. |
+| `frontend-x-bank-souq/README.md` | Developer portal README | Updated with OPF-specific role, commands, route ownership notes, and architecture references. |
+| `presentation-layer/developer-portal/README.md` | Next.js portal shell README | Updated with OPF-specific shell role, commands, and route-governance caveats. |
 | `presentation-layer/developer-portal/AGENTS.md` | Next.js agent notes | Useful warning, but no project-specific implementation guidance. |
 | `presentation-layer/developer-portal/CLAUDE.md` | Pointer to AGENTS | Fine as indirection. |
-| `presentation-layer/internal-hitl-dashboard/README.md` | Next.js scaffold README | Generic scaffold text, not project documentation. |
+| `presentation-layer/internal-hitl-dashboard/README.md` | HITL dashboard shell README | Updated with OPF-specific HITL role, Jira approval boundary, traceability, and architecture references. |
 | `presentation-layer/internal-hitl-dashboard/AGENTS.md` | Next.js agent notes | Same as developer portal. |
 | `presentation-layer/internal-hitl-dashboard/CLAUDE.md` | Pointer to AGENTS | Fine as indirection. |
-| `ai-patterns/src/main/resources/scrum-business.md` | Business-to-code mapping | References old/nonexistent `com/xbank/harness/...` paths; should be reconciled with current `com/xbank/opf/patterns/...`. |
+| `ai-patterns/src/main/resources/scrum-business.md` | Business-to-code mapping | Reconciled with current `SdlcArchitectureWorkflow` and Agent-FTE role ownership. |
 
 ## PlantUML File Analysis
 
 | File | Diagram intent | Main finding |
 | --- | --- | --- |
-| `docs/diagrams/c4_context_v3.puml` | External actors and platform context | Refactored to reflect TPPs, customers, HITL reviewers, MCP clients, Kong ingress, cognitive, identity, AI-pattern, mediator/ACL, IdP, and legacy systems. |
-| `docs/diagrams/c4_container_v3.puml` | Container architecture | Refactored to distinguish implemented containers, local/prod adapters, sandbox runtime services, and backlog items such as Mongo persistence and gateway hardening. |
-| `docs/diagrams/c4_component_v3.puml` | Agentive backend components | Refactored around actual cognitive, identity, and AI-pattern components, including consent, TPP provisioning, workflow ports, local/Temporal adapters, and memory/economics components. |
-| `docs/diagrams/sequence_diagram_v3.puml` | Account-access request path | Refactored to `GET /open-banking/v3.1/aisp/accounts`, consent validation, `FetchAccountsUseCase`, workflow port, and local/Temporal adapter boundaries. |
-| `docs/diagrams/state_machine_v3.puml` | Consent and TPP lifecycles | Refactored from a generic saga into concrete consent and TPP admission state machines. |
-| `docs/diagrams/ai_cognitive_architecture_v3.puml` | Cognitive agent architecture | Refactored to show Kong API/AI gateways, `AiDataSanitizer`, `Agent3Scoper`, `FteHarnessCoordinator`, memory, economics, consent, TPP admission, and pgvector target. |
-| `docs/diagrams/event_ingestion_sequence_v3.puml` | Kafka event-to-agent flow | Refactored to include sanitizer, memory, token budget, and audited event outcome. |
-| `docs/diagrams/agent_identity_sequence_v3.puml` | Agent identity flow | Refactored to show `AgentIdentityProviderPort`, local mock adapter, memory, cost controls, tool ports, and production vault as a target boundary. |
-| `docs/diagrams/tpp_admission_sequence_v3.puml` | TPP onboarding workflow | Refactored to align `/souq/tpps/apply` with internal `/internal/keycloak/provision`, reviewer decisions, evidence, audit, and local/Keycloak IdP adapters. |
-| `docs/diagrams/developer_portal_architecture_v3.puml` | Portal runtime flow | Refactored to match current React/Vite screens, `/souq/tpps/apply`, internal provisioning, OpenAPI source, and MCP tool documentation. |
-| `docs/diagrams/mcp_nebras_sequence_v3.puml` | MCP tool flow | Refactored to mark prototype fallback versus future gateway-backed SCA/PISP calls. |
-| `docs/diagrams/nebras_sdk_class_v3.puml` | SDK class model | Refactored to remove the inaccurate `NebrasClient` token-service field and mark real HTTP/token injection as hardening work. |
-| `docs/diagrams/nebras_sdk_sequence_v3.puml` | SDK runtime sequence | Refactored to distinguish current mock proof/token/intent behavior from future gateway/PISP integration. |
-| `docs/diagrams/deployment_sandbox_v3.puml` | Sandbox topology | Refactored to split Docker Compose sandbox services from the smaller OpenShift manifest baseline. |
+| `docs/diagrams/c4_context_v4.puml` | External actors and platform context | Refactored to reflect TPPs, customers, HITL reviewers, MCP clients, Kong ingress, cognitive, identity, AI-pattern, mediator/ACL, IdP, and incumbent provider systems. |
+| `docs/diagrams/c4_container_v4.puml` | Container architecture | Refactored to distinguish implemented containers, local/prod adapters, sandbox runtime services, and backlog items such as Mongo persistence and gateway hardening. |
+| `docs/diagrams/c4_component_v4.puml` | Agentive backend components | Refactored around actual cognitive, identity, and AI-pattern components, including consent, TPP provisioning, workflow ports, local/Temporal adapters, and memory/economics components. |
+| `docs/diagrams/sequence_diagram_v4.puml` | Account-access request path | Refactored to `GET /open-banking/v3.1/aisp/accounts`, consent validation, `FetchAccountsUseCase`, workflow port, and local/Temporal adapter boundaries. |
+| `docs/diagrams/state_machine_v4.puml` | Consent and TPP lifecycles | Refactored from a generic saga into concrete consent and TPP admission state machines. |
+| `docs/diagrams/ai_cognitive_architecture_v4.puml` | Cognitive agent architecture | Refactored to show Kong API/AI gateways, `AiDataSanitizer`, `Agent3Scoper`, `FteHarnessCoordinator`, memory, economics, consent, TPP admission, and pgvector target. |
+| `docs/diagrams/event_ingestion_sequence_v4.puml` | Kafka event-to-agent flow | Refactored to include sanitizer, memory, token budget, and audited event outcome. |
+| `docs/diagrams/agent_identity_sequence_v4.puml` | Agent identity flow | Refactored to show `AgentIdentityProviderPort`, local mock adapter, memory, cost controls, tool ports, and production vault as a target boundary. |
+| `docs/diagrams/tpp_admission_sequence_v4.puml` | TPP onboarding workflow | Refactored to align `/souq/tpps/apply` with internal `/internal/keycloak/provision`, reviewer decisions, evidence, audit, and local/Keycloak IdP adapters. |
+| `docs/diagrams/developer_portal_architecture_v4.puml` | Portal runtime flow | Refactored to match current React/Vite screens, `/souq/tpps/apply`, internal provisioning, OpenAPI source, and MCP tool documentation. |
+| `docs/diagrams/mcp_nebras_sequence_v4.puml` | MCP tool flow | Refactored to mark prototype fallback versus future gateway-backed SCA/PISP calls. |
+| `docs/diagrams/nebras_sdk_class_v4.puml` | SDK class model | Refactored to remove the inaccurate `NebrasClient` token-service field and mark real HTTP/token injection as hardening work. |
+| `docs/diagrams/nebras_sdk_sequence_v4.puml` | SDK runtime sequence | Refactored to distinguish current mock proof/token/intent behavior from future gateway/PISP integration. |
+| `docs/diagrams/deployment_sandbox_v4.puml` | Sandbox topology | Refactored to split Docker Compose sandbox services from the smaller OpenShift manifest baseline. |
 
 ## Critical Gaps
 
@@ -112,10 +112,10 @@ The highest-priority refactor is to make the platform executable end to end in o
 ### P0: API and frontend contract drift
 
 - Docs now distinguish implemented AISP account, SCA consent, TPP apply, and TPP provisioning endpoints from target PISP endpoints. Missing runtime coverage remains for balances, transactions, and PISP.
-- `developer_portal_architecture_v3.puml` now uses `/souq/tpps/apply` and the internal provisioning route; SDK/MCP download/config endpoints remain out of the implemented backend scope.
+- `developer_portal_architecture_v4.puml` now uses `/souq/tpps/apply` and the internal provisioning route; SDK/MCP download/config endpoints remain out of the implemented backend scope.
 - Next.js apps hardcode `ws://localhost:8080/ws/agent-fte`; no environment-driven base URL exists.
 - HITL dashboard has an `Architecture` agent option that must map to a valid catalog role such as `OPF_MICROSERVICE_ARCHITECT`; sending a literal `ARCHITECTURE` role would still produce invalid role errors.
-- The Vite portal now builds, but its README remains generic scaffold documentation.
+- The Vite portal now builds and its README documents the current OPF developer portal role.
 
 ### P0: Security controls are partially implemented, with gateway proofing still open
 
@@ -138,7 +138,7 @@ The highest-priority refactor is to make the platform executable end to end in o
 
 - `WebClientGithubAdapter` and `WebClientJiraAdapter` build mock bearer tokens from identity fields instead of retrieving real Vault credentials.
 - `MockCorporateIdpAdapter` and `AgentIdentitySeeder` are useful demos, but production identity provider boundaries are missing.
-- `FinacleAdapter` prints a placeholder XML string and returns `SUCCESS_200_OK`.
+- The current provider compatibility adapter prints a placeholder XML string and returns `SUCCESS_200_OK`.
 - `Mediator` service returns `AGENT_WORKFLOW_INITIATED_*` but does not persist commands, publish outbox events, or coordinate ACL.
 - SDK client does not make HTTP calls, sign real DPoP JWTs, validate inputs, handle errors, or use `ApiTokenizationService`.
 - MCP server returns mock tool responses and does not call the Nebras SDK or platform backend.
@@ -154,11 +154,11 @@ The highest-priority refactor is to make the platform executable end to end in o
 
 ### P2: Documentation consistency gaps
 
-- The docs alternate between `UAECB`, `CBUAE`, and `OPF CBUAE`; pick one canonical regulatory naming convention.
+- Regulatory naming is standardized on CBUAE Open Finance for current architecture and deck materials.
 - Gateway docs now consistently identify Kong as the target ingress, with WebSocket route ownership still a backlog item.
 - Frontend docs now distinguish the current React/Vite portal from Next.js presentation shells.
-- `scrum-business.md` points to nonexistent legacy paths.
-- Several scaffold READMEs should be replaced with project-specific run/build/integration docs.
+- `scrum-business.md` now maps business intake and scrum governance to the current Agent-FTE workflow activities.
+- Frontend README files now provide project-specific run/build/integration docs.
 - Rendered SVGs are checked in alongside PlantUML sources; this is fine, but the repository should document how they are regenerated.
 
 ## Refactor Plan
@@ -224,7 +224,7 @@ Goal: CQRS, outbox, semantic cache, and workflows become real platform features.
 2. Implement a semantic-cache service around pgvector with embedding dimensions/config, trust scoring, and pre-write guardrails.
 3. Implement payment command persistence and the transactional outbox in `mediator-layer`.
 4. Add an outbox publisher or CDC integration and wire Kafka topics through config.
-5. Implement ACL request/response models and a real SOAP/HTTP adapter boundary for Finacle/FinOne.
+5. Implement ACL request/response models and a real REST/SOAP adapter boundary for BaaS provider systems.
 6. Register Temporal workers for Open Finance, TPP admission, scrum ceremonies, SDLC architecture, and skill evolution.
 
 Definition of done:
@@ -251,7 +251,7 @@ Definition of done:
 
 ## Java Hexagonal Refactor Plan
 
-This Java plan applies the hexagonal architecture guardrails from `/Users/alicopur/Documents/EnhancedLoanManagement/docs/HEXAGONAL_ARCHITECTURE_GUARDRAILS.md` to the OPF Java modules. The target shape is domain-first Java: pure domain models, input/output ports, application use cases, and infrastructure adapters at the edge.
+This Java plan applies the repository hexagonal architecture guardrails to the OPF Java modules. The target shape is domain-first Java: pure domain models, input/output ports, application use cases, and infrastructure adapters at the edge.
 
 ### Java package standard
 
@@ -378,17 +378,17 @@ Definition of done:
 
 ### Java P1: Refactor `anti-corruption-layer`
 
-1. Replace placeholder `FinacleAdapter` string responses with typed request/response models.
+1. Replace placeholder provider adapter string responses with typed request/response models.
 2. Add domain/output port models for core banking execution.
 3. Keep SOAP/XML transformation inside `infrastructure.adapter.out.finacle`.
-4. Add mappers for Open Finance command to Finacle request.
+4. Add mappers for Open Finance command to BaaS provider request.
 5. Add contract tests with sample XML payloads.
 
 Definition of done:
 
 - Domain/application code never builds XML strings.
 - ACL adapter returns typed success/failure/error categories.
-- Tests verify mapping and error behavior without live Finacle.
+- Tests verify mapping and error behavior without live BaaS provider dependencies.
 
 ### Java P1: Refactor `opf-nebras-java-sdk`
 
@@ -423,7 +423,7 @@ Definition of done:
 2. Add local mock `LlmClient`, `AiModelClient`, and `WorkflowClient` configuration.
 3. Fix `OpenFinanceController` Temporal usage and add Spring context tests.
 4. Vite TypeScript build errors are fixed.
-5. Replace scaffold READMEs for the three frontend apps with actual run/build/API docs.
-6. Add an `api-contract.md` that resolves endpoint naming conflicts before more code is written.
+5. Keep frontend README files aligned as portal route ownership and HITL integration mature.
+6. Keep the versioned OpenAPI contract as the source of truth for endpoint naming before more code is written.
 
 These six items would turn the repository from a strong architectural prototype into a runnable baseline. After that, the deeper security/data/infrastructure refactors can happen without everyone guessing which version of the platform is real.

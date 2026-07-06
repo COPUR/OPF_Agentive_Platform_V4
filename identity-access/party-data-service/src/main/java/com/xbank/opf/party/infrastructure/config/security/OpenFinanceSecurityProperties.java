@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Set;
 
 public class OpenFinanceSecurityProperties {
-    private String issuer = "https://idp.example.xbank.test/realms/opf-v3";
+    private String issuer = "https://idp.example.xbank.test/realms/opf-v4";
     private String internalAudience = "opf-internal-api";
     private String developerAudience = "opf-developer-api";
     private String openFinanceAudience = "opf-open-finance-api";

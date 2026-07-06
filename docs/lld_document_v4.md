@@ -1,0 +1,59 @@
+# Low-Level Design (LLD)
+**Project:** OPF_Agentive_Platform_V4
+
+## 1. Component Interactions
+![Component Diagram](diagrams/rendered/C4_Component_v4.svg)
+
+> **Deep Dive:** For an exhaustive breakdown of the specific Open Finance API Endpoints, Webhook configurations, and the Tripartite AI Architecture (Harness + Cognitive + Model) powering these interactions, please refer to the [API Definitions & AI Anatomy](api_and_ai_anatomy_v4.md) documentation.
+
+The paired AI-native bibles are mandatory LLD constraints: [AI-Native Architecture Pillars Bible](ai-native-pillars.md) governs strategic AI-native fit, and [AI-Native MCP Agent Communication Bible](ai-native.md) governs runtime envelopes, model routing, memory boundaries, HITL gates, traceability, epoch evidence, and kill-switch behavior.
+
+## 2. Low-Level Agentive Flow (Harness & Economics)
+The following describes the exact routing paths for the AI components:
+- **`AgentFteCatalog`**: Defines the 10 employed Agent-FTEs, including role number, display name, default skill, system prompt, seeded identity, RBAC roles, skill-source links, responsibilities, and collaborators.
+- **`FteHarnessCoordinator`**: Acts as the central traffic controller. Receives prompts via `AgentFteWebSocketHandler` or `AgentIngestionKafkaListener`.
+- **`FteCostOptimizer`**: Before execution, the Coordinator delegates to the Optimizer to assert budget constraints using `AgentFteData`.
+- **Prompt Optimization Policy Target**: Prompt compression, context ranking, cache routing, and model-tier selection should be implemented as a stateless replicated harness/gateway policy. It must not become a central synchronous LLM provider.
+- **`ModelAgnosticHarness`**: The Temporal workflow executing the prompt. It retrieves the conversation context from `SessionMemory` inside MongoDB.
+- **`ProbabilisticToDeterministicSandwich`**: Deterministic exit primitive used by `ModelAgnosticHarness` after inference and sanitization. It converts model confidence, schema validity, policy safety, PII safety, memory trust, and side-effect intent into `ACCEPTED`, `DEGRADED_TO_DETERMINISTIC_RULE`, or `HITL_REQUIRED` before responses are returned or persisted.
+- **`12-Factor WebClient Ports`**: The Harness translates intent into programmatic actions via strictly decoupled Hexagonal outbound ports (`WebClientGithubAdapter`, `WebClientJiraAdapter`), loaded via Spring `@Value` configs.
+
+Agents 6-10 extend the workflow beyond Scrum/telemetry into OPF delivery automation: Agent6 generates OPF microservice HLD/LLD, Agent7 derives DevSecOps controls, Agent8 owns data lifecycle requirements, Agent9 performs SRE sizing and reliability review, and Agent10 maps business capabilities to executable epics.
+
+![AI-Native Bible Governance](diagrams/rendered/AI_Native_Bible_Governance_v4.svg)
+
+![Agent Economy Control Loop](diagrams/rendered/Agent_Economy_Control_Loop_v4.svg)
+
+![Agent-FTE Component Demand Timing](diagrams/rendered/Agent_FTE_Component_Demand_Timing_v4.svg)
+
+![Probabilistic to Deterministic Sandwich Sequence](diagrams/rendered/Probabilistic_Deterministic_Sandwich_Sequence_v4.svg)
+
+![Sequence Diagram](diagrams/rendered/Sequence_Diagram_v4.svg)
+
+## 2.1 Agentive SDLC Workflow LLD
+`SdlcArchitectureWorkflow` now coordinates the full PRD/BRD-to-production delivery line. `SdlcArchitectureActivities` exposes durable activity boundaries for sanitized Jira intake, W3C traceability, business architecture, topology, OPF microservice HLD/LLD, data architecture, SRE review, DevSecOps design, compliance validation, ADR generation, TDD hexagonal implementation planning, Slack collaboration, Jira HITL approvals, Confluence publication, and deployment memory/skill updates.
+
+The workflow is covered by `SdlcArchitectureWorkflowImplTest`, while `SdlcArchitectureActivitiesImplTest` verifies each activity routes to the intended Agent-FTE role. The design is captured in [OPF Agentive SDLC Workflow](agentive_sdlc_workflow_v4.md), [OPF W3C Traceability](w3c_traceability_v4.md), and [Architecture Decision Registry](architecture_decisions/README.md).
+
+![Agent Roles Across ADM And SDLC Cycles](diagrams/rendered/Agent_SDLC_ADM_Role_Sequence_v4.svg)
+
+## 2.2 BaaS Provider Integration LLD
+The BaaS provider integration LLD is captured separately in [BaaS Provider Integration LLD](baas_provider_integration_lld_v4.md). It defines OPF primary ports, BaaS provider ACL secondary ports, `OpenFinanceRequestContext`, consent-bound resource reads, mediator/outbox-backed payment submission, error mapping, and CI/CD test gates.
+
+![ACL Provider C4 Component](diagrams/rendered/OPF_ACL_Provider_C4_Component_v4.svg)
+
+## 3. State Management
+The current executable state model covers SCA consent and TPP admission. Payment saga/outbox states remain part of the mediator hardening backlog.
+![Consent and TPP State Machines](diagrams/rendered/State_Machine_v4.svg)
+
+## 4. Identity-Access Security Components
+- `ApiSecurityConfig`: stateless Spring Security filter chain for `/internal/sca/**`, `/internal/keycloak/provision`, `/souq/tpps/**`, and `/open-banking/v3.1/aisp/accounts`.
+- `OpenFinanceJwtAuthenticationConverter`: maps OAuth scopes, roles, and `opf_identity_type`/`identity_type`/`client_type` claims into authorities.
+- `JwtClaimAuthorizationManager`: denies requests unless issuer, audience, required scope, allowed identity type, expiry, and client binding are all present and valid.
+- `JwtDecoder`: uses the configured Spring `jwk-set-uri` or `issuer-uri`; without either setting the decoder fails closed instead of accepting unsigned/local tokens.
+
+## 5. Database Schema (Silver Copy)
+- `party_data`: Target MongoDB document store for party profiles, consent records, TPP applications, and memory-bank records. Current consent and TPP repositories have in-memory adapters behind ports, with Mongo persistence tracked in the backlog.
+- `transaction_outbox`: Planned mediator persistence for unsynced events before Kafka publishing.
+
+![OPF Data Memory Lifecycle](diagrams/rendered/OPF_Data_Memory_Lifecycle_v4.svg)

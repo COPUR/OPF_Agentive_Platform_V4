@@ -3,7 +3,7 @@
 # Bootstraps the local OPF Sandbox Environment
 
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
-echo "🚀 Starting OPF Agentive Platform Sandbox on OpenShift/Istio..."
+echo "🚀 Starting OPF_Agentive_Platform_V4 Sandbox on OpenShift/Istio..."
 
 # Apply manifests
 oc apply -f ../openshift/01-namespace-mesh.yaml

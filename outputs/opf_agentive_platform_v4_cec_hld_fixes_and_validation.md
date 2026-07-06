@@ -1,0 +1,69 @@
+# OPF_Agentive_Platform_V4 Fixes And Validation Report
+
+## Documentation Fixes Applied
+
+- Replaced stale scaffold README content in the Vite developer portal and the two Next.js presentation shells with OPF-specific guidance.
+- Updated `ai-patterns/src/main/resources/scrum-business.md` to describe the current OPF agentive SDLC and Agent-FTE responsibilities.
+- Removed stale absolute BaaS provider source-path wording from the BaaS provider integration design.
+- Added dedicated FR and NFR baselines:
+  - `docs/functional_requirements_v4.md`
+  - `docs/non_functional_requirements_v4.md`
+- Linked FR/NFR from `README.md`, the RACI matrix, and the gap backlog.
+- Standardized documentation wording on `CBUAE Open Finance` and `OPF_Agentive_Platform_V4`.
+- Updated diagram catalogue guidance to include SVG and PNG rendering paths.
+- Updated older output scripts to remove stale audience wording.
+- Renamed provider integration documents, PlantUML sources, rendered diagram assets, and presentation language to use `BaaS provider` consistently.
+- Added Agent Economics and Architecture Quality Review documentation covering token/cost planning, ROI formulas, non-SPOF prompt optimization, 12-factor fit, clean code, hexagonal DDD, JVM high-load guidance, and production hardening.
+- Added ADR-0004 for Agent Economy and prompt optimization governance.
+- Updated the presenter script and technical appendix to match the current CEC-to-HLD deck structure.
+- Promoted AI Security into first-class documentation and presentation language so prompt, memory, MCP tool, HITL, and evidence controls are visible at CEC/HLD level.
+- Added the probabilistic-to-deterministic sandwich model to show how model output becomes accepted, degraded, or HITL-required behavior through deterministic admission and exit gates.
+- Integrated the sandwich analyzer into `ModelAgnosticHarness` so low-confidence and invalid model output is converted into deterministic fallback or HITL-required behavior before persistence.
+
+## Diagram Fixes Applied
+
+- Regenerated all PlantUML diagrams to SVG under `docs/diagrams/rendered/`.
+- Regenerated compatibility SVGs under `docs/diagrams/`.
+- Generated PNG renders under `docs/diagrams/rendered/png/` for deck and visual-review workflows.
+- Added and rendered `OPF_Enterprise_Context_Architecture_v4` as the CEC-to-HLD enterprise context view that maps ADM-style phases to Agent1-Agent10 ownership and Front Deployed Engineer HITL accountability.
+- Added and rendered `Agent_Economy_Control_Loop_v4` and `CEC_Agentive_Investment_Strategy_v4`.
+- Inserted the OPF Enterprise Context Architecture as executive slide 7 and moved the Technology Control Spine to slide 8.
+- Refactored `BaaS_Provider_C4_Container_v4` into a cleaner high-level container topology and kept the raw render out of the deck by using a native executive container view on slide 11.
+- Added and rendered six minimalist HLD diagrams: CEC-to-HLD progression, bounded-context component map, resource access C4 component, payment C4 component, ACL provider C4 component, and agentive evidence C4 component.
+- Added and rendered four requested executive/HLD operating diagrams: Technology Control Spine, Agent-FTE Operating Model, Agent ROI Scorecard, and Agent Skill Promotion Spine.
+- Added and rendered `AI_Security_Control_Plane_v4` and updated the cognitive, MCP communication, and AI-native governance diagrams to make AI Security explicit.
+- Added and rendered `Probabilistic_Deterministic_Sandwich_Model_v4` and linked it from the AI-native bibles, HLD, API anatomy, system architecture, README, and diagram catalogue.
+- Added and rendered `Probabilistic_Deterministic_Sandwich_Sequence_v4`, and refreshed AI cognitive, AI security, model-agnostic MCP communication, and W3C traceability diagrams with sandwich-exit handling.
+- Verified the rendered SVGs had no PlantUML syntax/error markers.
+
+## Presentation Deliverables
+
+- PowerPoint deck: `outputs/opf_agentive_platform_v4_cec_hld_executive_deck.pptx`
+- Presenter script: `outputs/opf_agentive_platform_v4_cec_hld_presenter_script.md`
+- Executive summary: `outputs/opf_agentive_platform_v4_cec_hld_executive_summary.md`
+- Technical appendix: `outputs/opf_agentive_platform_v4_cec_hld_technical_appendix.md`
+- Contact sheet: `outputs/opf_agentive_platform_v4_cec_hld_executive_deck_contact_sheet.png`
+
+The deck now contains 25 slides. Slides 7, 8, 9, 10, 11, and 13 contain the requested holistic, operating, and control views: OPF Enterprise Context Architecture, Technology Control Spine, Agent-FTE Operating Model, AI Security Control Plane, Agent ROI Scorecard, and Agent Skill Promotion Spine. Slides 14-19 add HLD depth with wire-light C4 component views before the data, agent workforce, economics, governance, roadmap, and decision slides.
+
+## Validation Summary
+
+| Check | Result |
+|---|---|
+| Stale naming scan for outdated regulator labels, old project names, stale audience wording, and scaffold README phrases | Passed |
+| PlantUML SVG/PNG regeneration | Passed |
+| PlantUML rendered-error scan | Passed |
+| Markdown local reference check | Passed |
+| PowerPoint export | Passed |
+| PowerPoint slide overflow test | Passed |
+| PowerPoint final-file render to PNG | Passed |
+| Visual contact-sheet review | Passed |
+| Decompressed PowerPoint XML naming scan | Passed |
+| Repository Maven test reactor | Passed |
+| Whitespace/conflict-marker check | Passed |
+
+## Notes
+
+This refreshed deck also uses current public market/regulatory research from CBUAE/Open Finance UAE, FSB, BCBS/BIS, McKinsey, Deloitte, and Gartner for the investment motivation and trend framing. The architecture claims remain grounded in the repository documentation, source code, configuration, CI workflows, PlantUML diagrams, and rendered diagram assets.
+
+`mvn test` completed with a successful reactor build. The run emitted JaCoCo instrumentation warnings against the local JDK class-file level, so CI hardening should pin the supported JDK/Jacoco pairing and keep that compatibility under Agent7 DevSecOps ownership.

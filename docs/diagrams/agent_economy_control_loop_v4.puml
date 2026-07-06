@@ -1,0 +1,54 @@
+@startuml Agent_Economy_Control_Loop_v4
+title OPF Agent Economy Control Loop V4
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam ArrowColor #334155
+skinparam DefaultFontName Arial
+skinparam rectangle {
+  BorderColor #CBD5E1
+  BackgroundColor #F8FAFC
+  FontColor #0B1F3A
+}
+skinparam database {
+  BorderColor #0F766E
+  BackgroundColor #ECFEFF
+}
+
+actor "Business / Jira PRD" as Business
+
+rectangle "Agent-FTE Harness\nmodel agnostic" as Harness
+rectangle "Prompt Optimization Policy\nstateless, replicated,\nnon-SPOF" as PromptPolicy
+rectangle "Route Planner\nrule -> cache -> SLM -> LLM -> HITL" as Router
+rectangle "FteCostOptimizer\nbudget pre-check,\nspend cap" as Budget
+rectangle "Guardrail + DLP\nPII, prompt injection,\ncontext poisoning" as Guardrail
+rectangle "Agent-FTE Workforce\nAgent1-Agent10" as Workforce
+database "Memory + Telemetry\nhistory, token usage,\ntrace, epoch" as Memory
+rectangle "Jira HITL Gate\nFDE, ARB, CAB,\nrisk, compliance" as HITL
+rectangle "Evidence Pack\nADR, HLD, LLD,\ndiagrams, tests, scans,\nConfluence manifest" as Evidence
+
+Business --> Harness : scoped intent,\ntraceparent,\nepoch
+Harness --> PromptPolicy : estimate and compress\ncontext safely
+PromptPolicy --> Router : prompt plan,\ncontext budget
+Router --> Budget : model tier,\nexpected tokens,\nagent role
+Budget --> Guardrail : approved budget
+Guardrail --> Workforce : safe task context
+Workforce --> Evidence : produce artifact
+Workforce --> Memory : actual tokens,\nroute, decisions
+Memory --> Budget : remaining budget,\nmonthly spend
+Evidence --> HITL : approval request
+HITL --> Evidence : approved,\nrejected,\nchange requested
+HITL --> Memory : decision audit
+
+note right of PromptPolicy
+Prompt optimization is a replicated policy capability.
+If unavailable, low-risk drafting uses default templates;
+regulated side effects fail closed to HITL.
+end note
+
+note bottom of Budget
+Cost is attributed by Agent-FTE, Jira epic,
+workflow ID, W3C trace context, and epoch.
+end note
+@enduml

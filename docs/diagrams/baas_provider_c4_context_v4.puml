@@ -1,0 +1,65 @@
+@startuml BaaS_Provider_C4_Context_v4
+title BaaS Provider Integration - C4 Context
+
+skinparam rectangle {
+    BackgroundColor #1168bd
+    FontColor white
+    BorderColor #0b4884
+}
+skinparam actor {
+    BackgroundColor #ffffff
+    BorderColor #0b4884
+}
+
+actor "Third Party Provider\nTPP Application" as TPP
+actor "Bank Customer" as Customer
+actor "HITL Reviewer\nCAB / ARB / Risk" as Reviewer
+actor "Regulator / Auditor" as Regulator
+
+rectangle "Open Finance Trust Ecosystem" as Trust {
+    rectangle "OpenFinance Directory\nTPP roles, certificates,\nsoftware statements" as Directory
+    rectangle "CBUAE / Nebras Standards\nFAPI, SCA, LFI/TPP model" as Standards
+}
+
+rectangle "OPF_Agentive_Platform_V4\nRegulated provider facade" as OPF {
+    rectangle "Kong API / AI Gateway\nmTLS, FAPI headers,\nrate limits, DPoP target" as Gateway
+    rectangle "IDAP / Identity Access\nConsent, TPP admission,\nJWT claim gates" as IDAP
+    rectangle "OPF Controllers\nAccount, loan, payment,\nTPP and consent APIs" as Controllers
+    rectangle "Mediator + Outbox\nIdempotent commands" as Mediator
+    rectangle "Anti-Corruption Layer\nBaaS provider typed adapters" as ACL
+    rectangle "Agent-FTE Workforce\nAgent6-10 architecture,\nDevSecOps, data, SRE" as Agents
+    rectangle "Audit and Evidence\nCAB / ARB / regulator packs" as Evidence
+}
+
+rectangle "BaaS provider\nSystem of Record" as BaasProviderSystem {
+    rectangle "Customer / Party Context" as BaaSProviderCustomer
+    rectangle "Account and Balance System" as BaaSProviderAccounts
+    rectangle "Loan and Credit System" as BaaSProviderLoans
+    rectangle "Payment Execution" as BaaSProviderPayments
+    rectangle "Risk and Fraud" as BaaSProviderRisk
+}
+
+TPP --> Gateway : Regulated Open Finance API calls\nmTLS + OAuth/FAPI claims
+Customer --> IDAP : SCA, consent approval,\nrevocation, renewal
+Reviewer --> Agents : HITL decisions,\narchitecture exceptions,\nevidence review
+Gateway --> Directory : TPP trust validation target
+Gateway --> IDAP : Token, client, consent,\nTPP trust gates
+Gateway --> Controllers : Versioned OPF APIs
+Controllers --> IDAP : Consent and scope decisions
+Controllers --> ACL : Read use cases through typed ports
+Controllers --> Mediator : Payment and state-changing commands
+Mediator --> ACL : Execute accepted command
+ACL --> BaasProviderSystem : Internal BaaS provider APIs only\nno direct TPP access
+ACL --> BaaSProviderCustomer
+ACL --> BaaSProviderAccounts
+ACL --> BaaSProviderLoans
+ACL --> BaaSProviderPayments
+ACL --> BaaSProviderRisk
+Agents --> Controllers : Generate HLD/LLD and tasks\nwithout bypassing controls
+Controllers --> Evidence : API decisions and metadata
+Mediator --> Evidence : Payment lifecycle events
+IDAP --> Evidence : Consent and TPP evidence
+Evidence --> Regulator : Audit reports and evidence packs
+OPF --> Standards : Implements standards as tests,\nOpenAPI, policies, and backlog
+
+@enduml

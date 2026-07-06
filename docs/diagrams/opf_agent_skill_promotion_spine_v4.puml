@@ -1,0 +1,31 @@
+@startuml OPF_Agent_Skill_Promotion_Spine_v4
+title OPF Agent Skill Promotion Spine V4
+
+left to right direction
+skinparam backgroundColor #f8fafc
+skinparam shadowing false
+skinparam roundcorner 16
+skinparam defaultFontName Arial
+skinparam defaultTextAlignment center
+skinparam rectangle {
+    BackgroundColor #ffffff
+    BorderColor #cbd5e1
+    FontColor #0b1f3a
+}
+skinparam ArrowColor #64748b
+
+rectangle "Outcome\ndeployment result\nDORA/SLO signal\nquality evidence" as Outcome #dbeafe
+rectangle "Proposal\nAgent5 review\nskill delta\nreuse candidate" as Proposal #d9f3f5
+rectangle "Gate\nFDE review\nJira HITL\nrisk exception" as Gate #fef3c7
+rectangle "Promote\nmemory update\nskill level\nprompt policy" as Promote #dcfce7
+rectangle "Audit\ntrace and epoch\nartifact hash\nrollback marker" as Audit #f1f5f9
+
+Outcome --> Proposal
+Proposal --> Gate
+Gate --> Promote
+Promote --> Audit
+
+legend bottom
+Skill upgrades require sanitized memory, reusable evidence, tests, explicit approval, and rollback-ready audit records.
+endlegend
+@enduml

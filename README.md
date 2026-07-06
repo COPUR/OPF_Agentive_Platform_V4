@@ -1,45 +1,61 @@
-# OPF-Agentive-Platform-V3: The Master Codex
+# OPF_Agentive_Platform_V4: The Master Codex
 
-Welcome to the **Agentive Open Finance (BAAS)** platform repository. This document serves as the definitive end-to-end walkthrough for the platform's architecture, implementation, and enterprise governance.
+Welcome to the **Agentive Open Finance (BaaS)** platform repository. This document serves as the definitive end-to-end walkthrough for the platform's architecture, implementation, and enterprise governance.
 
 ---
 
 ## Chapter 1: Executive Summary & The End-to-End Solution
-The financial sector is bounded by legacy mainframe limitations. This platform acts as an **Agentive Translation Layer**, sitting between the rigid legacy Finacle/FinOne mainframes and the modern **UAECB OpenFinance** specifications. 
+The financial sector is bounded by incumbent core-banking constraints. This platform acts as an **Agentive Translation Layer**, sitting between the BaaS provider estate and the modern **CBUAE Open Finance** specifications.
 
 Rather than relying on static APIs and brittle state machines, this platform utilizes **Autonomous AI Agents** orchestrated via Temporal to deterministically analyze, route, and execute Open Finance intents, all while maintaining absolute Data Sovereignty.
 
-![Platform Context](docs/diagrams/rendered/C4_Context_v3.svg)
+![OPF Enterprise Context Architecture](docs/diagrams/rendered/OPF_Enterprise_Context_Architecture_v4.svg)
+
+![Platform Context](docs/diagrams/rendered/C4_Context_v4.svg)
 
 ---
 
 ## Chapter 2: The Agent-Native Architecture
-Traditional stateless microservices are insufficient for long-running AI workflows. We operate on the **5 Pillars of AI-Native Design**:
+Traditional stateless microservices are insufficient for long-running AI workflows. We operate on the **6 Pillars of AI-Native Design**:
 1. **Model Cascades (Mixture of Experts)**: Smart routing layers direct simple requests to ultra-fast SLMs before waking up expensive, foundational LLMs (e.g., Llama-3-70B).
 2. **Semantic Caching (`pgvector`)**: Stores vector embeddings of intents, enabling the system to bypass LLM inference entirely for >80% of common Open Finance queries.
 3. **Graceful Cognitive Degradation**: Circuit breakers gracefully fall back to local, deterministic Java rules if inference fails.
-4. **Memory Banks**: Stateful PostgreSQL "Silver Copies" act as an asynchronous buffer against the fragile legacy mainframe.
+4. **Memory Banks**: Governed agent memory stores approved context, token telemetry, skill evidence, and reusable delivery patterns; silver copies are separate read projections for provider resilience.
 5. **The Deterministic Kill Switch**: Hardwired into the Istio Service Mesh. If an anomaly is detected, the agent's SPIFFE ID is revoked and the Temporal pod is instantly scaled to zero.
+6. **Probabilistic-to-Deterministic Sandwiching**: Models may classify and propose, but deterministic admission and exit gates decide what becomes an action, memory write, evidence artifact, rule fallback, or HITL escalation.
 
-![Cognitive Architecture](docs/diagrams/rendered/AI_Cognitive_Architecture_v3.svg)
+Two documents are canonical AI-native architecture bibles for this repository:
+
+- [AI-Native Architecture Pillars Bible](docs/ai-native-pillars.md) defines the strategic principles, workload constraints, cognitive security posture, model cascades, graceful degradation, HITL expectations, and AI economics direction.
+- [AI-Native MCP Agent Communication](docs/ai-native.md) defines the runtime communication contract for model-agnostic MCP tools, harness envelopes, memory banks, HITL gates, traceability, epoch evidence, and kill-switch behavior.
+
+![AI-Native Bible Governance](docs/diagrams/rendered/AI_Native_Bible_Governance_v4.svg)
+
+![Cognitive Architecture](docs/diagrams/rendered/AI_Cognitive_Architecture_v4.svg)
+
+![AI Security Control Plane](docs/diagrams/rendered/AI_Security_Control_Plane_v4.svg)
+
+![Probabilistic to Deterministic Sandwich Model](docs/diagrams/rendered/Probabilistic_Deterministic_Sandwich_Model_v4.svg)
+
+![Probabilistic to Deterministic Sandwich Sequence](docs/diagrams/rendered/Probabilistic_Deterministic_Sandwich_Sequence_v4.svg)
 
 ---
 
 ## Chapter 3: The Tripartite AI Anatomy
-Our AI stack utilizes the "Sandwich Pattern", physically separating stochastic reasoning from deterministic execution.
-- **The Model Layer (The Meat)**: Foundational LLMs served via vLLM inference and `pgvector` caching, hosted internally to ensure 0% PII leakage to public clouds.
-- **The Cognitive Layer (The Brain)**: Replaces LangChain with **Temporal SDK** Multi-Agent Workflows, ensuring reasoning steps are durable and auditable.
-- **The Harness Layer (The Guardrails)**: Mandatory Java interfaces (like `Agent3Scoper`) that SHA-256 hash all Account Numbers and EIDs before they touch the prompt context. It also includes a **Security LLM (Streaming DLP)** to block Prompt Injections.
+Our AI stack uses the **Probabilistic-to-Deterministic Sandwich Pattern**: deterministic admission contracts on top, probabilistic reasoning in the middle, and deterministic exit contracts before any side effect, memory write, or evidence publication.
+- **Top slice: deterministic admission** normalizes every prompt, MCP tool call, retrieved memory item, and event into a typed envelope with traceparent, epoch, agent role, side-effect class, schema, consent, RBAC, and budget checks.
+- **Middle: probabilistic reasoning** allows model routing, semantic cache, SLM/LLM synthesis, confidence scoring, and rationale generation, but treats the result as a bounded signal rather than an executable fact.
+- **Bottom slice: deterministic exit** validates confidence, schema, AI security, PII, memory trust, side-effect class, and HITL requirements before returning an accepted contract, a degraded rule/template path, or a blocked/HITL-required decision. The baseline Java primitive is `ProbabilisticToDeterministicSandwich`.
 
 ---
 
 ## Chapter 4: Implementation Tiers (The Codebase)
 The repository is structured into distinct Maven modules, compiling down to a resilient Spring Boot 3.x backend:
-* **Kong Gateway**: Replaced legacy Spring Gateway with Kong API Gateway (North-South) & Kong AI Gateway (Mesh).
+* **Kong Gateway**: Replaced the previous Spring Gateway pattern with Kong API Gateway (North-South) & Kong AI Gateway (Mesh).
 * **`cognitive-layer/`**: Houses the Temporal `OpenFinanceWorkflow` and `OpenFinanceController` REST entry points.
 * **`mediator-layer/`**: The `AgentWorkflowOrchestrator` implements CQRS and Event Sourcing via Kafka Outbox patterns.
 * **`identity-access/`**: The Party Data Service handling SCA consent, TPP admission provisioning, Keycloak integration, and stateless OAuth2 resource-server claim gates.
-* **`anti-corruption-layer/`**: The `FinacleAdapter` translating modern JSON intents into legacy SOAP XML.
+* **`anti-corruption-layer/`**: Compatibility adapters translating modern JSON intents into BaaS provider REST/SOAP payloads behind typed ACL ports.
 * **`frontend-x-bank-souq/`**: The React/Vite Developer Portal. The `presentation-layer/` Next.js apps remain separate presentation/HITL shells.
 
 ---
@@ -47,7 +63,7 @@ The repository is structured into distinct Maven modules, compiling down to a re
 ## Chapter 5: OpenShift Sandbox & Deployment
 To simulate the production environment locally without requiring AWS EKS, we utilize a full containerized Service Mesh.
 
-![Local Sandbox Topology](docs/diagrams/rendered/Deployment_Sandbox_v3.svg)
+![Local Sandbox Topology](docs/diagrams/rendered/Deployment_Sandbox_v4.svg)
 
 **To boot the OpenShift baseline environment:**
 1. `cd infrastructure/sandbox/`
@@ -57,42 +73,77 @@ To simulate the production environment locally without requiring AWS EKS, we uti
 ## Chapter 6: TPP Admission & Developer Portal
 The Nebras platform requires rigorous background checks for Third Party Providers. This is managed by the React-based Developer Portal (`frontend-x-bank-souq`).
 
-![Developer Portal Architecture](docs/diagrams/rendered/Developer_Portal_Architecture_v3.svg)
+![Developer Portal Architecture](docs/diagrams/rendered/Developer_Portal_Architecture_v4.svg)
 
 ## Chapter 7: The AI Agent Interface (MCP Server)
-The platform natively exposes its Agentive workflows to external AI Agents (like Claude Desktop) via the **Model Context Protocol (MCP)**. This allows external LLMs to execute Salary Batches or Car Lease payments as simple "AI Tools".
+The platform natively exposes its Agentive workflows to external AI agents through the **Model Context Protocol (MCP)**. This interface is model agnostic: MCP clients can be backed by local SLMs, private hosted models, foundational LLMs, deterministic test clients, or HITL fallback. The MCP server is the tool boundary; `FteHarnessCoordinator`, model routing, MemoryBank, budget gates, DLP, traceability, and Jira approval own the trust boundary.
 
-![MCP Nebras Sequence](docs/diagrams/rendered/MCP_Nebras_Sequence_v3.svg)
+![MCP Nebras Sequence](docs/diagrams/rendered/MCP_Nebras_Sequence_v4.svg)
+
+![Model-Agnostic MCP Agent Communication](docs/diagrams/rendered/Model_Agnostic_MCP_Agent_Communication_v4.svg)
 
 ## Chapter 8: Strategic Analysis & AI Productivity
 ### Strategic SWOT Analysis
 * **Strengths**: Absolute data sovereignty (local LLMs), high resilience (Temporal), and zero-trust security (Istio).
 * **Weaknesses**: High initial CapEx for GPU infrastructure and HBM bandwidth requirements.
-* **Opportunities**: Radical expansion of Open Banking capabilities without touching legacy Finacle code.
+* **Opportunities**: Radical expansion of Open Banking capabilities without changing provider core code.
 * **Threats**: "Configuration Drift" caused by autonomous scaling, and potential Prompt Injection bypasses.
 
 ### AI Productivity Tracking (DORA)
-We utilize background telemetry (`Agent5Dora`) to track the exact ratio of Human-vs-AI code generation inline within the IDE, protecting senior engineers from review bottlenecks. See [AI Productivity Tracking](docs/ai_productivity_tracking_v3.md).
+We utilize background telemetry (`Agent5Dora`) to track the exact ratio of Human-vs-AI code generation inline within the IDE, protecting senior engineers from review bottlenecks. See [AI Productivity Tracking](docs/ai_productivity_tracking_v4.md).
+
+### Agent Economy And Investment Control
+The platform now treats Agent-FTE execution as an economic control loop, not free-form automation. Prompt optimization is a replicated harness policy with deterministic fallback, model routing, budget gates, guardrails, memory telemetry, and Jira HITL escalation. See [Agent Economics](docs/agent_economics_v4.md) and [Architecture Quality Review](docs/architecture_quality_review_v4.md).
+
+![Agent Economy Control Loop](docs/diagrams/rendered/Agent_Economy_Control_Loop_v4.svg)
 
 ---
 
 ## Chapter 9: The Master Documentation Codex
-For an exhaustive dive into specific architectural constraints, refer to the following `_v3` baseline documents:
+For an exhaustive dive into specific architectural constraints, refer to the following `_v4` baseline documents:
 
 | Document | Description | Link |
 | :--- | :--- | :--- |
-| **System Architecture** | Overarching Component Layout | [Link](docs/system_architecture_v3.md) |
-| **Technology Architecture** | Concrete Stack & Infra Choices | [Link](docs/technology_architecture_v3.md) |
-| **Data Architecture** | CQRS, Vector Cache, and Memory Banks | [Link](docs/data_architecture_v3.md) |
-| **High-Level Design (HLD)** | Top-level system flows | [Link](docs/hld_document_v3.md) |
-| **Low-Level Design (LLD)** | Component interactions & class structures | [Link](docs/lld_document_v3.md) |
-| **API & AI Anatomy** | Endpoints, Webhooks & The Sandwich Pattern | [Link](docs/api_and_ai_anatomy_v3.md) |
-| **Business Context** | UAECB Regulations & Alignments | [Link](docs/business_context_and_regulations_v3.md) |
-| **Deployment Plan** | OpenShift / Terraform execution strategy | [Link](docs/deployment_plan_v3.md) |
-| **Architecture Review Board**| ARB Decisions & Derogations | [Link](docs/arb_document_v3.md) |
-| **Change Advisory Board** | CAB Deployment Risks | [Link](docs/cab_document_v3.md) |
-| **Gap To-Do List** | Prioritized implementation backlog | [Link](docs/gap_todo_v3.md) |
-| **Delivery Standard** | TDD, documentation evidence, and PR governance | [Link](docs/delivery_standard_v3.md) |
-| **Agent-FTE Workforce** | Agent1-Agent10 roles, learned skillset sources, and OPF operating model | [Link](docs/agent_fte_workforce_v3.md) |
-| **Versioned OpenAPI Contract** | Implemented API contract with platform and contract versioning | [Link](docs/api/opf-agentive-platform-v3-api-contract-v0.1.0-openapi-3.1.yaml) |
+| **System Architecture** | Overarching Component Layout | [Link](docs/system_architecture_v4.md) |
+| **Technology Architecture** | Concrete Stack & Infra Choices | [Link](docs/technology_architecture_v4.md) |
+| **Data Architecture** | CQRS, Vector Cache, and Memory Banks | [Link](docs/data_architecture_v4.md) |
+| **High-Level Design (HLD)** | Top-level system flows | [Link](docs/hld_document_v4.md) |
+| **Low-Level Design (LLD)** | Component interactions & class structures | [Link](docs/lld_document_v4.md) |
+| **API & AI Anatomy** | Endpoints, Webhooks & The Sandwich Pattern | [Link](docs/api_and_ai_anatomy_v4.md) |
+| **Business Context** | CBUAE regulations and business alignment | [Link](docs/business_context_and_regulations_v4.md) |
+| **Functional Requirements** | Implemented, target, and backlog functional requirements | [Link](docs/functional_requirements_v4.md) |
+| **Non-Functional Requirements** | Security, resilience, observability, performance, maintainability, and governance requirements | [Link](docs/non_functional_requirements_v4.md) |
+| **Deployment Plan** | OpenShift / Terraform execution strategy | [Link](docs/deployment_plan_v4.md) |
+| **Architecture Review Board**| ARB Decisions & Derogations | [Link](docs/arb_document_v4.md) |
+| **Change Advisory Board** | CAB Deployment Risks | [Link](docs/cab_document_v4.md) |
+| **Gap To-Do List** | Prioritized implementation backlog | [Link](docs/gap_todo_v4.md) |
+| **Delivery Standard** | TDD, documentation evidence, and PR governance | [Link](docs/delivery_standard_v4.md) |
+| **Agent-FTE Workforce** | Agent1-Agent10 roles, learned skillset sources, and OPF operating model | [Link](docs/agent_fte_workforce_v4.md) |
+| **Agent-FTE RACI Matrix** | Responsibility, accountability, consultation, and information flow for employed agents and project documents | [Link](docs/agent_fte_raci_matrix_v4.md) |
+| **AI-Native Architecture Pillars Bible** | Canonical strategic AI-native architecture principles, workload constraints, cognitive security posture, model cascades, degradation, HITL, and economics direction | [Link](docs/ai-native-pillars.md) |
+| **AI-Native MCP Agent Communication Bible** | Canonical runtime model-agnostic MCP, agent handoff, model routing, memory, HITL, evidence, and kill-switch communication contract | [Link](docs/ai-native.md) |
+| **AI Security Control Plane** | Prompt injection, streaming DLP, context-poisoning, tool-policy, compliance, HITL, memory-write, and evidence control model | [Link](docs/diagrams/rendered/AI_Security_Control_Plane_v4.svg) |
+| **Probabilistic-to-Deterministic Sandwich Model** | Deterministic admission, probabilistic reasoning, deterministic exit, validated contracts, memory controls, and evidence publication | [Link](docs/diagrams/rendered/Probabilistic_Deterministic_Sandwich_Model_v4.svg) |
+| **Sandwich Runtime Sequence** | Runtime flow from MCP/Agent-FTE request through AI Security, model routing, sandwich exit, memory, evidence, fallback, and HITL | [Link](docs/diagrams/rendered/Probabilistic_Deterministic_Sandwich_Sequence_v4.svg) |
+| **Agent Economics** | Agent-FTE token/cost planning, prompt optimization stance, ROI formulas, and FinOps controls | [Link](docs/agent_economics_v4.md) |
+| **Architecture Quality Review** | 12-factor, clean code, hexagonal DDD, JVM resilience, and agent-economy fitness review | [Link](docs/architecture_quality_review_v4.md) |
+| **Agentive SDLC Workflow** | Jira PRD/BRD to production workflow with Slack collaboration, Jira HITL approval, Confluence publication, TDD, DevSecOps, and memory updates | [Link](docs/agentive_sdlc_workflow_v4.md) |
+| **W3C Traceability** | Cross-tool trace context and audit evidence chain for agentive delivery and runtime flows | [Link](docs/w3c_traceability_v4.md) |
+| **Architecture Decision Registry** | ADR index for accepted OPF V4 delivery, traceability, and DevSecOps/HITL decisions | [Link](docs/architecture_decisions/README.md) |
+| **BaaS Provider Integration System Design** | End-to-end integration of OPF controllers, IDAP, mediator, ACL, and BaaS provider APIs | [Link](docs/baas_provider_integration_system_design_v4.md) |
+| **BaaS Provider Integration LLD** | Low-level hexagonal ports, adapters, request context, ACL mappings, and test gates | [Link](docs/baas_provider_integration_lld_v4.md) |
+| **Versioned OpenAPI Contract** | Implemented API contract with platform and contract versioning | [Link](docs/api/opf-agentive-platform-v4-api-contract-v0.1.0-openapi-3.1.yaml) |
 | **Diagram Catalogue** | PlantUML source/render mapping and regeneration command | [Link](docs/diagrams/README.md) |
+
+## Chapter 10: Executive Presentation Pack
+
+The CEC / executive-to-HLD briefing pack is generated from the current V4 documentation, source, CI/CD workflow, and rendered diagram baseline:
+
+| Artifact | Link |
+| :--- | :--- |
+| **CEC / HLD PowerPoint Deck** | [Link](outputs/opf_agentive_platform_v4_cec_hld_executive_deck.pptx) |
+| **Presenter Script** | [Link](outputs/opf_agentive_platform_v4_cec_hld_presenter_script.md) |
+| **Executive Summary** | [Link](outputs/opf_agentive_platform_v4_cec_hld_executive_summary.md) |
+| **Technical Appendix** | [Link](outputs/opf_agentive_platform_v4_cec_hld_technical_appendix.md) |
+| **Fixes And Validation Report** | [Link](outputs/opf_agentive_platform_v4_cec_hld_fixes_and_validation.md) |
+| **Rendered Contact Sheet** | [Link](outputs/opf_agentive_platform_v4_cec_hld_executive_deck_contact_sheet.png) |

@@ -1,0 +1,59 @@
+@startuml Agentive_W3C_Traceability_v4
+title OPF Agentive SDLC W3C Traceability V4
+
+skinparam rectangle {
+    BackgroundColor #f4f6f8
+    BorderColor #57718a
+}
+skinparam database {
+    BackgroundColor #ffffff
+    BorderColor #57718a
+}
+
+actor "Business Unit" as Business
+rectangle "Jira\nPRD/BRD + HITL approvals" as Jira
+rectangle "Temporal Workflow\ntraceparent root\n+ epoch fields" as Temporal
+rectangle "Agent-FTE Activities\nAgent1-Agent10 spans" as Agents
+rectangle "Sandwich Analyzer\naccepted, degraded,\nHITL required" as Sandwich
+rectangle "Slack\ncollaboration thread" as Slack
+rectangle "Git + Pull Request\ncommit and review IDs" as Git
+rectangle "CI/CD\nrun IDs and artifacts" as CICD
+rectangle "Confluence\npublished page IDs" as Confluence
+rectangle "Runtime\nKong, OPF services,\nKafka, ACL, BaaS provider" as Runtime
+database "Evidence Store\nCAB, ARB, audit pack" as Evidence
+database "Memory Bank\nsanitized and trust-scored" as Memory
+
+Business --> Jira : requirement key
+Jira --> Temporal : traceparent seed\njira.key baggage\nepochSeconds/epochMillis
+Temporal --> Agents : child spans per activity
+Agents --> Sandwich : probabilistic output\nwith confidence/risk
+Sandwich --> Slack : accepted summaries include trace ID,\nepoch fields,\nand Jira link only
+Sandwich --> Git : accepted generated code/docs link\ncommit and PR IDs
+Sandwich --> Evidence : degraded/HITL status,\nconfidence,\npolicy result
+Git --> CICD : trace ID in workflow inputs\nand artifact names
+CICD --> Evidence : tests, scans,\nrendered diagrams,\ncontract checks
+Agents --> Confluence : page metadata\ntrace ID + epoch\n+ evidence IDs
+Confluence --> Evidence : documentation manifest
+CICD --> Runtime : deploy with trace ID\nrelease tag
+Runtime --> Evidence : smoke tests,\nSLO snapshot,\nrollback state
+Runtime --> Memory : sanitized lessons\nand telemetry only
+Memory --> Evidence : memory write ID,\ntrust score,\napproval state
+Evidence --> Jira : approval evidence\nand audit links
+
+note right of Temporal
+  traceparent: W3C root.
+  tracestate: non-sensitive routing state.
+  epochSeconds/epochMillis:
+  cross-tool ordering.
+  baggage: jira.key, opf.domain,
+  agent.role, approval.gate.
+end note
+
+note bottom of Memory
+  PII, account data, secrets,
+  and prompt-injection content
+  are blocked or quarantined
+  before long-term memory writes.
+end note
+
+@enduml

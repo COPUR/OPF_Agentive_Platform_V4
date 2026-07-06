@@ -1,0 +1,25 @@
+@startuml OPF_CEC_To_HLD_Progression_v4
+title OPF CEC To HLD Progression
+
+left to right direction
+skinparam backgroundColor #f8fafc
+skinparam shadowing false
+skinparam roundcorner 16
+skinparam defaultFontName Arial
+skinparam defaultTextAlignment center
+skinparam rectangle {
+    BackgroundColor #ffffff
+    BorderColor #cbd5e1
+    FontColor #0b1f3a
+}
+
+rectangle "CEC\nInvestment logic\nrisk reduction\nfunding ask" as CEC #dbeafe
+rectangle "HLD\nsystem boundaries\noperating model\nNFR posture" as HLD #d9f3f5
+rectangle "C4\ncontainer view\ncomponent ownership\nbounded contexts" as C4 #dcfce7
+rectangle "LLD\nports and adapters\ncontracts\ntests" as LLD #fef3c7
+rectangle "RUN\nevidence chain\nSLO / DORA\nCAB pack" as RUN #f1f5f9
+
+legend bottom
+No wire-level routing on this view. Each box is a decision layer with a different audience.
+endlegend
+@enduml

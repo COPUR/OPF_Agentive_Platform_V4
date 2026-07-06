@@ -1,0 +1,318 @@
+@startdot OPF_Enterprise_Context_Architecture_v4
+digraph G {
+  graph [
+    layout=neato,
+    overlap=false,
+    splines=true,
+    outputorder=edgesfirst,
+    bgcolor="white",
+    pad="0.30",
+    labelloc="t",
+    label=<
+      <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0">
+        <TR><TD><FONT FACE="Arial" POINT-SIZE="28" COLOR="#0f2a5f"><B>OPF Enterprise Context Architecture V4</B></FONT></TD></TR>
+        <TR><TD><FONT FACE="Arial" POINT-SIZE="19" COLOR="#0f6b2e"><B>Agent-governed context bridge from business intent to regulated Open Finance evidence</B></FONT></TD></TR>
+        <TR><TD><FONT FACE="Arial" POINT-SIZE="13" COLOR="#374151">Business demand becomes deterministic architecture, controls, delivery evidence, and BaaS provider integration through named Agent-FTE ownership.</FONT></TD></TR>
+      </TABLE>
+    >
+  ];
+
+  node [
+    fontname="Arial",
+    fontsize=12,
+    color="#1f2937",
+    penwidth=1.2,
+    margin="0.08,0.05"
+  ];
+
+  edge [
+    fontname="Arial",
+    fontsize=10,
+    color="#475569",
+    arrowsize=0.7,
+    penwidth=1.2
+  ];
+
+  ECA [
+    label="OPF-ECA\nContext Lens\nAgent2 + Agent6",
+    shape=circle,
+    style="filled",
+    fillcolor="#dcfce7",
+    color="#166534",
+    fontcolor="#14532d",
+    fixedsize=true,
+    width=1.45,
+    pos="0,1.35!"
+  ];
+
+  Req [
+    label="Requirements\nEvidence\nTraceability\nAgent1 + Agent4\nFDE HITL",
+    shape=circle,
+    style="filled",
+    fillcolor="#ffedd5",
+    color="#9a3412",
+    fontcolor="#111827",
+    fixedsize=true,
+    width=1.65,
+    pos="0,0!"
+  ];
+
+  Business [
+    label="Business Context\nAgent10\ncapabilities, value streams,\nNebras/LFI/TPP intent",
+    shape=box,
+    style="rounded,filled",
+    fillcolor="#f0fdf4",
+    color="#16a34a",
+    fontcolor="#14532d",
+    pos="1.65,1.55!",
+    width=1.65
+  ];
+
+  Regulation [
+    label="Regulatory + AI Security\nAgent3\nCBUAE, PCI DSS,\nDLP, prompt injection",
+    shape=box,
+    style="rounded,filled",
+    fillcolor="#eff6ff",
+    color="#2563eb",
+    fontcolor="#1e3a8a",
+    pos="2.05,0.10!",
+    width=1.70
+  ];
+
+  Data [
+    label="Data + Memory Context\nAgent8\nlineage, retention,\nsilver copies, memory banks",
+    shape=box,
+    style="rounded,filled",
+    fillcolor="#f5f3ff",
+    color="#7c3aed",
+    fontcolor="#4c1d95",
+    pos="1.25,-1.45!",
+    width=1.70
+  ];
+
+  Technology [
+    label="Technology + API Context\nAgent2 + Agent7\nKong, MCP, CI/CD,\nplatform controls",
+    shape=box,
+    style="rounded,filled",
+    fillcolor="#ecfeff",
+    color="#0891b2",
+    fontcolor="#164e63",
+    pos="-1.25,-1.45!",
+    width=1.70
+  ];
+
+  Integration [
+    label="Integration + ACL Context\nAgent6\nhexagonal ports,\nmediator, BaaS ACL",
+    shape=box,
+    style="rounded,filled",
+    fillcolor="#fff7ed",
+    color="#ea580c",
+    fontcolor="#7c2d12",
+    pos="-2.05,0.10!",
+    width=1.70
+  ];
+
+  Operations [
+    label="Operational Excellence\nAgent5 + Agent9\nDORA, SLO/SLI,\nresilience, sizing",
+    shape=box,
+    style="rounded,filled",
+    fillcolor="#fefce8",
+    color="#ca8a04",
+    fontcolor="#713f12",
+    pos="-1.65,1.55!",
+    width=1.70
+  ];
+
+  Governance [
+    label="Governance + HITL\nAgent4 + Agent3\nARB, CAB, Jira approvals,\nConfluence evidence",
+    shape=box,
+    style="rounded,filled",
+    fillcolor="#fdf2f8",
+    color="#db2777",
+    fontcolor="#831843",
+    pos="0,2.30!",
+    width=1.70
+  ];
+
+  People [
+    label="People + Operating Model\nAgent4 + FDE\nSlack coordination,\nrole ownership",
+    shape=box,
+    style="rounded,filled",
+    fillcolor="#f8fafc",
+    color="#64748b",
+    fontcolor="#334155",
+    pos="0,-2.30!",
+    width=1.70
+  ];
+
+  A [
+    label="A\nInitiation + Framework\nAgent10 Business\nAgent1 Ingestion",
+    shape=circle,
+    style="filled",
+    fillcolor="#fde68a",
+    color="#92400e",
+    fixedsize=true,
+    width=2.35,
+    pos="0,4.80!"
+  ];
+  B [
+    label="B\nBaseline Description\nAgent2 Topology\nAgent8 Data",
+    shape=circle,
+    style="filled",
+    fillcolor="#fde68a",
+    color="#92400e",
+    fixedsize=true,
+    width=2.35,
+    pos="3.40,3.40!"
+  ];
+  C [
+    label="C\nTarget Architecture\nAgent6 OPF Architect\nAgent2 Topology",
+    shape=circle,
+    style="filled",
+    fillcolor="#fde68a",
+    color="#92400e",
+    fixedsize=true,
+    width=2.35,
+    pos="4.80,0!"
+  ];
+  D [
+    label="D\nOpportunities + Solutions\nAgent6 OPF Architect\nAgent7 DevSecOps\nAgent9 SRE",
+    shape=circle,
+    style="filled",
+    fillcolor="#fde68a",
+    color="#92400e",
+    fixedsize=true,
+    width=2.35,
+    pos="3.40,-3.40!"
+  ];
+  E [
+    label="E\nMigration Planning\nAgent7 DevSecOps\nAgent9 SRE\nAgent4 Signoff",
+    shape=circle,
+    style="filled",
+    fillcolor="#fde68a",
+    color="#92400e",
+    fixedsize=true,
+    width=2.35,
+    pos="0,-4.80!"
+  ];
+  F [
+    label="F\nImplementation Governance\nAgent7 DevSecOps\nAgent3 Compliance\nAgent4 HITL",
+    shape=circle,
+    style="filled",
+    fillcolor="#fde68a",
+    color="#92400e",
+    fixedsize=true,
+    width=2.35,
+    pos="-3.40,-3.40!"
+  ];
+  G [
+    label="G\nArchitecture Maintenance\nAgent5 Telemetry\nAgent9 SRE",
+    shape=circle,
+    style="filled",
+    fillcolor="#fde68a",
+    color="#92400e",
+    fixedsize=true,
+    width=2.35,
+    pos="-4.80,0!"
+  ];
+  H [
+    label="H\nChange Management\nAgent5 Feedback\nAgent10 Business\nAgent4 Signoff",
+    shape=circle,
+    style="filled",
+    fillcolor="#fde68a",
+    color="#92400e",
+    fixedsize=true,
+    width=2.35,
+    pos="-3.40,3.40!"
+  ];
+
+  Why [
+    label=<
+      <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="4">
+        <TR><TD><FONT POINT-SIZE="17" COLOR="#14532d"><B>Why OPF-ECA?</B></FONT></TD></TR>
+        <TR><TD ALIGN="LEFT">- shared CEC, ARB, CAB meaning</TD></TR>
+        <TR><TD ALIGN="LEFT">- PRD/BRD to HLD/LLD traceability</TD></TR>
+        <TR><TD ALIGN="LEFT">- explicit agent, memory, and tool context</TD></TR>
+        <TR><TD ALIGN="LEFT">- BaaS provider integration stays bounded</TD></TR>
+        <TR><TD ALIGN="LEFT">- reduces AI and solution sprawl</TD></TR>
+      </TABLE>
+    >,
+    shape=box,
+    style="rounded,filled",
+    fillcolor="#ffffff",
+    color="#166534",
+    fontcolor="#111827",
+    pos="6.60,1.35!",
+    width=2.55
+  ];
+
+  Key [
+    label=<
+      <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="4">
+        <TR><TD><FONT POINT-SIZE="16" COLOR="#1e3a8a"><B>Key Change</B></FONT></TD></TR>
+        <TR><TD ALIGN="LEFT">OPF-ECA sits across ADM and</TD></TR>
+        <TR><TD ALIGN="LEFT">agentic SDLC. Each phase has</TD></TR>
+        <TR><TD ALIGN="LEFT">named Agent-FTE ownership,</TD></TR>
+        <TR><TD ALIGN="LEFT">HITL approval, and evidence.</TD></TR>
+      </TABLE>
+    >,
+    shape=box,
+    style="rounded,filled",
+    fillcolor="#ffffff",
+    color="#1d4ed8",
+    fontcolor="#111827",
+    pos="6.60,-1.65!",
+    width=2.55
+  ];
+
+  Legend [
+    label=<
+      <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="4">
+        <TR><TD><FONT POINT-SIZE="15" COLOR="#14532d"><B>Legend</B></FONT></TD></TR>
+        <TR><TD ALIGN="LEFT">Green: OPF-ECA lens</TD></TR>
+        <TR><TD ALIGN="LEFT">Orange: requirements evidence hub</TD></TR>
+        <TR><TD ALIGN="LEFT">Yellow: ADM phase ownership</TD></TR>
+        <TR><TD ALIGN="LEFT">Inner contexts: bounded agent scope</TD></TR>
+        <TR><TD ALIGN="LEFT">FDE: Front Deployed Engineer</TD></TR>
+      </TABLE>
+    >,
+    shape=box,
+    style="rounded,filled,dashed",
+    fillcolor="#ffffff",
+    color="#94a3b8",
+    fontcolor="#111827",
+    pos="-6.65,1.65!",
+    width=2.55
+  ];
+
+  A -> B -> C -> D -> E -> F -> G -> H -> A [
+    color="#111827",
+    penwidth=1.8,
+    arrowsize=0.75
+  ];
+
+  Req -> ECA [dir=both, color="#166534", penwidth=1.4];
+  Req -> Business [dir=both, color="#94a3b8", penwidth=1.0];
+  Req -> Regulation [dir=both, color="#94a3b8", penwidth=1.0];
+  Req -> Data [dir=both, color="#94a3b8", penwidth=1.0];
+  Req -> Technology [dir=both, color="#94a3b8", penwidth=1.0];
+  Req -> Integration [dir=both, color="#94a3b8", penwidth=1.0];
+  Req -> Operations [dir=both, color="#94a3b8", penwidth=1.0];
+  Req -> Governance [dir=both, color="#94a3b8", penwidth=1.0];
+  Req -> People [dir=both, color="#94a3b8", penwidth=1.0];
+
+  Business -> B [color="#16a34a", penwidth=1.1];
+  Regulation -> F [color="#2563eb", penwidth=1.1];
+  Data -> E [color="#7c3aed", penwidth=1.1];
+  Technology -> D [color="#0891b2", penwidth=1.1];
+  Integration -> C [color="#ea580c", penwidth=1.1];
+  Operations -> G [color="#ca8a04", penwidth=1.1];
+  Governance -> A [color="#db2777", penwidth=1.1];
+  People -> H [color="#64748b", penwidth=1.1];
+
+  ECA -> A [color="#166534", penwidth=1.2];
+  ECA -> C [color="#166534", penwidth=1.2];
+  ECA -> E [color="#166534", penwidth=1.2];
+  ECA -> G [color="#166534", penwidth=1.2];
+}
+@enddot

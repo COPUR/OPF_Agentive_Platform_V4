@@ -1,0 +1,839 @@
+{"kind":"slide","id":"sl/2x4nap4r","slide":1,"title":"CEC / EXECUTIVE TO HLD TECHNOLOGY BRIEFING","textShapes":10}
+{"kind":"shape","id":"sh/nap4r65w","slide":1,"name":"hero-left","bbox":[0,0,18,720]}
+{"kind":"textbox","id":"sh/cvixczed","slide":1,"name":"hero-kicker","text":"CEC / EXECUTIVE TO HLD TECHNOLOGY BRIEFING","textPreview":"CEC / EXECUTIVE TO HLD TECHNOLOGY BRIEFING","textChars":42,"textLines":1,"bbox":[88,70,600,32]}
+{"kind":"textbox","id":"sh/5gbq1ory","slide":1,"name":"hero-title","text":"OPF_Agentive_Platform_V4","textPreview":"OPF_Agentive_Platform_V4","textChars":24,"textLines":1,"bbox":[88,156,760,144]}
+{"kind":"textbox","id":"sh/udg7adsj","slide":1,"name":"hero-subtitle","text":"Governed Open Finance platform for CBUAE-aligned APIs, BaaS provider integration, and AI-assisted delivery evidence.","textPreview":"Governed Open Finance platform for CBUAE-aligned APIs, BaaS provider integration, and AI-assisted delivery evidence.","textChars":116,"textLines":1,"bbox":[90,322,760,72]}
+{"kind":"textbox","id":"sh/nyd0z610","slide":1,"name":"hero-date","text":"July 2026 | Lead / Principal Architect discussion","textPreview":"July 2026 | Lead / Principal Architect discussion","textChars":49,"textLines":1,"bbox":[90,430,540,36]}
+{"kind":"shape","id":"sh/cj6tovah","slide":1,"name":"hero-badge-0-box","bbox":[900,172,190,34]}
+{"kind":"textbox","id":"sh/54zidony","slide":1,"name":"hero-badge-0-text","text":"Regulated API control","textPreview":"Regulated API control","textChars":21,"textLines":1,"bbox":[914,179,162,22]}
+{"kind":"shape","id":"sh/u9knih4b","slide":1,"name":"hero-badge-1-box","bbox":[900,246,190,34]}
+{"kind":"textbox","id":"sh/judg7ads","slide":1,"name":"hero-badge-1-text","text":"Agentive SDLC","textPreview":"Agentive SDLC","textChars":13,"textLines":1,"bbox":[914,253,162,22]}
+{"kind":"shape","id":"sh/nyd0z610","slide":1,"name":"hero-badge-2-box","bbox":[900,320,190,34]}
+{"kind":"textbox","id":"sh/udg7adsj","slide":1,"name":"hero-badge-2-text","text":"Audit evidence spine","textPreview":"Audit evidence spine","textChars":20,"textLines":1,"bbox":[914,327,162,22]}
+{"kind":"shape","id":"sh/54zidony","slide":1,"name":"hero-rule","bbox":[900,422,190,4]}
+{"kind":"textbox","id":"sh/cj6tovah","slide":1,"name":"hero-note","text":"Business case first. HLD depth when the board asks how it works.","textPreview":"Business case first. HLD depth when the board asks how it works.","textChars":64,"textLines":1,"bbox":[900,448,250,72]}
+{"kind":"textbox","id":"sh/nap4r65w","slide":1,"name":"footer-label-1","text":"OPF_Agentive_Platform_V4","textPreview":"OPF_Agentive_Platform_V4","textChars":24,"textLines":1,"bbox":[64,672,360,24]}
+{"kind":"textbox","id":"sh/upwb2hwf","slide":1,"name":"footer-page-1","text":"01","textPreview":"01","textChars":2,"textLines":1,"bbox":[1176,672,40,24]}
+{"kind":"notes","id":"nt/2x4nap4r","slide":1,"text":"Open with the business motivation: OPF_Agentive_Platform_V4 is not only another API layer. It is a governed Open Finance delivery and control platform that separates partner-facing speed from regulated banking risk. The investment is timely because banks are being pulled in two directions at once: Open Finance requires stronger API evidence, while agentic AI can accelerate delivery only if it is governed, measured, and fail-closed."}
+{"kind":"slide","id":"sl/pg3ex0nu","slide":2,"title":"The investment thesis is controlled acceleration","textShapes":11}
+{"kind":"textbox","id":"sh/yxobm58z","slide":2,"name":"slide-title-2","text":"The investment thesis is controlled acceleration","textPreview":"The investment thesis is controlled acceleration","textChars":48,"textLines":1,"bbox":[64,44,1040,74]}
+{"kind":"textbox","id":"sh/5o7qpg3e","slide":2,"name":"slide-subtitle-2","text":"Fund a reusable Open Finance control layer that turns business intake into APIs, architecture, approvals, evidence, and cost telemetry.","textPreview":"Fund a reusable Open Finance control layer that turns business intake into APIs, architecture, approvals, evidence, and cost telemetry.","textChars":135,"textLines":1,"bbox":[64,116,980,54]}
+{"kind":"shape","id":"sh/g3ex0nux","slide":2,"name":"title-rule-2","bbox":[64,178,140,4]}
+{"kind":"textbox","id":"sh/r65wjudg","slide":2,"name":"footer-label-2","text":"OPF_Agentive_Platform_V4","textPreview":"OPF_Agentive_Platform_V4","textChars":24,"textLines":1,"bbox":[64,672,360,24]}
+{"kind":"textbox","id":"sh/ylc7u54z","slide":2,"name":"footer-page-2","text":"02","textPreview":"02","textChars":2,"textLines":1,"bbox":[1176,672,40,24]}
+{"kind":"shape","id":"sh/9cvixcze","slide":2,"name":"thesis-1-frame","bbox":[82,238,340,210]}
+{"kind":"shape","id":"sh/gr2p8nqx","slide":2,"name":"thesis-1-accent","bbox":[82,238,6,210]}
+{"kind":"textbox","id":"sh/rytsvu9k","slide":2,"name":"thesis-1-label","text":"Speed","textPreview":"Speed","textChars":5,"textLines":1,"bbox":[100,254,312,30]}
+{"kind":"textbox","id":"sh/yd0z6103","slide":2,"name":"thesis-1-body","text":"Reusable CBUAE-aligned API, consent, TPP admission, and evidence patterns reduce repeated architecture cycles.","textPreview":"Reusable CBUAE-aligned API, consent, TPP admission, and evidence patterns reduce repeated architecture cycles.","textChars":110,"textLines":1,"bbox":[100,294,308,142]}
+{"kind":"shape","id":"sh/wb2hwfyx","slide":2,"name":"thesis-2-frame","bbox":[470,238,340,210]}
+{"kind":"shape","id":"sh/lwval87e","slide":2,"name":"thesis-2-accent","bbox":[470,238,6,210]}
+{"kind":"textbox","id":"sh/e9cvixcz","slide":2,"name":"thesis-2-label","text":"Control","textPreview":"Control","textChars":7,"textLines":1,"bbox":[488,254,312,30]}
+{"kind":"textbox","id":"sh/3q5o7qpg","slide":2,"name":"thesis-2-body","text":"Identity, consent, traceability, Jira HITL approval, ARB/CAB evidence, and Confluence publication become delivery gates.","textPreview":"Identity, consent, traceability, Jira HITL approval, ARB/CAB evidence, and Confluence publication become delivery gates.","textChars":120,"textLines":1,"bbox":[488,294,308,142]}
+{"kind":"shape","id":"sh/w3m94fu1","slide":2,"name":"thesis-3-frame","bbox":[858,238,340,210]}
+{"kind":"shape","id":"sh/loj2t83i","slide":2,"name":"thesis-3-accent","bbox":[858,238,6,210]}
+{"kind":"textbox","id":"sh/ex0nuxc3","slide":2,"name":"thesis-3-label","text":"Economy","textPreview":"Economy","textChars":7,"textLines":1,"bbox":[876,254,312,30]}
+{"kind":"textbox","id":"sh/3itgfmlk","slide":2,"name":"thesis-3-body","text":"Agent-FTE work is budgeted by route, token use, quality, evidence reuse, and human approval rather than raw automation volume.","textPreview":"Agent-FTE work is budgeted by route, token use, quality, evidence reuse, and human approval rather than raw automation volume.","textChars":126,"textLines":1,"bbox":[876,294,308,142]}
+{"kind":"textbox","id":"sh/szqtcj6t","slide":2,"name":"thesis-callout","text":"Decision framing: approve a governed platform and Agent Economy, not an uncontrolled agent experiment.","textPreview":"Decision framing: approve a governed platform and Agent Economy, not an uncontrolled agent experiment.","textChars":102,"textLines":1,"bbox":[150,520,980,54]}
+{"kind":"notes","id":"nt/pg3ex0nu","slide":2,"text":"The thesis has three parts. Speed comes from repeatable Open Finance patterns. Control comes from identity, consent, evidence, and approval gates. Economic leverage comes from agents doing responsible analysis and artifact generation while the Front Deployed Engineer and formal governance bodies remain accountable. This is an investment in a governed control factory, not a license for unconstrained automation."}
+{"kind":"slide","id":"sl/s72x4nap","slide":3,"title":"Open Finance and agentic AI are converging now","textShapes":14}
+{"kind":"textbox","id":"sh/vmtwra5g","slide":3,"name":"slide-title-3","text":"Open Finance and agentic AI are converging now","textPreview":"Open Finance and agentic AI are converging now","textChars":46,"textLines":1,"bbox":[64,44,1040,74]}
+{"kind":"textbox","id":"sh/o7qpg3ex","slide":3,"name":"slide-subtitle-3","text":"The timely opportunity is to industrialize compliance, integration, AI delivery, and evidence before partner demand scales.","textPreview":"The timely opportunity is to industrialize compliance, integration, AI delivery, and evidence before partner demand scales.","textChars":123,"textLines":1,"bbox":[64,116,980,54]}
+{"kind":"shape","id":"sh/dsji5sne","slide":3,"name":"title-rule-3","bbox":[64,178,140,4]}
+{"kind":"textbox","id":"sh/6dcbulwv","slide":3,"name":"footer-label-3","text":"OPF_Agentive_Platform_V4","textPreview":"OPF_Agentive_Platform_V4","textChars":24,"textLines":1,"bbox":[64,672,360,24]}
+{"kind":"textbox","id":"sh/vy90je9c","slide":3,"name":"footer-page-3","text":"03","textPreview":"03","textChars":2,"textLines":1,"bbox":[1176,672,40,24]}
+{"kind":"textbox","id":"sh/oj2t83it","slide":3,"name":"trend-num-0","text":"01","textPreview":"01","textChars":2,"textLines":1,"bbox":[98,232,74,58]}
+{"kind":"textbox","id":"sh/d4vmtwra","slide":3,"name":"trend-title-0","text":"Regulatory force","textPreview":"Regulatory force","textChars":16,"textLines":1,"bbox":[98,304,290,36]}
+{"kind":"textbox","id":"sh/6hcrmhk3","slide":3,"name":"trend-body-0","text":"CBUAE Open Finance and FAPI-style controls raise the bar for consent, trust, proofing, interaction IDs, and auditability.","textPreview":"CBUAE Open Finance and FAPI-style controls raise the bar for consent, trust, proofing, interaction IDs, and auditability.","textChars":121,"textLines":1,"bbox":[98,356,306,130]}
+{"kind":"textbox","id":"sh/z25kb6xk","slide":3,"name":"trend-num-1","text":"02","textPreview":"02","textChars":2,"textLines":1,"bbox":[478,232,74,58]}
+{"kind":"textbox","id":"sh/vy90je9c","slide":3,"name":"trend-title-1","text":"Market force","textPreview":"Market force","textChars":12,"textLines":1,"bbox":[478,304,290,36]}
+{"kind":"textbox","id":"sh/6dcbulwv","slide":3,"name":"trend-body-1","text":"AI agents are moving from pilots into enterprise workflows, but scaled value still depends on workflow redesign and governance.","textPreview":"AI agents are moving from pilots into enterprise workflows, but scaled value still depends on workflow redesign and governance.","textChars":127,"textLines":1,"bbox":[478,356,306,130]}
+{"kind":"textbox","id":"sh/d4vmtwra","slide":3,"name":"trend-num-2","text":"03","textPreview":"03","textChars":2,"textLines":1,"bbox":[858,232,74,58]}
+{"kind":"textbox","id":"sh/oj2t83it","slide":3,"name":"trend-title-2","text":"Risk force","textPreview":"Risk force","textChars":10,"textLines":1,"bbox":[858,304,290,36]}
+{"kind":"textbox","id":"sh/vmtwra5g","slide":3,"name":"trend-body-2","text":"Financial authorities are highlighting model risk, cyber risk, third-party dependency, fraud, governance gaps, and responsible AI controls.","textPreview":"Financial authorities are highlighting model risk, cyber risk, third-party dependency, fraud, governance gaps, and responsible AI controls.","textChars":139,"textLines":1,"bbox":[858,356,306,130]}
+{"kind":"shape","id":"sh/61032lsz","slide":3,"name":"trend-bottom","bbox":[100,548,1080,4]}
+{"kind":"textbox","id":"sh/dsji5sne","slide":3,"name":"trend-meaning","text":"Why it matters: the winning architecture proves control as fast as it ships capability.","textPreview":"Why it matters: the winning architecture proves control as fast as it ships capability.","textChars":87,"textLines":1,"bbox":[156,580,960,46]}
+{"kind":"notes","id":"nt/s72x4nap","slide":3,"text":"CBUAE Open Finance requires more than endpoints. Open Finance UAE standards align the security profile to FAPI 2.0 controls, including sender-constrained tokens, mTLS, short-lived access tokens, signed request objects, and interaction IDs. McKinsey's 2025 AI survey reports broad AI adoption and high experimentation with AI agents, while FSB warns that AI in finance can amplify third-party dependency, cyber, model, governance, fraud, and disinformation risks. The project is timely because it addresses capability speed and governance at the same time."}
+{"kind":"slide","id":"sl/val87ed8","slide":4,"title":"The current pain is fragmentation under regulatory pressure","textShapes":23}
+{"kind":"textbox","id":"sh/1gvy90je","slide":4,"name":"slide-title-4","text":"The current pain is fragmentation under regulatory pressure","textPreview":"The current pain is fragmentation under regulatory pressure","textChars":59,"textLines":1,"bbox":[64,44,1040,74]}
+{"kind":"textbox","id":"sh/qtcj6tov","slide":4,"name":"slide-subtitle-4","text":"The platform addresses business, architecture, security, and delivery friction at the same time.","textPreview":"The platform addresses business, architecture, security, and delivery friction at the same time.","textChars":96,"textLines":1,"bbox":[64,116,980,54]}
+{"kind":"shape","id":"sh/je9cvixc","slide":4,"name":"title-rule-4","bbox":[64,178,140,4]}
+{"kind":"textbox","id":"sh/87ed8bat","slide":4,"name":"footer-label-4","text":"OPF_Agentive_Platform_V4","textPreview":"OPF_Agentive_Platform_V4","textChars":24,"textLines":1,"bbox":[64,672,360,24]}
+{"kind":"textbox","id":"sh/xs72x4na","slide":4,"name":"footer-page-4","text":"04","textPreview":"04","textChars":2,"textLines":1,"bbox":[1176,672,40,24]}
+{"kind":"shape","id":"sh/q1orytsv","slide":4,"name":"matrix-header-bg","bbox":[86,220,1108,42]}
+{"kind":"textbox","id":"sh/fmlkjm1c","slide":4,"name":"matrix-header-0","text":"Pain","textPreview":"Pain","textChars":4,"textLines":1,"bbox":[98,230,345.33,24]}
+{"kind":"textbox","id":"sh/8jqh0fep","slide":4,"name":"matrix-header-1","text":"Impact","textPreview":"Impact","textChars":6,"textLines":1,"bbox":[467.33,230,345.33,24]}
+{"kind":"textbox","id":"sh/x4nap4r6","slide":4,"name":"matrix-header-2","text":"Platform response","textPreview":"Platform response","textChars":17,"textLines":1,"bbox":[836.67,230,345.33,24]}
+{"kind":"shape","id":"sh/1w7mp0bi","slide":4,"name":"matrix-row-bg-0","bbox":[86,262,1108,57.6]}
+{"kind":"textbox","id":"sh/8bat47y1","slide":4,"name":"matrix-cell-0-0","text":"BaaS integration","textPreview":"BaaS integration","textChars":16,"textLines":1,"bbox":[98,273,345.33,43.6]}
+{"kind":"textbox","id":"sh/jqh0fepk","slide":4,"name":"matrix-cell-0-1","text":"Core and BaaS provider capabilities risk leaking internal models into external APIs.","textPreview":"Core and BaaS provider capabilities risk leaking internal models into external APIs.","textChars":84,"textLines":1,"bbox":[467.33,273,345.33,43.6]}
+{"kind":"textbox","id":"sh/q5o7qpg3","slide":4,"name":"matrix-cell-0-2","text":"ACL and mediator boundary","textPreview":"ACL and mediator boundary","textChars":25,"textLines":1,"bbox":[836.67,273,345.33,43.6]}
+{"kind":"shape","id":"sh/18jqh0fe","slide":4,"name":"matrix-row-bg-1","bbox":[86,319.6,1108,57.6]}
+{"kind":"textbox","id":"sh/8nqxs72x","slide":4,"name":"matrix-cell-1-0","text":"Manual governance","textPreview":"Manual governance","textChars":17,"textLines":1,"bbox":[98,330.6,345.33,43.6]}
+{"kind":"textbox","id":"sh/j2t83itg","slide":4,"name":"matrix-cell-1-1","text":"HLD, LLD, ADR, test, scan, and CAB evidence are slow to assemble.","textPreview":"HLD, LLD, ADR, test, scan, and CAB evidence are slow to assemble.","textChars":65,"textLines":1,"bbox":[467.33,330.6,345.33,43.6]}
+{"kind":"textbox","id":"sh/qh0fepkz","slide":4,"name":"matrix-cell-1-2","text":"Agentive evidence workflow","textPreview":"Agentive evidence workflow","textChars":26,"textLines":1,"bbox":[836.67,330.6,345.33,43.6]}
+{"kind":"shape","id":"sh/1cfa9w3m","slide":4,"name":"matrix-row-bg-2","bbox":[86,377.2,1108,57.6]}
+{"kind":"textbox","id":"sh/crmhk3q5","slide":4,"name":"matrix-cell-2-0","text":"Identity drift","textPreview":"Identity drift","textChars":14,"textLines":1,"bbox":[98,388.2,345.33,43.6]}
+{"kind":"textbox","id":"sh/sfil0rqd","slide":4,"name":"matrix-cell-2-1","text":"TPP, LFI, customer, operator, and agent identities need strict separation.","textPreview":"TPP, LFI, customer, operator, and agent identities need strict separation.","textChars":74,"textLines":1,"bbox":[467.33,388.2,345.33,43.6]}
+{"kind":"textbox","id":"sh/h0fepkzu","slide":4,"name":"matrix-cell-2-2","text":"JWT gates now, FAPI proofing next","textPreview":"JWT gates now, FAPI proofing next","textChars":33,"textLines":1,"bbox":[836.67,388.2,345.33,43.6]}
+{"kind":"shape","id":"sh/a9w3m94f","slide":4,"name":"matrix-row-bg-3","bbox":[86,434.8,1108,57.6]}
+{"kind":"textbox","id":"sh/zupwb2hw","slide":4,"name":"matrix-cell-3-0","text":"Async side effects","textPreview":"Async side effects","textChars":18,"textLines":1,"bbox":[98,445.8,345.33,43.6]}
+{"kind":"textbox","id":"sh/orytsvu9","slide":4,"name":"matrix-cell-3-1","text":"Payments and downstream writes cannot tolerate duplicate or lost events.","textPreview":"Payments and downstream writes cannot tolerate duplicate or lost events.","textChars":72,"textLines":1,"bbox":[467.33,445.8,345.33,43.6]}
+{"kind":"textbox","id":"sh/hcrmhk3q","slide":4,"name":"matrix-cell-3-2","text":"Outbox, idempotency, DLQ backlog","textPreview":"Outbox, idempotency, DLQ backlog","textChars":32,"textLines":1,"bbox":[836.67,445.8,345.33,43.6]}
+{"kind":"shape","id":"sh/al87ed8b","slide":4,"name":"matrix-row-bg-4","bbox":[86,492.4,1108,57.6]}
+{"kind":"textbox","id":"sh/z61032ls","slide":4,"name":"matrix-cell-4-0","text":"AI delivery risk","textPreview":"AI delivery risk","textChars":16,"textLines":1,"bbox":[98,503.4,345.33,43.6]}
+{"kind":"textbox","id":"sh/oza1gvy9","slide":4,"name":"matrix-cell-4-1","text":"Prompt, memory, model, and tool context can become regulated data exposure.","textPreview":"Prompt, memory, model, and tool context can become regulated data exposure.","textChars":75,"textLines":1,"bbox":[467.33,503.4,345.33,43.6]}
+{"kind":"textbox","id":"sh/hk3q5o7q","slide":4,"name":"matrix-cell-4-2","text":"Sanitizer, HITL, memory controls","textPreview":"Sanitizer, HITL, memory controls","textChars":32,"textLines":1,"bbox":[836.67,503.4,345.33,43.6]}
+{"kind":"shape","id":"sh/7mp0bi9s","slide":4,"name":"matrix-v-0","bbox":[86,220,1,330]}
+{"kind":"shape","id":"sh/e1w7mp0b","slide":4,"name":"matrix-v-1","bbox":[455.33,220,1,330]}
+{"kind":"shape","id":"sh/psfil0rq","slide":4,"name":"matrix-v-2","bbox":[824.67,220,1,330]}
+{"kind":"shape","id":"sh/w7mp0bi9","slide":4,"name":"matrix-v-3","bbox":[1194,220,1,330]}
+{"kind":"shape","id":"sh/7adsji5s","slide":4,"name":"matrix-h-0","bbox":[86,220,1108,1]}
+{"kind":"shape","id":"sh/epkzupwb","slide":4,"name":"matrix-h-1","bbox":[86,262,1108,1]}
+{"kind":"shape","id":"sh/pg3ex0nu","slide":4,"name":"matrix-h-2","bbox":[86,319.6,1108,1]}
+{"kind":"shape","id":"sh/wval87ed","slide":4,"name":"matrix-h-3","bbox":[86,377.2,1108,1]}
+{"kind":"shape","id":"sh/36hcrmhk","slide":4,"name":"matrix-h-4","bbox":[86,434.8,1108,1]}
+{"kind":"shape","id":"sh/eloj2t83","slide":4,"name":"matrix-h-5","bbox":[86,492.4,1108,1]}
+{"kind":"shape","id":"sh/yhgn29gr","slide":4,"name":"matrix-h-6","bbox":[86,550,1108,1]}
+{"kind":"textbox","id":"sh/n29gr2p8","slide":4,"name":"pain-footer","text":"The answer is not more point solutions. It is one governed control plane for regulated delivery and runtime execution.","textPreview":"The answer is not more point solutions. It is one governed control plane for regulated delivery and runtime execution.","textChars":118,"textLines":1,"bbox":[118,590,1040,42]}
+{"kind":"notes","id":"nt/val87ed8","slide":4,"text":"The pain is a collection of related control problems. BaaS integration, manual governance, identity drift, asynchronous payments, and AI risk all become harder as Open Finance scales. The platform answer is to centralize the control spine while keeping domain services modular."}
+{"kind":"slide","id":"sl/mlkjm1cf","slide":5,"title":"The architecture equation separates risk from speed","textShapes":19}
+{"kind":"textbox","id":"sh/vahoza1g","slide":5,"name":"slide-title-5","text":"The architecture equation separates risk from speed","textPreview":"The architecture equation separates risk from speed","textChars":51,"textLines":1,"bbox":[64,44,1040,74]}
+{"kind":"textbox","id":"sh/ovahoza1","slide":5,"name":"slide-subtitle-5","text":"Each term has a clear job. Together they form a repeatable Open Finance factory.","textPreview":"Each term has a clear job. Together they form a repeatable Open Finance factory.","textChars":80,"textLines":1,"bbox":[64,116,980,54]}
+{"kind":"shape","id":"sh/dg7adsji","slide":5,"name":"title-rule-5","bbox":[64,178,140,4]}
+{"kind":"textbox","id":"sh/6hcrmhk3","slide":5,"name":"footer-label-5","text":"OPF_Agentive_Platform_V4","textPreview":"OPF_Agentive_Platform_V4","textChars":24,"textLines":1,"bbox":[64,672,360,24]}
+{"kind":"textbox","id":"sh/z25kb6xk","slide":5,"name":"footer-page-5","text":"05","textPreview":"05","textChars":2,"textLines":1,"bbox":[1176,672,40,24]}
+{"kind":"shape","id":"sh/onyd0z61","slide":5,"name":"eq-box-0","bbox":[72,238,205,156]}
+{"kind":"textbox","id":"sh/d8v6psfi","slide":5,"name":"eq-title-0","text":"Regulated API boundary","textPreview":"Regulated API boundary","textChars":22,"textLines":1,"bbox":[90,256,170,52]}
+{"kind":"shape","id":"sh/6dcbulwv","slide":5,"name":"eq-rule-0","bbox":[112,318,126,3]}
+{"kind":"textbox","id":"sh/vy90je9c","slide":5,"name":"eq-body-0","text":"Kong, route families, quotas, audit, OpenAPI","textPreview":"Kong, route families, quotas, audit, OpenAPI","textChars":44,"textLines":1,"bbox":[90,336,170,48]}
+{"kind":"textbox","id":"sh/nuxc3ylc","slide":5,"name":"eq-plus-0","text":"+","textPreview":"+","textChars":1,"textLines":1,"bbox":[282,286,28,36]}
+{"kind":"shape","id":"sh/y90je9cv","slide":5,"name":"eq-box-1","bbox":[312,238,205,156]}
+{"kind":"textbox","id":"sh/5wjudg7a","slide":5,"name":"eq-title-1","text":"Consent and identity","textPreview":"Consent and identity","textChars":20,"textLines":1,"bbox":[330,256,170,52]}
+{"kind":"shape","id":"sh/gbq1oryt","slide":5,"name":"eq-rule-1","bbox":[352,318,126,3]}
+{"kind":"textbox","id":"sh/n29gr2p8","slide":5,"name":"eq-body-1","text":"OIDC, claim gates, TPP, SCA, CAAP/FAPI targets","textPreview":"OIDC, claim gates, TPP, SCA, CAAP/FAPI targets","textChars":46,"textLines":1,"bbox":[330,336,170,48]}
+{"kind":"textbox","id":"sh/yhgn29gr","slide":5,"name":"eq-plus-1","text":"+","textPreview":"+","textChars":1,"textLines":1,"bbox":[522,286,28,36]}
+{"kind":"shape","id":"sh/58z25kb6","slide":5,"name":"eq-box-2","bbox":[552,238,205,156]}
+{"kind":"textbox","id":"sh/gn29gr2p","slide":5,"name":"eq-title-2","text":"Agentive SDLC","textPreview":"Agentive SDLC","textChars":13,"textLines":1,"bbox":[570,256,170,52]}
+{"kind":"shape","id":"sh/neloj2t8","slide":5,"name":"eq-rule-2","bbox":[592,318,126,3]}
+{"kind":"textbox","id":"sh/ytsvu9kn","slide":5,"name":"eq-body-2","text":"Jira to HLD, LLD, ADR, TDD, evidence","textPreview":"Jira to HLD, LLD, ADR, TDD, evidence","textChars":36,"textLines":1,"bbox":[570,336,170,48]}
+{"kind":"textbox","id":"sh/2x4nap4r","slide":5,"name":"eq-plus-2","text":"+","textPreview":"+","textChars":1,"textLines":1,"bbox":[762,286,28,36]}
+{"kind":"shape","id":"sh/vixczed8","slide":5,"name":"eq-box-3","bbox":[792,238,205,156]}
+{"kind":"textbox","id":"sh/k3q5o7qp","slide":5,"name":"eq-title-3","text":"Mediator and ACL","textPreview":"Mediator and ACL","textChars":16,"textLines":1,"bbox":[810,256,170,52]}
+{"kind":"shape","id":"sh/donyd0z6","slide":5,"name":"eq-rule-3","bbox":[832,318,126,3]}
+{"kind":"textbox","id":"sh/6psfil0r","slide":5,"name":"eq-body-3","text":"Outbox, idempotency, BaaS provider adapter isolation","textPreview":"Outbox, idempotency, BaaS provider adapter isolation","textChars":52,"textLines":1,"bbox":[810,336,170,48]}
+{"kind":"textbox","id":"sh/val87ed8","slide":5,"name":"eq-plus-3","text":"+","textPreview":"+","textChars":1,"textLines":1,"bbox":[1002,286,28,36]}
+{"kind":"shape","id":"sh/kre1w7mp","slide":5,"name":"eq-box-4","bbox":[1032,238,205,156]}
+{"kind":"textbox","id":"sh/dcbulwva","slide":5,"name":"eq-title-4","text":"Evidence spine","textPreview":"Evidence spine","textChars":14,"textLines":1,"bbox":[1050,256,170,52]}
+{"kind":"shape","id":"sh/2lszqtcj","slide":5,"name":"eq-rule-4","bbox":[1072,318,126,3]}
+{"kind":"textbox","id":"sh/v6psfil0","slide":5,"name":"eq-body-4","text":"W3C trace, epoch, Slack, Jira, Confluence, CI","textPreview":"W3C trace, epoch, Slack, Jira, Confluence, CI","textChars":45,"textLines":1,"bbox":[1050,336,170,48]}
+{"kind":"textbox","id":"sh/h4byhgn2","slide":5,"name":"eq-result","text":"Result: regulated capability can move faster because risk is isolated, tested, approved, and evidenced at each boundary.","textPreview":"Result: regulated capability can move faster because risk is isolated, tested, approved, and evidenced at each boundary.","textChars":120,"textLines":1,"bbox":[160,506,960,76]}
+{"kind":"notes","id":"nt/mlkjm1cf","slide":5,"text":"Use this slide as the architecture equation. The platform is a composition of five concerns. API control, identity and consent, agentive delivery, mediator and ACL, and evidence traceability. The design works because each concern has a specific boundary and a measurable control outcome."}
+{"kind":"slide","id":"sl/58z25kb6","slide":6,"title":"Agents work; humans approve","textShapes":16}
+{"kind":"textbox","id":"sh/9cvixcze","slide":6,"name":"slide-title-6","text":"Agents work; humans approve","textPreview":"Agents work; humans approve","textChars":27,"textLines":1,"bbox":[64,44,1040,74]}
+{"kind":"textbox","id":"sh/ylc7u54z","slide":6,"name":"slide-subtitle-6","text":"Agent-FTEs produce analysis, designs, evidence, and implementation plans. Formal approvals remain human-led.","textPreview":"Agent-FTEs produce analysis, designs, evidence, and implementation plans. Formal approvals remain human-led.","textChars":108,"textLines":1,"bbox":[64,116,980,54]}
+{"kind":"shape","id":"sh/r65wjudg","slide":6,"name":"title-rule-6","bbox":[64,178,140,4]}
+{"kind":"textbox","id":"sh/g3ex0nux","slide":6,"name":"footer-label-6","text":"OPF_Agentive_Platform_V4","textPreview":"OPF_Agentive_Platform_V4","textChars":24,"textLines":1,"bbox":[64,672,360,24]}
+{"kind":"textbox","id":"sh/5o7qpg3e","slide":6,"name":"footer-page-6","text":"06","textPreview":"06","textChars":2,"textLines":1,"bbox":[1176,672,40,24]}
+{"kind":"textbox","id":"sh/yxobm58z","slide":6,"name":"op-left-title","text":"Agent-FTE delivery line","textPreview":"Agent-FTE delivery line","textChars":23,"textLines":1,"bbox":[90,218,380,36]}
+{"kind":"shape","id":"sh/nih4byhg","slide":6,"name":"op-dot-0","bbox":[98,282,8,44]}
+{"kind":"textbox","id":"sh/g7adsji5","slide":6,"name":"op-g-title-0","text":"Agent1-4","textPreview":"Agent1-4","textChars":8,"textLines":1,"bbox":[122,276,150,28]}
+{"kind":"textbox","id":"sh/9s36hcrm","slide":6,"name":"op-g-body-0","text":"Ingest, topology, compliance, stakeholder sign-off","textPreview":"Ingest, topology, compliance, stakeholder sign-off","textChars":50,"textLines":1,"bbox":[122,306,430,42]}
+{"kind":"shape","id":"sh/d8v6psfi","slide":6,"name":"op-dot-1","bbox":[98,356,8,44]}
+{"kind":"textbox","id":"sh/onyd0z61","slide":6,"name":"op-g-title-1","text":"Agent5","textPreview":"Agent5","textChars":6,"textLines":1,"bbox":[122,350,150,28]}
+{"kind":"textbox","id":"sh/z25kb6xk","slide":6,"name":"op-g-body-1","text":"DORA, code audit telemetry, memory and skill updates","textPreview":"DORA, code audit telemetry, memory and skill updates","textChars":52,"textLines":1,"bbox":[122,380,430,42]}
+{"kind":"shape","id":"sh/6hcrmhk3","slide":6,"name":"op-dot-2","bbox":[98,430,8,44]}
+{"kind":"textbox","id":"sh/dg7adsji","slide":6,"name":"op-g-title-2","text":"Agent6-10","textPreview":"Agent6-10","textChars":9,"textLines":1,"bbox":[122,424,150,28]}
+{"kind":"textbox","id":"sh/ovahoza1","slide":6,"name":"op-g-body-2","text":"OPF microservice, DevSecOps, data, SRE, business architecture","textPreview":"OPF microservice, DevSecOps, data, SRE, business architecture","textChars":61,"textLines":1,"bbox":[122,454,430,42]}
+{"kind":"shape","id":"sh/vahoza1g","slide":6,"name":"op-human-frame","bbox":[662,220,510,268]}
+{"kind":"textbox","id":"sh/6tovahoz","slide":6,"name":"op-human-title","text":"Human approval fabric","textPreview":"Human approval fabric","textChars":21,"textLines":1,"bbox":[704,254,430,34]}
+{"kind":"textbox","id":"sh/dsji5sne","slide":6,"name":"op-human-0","text":"Front Deployed Engineer\nHITL operational approval","textPreview":"Front Deployed Engineer | HITL operational approval","textChars":49,"textLines":2,"bbox":[712,316,410,46]}
+{"kind":"textbox","id":"sh/o7qpg3ex","slide":6,"name":"op-human-1","text":"ARB / CAB\nArchitecture and release governance","textPreview":"ARB / CAB | Architecture and release governance","textChars":45,"textLines":2,"bbox":[712,372,410,46]}
+{"kind":"textbox","id":"sh/kjm1cfa9","slide":6,"name":"op-human-2","text":"Risk / Compliance / Product\nRegulated decision authority","textPreview":"Risk / Compliance / Product | Regulated decision authority","textChars":56,"textLines":2,"bbox":[712,428,410,46]}
+{"kind":"textbox","id":"sh/94fu18jq","slide":6,"name":"op-channel","text":"Slack informs. Jira approves. Confluence publishes. CI/CD enforces.","textPreview":"Slack informs. Jira approves. Confluence publishes. CI/CD enforces.","textChars":67,"textLines":1,"bbox":[140,556,1000,42]}
+{"kind":"notes","id":"nt/58z25kb6","slide":6,"text":"Make the accountability model explicit. Agents are employees in the workflow sense: they have roles, identities, skills, and responsibilities. They do not own irreversible decisions alone. The Front Deployed Engineer and formal ARB, CAB, risk, compliance, product, and engineering owners keep accountability."}
+{"kind":"slide","id":"sl/0z61032l","slide":7,"title":"Enterprise context makes every agent role accountable","textShapes":12}
+{"kind":"shape","id":"sh/qd4vmtwr","slide":7,"name":"slide-background","bbox":[0,0,1280,720]}
+{"kind":"textbox","id":"sh/x4nap4r6","slide":7,"name":"slide-title","text":"Enterprise context makes every agent role accountable","textPreview":"Enterprise context makes every agent role accountable","textChars":53,"textLines":1,"bbox":[48,34,990,52]}
+{"kind":"textbox","id":"sh/8jqh0fep","slide":7,"name":"slide-subtitle","text":"OPF-ECA connects business intent, ADM phases, Agent1-Agent10 responsibilities, and Front Deployed Engineer HITL approval before work becomes architecture evidence.","textPreview":"OPF-ECA connects business intent, ADM phases, Agent1-Agent10 responsibilities, and Front Deployed Engineer HITL approval before work beco...","textChars":163,"textLines":1,"bbox":[48,86,1030,42]}
+{"kind":"shape","id":"sh/fa9w3m94","slide":7,"name":"diagram-frame","bbox":[48,144,790,500]}
+{"kind":"shape","id":"sh/xczed8v6","slide":7,"name":"explain-frame","bbox":[870,144,362,500]}
+{"kind":"textbox","id":"sh/8v6psfil","slide":7,"name":"explain-title","text":"How to read this view","textPreview":"How to read this view","textChars":21,"textLines":1,"bbox":[894,166,300,28]}
+{"kind":"shape","id":"sh/je9cvixc","slide":7,"name":"context-dot-0","bbox":[894,224,13,13]}
+{"kind":"textbox","id":"sh/qtcj6tov","slide":7,"name":"context-heading-0","text":"One context lens","textPreview":"One context lens","textChars":16,"textLines":1,"bbox":[920,218,260,24]}
+{"kind":"textbox","id":"sh/svu9knih","slide":7,"name":"context-body-0","text":"The center keeps requirements, evidence, traceability, and HITL accountability together.","textPreview":"The center keeps requirements, evidence, traceability, and HITL accountability together.","textChars":88,"textLines":1,"bbox":[920,246,290,52]}
+{"kind":"shape","id":"sh/hgn29gr2","slide":7,"name":"context-dot-1","bbox":[894,316,13,13]}
+{"kind":"textbox","id":"sh/ap4r65wj","slide":7,"name":"context-heading-1","text":"Named phase owners","textPreview":"Named phase owners","textChars":18,"textLines":1,"bbox":[920,310,260,24]}
+{"kind":"textbox","id":"sh/za1gvy90","slide":7,"name":"context-body-1","text":"Each ADM-style phase lists the Agent-FTE roles that produce or validate the work.","textPreview":"Each ADM-style phase lists the Agent-FTE roles that produce or validate the work.","textChars":81,"textLines":1,"bbox":[920,338,290,52]}
+{"kind":"shape","id":"sh/s36hcrmh","slide":7,"name":"context-dot-2","bbox":[894,408,13,13]}
+{"kind":"textbox","id":"sh/hoza1gvy","slide":7,"name":"context-heading-2","text":"Bounded context scope","textPreview":"Bounded context scope","textChars":21,"textLines":1,"bbox":[920,402,260,24]}
+{"kind":"textbox","id":"sh/a1gvy90j","slide":7,"name":"context-body-2","text":"Business, data, AI security, technology, ACL, operations, and governance stay explicit.","textPreview":"Business, data, AI security, technology, ACL, operations, and governance stay explicit.","textChars":87,"textLines":1,"bbox":[920,430,290,52]}
+{"kind":"shape","id":"sh/zidonyd0","slide":7,"name":"context-dot-3","bbox":[894,500,13,13]}
+{"kind":"textbox","id":"sh/s72x4nap","slide":7,"name":"context-heading-3","text":"Governed automation","textPreview":"Governed automation","textChars":19,"textLines":1,"bbox":[920,494,260,24]}
+{"kind":"textbox","id":"sh/lszqtcj6","slide":7,"name":"context-body-3","text":"Agents generate evidence and designs; humans approve regulated or irreversible decisions.","textPreview":"Agents generate evidence and designs; humans approve regulated or irreversible decisions.","textChars":89,"textLines":1,"bbox":[920,522,290,52]}
+{"kind":"textbox","id":"sh/pg3ex0nu","slide":7,"name":"footer-left","text":"OPF_Agentive_Platform_V4 / CEC-to-HLD context architecture","textPreview":"OPF_Agentive_Platform_V4 / CEC-to-HLD context architecture","textChars":58,"textLines":1,"bbox":[48,680,650,20]}
+{"kind":"image","id":"im/nyd0z610","slide":7,"name":"","bbox":[135.92,158,614.17,472]}
+{"kind":"notes","id":"nt/0z61032l","slide":7,"text":"This slide introduces the OPF Enterprise Context Architecture, the project-specific analogue to an enterprise context architecture view.\nThe key message is accountability: each ADM-style phase names the Agent-FTE roles involved, while requirements, evidence, traceability, and Front Deployed Engineer HITL approval remain central.\nUse this before the technology control spine. The control spine shows the delivery path; this slide shows the context and ownership lens used to govern that path."}
+{"kind":"slide","id":"sl/fu18jqh0","slide":8,"title":"Technology Control Spine","textShapes":20}
+{"kind":"textbox","id":"sh/1032lszq","slide":8,"name":"slide-title-7","text":"Technology Control Spine","textPreview":"Technology Control Spine","textChars":24,"textLines":1,"bbox":[64,44,1040,74]}
+{"kind":"textbox","id":"sh/u9knih4b","slide":8,"name":"slide-subtitle-7","text":"A single governed spine turns business demand into regulated APIs, delivery evidence, runtime controls, and approved memory updates.","textPreview":"A single governed spine turns business demand into regulated APIs, delivery evidence, runtime controls, and approved memory updates.","textChars":132,"textLines":1,"bbox":[64,116,980,54]}
+{"kind":"shape","id":"sh/judg7ads","slide":8,"name":"title-rule-7","bbox":[64,178,140,4]}
+{"kind":"textbox","id":"sh/c7u54zid","slide":8,"name":"footer-label-7","text":"OPF_Agentive_Platform_V4","textPreview":"OPF_Agentive_Platform_V4","textChars":24,"textLines":1,"bbox":[64,672,360,24]}
+{"kind":"textbox","id":"sh/1orytsvu","slide":8,"name":"footer-page-7","text":"07","textPreview":"07","textChars":2,"textLines":1,"bbox":[1176,672,40,24]}
+{"kind":"shape","id":"sh/u18jqh0f","slide":8,"name":"control-spine-line-0","bbox":[126,282,140,4]}
+{"kind":"textbox","id":"sh/jm1cfa9w","slide":8,"name":"control-spine-num-0","text":"01","textPreview":"01","textChars":2,"textLines":1,"bbox":[150,216,92,36]}
+{"kind":"shape","id":"sh/cvixczed","slide":8,"name":"control-spine-box-0","bbox":[78,308,188,158]}
+{"kind":"shape","id":"sh/5gbq1ory","slide":8,"name":"control-spine-accent-0","bbox":[78,308,6,158]}
+{"kind":"textbox","id":"sh/18jqh0fe","slide":8,"name":"control-spine-title-0","text":"Demand","textPreview":"Demand","textChars":6,"textLines":1,"bbox":[94,326,156,28]}
+{"kind":"textbox","id":"sh/8nqxs72x","slide":8,"name":"control-spine-body-0","text":"Jira PRD/BRD\nNebras/CMDB input\nbusiness priority","textPreview":"Jira PRD/BRD | Nebras/CMDB input | business priority","textChars":48,"textLines":3,"bbox":[94,370,156,76]}
+{"kind":"shape","id":"sh/j2t83itg","slide":8,"name":"control-spine-line-1","bbox":[358,282,140,4]}
+{"kind":"textbox","id":"sh/qh0fepkz","slide":8,"name":"control-spine-num-1","text":"02","textPreview":"02","textChars":2,"textLines":1,"bbox":[382,216,92,36]}
+{"kind":"shape","id":"sh/1w7mp0bi","slide":8,"name":"control-spine-box-1","bbox":[310,308,188,158]}
+{"kind":"shape","id":"sh/8bat47y1","slide":8,"name":"control-spine-accent-1","bbox":[310,308,6,158]}
+{"kind":"textbox","id":"sh/jqh0fepk","slide":8,"name":"control-spine-title-1","text":"Control","textPreview":"Control","textChars":7,"textLines":1,"bbox":[326,326,156,28]}
+{"kind":"textbox","id":"sh/q5o7qpg3","slide":8,"name":"control-spine-body-1","text":"Kong/API policy\nidentity and consent\nSCA, CAAP, FAPI2","textPreview":"Kong/API policy | identity and consent | SCA, CAAP, FAPI2","textChars":53,"textLines":3,"bbox":[326,370,156,76]}
+{"kind":"shape","id":"sh/1kre1w7m","slide":8,"name":"control-spine-line-2","bbox":[590,282,140,4]}
+{"kind":"textbox","id":"sh/c3ylc7u5","slide":8,"name":"control-spine-num-2","text":"03","textPreview":"03","textChars":2,"textLines":1,"bbox":[614,216,92,36]}
+{"kind":"shape","id":"sh/orytsvu9","slide":8,"name":"control-spine-box-2","bbox":[542,308,188,158]}
+{"kind":"shape","id":"sh/hcrmhk3q","slide":8,"name":"control-spine-accent-2","bbox":[542,308,6,158]}
+{"kind":"textbox","id":"sh/al87ed8b","slide":8,"name":"control-spine-title-2","text":"Delivery","textPreview":"Delivery","textChars":8,"textLines":1,"bbox":[558,326,156,28]}
+{"kind":"textbox","id":"sh/z61032ls","slide":8,"name":"control-spine-body-2","text":"Temporal SDLC\nAgent1-Agent10\nADR, HLD, LLD","textPreview":"Temporal SDLC | Agent1-Agent10 | ADR, HLD, LLD","textChars":42,"textLines":3,"bbox":[558,370,156,76]}
+{"kind":"shape","id":"sh/sfil0rqd","slide":8,"name":"control-spine-line-3","bbox":[822,282,140,4]}
+{"kind":"textbox","id":"sh/h0fepkzu","slide":8,"name":"control-spine-num-3","text":"04","textPreview":"04","textChars":2,"textLines":1,"bbox":[846,216,92,36]}
+{"kind":"shape","id":"sh/a9w3m94f","slide":8,"name":"control-spine-box-3","bbox":[774,308,188,158]}
+{"kind":"shape","id":"sh/zupwb2hw","slide":8,"name":"control-spine-accent-3","bbox":[774,308,6,158]}
+{"kind":"textbox","id":"sh/obm58z25","slide":8,"name":"control-spine-title-3","text":"Execution","textPreview":"Execution","textChars":9,"textLines":1,"bbox":[790,326,156,28]}
+{"kind":"textbox","id":"sh/hwfyxobm","slide":8,"name":"control-spine-body-3","text":"Domain services\nmediator/outbox\nACL typed ports","textPreview":"Domain services | mediator/outbox | ACL typed ports","textChars":47,"textLines":3,"bbox":[790,370,156,76]}
+{"kind":"shape","id":"sh/7u54zido","slide":8,"name":"control-spine-line-4","bbox":[1054,282,140,4]}
+{"kind":"textbox","id":"sh/ed8bat47","slide":8,"name":"control-spine-num-4","text":"05","textPreview":"05","textChars":2,"textLines":1,"bbox":[1078,216,92,36]}
+{"kind":"shape","id":"sh/l0rqd4vm","slide":8,"name":"control-spine-box-4","bbox":[1006,308,188,158]}
+{"kind":"shape","id":"sh/wfyxobm5","slide":8,"name":"control-spine-accent-4","bbox":[1006,308,6,158]}
+{"kind":"textbox","id":"sh/36hcrmhk","slide":8,"name":"control-spine-title-4","text":"Evidence","textPreview":"Evidence","textChars":8,"textLines":1,"bbox":[1022,326,156,28]}
+{"kind":"textbox","id":"sh/eloj2t83","slide":8,"name":"control-spine-body-4","text":"CI/CD gates\nConfluence pack\ntrace and epoch","textPreview":"CI/CD gates | Confluence pack | trace and epoch","textChars":43,"textLines":3,"bbox":[1022,370,156,76]}
+{"kind":"textbox","id":"sh/lc7u54zi","slide":8,"name":"control-spine-governance","text":"Governance rule: every handoff must preserve owner, policy gate, traceparent, epoch fields, artifact hash, and approval status.","textPreview":"Governance rule: every handoff must preserve owner, policy gate, traceparent, epoch fields, artifact hash, and approval status.","textChars":127,"textLines":1,"bbox":[122,526,1036,52]}
+{"kind":"notes","id":"nt/fu18jqh0","slide":8,"text":"This is the high-level technology control spine. Business demand enters through Jira, Nebras and CMDB context. Platform control is applied through gateway, identity, consent and Open Finance policy. Delivery is coordinated by Temporal and Agent-FTE roles. Execution happens through domain services, mediator, outbox and ACL typed ports. Evidence closes the loop through CI/CD, Confluence, trace context, epoch fields and approved memory updates."}
+{"kind":"slide","id":"sl/qh0fepkz","slide":9,"title":"Agent-FTE Operating Model","textShapes":23}
+{"kind":"textbox","id":"sh/vahoza1g","slide":9,"name":"slide-title-8","text":"Agent-FTE Operating Model","textPreview":"Agent-FTE Operating Model","textChars":25,"textLines":1,"bbox":[64,44,1040,74]}
+{"kind":"textbox","id":"sh/ovahoza1","slide":9,"name":"slide-subtitle-8","text":"The workforce is model-agnostic, but the harness governs identity, memory, budget, tools, approvals, and evidence.","textPreview":"The workforce is model-agnostic, but the harness governs identity, memory, budget, tools, approvals, and evidence.","textChars":114,"textLines":1,"bbox":[64,116,980,54]}
+{"kind":"shape","id":"sh/dg7adsji","slide":9,"name":"title-rule-8","bbox":[64,178,140,4]}
+{"kind":"textbox","id":"sh/6hcrmhk3","slide":9,"name":"footer-label-8","text":"OPF_Agentive_Platform_V4","textPreview":"OPF_Agentive_Platform_V4","textChars":24,"textLines":1,"bbox":[64,672,360,24]}
+{"kind":"textbox","id":"sh/z25kb6xk","slide":9,"name":"footer-page-8","text":"08","textPreview":"08","textChars":2,"textLines":1,"bbox":[1176,672,40,24]}
+{"kind":"shape","id":"sh/onyd0z61","slide":9,"name":"agent-op-demand-rule","bbox":[76,214,282,4]}
+{"kind":"textbox","id":"sh/d8v6psfi","slide":9,"name":"agent-op-demand-label","text":"Demand and accountability","textPreview":"Demand and accountability","textChars":25,"textLines":1,"bbox":[76,224,282,24]}
+{"kind":"shape","id":"sh/6dcbulwv","slide":9,"name":"agent-op-workforce-rule","bbox":[406,214,468,4]}
+{"kind":"textbox","id":"sh/vy90je9c","slide":9,"name":"agent-op-workforce-label","text":"Agent-FTE workforce","textPreview":"Agent-FTE workforce","textChars":19,"textLines":1,"bbox":[406,224,468,24]}
+{"kind":"shape","id":"sh/nuxc3ylc","slide":9,"name":"agent-op-controls-rule","bbox":[922,214,282,4]}
+{"kind":"textbox","id":"sh/y90je9cv","slide":9,"name":"agent-op-controls-label","text":"Harness controls","textPreview":"Harness controls","textChars":16,"textLines":1,"bbox":[922,224,282,24]}
+{"kind":"shape","id":"sh/5wjudg7a","slide":9,"name":"agent-op-jira-tile","bbox":[76,260,282,132]}
+{"kind":"shape","id":"sh/gbq1oryt","slide":9,"name":"agent-op-jira-accent","bbox":[76,260,5,132]}
+{"kind":"textbox","id":"sh/n29gr2p8","slide":9,"name":"agent-op-jira-title","text":"Business intake","textPreview":"Business intake","textChars":15,"textLines":1,"bbox":[92,272,254,34]}
+{"kind":"textbox","id":"sh/yhgn29gr","slide":9,"name":"agent-op-jira-body","text":"Jira PRD/BRD\nNebras reports\nCMDB context\npriority and scope","textPreview":"Jira PRD/BRD | Nebras reports | CMDB context | priority and scope","textChars":59,"textLines":4,"bbox":[92,312,254,74]}
+{"kind":"shape","id":"sh/58z25kb6","slide":9,"name":"agent-op-hitl-tile","bbox":[76,418,282,132]}
+{"kind":"shape","id":"sh/gn29gr2p","slide":9,"name":"agent-op-hitl-accent","bbox":[76,418,5,132]}
+{"kind":"textbox","id":"sh/neloj2t8","slide":9,"name":"agent-op-hitl-title","text":"Human authority","textPreview":"Human authority","textChars":15,"textLines":1,"bbox":[92,430,254,34]}
+{"kind":"textbox","id":"sh/ytsvu9kn","slide":9,"name":"agent-op-hitl-body","text":"Front Deployed Engineer\nARB/CAB/risk/product\nJira approval ledger\nexception ownership","textPreview":"Front Deployed Engineer | ARB/CAB/risk/product | Jira approval ledger | exception ownership","textChars":85,"textLines":4,"bbox":[92,470,254,74]}
+{"kind":"shape","id":"sh/2x4nap4r","slide":9,"name":"agent-op-row-0","bbox":[406,260,468,72]}
+{"kind":"shape","id":"sh/vixczed8","slide":9,"name":"agent-op-row-accent-0","bbox":[406,260,6,72]}
+{"kind":"textbox","id":"sh/k3q5o7qp","slide":9,"name":"agent-op-row-title-0","text":"Plan","textPreview":"Plan","textChars":4,"textLines":1,"bbox":[428,278,130,26]}
+{"kind":"textbox","id":"sh/donyd0z6","slide":9,"name":"agent-op-row-body-0","text":"Agent1 ingestion\nAgent10 business\nAgent2 topology","textPreview":"Agent1 ingestion | Agent10 business | Agent2 topology","textChars":49,"textLines":3,"bbox":[570,270,276,46]}
+{"kind":"shape","id":"sh/6psfil0r","slide":9,"name":"agent-op-row-1","bbox":[406,356,468,72]}
+{"kind":"shape","id":"sh/val87ed8","slide":9,"name":"agent-op-row-accent-1","bbox":[406,356,6,72]}
+{"kind":"textbox","id":"sh/kre1w7mp","slide":9,"name":"agent-op-row-title-1","text":"Design","textPreview":"Design","textChars":6,"textLines":1,"bbox":[428,374,130,26]}
+{"kind":"textbox","id":"sh/dcbulwva","slide":9,"name":"agent-op-row-body-1","text":"Agent6 OPF microservices\nAgent8 data lifecycle\nAgent3 compliance","textPreview":"Agent6 OPF microservices | Agent8 data lifecycle | Agent3 compliance","textChars":64,"textLines":3,"bbox":[570,366,276,46]}
+{"kind":"shape","id":"sh/2lszqtcj","slide":9,"name":"agent-op-row-2","bbox":[406,452,468,72]}
+{"kind":"shape","id":"sh/v6psfil0","slide":9,"name":"agent-op-row-accent-2","bbox":[406,452,6,72]}
+{"kind":"textbox","id":"sh/h4byhgn2","slide":9,"name":"agent-op-row-title-2","text":"Release","textPreview":"Release","textChars":7,"textLines":1,"bbox":[428,470,130,26]}
+{"kind":"textbox","id":"sh/sji5snel","slide":9,"name":"agent-op-row-body-2","text":"Agent7 DevSecOps\nAgent9 SRE sizing\nAgent5 telemetry","textPreview":"Agent7 DevSecOps | Agent9 SRE sizing | Agent5 telemetry","textChars":51,"textLines":3,"bbox":[570,462,276,46]}
+{"kind":"shape","id":"sh/3ylc7u54","slide":9,"name":"agent-op-router-tile","bbox":[922,260,282,102]}
+{"kind":"shape","id":"sh/adsji5sn","slide":9,"name":"agent-op-router-accent","bbox":[922,260,5,102]}
+{"kind":"textbox","id":"sh/lszqtcj6","slide":9,"name":"agent-op-router-title","text":"Model router","textPreview":"Model router","textChars":12,"textLines":1,"bbox":[938,272,254,34]}
+{"kind":"textbox","id":"sh/s72x4nap","slide":9,"name":"agent-op-router-body","text":"deterministic first\ncache, SLM, LLM\nHITL escalation","textPreview":"deterministic first | cache, SLM, LLM | HITL escalation","textChars":51,"textLines":3,"bbox":[938,312,254,44]}
+{"kind":"shape","id":"sh/3m94fu18","slide":9,"name":"agent-op-memory-tile","bbox":[922,382,282,102]}
+{"kind":"shape","id":"sh/a5gbq1or","slide":9,"name":"agent-op-memory-accent","bbox":[922,382,5,102]}
+{"kind":"textbox","id":"sh/hoza1gvy","slide":9,"name":"agent-op-memory-title","text":"Memory boundary","textPreview":"Memory boundary","textChars":15,"textLines":1,"bbox":[938,394,254,34]}
+{"kind":"textbox","id":"sh/s36hcrmh","slide":9,"name":"agent-op-memory-body","text":"scoped retrieval\nsanitizer\ntrust score target","textPreview":"scoped retrieval | sanitizer | trust score target","textChars":45,"textLines":3,"bbox":[938,434,254,44]}
+{"kind":"shape","id":"sh/wval87ed","slide":9,"name":"agent-op-budget-tile","bbox":[922,504,282,102]}
+{"kind":"shape","id":"sh/pg3ex0nu","slide":9,"name":"agent-op-budget-accent","bbox":[922,504,5,102]}
+{"kind":"textbox","id":"sh/epkzupwb","slide":9,"name":"agent-op-budget-title","text":"Budget and audit","textPreview":"Budget and audit","textChars":16,"textLines":1,"bbox":[938,516,254,34]}
+{"kind":"textbox","id":"sh/7adsji5s","slide":9,"name":"agent-op-budget-body","text":"token pre-check\ntrace and epoch\ncost per package","textPreview":"token pre-check | trace and epoch | cost per package","textChars":48,"textLines":3,"bbox":[938,556,254,44]}
+{"kind":"notes","id":"nt/qh0fepkz","slide":9,"text":"This slide makes the Agent-FTE operating model concrete. Demand and accountability sit on the left through Jira, Nebras, CMDB, the Front Deployed Engineer and formal governance owners. The middle shows the agent workforce organized by planning, design and release responsibilities. The right side shows the harness controls: model routing, memory boundary, budget, trace context and audit."}
+{"kind":"slide","id":"sl/29gr2p8n","slide":10,"title":"AI Security and sandwich gates make model output deterministic","textShapes":14}
+{"kind":"shape","id":"sh/2p8nqxs7","slide":10,"name":"sandwich-slide-background","bbox":[0,0,1280,720]}
+{"kind":"textbox","id":"sh/9gr2p8nq","slide":10,"name":"slide-title-sandwich-security","text":"AI Security and sandwich gates make model output deterministic","textPreview":"AI Security and sandwich gates make model output deterministic","textChars":62,"textLines":1,"bbox":[36,30,980,34]}
+{"kind":"textbox","id":"sh/gvy90je9","slide":10,"name":"slide-subtitle-sandwich-security","text":"Probabilistic reasoning is allowed only in the middle; deterministic admission and exit gates decide whether work is accepted, degraded, or routed to HITL.","textPreview":"Probabilistic reasoning is allowed only in the middle; deterministic admission and exit gates decide whether work is accepted, degraded, ...","textChars":155,"textLines":1,"bbox":[36,72,1050,32]}
+{"kind":"shape","id":"sh/r2p8nqxs","slide":10,"name":"sandwich-title-rule","bbox":[36,112,72,3]}
+{"kind":"textbox","id":"sh/2hwfyxob","slide":10,"name":"admission-card","text":"Deterministic admission\n\nTyped envelope\nschema, consent, RBAC\ntraceparent + epoch","textPreview":"Deterministic admission |  | Typed envelope | schema, consent, RBAC | traceparent + epoch","textChars":81,"textLines":5,"bbox":[54,166,205,144]}
+{"kind":"shape","id":"sh/94fu18jq","slide":10,"name":"arrow-admission-security","bbox":[267,218,36,34]}
+{"kind":"textbox","id":"sh/kjm1cfa9","slide":10,"name":"security-card","text":"AI Security control plane\n\nPrompt injection\nstreaming DLP\ncontext poisoning\ntool policy","textPreview":"AI Security control plane |  | Prompt injection | streaming DLP | context poisoning | tool policy","textChars":87,"textLines":6,"bbox":[293,166,205,144]}
+{"kind":"shape","id":"sh/rqd4vmtw","slide":10,"name":"arrow-security-reasoning","bbox":[506,218,36,34]}
+{"kind":"textbox","id":"sh/25kb6xkf","slide":10,"name":"reasoning-card","text":"Probabilistic reasoning\n\nModel route\nSLM / LLM / cache\nconfidence + rationale","textPreview":"Probabilistic reasoning |  | Model route | SLM / LLM / cache | confidence + rationale","textChars":77,"textLines":5,"bbox":[532,166,205,144]}
+{"kind":"shape","id":"sh/4fu18jqh","slide":10,"name":"arrow-reasoning-sandwich","bbox":[745,218,36,34]}
+{"kind":"textbox","id":"sh/x0nuxc3y","slide":10,"name":"sandwich-card","text":"Sandwich analyzer\n\nConfidence threshold\nschema + policy result\nmemory trust\nside-effect class","textPreview":"Sandwich analyzer |  | Confidence threshold | schema + policy result | memory trust | side-effect class","textChars":93,"textLines":6,"bbox":[771,166,205,144]}
+{"kind":"shape","id":"sh/m94fu18j","slide":10,"name":"arrow-sandwich-outcome","bbox":[984,218,36,34]}
+{"kind":"textbox","id":"sh/fu18jqh0","slide":10,"name":"outcome-card","text":"Deterministic outcome\n\nAccepted contract\nrule fallback\nor Jira HITL\nno direct side effect","textPreview":"Deterministic outcome |  | Accepted contract | rule fallback | or Jira HITL | no direct side effect","textChars":89,"textLines":6,"bbox":[1010,166,205,144]}
+{"kind":"textbox","id":"sh/83itgfml","slide":10,"name":"gate-model","text":"Before model call\n\nOnly scoped, minimized,\nsanctioned context enters inference.","textPreview":"Before model call |  | Only scoped, minimized, | sanctioned context enters inference.","textChars":79,"textLines":4,"bbox":[72,400,255,112]}
+{"kind":"textbox","id":"sh/xobm58z2","slide":10,"name":"gate-memory","text":"Before memory write\n\nSanitized output must be accepted;\nincident mode freezes writes.","textPreview":"Before memory write |  | Sanitized output must be accepted; | incident mode freezes writes.","textChars":85,"textLines":4,"bbox":[355,400,255,112]}
+{"kind":"textbox","id":"sh/qxs72x4n","slide":10,"name":"gate-tools","text":"Before side effect\n\nProvider calls, deployment,\nand publication need deterministic exit.","textPreview":"Before side effect |  | Provider calls, deployment, | and publication need deterministic exit.","textChars":88,"textLines":4,"bbox":[638,400,255,112]}
+{"kind":"textbox","id":"sh/fil0rqd4","slide":10,"name":"gate-evidence","text":"Before evidence publish\n\nTrace, epoch, route,\nconfidence, and approval are recorded.","textPreview":"Before evidence publish |  | Trace, epoch, route, | confidence, and approval are recorded.","textChars":84,"textLines":4,"bbox":[921,400,255,112]}
+{"kind":"textbox","id":"sh/4zidonyd","slide":10,"name":"sandwich-rule","text":"CEC/HLD rule: the model may reason, but deterministic contracts, policy gates, thresholds, and HITL approvals decide what can execute.","textPreview":"CEC/HLD rule: the model may reason, but deterministic contracts, policy gates, thresholds, and HITL approvals decide what can execute.","textChars":134,"textLines":1,"bbox":[135,590,1010,44]}
+{"kind":"textbox","id":"sh/xkf6dcbu","slide":10,"name":"footer-left","text":"OPF_Agentive_Platform_V4","textPreview":"OPF_Agentive_Platform_V4","textChars":24,"textLines":1,"bbox":[36,694,170,14]}
+{"kind":"textbox","id":"sh/xczed8v6","slide":10,"name":"footer-number","text":"09","textPreview":"09","textChars":2,"textLines":1,"bbox":[1202,694,40,14]}
+{"kind":"notes","id":"nt/29gr2p8n","slide":10,"text":"Be transparent. The project is not claiming full production security yet. It has concrete implemented controls in identity-access, consent, TPP admission, and sanitization. The required hardening path is DPoP, mTLS, CAAP and FAPI2 gates, Vault-backed secrets, OpenTelemetry, structured PII classification, and security regression tests."}
+{"kind":"slide","id":"sl/re1w7mp0","slide":11,"title":"Agent ROI Scorecard","textShapes":30}
+{"kind":"textbox","id":"sh/dg7adsji","slide":11,"name":"slide-title-10","text":"Agent ROI Scorecard","textPreview":"Agent ROI Scorecard","textChars":19,"textLines":1,"bbox":[64,44,1040,74]}
+{"kind":"textbox","id":"sh/6tovahoz","slide":11,"name":"slide-subtitle-10","text":"Agent Economy value must be measured as approved delivery outcomes, not raw prompts, messages, or automation volume.","textPreview":"Agent Economy value must be measured as approved delivery outcomes, not raw prompts, messages, or automation volume.","textChars":116,"textLines":1,"bbox":[64,116,980,54]}
+{"kind":"shape","id":"sh/vahoza1g","slide":11,"name":"title-rule-10","bbox":[64,178,140,4]}
+{"kind":"textbox","id":"sh/onyd0z61","slide":11,"name":"footer-label-10","text":"OPF_Agentive_Platform_V4","textPreview":"OPF_Agentive_Platform_V4","textChars":24,"textLines":1,"bbox":[64,672,360,24]}
+{"kind":"textbox","id":"sh/d8v6psfi","slide":11,"name":"footer-page-10","text":"10","textPreview":"10","textChars":2,"textLines":1,"bbox":[1176,672,40,24]}
+{"kind":"shape","id":"sh/6hcrmhk3","slide":11,"name":"matrix-header-bg","bbox":[66,210,1148,42]}
+{"kind":"textbox","id":"sh/z25kb6xk","slide":11,"name":"matrix-header-0","text":"Value lever","textPreview":"Value lever","textChars":11,"textLines":1,"bbox":[78,220,263,24]}
+{"kind":"textbox","id":"sh/oj2t83it","slide":11,"name":"matrix-header-1","text":"Executive metric","textPreview":"Executive metric","textChars":16,"textLines":1,"bbox":[365,220,263,24]}
+{"kind":"textbox","id":"sh/d4vmtwra","slide":11,"name":"matrix-header-2","text":"Operating signal","textPreview":"Operating signal","textChars":16,"textLines":1,"bbox":[652,220,263,24]}
+{"kind":"textbox","id":"sh/h4byhgn2","slide":11,"name":"matrix-header-3","text":"Management action","textPreview":"Management action","textChars":17,"textLines":1,"bbox":[939,220,263,24]}
+{"kind":"shape","id":"sh/sji5snel","slide":11,"name":"matrix-row-bg-0","bbox":[66,252,1148,50.4]}
+{"kind":"textbox","id":"sh/3ylc7u54","slide":11,"name":"matrix-cell-0-0","text":"Speed","textPreview":"Speed","textChars":5,"textLines":1,"bbox":[78,263,263,36.4]}
+{"kind":"textbox","id":"sh/adsji5sn","slide":11,"name":"matrix-cell-0-1","text":"Lead time to HLD/LLD","textPreview":"Lead time to HLD/LLD","textChars":20,"textLines":1,"bbox":[365,263,263,36.4]}
+{"kind":"textbox","id":"sh/lszqtcj6","slide":11,"name":"matrix-cell-0-2","text":"approved package cycle time","textPreview":"approved package cycle time","textChars":27,"textLines":1,"bbox":[652,263,263,36.4]}
+{"kind":"textbox","id":"sh/s72x4nap","slide":11,"name":"matrix-cell-0-3","text":"reduce review wait","textPreview":"reduce review wait","textChars":18,"textLines":1,"bbox":[939,263,263,36.4]}
+{"kind":"shape","id":"sh/3m94fu18","slide":11,"name":"matrix-row-bg-1","bbox":[66,302.4,1148,50.4]}
+{"kind":"textbox","id":"sh/a5gbq1or","slide":11,"name":"matrix-cell-1-0","text":"Quality","textPreview":"Quality","textChars":7,"textLines":1,"bbox":[78,313.4,263,36.4]}
+{"kind":"textbox","id":"sh/hoza1gvy","slide":11,"name":"matrix-cell-1-1","text":"Rework and defect leakage","textPreview":"Rework and defect leakage","textChars":25,"textLines":1,"bbox":[365,313.4,263,36.4]}
+{"kind":"textbox","id":"sh/s36hcrmh","slide":11,"name":"matrix-cell-1-2","text":"failed gates, reopened ADRs","textPreview":"failed gates, reopened ADRs","textChars":27,"textLines":1,"bbox":[652,313.4,263,36.4]}
+{"kind":"textbox","id":"sh/4zidonyd","slide":11,"name":"matrix-cell-1-3","text":"move checks left","textPreview":"move checks left","textChars":16,"textLines":1,"bbox":[939,313.4,263,36.4]}
+{"kind":"shape","id":"sh/xkf6dcbu","slide":11,"name":"matrix-row-bg-2","bbox":[66,352.8,1148,50.4]}
+{"kind":"textbox","id":"sh/mtwra5gb","slide":11,"name":"matrix-cell-2-0","text":"Risk","textPreview":"Risk","textChars":4,"textLines":1,"bbox":[78,363.8,263,36.4]}
+{"kind":"textbox","id":"sh/fepkzupw","slide":11,"name":"matrix-cell-2-1","text":"Evidence completeness","textPreview":"Evidence completeness","textChars":21,"textLines":1,"bbox":[365,363.8,263,36.4]}
+{"kind":"textbox","id":"sh/4r65wjud","slide":11,"name":"matrix-cell-2-2","text":"trace, approvals, scan pass rate","textPreview":"trace, approvals, scan pass rate","textChars":32,"textLines":1,"bbox":[652,363.8,263,36.4]}
+{"kind":"textbox","id":"sh/xc3ylc7u","slide":11,"name":"matrix-cell-2-3","text":"audit-ready by default","textPreview":"audit-ready by default","textChars":22,"textLines":1,"bbox":[939,363.8,263,36.4]}
+{"kind":"shape","id":"sh/mlkjm1cf","slide":11,"name":"matrix-row-bg-3","bbox":[66,403.2,1148,50.4]}
+{"kind":"textbox","id":"sh/f6dcbulw","slide":11,"name":"matrix-cell-3-0","text":"Economics","textPreview":"Economics","textChars":9,"textLines":1,"bbox":[78,414.2,263,36.4]}
+{"kind":"textbox","id":"sh/4fu18jqh","slide":11,"name":"matrix-cell-3-1","text":"AI and platform spend","textPreview":"AI and platform spend","textChars":21,"textLines":1,"bbox":[365,414.2,263,36.4]}
+{"kind":"textbox","id":"sh/x0nuxc3y","slide":11,"name":"matrix-cell-3-2","text":"tokens, cache hit, model route","textPreview":"tokens, cache hit, model route","textChars":30,"textLines":1,"bbox":[652,414.2,263,36.4]}
+{"kind":"textbox","id":"sh/nuxc3ylc","slide":11,"name":"matrix-cell-3-3","text":"cost per approved pack","textPreview":"cost per approved pack","textChars":22,"textLines":1,"bbox":[939,414.2,263,36.4]}
+{"kind":"shape","id":"sh/y90je9cv","slide":11,"name":"matrix-row-bg-4","bbox":[66,453.6,1148,50.4]}
+{"kind":"textbox","id":"sh/5wjudg7a","slide":11,"name":"matrix-cell-4-0","text":"Reuse","textPreview":"Reuse","textChars":5,"textLines":1,"bbox":[78,464.6,263,36.4]}
+{"kind":"textbox","id":"sh/gbq1oryt","slide":11,"name":"matrix-cell-4-1","text":"Reusable controls and assets","textPreview":"Reusable controls and assets","textChars":28,"textLines":1,"bbox":[365,464.6,263,36.4]}
+{"kind":"textbox","id":"sh/n29gr2p8","slide":11,"name":"matrix-cell-4-2","text":"ADR/API/diagram reuse ratio","textPreview":"ADR/API/diagram reuse ratio","textChars":27,"textLines":1,"bbox":[652,464.6,263,36.4]}
+{"kind":"textbox","id":"sh/yhgn29gr","slide":11,"name":"matrix-cell-4-3","text":"compound delivery leverage","textPreview":"compound delivery leverage","textChars":26,"textLines":1,"bbox":[939,464.6,263,36.4]}
+{"kind":"shape","id":"sh/58z25kb6","slide":11,"name":"matrix-v-0","bbox":[66,210,1,294]}
+{"kind":"shape","id":"sh/gn29gr2p","slide":11,"name":"matrix-v-1","bbox":[353,210,1,294]}
+{"kind":"shape","id":"sh/neloj2t8","slide":11,"name":"matrix-v-2","bbox":[640,210,1,294]}
+{"kind":"shape","id":"sh/ytsvu9kn","slide":11,"name":"matrix-v-3","bbox":[927,210,1,294]}
+{"kind":"shape","id":"sh/q5o7qpg3","slide":11,"name":"matrix-v-4","bbox":[1214,210,1,294]}
+{"kind":"shape","id":"sh/jqh0fepk","slide":11,"name":"matrix-h-0","bbox":[66,210,1148,1]}
+{"kind":"shape","id":"sh/8bat47y1","slide":11,"name":"matrix-h-1","bbox":[66,252,1148,1]}
+{"kind":"shape","id":"sh/1w7mp0bi","slide":11,"name":"matrix-h-2","bbox":[66,302.4,1148,1]}
+{"kind":"shape","id":"sh/qh0fepkz","slide":11,"name":"matrix-h-3","bbox":[66,352.8,1148,1]}
+{"kind":"shape","id":"sh/j2t83itg","slide":11,"name":"matrix-h-4","bbox":[66,403.2,1148,1]}
+{"kind":"shape","id":"sh/8nqxs72x","slide":11,"name":"matrix-h-5","bbox":[66,453.6,1148,1]}
+{"kind":"shape","id":"sh/18jqh0fe","slide":11,"name":"matrix-h-6","bbox":[66,504,1148,1]}
+{"kind":"textbox","id":"sh/ulwval87","slide":11,"name":"roi-equation","text":"ROI = avoided delivery effort + rework avoided + evidence reuse + risk reduction - AI/platform/HITL cost","textPreview":"ROI = avoided delivery effort + rework avoided + evidence reuse + risk reduction - AI/platform/HITL cost","textChars":104,"textLines":1,"bbox":[104,532,1072,42]}
+{"kind":"textbox","id":"sh/j6tovaho","slide":11,"name":"roi-estimate","text":"Current planning baseline: about 985k input tokens, 242k output tokens, and 5.8714 local-tier cost units for one CEC/HLD evidence package.","textPreview":"Current planning baseline: about 985k input tokens, 242k output tokens, and 5.8714 local-tier cost units for one CEC/HLD evidence package.","textChars":138,"textLines":1,"bbox":[126,588,1028,34]}
+{"kind":"notes","id":"nt/re1w7mp0","slide":11,"text":"Use this as the executive scorecard. The ROI discussion should not be about how many prompts agents produce. It should be about lead time, rework, evidence completeness, risk reduction, reusable controls, token spend, route quality and cost per approved architecture package. This slide also anchors the current planning estimate so finance and CEC can govern the economics."}
+{"kind":"slide","id":"sl/4fu18jqh","slide":12,"title":"BaaS provider stays behind typed ACL ports","textShapes":30}
+{"kind":"textbox","id":"sh/3m94fu18","slide":12,"name":"slide-title-11","text":"BaaS provider stays behind typed ACL ports","textPreview":"BaaS provider stays behind typed ACL ports","textChars":42,"textLines":1,"bbox":[64,44,1040,74]}
+{"kind":"textbox","id":"sh/s72x4nap","slide":12,"name":"slide-subtitle-11","text":"OPF remains the regulated facade. The BaaS provider remains the system of record. The anti-corruption layer owns the translation.","textPreview":"OPF remains the regulated facade. The BaaS provider remains the system of record. The anti-corruption layer owns the translation.","textChars":129,"textLines":1,"bbox":[64,116,980,54]}
+{"kind":"shape","id":"sh/lszqtcj6","slide":12,"name":"title-rule-11","bbox":[64,178,140,4]}
+{"kind":"textbox","id":"sh/adsji5sn","slide":12,"name":"footer-label-11","text":"OPF_Agentive_Platform_V4","textPreview":"OPF_Agentive_Platform_V4","textChars":24,"textLines":1,"bbox":[64,672,360,24]}
+{"kind":"textbox","id":"sh/3ylc7u54","slide":12,"name":"footer-page-11","text":"11","textPreview":"11","textChars":2,"textLines":1,"bbox":[1176,672,40,24]}
+{"kind":"shape","id":"sh/sji5snel","slide":12,"name":"provider-container-frame","bbox":[442,198,750,388]}
+{"kind":"textbox","id":"sh/h4byhgn2","slide":12,"name":"provider-view-kicker","text":"CONTAINER VIEW","textPreview":"CONTAINER VIEW","textChars":14,"textLines":1,"bbox":[464,216,132,20]}
+{"kind":"textbox","id":"sh/ap4r65wj","slide":12,"name":"provider-view-title","text":"Regulated facade isolates provider complexity","textPreview":"Regulated facade isolates provider complexity","textChars":45,"textLines":1,"bbox":[596,212,390,26]}
+{"kind":"textbox","id":"sh/za1gvy90","slide":12,"name":"provider-view-rule","text":"Open Finance contracts stay stable while adapters absorb provider payloads, identifiers, and failure modes.","textPreview":"Open Finance contracts stay stable while adapters absorb provider payloads, identifiers, and failure modes.","textChars":107,"textLines":1,"bbox":[596,238,540,22]}
+{"kind":"shape","id":"sh/z61032ls","slide":12,"name":"provider-opf-boundary","bbox":[462,274,260,222]}
+{"kind":"textbox","id":"sh/al87ed8b","slide":12,"name":"provider-opf-label","text":"OPF regulated facade","textPreview":"OPF regulated facade","textChars":20,"textLines":1,"bbox":[480,288,224,20]}
+{"kind":"shape","id":"sh/hcrmhk3q","slide":12,"name":"provider-gateway-node","bbox":[484,322,216,64]}
+{"kind":"shape","id":"sh/orytsvu9","slide":12,"name":"provider-gateway-bar","bbox":[484,322,4,64]}
+{"kind":"textbox","id":"sh/zupwb2hw","slide":12,"name":"provider-gateway-title","text":"Gateway & identity","textPreview":"Gateway & identity","textChars":18,"textLines":1,"bbox":[494,329,198,18]}
+{"kind":"textbox","id":"sh/a9w3m94f","slide":12,"name":"provider-gateway-body","text":"Kong, IDAP, consent,\nTPP and token gates","textPreview":"Kong, IDAP, consent, | TPP and token gates","textChars":40,"textLines":2,"bbox":[492,348,200,36]}
+{"kind":"shape","id":"sh/h0fepkzu","slide":12,"name":"provider-usecases-node","bbox":[484,408,216,64]}
+{"kind":"shape","id":"sh/sfil0rqd","slide":12,"name":"provider-usecases-bar","bbox":[484,408,4,64]}
+{"kind":"textbox","id":"sh/zqtcj6to","slide":12,"name":"provider-usecases-title","text":"Use-case services","textPreview":"Use-case services","textChars":17,"textLines":1,"bbox":[494,415,198,18]}
+{"kind":"textbox","id":"sh/65wjudg7","slide":12,"name":"provider-usecases-body","text":"resource APIs, payment mediator,\noutbox and status projection","textPreview":"resource APIs, payment mediator, | outbox and status projection","textChars":61,"textLines":2,"bbox":[492,434,200,36]}
+{"kind":"shape","id":"sh/ed8bat47","slide":12,"name":"provider-acl-boundary","bbox":[748,316,154,142]}
+{"kind":"textbox","id":"sh/7u54zido","slide":12,"name":"provider-acl-label","text":"ACL boundary","textPreview":"ACL boundary","textChars":12,"textLines":1,"bbox":[760,330,130,20]}
+{"kind":"shape","id":"sh/wfyxobm5","slide":12,"name":"provider-acl-node","bbox":[767,364,116,68]}
+{"kind":"shape","id":"sh/l0rqd4vm","slide":12,"name":"provider-acl-bar","bbox":[767,364,4,68]}
+{"kind":"textbox","id":"sh/eloj2t83","slide":12,"name":"provider-acl-title","text":"Typed ports","textPreview":"Typed ports","textChars":11,"textLines":1,"bbox":[777,371,98,18]}
+{"kind":"textbox","id":"sh/36hcrmhk","slide":12,"name":"provider-acl-body","text":"account, loan,\npayment, risk,\nentitlement","textPreview":"account, loan, | payment, risk, | entitlement","textChars":41,"textLines":3,"bbox":[775,390,100,40]}
+{"kind":"shape","id":"sh/wra5gbq1","slide":12,"name":"provider-baas-boundary","bbox":[930,274,238,222]}
+{"kind":"textbox","id":"sh/lc7u54zi","slide":12,"name":"provider-baas-label","text":"BaaS provider estate","textPreview":"BaaS provider estate","textChars":20,"textLines":1,"bbox":[948,288,202,20]}
+{"kind":"shape","id":"sh/epkzupwb","slide":12,"name":"provider-apis-node","bbox":[956,326,186,68]}
+{"kind":"shape","id":"sh/7adsji5s","slide":12,"name":"provider-apis-bar","bbox":[956,326,4,68]}
+{"kind":"textbox","id":"sh/tgfmlkjm","slide":12,"name":"provider-apis-title","text":"Provider API groups","textPreview":"Provider API groups","textChars":19,"textLines":1,"bbox":[966,333,168,18]}
+{"kind":"textbox","id":"sh/4vmtwra5","slide":12,"name":"provider-apis-body","text":"account, loan, payment,\ncustomer and risk","textPreview":"account, loan, payment, | customer and risk","textChars":41,"textLines":2,"bbox":[964,352,170,40]}
+{"kind":"shape","id":"sh/bat47y1k","slide":12,"name":"provider-store","bbox":[956,420,186,44]}
+{"kind":"textbox","id":"sh/mp0bi9s3","slide":12,"name":"provider-store-label","text":"System of record","textPreview":"System of record","textChars":16,"textLines":1,"bbox":[968,431,162,18]}
+{"kind":"textbox","id":"sh/tsvu9kni","slide":12,"name":"provider-contract-label","text":"contract boundary: Open Finance models in, provider models out","textPreview":"contract boundary: Open Finance models in, provider models out","textChars":62,"textLines":1,"bbox":[726,468,420,20]}
+{"kind":"shape","id":"sh/47y1kre1","slide":12,"name":"provider-support-line","bbox":[474,518,686,1]}
+{"kind":"shape","id":"sh/bm58z25k","slide":12,"name":"provider-support-1-pill","bbox":[478,536,130,34]}
+{"kind":"textbox","id":"sh/m1cfa9w3","slide":12,"name":"provider-support-1-label","text":"Kafka / outbox","textPreview":"Kafka / outbox","textChars":14,"textLines":1,"bbox":[486,544,114,18]}
+{"kind":"shape","id":"sh/twra5gbq","slide":12,"name":"provider-support-2-pill","bbox":[630,536,150,34]}
+{"kind":"textbox","id":"sh/4byhgn29","slide":12,"name":"provider-support-2-label","text":"Temporal workflows","textPreview":"Temporal workflows","textChars":18,"textLines":1,"bbox":[638,544,134,18]}
+{"kind":"shape","id":"sh/8nqxs72x","slide":12,"name":"provider-support-3-pill","bbox":[802,536,126,34]}
+{"kind":"textbox","id":"sh/18jqh0fe","slide":12,"name":"provider-support-3-label","text":"Vault secrets","textPreview":"Vault secrets","textChars":13,"textLines":1,"bbox":[810,544,110,18]}
+{"kind":"shape","id":"sh/qh0fepkz","slide":12,"name":"provider-support-4-pill","bbox":[950,536,160,34]}
+{"kind":"textbox","id":"sh/j2t83itg","slide":12,"name":"provider-support-4-label","text":"Telemetry evidence","textPreview":"Telemetry evidence","textChars":18,"textLines":1,"bbox":[958,544,144,18]}
+{"kind":"textbox","id":"sh/8bat47y1","slide":12,"name":"provider-title-0","text":"Read resources","textPreview":"Read resources","textChars":14,"textLines":1,"bbox":[82,218,310,30]}
+{"kind":"textbox","id":"sh/1w7mp0bi","slide":12,"name":"provider-body-0","text":"Accounts, balances, transactions, loans, schedules, and payoff quotes flow through consent and entitlement checks.","textPreview":"Accounts, balances, transactions, loans, schedules, and payoff quotes flow through consent and entitlement checks.","textChars":114,"textLines":1,"bbox":[82,252,326,64]}
+{"kind":"textbox","id":"sh/q5o7qpg3","slide":12,"name":"provider-title-1","text":"Payment commands","textPreview":"Payment commands","textChars":16,"textLines":1,"bbox":[82,326,310,30]}
+{"kind":"textbox","id":"sh/jqh0fepk","slide":12,"name":"provider-body-1","text":"Payment submit runs through mediator, idempotency, outbox, risk, ACL, and status projection.","textPreview":"Payment submit runs through mediator, idempotency, outbox, risk, ACL, and status projection.","textChars":92,"textLines":1,"bbox":[82,360,326,64]}
+{"kind":"textbox","id":"sh/c3ylc7u5","slide":12,"name":"provider-title-2","text":"Provider isolation","textPreview":"Provider isolation","textChars":18,"textLines":1,"bbox":[82,434,310,30]}
+{"kind":"textbox","id":"sh/1kre1w7m","slide":12,"name":"provider-body-2","text":"BaaS provider identifiers, payloads, and errors are normalized before they reach Open Finance responses.","textPreview":"BaaS provider identifiers, payloads, and errors are normalized before they reach Open Finance responses.","textChars":104,"textLines":1,"bbox":[82,468,326,64]}
+{"kind":"notes","id":"nt/4fu18jqh","slide":12,"text":"The BaaS provider design answer is anti-corruption by default. OPF controllers call use cases, use cases enforce consent and entitlement, then use typed ports. BaaS provider stays the system of record, while OPF owns regulated exposure, audit, minimization, and evidence."}
+{"kind":"slide","id":"sl/lwval87e","slide":13,"title":"Agent Skill Promotion Spine","textShapes":24}
+{"kind":"textbox","id":"sh/ed8bat47","slide":13,"name":"slide-title-12","text":"Agent Skill Promotion Spine","textPreview":"Agent Skill Promotion Spine","textChars":27,"textLines":1,"bbox":[64,44,1040,74]}
+{"kind":"textbox","id":"sh/l0rqd4vm","slide":13,"name":"slide-subtitle-12","text":"Agent skills improve only through sanitized evidence, explicit approval, traceable memory updates, and rollback-ready audit records.","textPreview":"Agent skills improve only through sanitized evidence, explicit approval, traceable memory updates, and rollback-ready audit records.","textChars":132,"textLines":1,"bbox":[64,116,980,54]}
+{"kind":"shape","id":"sh/wfyxobm5","slide":13,"name":"title-rule-12","bbox":[64,178,140,4]}
+{"kind":"textbox","id":"sh/36hcrmhk","slide":13,"name":"footer-label-12","text":"OPF_Agentive_Platform_V4","textPreview":"OPF_Agentive_Platform_V4","textChars":24,"textLines":1,"bbox":[64,672,360,24]}
+{"kind":"textbox","id":"sh/eloj2t83","slide":13,"name":"footer-page-12","text":"12","textPreview":"12","textChars":2,"textLines":1,"bbox":[1176,672,40,24]}
+{"kind":"shape","id":"sh/lc7u54zi","slide":13,"name":"skill-spine-box-0","bbox":[78,258,188,156]}
+{"kind":"shape","id":"sh/wra5gbq1","slide":13,"name":"skill-spine-accent-0","bbox":[78,258,6,156]}
+{"kind":"textbox","id":"sh/7adsji5s","slide":13,"name":"skill-spine-title-0","text":"Outcome","textPreview":"Outcome","textChars":7,"textLines":1,"bbox":[94,278,156,28]}
+{"kind":"textbox","id":"sh/epkzupwb","slide":13,"name":"skill-spine-body-0","text":"deployment result\nDORA/SLO signal\nquality evidence","textPreview":"deployment result | DORA/SLO signal | quality evidence","textChars":50,"textLines":3,"bbox":[94,328,156,66]}
+{"kind":"textbox","id":"sh/8jqh0fep","slide":13,"name":"skill-spine-arrow-0","text":">","textPreview":">","textChars":1,"textLines":1,"bbox":[272,316,34,34]}
+{"kind":"shape","id":"sh/x4nap4r6","slide":13,"name":"skill-spine-box-1","bbox":[310,258,188,156]}
+{"kind":"shape","id":"sh/qd4vmtwr","slide":13,"name":"skill-spine-accent-1","bbox":[310,258,6,156]}
+{"kind":"textbox","id":"sh/fyxobm58","slide":13,"name":"skill-spine-title-1","text":"Proposal","textPreview":"Proposal","textChars":8,"textLines":1,"bbox":[326,278,156,28]}
+{"kind":"textbox","id":"sh/8v6psfil","slide":13,"name":"skill-spine-body-1","text":"Agent5 review\nskill delta\nreuse candidate","textPreview":"Agent5 review | skill delta | reuse candidate","textChars":41,"textLines":3,"bbox":[326,328,156,66]}
+{"kind":"textbox","id":"sh/xczed8v6","slide":13,"name":"skill-spine-arrow-1","text":">","textPreview":">","textChars":1,"textLines":1,"bbox":[504,316,34,34]}
+{"kind":"shape","id":"sh/qpg3ex0n","slide":13,"name":"skill-spine-box-2","bbox":[542,258,188,156]}
+{"kind":"shape","id":"sh/fa9w3m94","slide":13,"name":"skill-spine-accent-2","bbox":[542,258,6,156]}
+{"kind":"textbox","id":"sh/8z25kb6x","slide":13,"name":"skill-spine-title-2","text":"Gate","textPreview":"Gate","textChars":4,"textLines":1,"bbox":[558,278,156,28]}
+{"kind":"textbox","id":"sh/1gvy90je","slide":13,"name":"skill-spine-body-2","text":"FDE review\nJira HITL\nrisk exception","textPreview":"FDE review | Jira HITL | risk exception","textChars":35,"textLines":3,"bbox":[558,328,156,66]}
+{"kind":"textbox","id":"sh/loj2t83i","slide":13,"name":"skill-spine-arrow-2","text":">","textPreview":">","textChars":1,"textLines":1,"bbox":[736,316,34,34]}
+{"kind":"shape","id":"sh/w3m94fu1","slide":13,"name":"skill-spine-box-3","bbox":[774,258,188,156]}
+{"kind":"shape","id":"sh/3itgfmlk","slide":13,"name":"skill-spine-accent-3","bbox":[774,258,6,156]}
+{"kind":"textbox","id":"sh/ex0nuxc3","slide":13,"name":"skill-spine-title-3","text":"Promote","textPreview":"Promote","textChars":7,"textLines":1,"bbox":[790,278,156,28]}
+{"kind":"textbox","id":"sh/lwval87e","slide":13,"name":"skill-spine-body-3","text":"memory update\nskill level\nprompt policy","textPreview":"memory update | skill level | prompt policy","textChars":39,"textLines":3,"bbox":[790,328,156,66]}
+{"kind":"textbox","id":"sh/wb2hwfyx","slide":13,"name":"skill-spine-arrow-3","text":">","textPreview":">","textChars":1,"textLines":1,"bbox":[968,316,34,34]}
+{"kind":"shape","id":"sh/3q5o7qpg","slide":13,"name":"skill-spine-box-4","bbox":[1006,258,188,156]}
+{"kind":"shape","id":"sh/e9cvixcz","slide":13,"name":"skill-spine-accent-4","bbox":[1006,258,6,156]}
+{"kind":"textbox","id":"sh/l87ed8ba","slide":13,"name":"skill-spine-title-4","text":"Audit","textPreview":"Audit","textChars":5,"textLines":1,"bbox":[1022,278,156,28]}
+{"kind":"textbox","id":"sh/sneloj2t","slide":13,"name":"skill-spine-body-4","text":"trace and epoch\nartifact hash\nrollback marker","textPreview":"trace and epoch | artifact hash | rollback marker","textChars":45,"textLines":3,"bbox":[1022,328,156,66]}
+{"kind":"shape","id":"sh/6hcrmhk3","slide":13,"name":"skill-allow-tile","bbox":[164,468,294,126]}
+{"kind":"shape","id":"sh/z25kb6xk","slide":13,"name":"skill-allow-accent","bbox":[164,468,5,126]}
+{"kind":"textbox","id":"sh/onyd0z61","slide":13,"name":"skill-allow-title","text":"Promotion allowed when","textPreview":"Promotion allowed when","textChars":22,"textLines":1,"bbox":[180,480,266,34]}
+{"kind":"textbox","id":"sh/d8v6psfi","slide":13,"name":"skill-allow-body","text":"sanitized memory\nreusable pattern\ntest evidence\napproval recorded","textPreview":"sanitized memory | reusable pattern | test evidence | approval recorded","textChars":65,"textLines":4,"bbox":[180,520,266,68]}
+{"kind":"shape","id":"sh/6tovahoz","slide":13,"name":"skill-block-tile","bbox":[494,468,294,126]}
+{"kind":"shape","id":"sh/vahoza1g","slide":13,"name":"skill-block-accent","bbox":[494,468,5,126]}
+{"kind":"textbox","id":"sh/ovahoza1","slide":13,"name":"skill-block-title","text":"Promotion blocked when","textPreview":"Promotion blocked when","textChars":22,"textLines":1,"bbox":[510,480,266,34]}
+{"kind":"textbox","id":"sh/dg7adsji","slide":13,"name":"skill-block-body","text":"PII/secrets present\nunapproved source\nfailed guardrail\nmissing rollback","textPreview":"PII/secrets present | unapproved source | failed guardrail | missing rollback","textChars":71,"textLines":4,"bbox":[510,520,266,68]}
+{"kind":"shape","id":"sh/61032lsz","slide":13,"name":"skill-owner-tile","bbox":[824,468,294,126]}
+{"kind":"shape","id":"sh/vmtwra5g","slide":13,"name":"skill-owner-accent","bbox":[824,468,5,126]}
+{"kind":"textbox","id":"sh/zed8v6ps","slide":13,"name":"skill-owner-title","text":"Accountability","textPreview":"Accountability","textChars":14,"textLines":1,"bbox":[840,480,266,34]}
+{"kind":"textbox","id":"sh/6xkf6dcb","slide":13,"name":"skill-owner-body","text":"Agent5 proposes\nAgent7 gates\nFDE approves\nARB/CAB reviews","textPreview":"Agent5 proposes | Agent7 gates | FDE approves | ARB/CAB reviews","textChars":57,"textLines":4,"bbox":[840,520,266,68]}
+{"kind":"notes","id":"nt/lwval87e","slide":13,"text":"This slide defines the skill promotion spine. Agent skills are not self-upgraded directly from model output. Deployment outcomes, quality evidence and SLO/DORA signals are reviewed first. Agent5 proposes a skill delta, Agent7 gates the delivery controls, the Front Deployed Engineer approves in Jira, and only then are memory and skill records updated with trace, epoch, artifact hash and rollback metadata."}
+{"kind":"slide","id":"sl/25kb6xkf","slide":14,"title":"CEC-to-HLD detail should progress in layers","textShapes":25}
+{"kind":"textbox","id":"sh/val87ed8","slide":14,"name":"slide-title-13","text":"CEC-to-HLD detail should progress in layers","textPreview":"CEC-to-HLD detail should progress in layers","textChars":43,"textLines":1,"bbox":[64,44,1040,74]}
+{"kind":"textbox","id":"sh/kre1w7mp","slide":14,"name":"slide-subtitle-13","text":"Leadership gets the decision frame first; engineers get component ownership, contracts, tests, and operating evidence next.","textPreview":"Leadership gets the decision frame first; engineers get component ownership, contracts, tests, and operating evidence next.","textChars":123,"textLines":1,"bbox":[64,116,980,54]}
+{"kind":"shape","id":"sh/dcbulwva","slide":14,"name":"title-rule-13","bbox":[64,178,140,4]}
+{"kind":"textbox","id":"sh/2x4nap4r","slide":14,"name":"footer-label-13","text":"OPF_Agentive_Platform_V4","textPreview":"OPF_Agentive_Platform_V4","textChars":24,"textLines":1,"bbox":[64,672,360,24]}
+{"kind":"textbox","id":"sh/vixczed8","slide":14,"name":"footer-page-13","text":"13","textPreview":"13","textChars":2,"textLines":1,"bbox":[1176,672,40,24]}
+{"kind":"shape","id":"sh/k3q5o7qp","slide":14,"name":"hld-row-0","bbox":[110,220,1060,50]}
+{"kind":"shape","id":"sh/donyd0z6","slide":14,"name":"hld-row-accent-0","bbox":[110,220,6,50]}
+{"kind":"textbox","id":"sh/29gr2p8n","slide":14,"name":"hld-row-level-0","text":"CEC","textPreview":"CEC","textChars":3,"textLines":1,"bbox":[132,232,70,24]}
+{"kind":"textbox","id":"sh/vu9knih4","slide":14,"name":"hld-row-title-0","text":"Investment decision","textPreview":"Investment decision","textChars":19,"textLines":1,"bbox":[238,233,250,22]}
+{"kind":"textbox","id":"sh/3ylc7u54","slide":14,"name":"hld-row-body-0","text":"Value, risk reduction, funding, ownership","textPreview":"Value, risk reduction, funding, ownership","textChars":41,"textLines":1,"bbox":[512,234,430,22]}
+{"kind":"textbox","id":"sh/adsji5sn","slide":14,"name":"hld-row-output-0","text":"Executive thesis","textPreview":"Executive thesis","textChars":16,"textLines":1,"bbox":[962,233,170,22]}
+{"kind":"shape","id":"sh/h4byhgn2","slide":14,"name":"hld-row-1","bbox":[110,284,1060,50]}
+{"kind":"shape","id":"sh/sji5snel","slide":14,"name":"hld-row-accent-1","bbox":[110,284,6,50]}
+{"kind":"textbox","id":"sh/3m94fu18","slide":14,"name":"hld-row-level-1","text":"HLD","textPreview":"HLD","textChars":3,"textLines":1,"bbox":[132,296,70,24]}
+{"kind":"textbox","id":"sh/a5gbq1or","slide":14,"name":"hld-row-title-1","text":"Boundary design","textPreview":"Boundary design","textChars":15,"textLines":1,"bbox":[238,297,250,22]}
+{"kind":"textbox","id":"sh/lszqtcj6","slide":14,"name":"hld-row-body-1","text":"Actors, containers, NFRs, operating model","textPreview":"Actors, containers, NFRs, operating model","textChars":41,"textLines":1,"bbox":[512,298,430,22]}
+{"kind":"textbox","id":"sh/s72x4nap","slide":14,"name":"hld-row-output-1","text":"HLD pack","textPreview":"HLD pack","textChars":8,"textLines":1,"bbox":[962,297,170,22]}
+{"kind":"shape","id":"sh/zidonyd0","slide":14,"name":"hld-row-2","bbox":[110,348,1060,50]}
+{"kind":"shape","id":"sh/a1gvy90j","slide":14,"name":"hld-row-accent-2","bbox":[110,348,6,50]}
+{"kind":"textbox","id":"sh/ylc7u54z","slide":14,"name":"hld-row-level-2","text":"C4","textPreview":"C4","textChars":2,"textLines":1,"bbox":[132,360,70,24]}
+{"kind":"textbox","id":"sh/r65wjudg","slide":14,"name":"hld-row-title-2","text":"Component ownership","textPreview":"Component ownership","textChars":19,"textLines":1,"bbox":[238,361,250,22]}
+{"kind":"textbox","id":"sh/gr2p8nqx","slide":14,"name":"hld-row-body-2","text":"Bounded contexts, ports, data, evidence","textPreview":"Bounded contexts, ports, data, evidence","textChars":39,"textLines":1,"bbox":[512,362,430,22]}
+{"kind":"textbox","id":"sh/9cvixcze","slide":14,"name":"hld-row-output-2","text":"C4 views","textPreview":"C4 views","textChars":8,"textLines":1,"bbox":[962,361,170,22]}
+{"kind":"shape","id":"sh/yxobm58z","slide":14,"name":"hld-row-3","bbox":[110,412,1060,50]}
+{"kind":"shape","id":"sh/nih4byhg","slide":14,"name":"hld-row-accent-3","bbox":[110,412,6,50]}
+{"kind":"textbox","id":"sh/g3ex0nux","slide":14,"name":"hld-row-level-3","text":"LLD","textPreview":"LLD","textChars":3,"textLines":1,"bbox":[132,424,70,24]}
+{"kind":"textbox","id":"sh/5o7qpg3e","slide":14,"name":"hld-row-title-3","text":"Build contracts","textPreview":"Build contracts","textChars":15,"textLines":1,"bbox":[238,425,250,22]}
+{"kind":"textbox","id":"sh/y1kre1w7","slide":14,"name":"hld-row-body-3","text":"OpenAPI, ports, events, tests, runbooks","textPreview":"OpenAPI, ports, events, tests, runbooks","textChars":39,"textLines":1,"bbox":[512,426,430,22]}
+{"kind":"textbox","id":"sh/rmhk3q5o","slide":14,"name":"hld-row-output-3","text":"LLD and TDD","textPreview":"LLD and TDD","textChars":11,"textLines":1,"bbox":[962,425,170,22]}
+{"kind":"shape","id":"sh/dsji5sne","slide":14,"name":"hld-row-4","bbox":[110,476,1060,50]}
+{"kind":"shape","id":"sh/o7qpg3ex","slide":14,"name":"hld-row-accent-4","bbox":[110,476,6,50]}
+{"kind":"textbox","id":"sh/vmtwra5g","slide":14,"name":"hld-row-level-4","text":"RUN","textPreview":"RUN","textChars":3,"textLines":1,"bbox":[132,488,70,24]}
+{"kind":"textbox","id":"sh/61032lsz","slide":14,"name":"hld-row-title-4","text":"Evidence loop","textPreview":"Evidence loop","textChars":13,"textLines":1,"bbox":[238,489,250,22]}
+{"kind":"textbox","id":"sh/d4vmtwra","slide":14,"name":"hld-row-body-4","text":"Traces, SLOs, CAB pack, cost telemetry","textPreview":"Traces, SLOs, CAB pack, cost telemetry","textChars":38,"textLines":1,"bbox":[512,490,430,22]}
+{"kind":"textbox","id":"sh/oj2t83it","slide":14,"name":"hld-row-output-4","text":"Evidence pack","textPreview":"Evidence pack","textChars":13,"textLines":1,"bbox":[962,489,170,22]}
+{"kind":"textbox","id":"sh/vy90je9c","slide":14,"name":"hld-depth-note","text":"Rule: one architecture question per slide. Put sequence timing, retry paths, and adapter minutiae in LLD appendices.","textPreview":"Rule: one architecture question per slide. Put sequence timing, retry paths, and adapter minutiae in LLD appendices.","textChars":116,"textLines":1,"bbox":[126,566,1028,38]}
+{"kind":"notes","id":"nt/25kb6xkf","slide":14,"text":"This slide explains how to read the deck. The first pass is CEC and investment logic. Then the HLD shows boundaries and operating model. Then C4 component slides explain ownership without dense wiring. LLD artifacts carry wire-level sequence detail, contracts, schema and tests."}
+{"kind":"slide","id":"sl/7y1kre1w","slide":15,"title":"Bounded contexts define OPF microservice ownership","textShapes":15}
+{"kind":"textbox","id":"sh/90je9cvi","slide":15,"name":"slide-title-14","text":"Bounded contexts define OPF microservice ownership","textPreview":"Bounded contexts define OPF microservice ownership","textChars":50,"textLines":1,"bbox":[64,44,1040,74]}
+{"kind":"textbox","id":"sh/yd0z6103","slide":15,"name":"slide-subtitle-14","text":"The microservice layer should be understood by owned language, ports, data, failure modes, and evidence, not by a single dense topology.","textPreview":"The microservice layer should be understood by owned language, ports, data, failure modes, and evidence, not by a single dense topology.","textChars":136,"textLines":1,"bbox":[64,116,980,54]}
+{"kind":"shape","id":"sh/rytsvu9k","slide":15,"name":"title-rule-14","bbox":[64,178,140,4]}
+{"kind":"textbox","id":"sh/g7adsji5","slide":15,"name":"footer-label-14","text":"OPF_Agentive_Platform_V4","textPreview":"OPF_Agentive_Platform_V4","textChars":24,"textLines":1,"bbox":[64,672,360,24]}
+{"kind":"textbox","id":"sh/9s36hcrm","slide":15,"name":"footer-page-14","text":"14","textPreview":"14","textChars":2,"textLines":1,"bbox":[1176,672,40,24]}
+{"kind":"shape","id":"sh/y1kre1w7","slide":15,"name":"bounded-0-tile","bbox":[66,222,218,220]}
+{"kind":"shape","id":"sh/rmhk3q5o","slide":15,"name":"bounded-0-accent","bbox":[66,222,5,220]}
+{"kind":"textbox","id":"sh/g3ex0nux","slide":15,"name":"bounded-0-title","text":"Identity & Consent","textPreview":"Identity & Consent","textChars":18,"textLines":1,"bbox":[82,234,190,34]}
+{"kind":"textbox","id":"sh/5o7qpg3e","slide":15,"name":"bounded-0-body","text":"TPP onboarding\nSCA and consent\nclaim gates\ncustomer/TPP separation","textPreview":"TPP onboarding | SCA and consent | claim gates | customer/TPP separation","textChars":66,"textLines":4,"bbox":[82,274,190,162]}
+{"kind":"shape","id":"sh/5gbq1ory","slide":15,"name":"bounded-1-tile","bbox":[304,222,218,220]}
+{"kind":"shape","id":"sh/cvixczed","slide":15,"name":"bounded-1-accent","bbox":[304,222,5,220]}
+{"kind":"textbox","id":"sh/nap4r65w","slide":15,"name":"bounded-1-title","text":"Resource Access","textPreview":"Resource Access","textChars":15,"textLines":1,"bbox":[320,234,190,34]}
+{"kind":"textbox","id":"sh/upwb2hwf","slide":15,"name":"bounded-1-body","text":"accounts, balances\ntransactions\nloan payoff\nread projections","textPreview":"accounts, balances | transactions | loan payoff | read projections","textChars":60,"textLines":4,"bbox":[320,274,190,162]}
+{"kind":"shape","id":"sh/54zidony","slide":15,"name":"bounded-2-tile","bbox":[542,222,218,220]}
+{"kind":"shape","id":"sh/cj6tovah","slide":15,"name":"bounded-2-accent","bbox":[542,222,5,220]}
+{"kind":"textbox","id":"sh/nyd0z610","slide":15,"name":"bounded-2-title","text":"Payment","textPreview":"Payment","textChars":7,"textLines":1,"bbox":[558,234,190,34]}
+{"kind":"textbox","id":"sh/udg7adsj","slide":15,"name":"bounded-2-body","text":"submit command\nidempotency\noutbox events\nstatus projection","textPreview":"submit command | idempotency | outbox events | status projection","textChars":58,"textLines":4,"bbox":[558,274,190,162]}
+{"kind":"shape","id":"sh/1032lszq","slide":15,"name":"bounded-3-tile","bbox":[780,222,218,220]}
+{"kind":"shape","id":"sh/cfa9w3m9","slide":15,"name":"bounded-3-accent","bbox":[780,222,5,220]}
+{"kind":"textbox","id":"sh/obm58z25","slide":15,"name":"bounded-3-title","text":"Provider ACL","textPreview":"Provider ACL","textChars":12,"textLines":1,"bbox":[796,234,190,34]}
+{"kind":"textbox","id":"sh/hwfyxobm","slide":15,"name":"bounded-3-body","text":"typed ports\nadapter mapping\nprovider errors\ncredential boundary","textPreview":"typed ports | adapter mapping | provider errors | credential boundary","textChars":63,"textLines":4,"bbox":[796,274,190,162]}
+{"kind":"shape","id":"sh/65wjudg7","slide":15,"name":"bounded-4-tile","bbox":[1018,222,218,220]}
+{"kind":"shape","id":"sh/zqtcj6to","slide":15,"name":"bounded-4-accent","bbox":[1018,222,5,220]}
+{"kind":"textbox","id":"sh/oza1gvy9","slide":15,"name":"bounded-4-title","text":"Evidence Ops","textPreview":"Evidence Ops","textChars":12,"textLines":1,"bbox":[1034,234,190,34]}
+{"kind":"textbox","id":"sh/hk3q5o7q","slide":15,"name":"bounded-4-body","text":"W3C trace\nepoch fields\nSLO and DORA\nCAB evidence","textPreview":"W3C trace | epoch fields | SLO and DORA | CAB evidence","textChars":48,"textLines":4,"bbox":[1034,274,190,162]}
+{"kind":"textbox","id":"sh/6xkf6dcb","slide":15,"name":"bounded-contracts","text":"HLD rule: each bounded context owns its language, interfaces, persistence expectations, failure modes, and evidence obligations.","textPreview":"HLD rule: each bounded context owns its language, interfaces, persistence expectations, failure modes, and evidence obligations.","textChars":128,"textLines":1,"bbox":[130,510,1020,56]}
+{"kind":"notes","id":"nt/7y1kre1w","slide":15,"text":"This is the holistic HLD view. It shows bounded contexts rather than wire routes. Identity and consent own regulated access. Resource access owns reads and projections. Payment orchestration owns command state and outbox. Provider ACL owns translation and isolation. Evidence and operations own traceability, SLOs and CAB artifacts."}
+{"kind":"slide","id":"sl/8z25kb6x","slide":16,"title":"Resource access keeps consent and providers separate","textShapes":23}
+{"kind":"textbox","id":"sh/epkzupwb","slide":16,"name":"slide-title-15","text":"Resource access keeps consent and providers separate","textPreview":"Resource access keeps consent and providers separate","textChars":52,"textLines":1,"bbox":[64,44,1040,74]}
+{"kind":"textbox","id":"sh/pg3ex0nu","slide":16,"name":"slide-subtitle-15","text":"The read side separates API contracts, authorization, aggregation, provider ports, projections, and audit evidence.","textPreview":"The read side separates API contracts, authorization, aggregation, provider ports, projections, and audit evidence.","textChars":115,"textLines":1,"bbox":[64,116,980,54]}
+{"kind":"shape","id":"sh/wval87ed","slide":16,"name":"title-rule-15","bbox":[64,178,140,4]}
+{"kind":"textbox","id":"sh/7mp0bi9s","slide":16,"name":"footer-label-15","text":"OPF_Agentive_Platform_V4","textPreview":"OPF_Agentive_Platform_V4","textChars":24,"textLines":1,"bbox":[64,672,360,24]}
+{"kind":"textbox","id":"sh/e1w7mp0b","slide":16,"name":"footer-page-15","text":"15","textPreview":"15","textChars":2,"textLines":1,"bbox":[1176,672,40,24]}
+{"kind":"shape","id":"sh/psfil0rq","slide":16,"name":"resource-api-rule","bbox":[86,214,246,4]}
+{"kind":"textbox","id":"sh/w7mp0bi9","slide":16,"name":"resource-api-label","text":"API boundary","textPreview":"API boundary","textChars":12,"textLines":1,"bbox":[86,224,246,24]}
+{"kind":"shape","id":"sh/7u54zido","slide":16,"name":"resource-app-rule","bbox":[374,214,372,4]}
+{"kind":"textbox","id":"sh/ed8bat47","slide":16,"name":"resource-app-label","text":"Application components","textPreview":"Application components","textChars":22,"textLines":1,"bbox":[374,224,372,24]}
+{"kind":"shape","id":"sh/onyd0z61","slide":16,"name":"resource-out-rule","bbox":[790,214,400,4]}
+{"kind":"textbox","id":"sh/d8v6psfi","slide":16,"name":"resource-out-label","text":"Ports, adapters, evidence","textPreview":"Ports, adapters, evidence","textChars":25,"textLines":1,"bbox":[790,224,400,24]}
+{"kind":"shape","id":"sh/6hcrmhk3","slide":16,"name":"resource-controller-tile","bbox":[86,262,246,110]}
+{"kind":"shape","id":"sh/z25kb6xk","slide":16,"name":"resource-controller-accent","bbox":[86,262,5,110]}
+{"kind":"textbox","id":"sh/ovahoza1","slide":16,"name":"resource-controller-title","text":"Resource Controller","textPreview":"Resource Controller","textChars":19,"textLines":1,"bbox":[102,274,218,34]}
+{"kind":"textbox","id":"sh/dg7adsji","slide":16,"name":"resource-controller-body","text":"OpenAPI route binding\nx-fapi-interaction-id\nrequest validation","textPreview":"OpenAPI route binding | x-fapi-interaction-id | request validation","textChars":62,"textLines":3,"bbox":[102,314,218,52]}
+{"kind":"shape","id":"sh/6tovahoz","slide":16,"name":"resource-auth-tile","bbox":[374,250,176,126]}
+{"kind":"shape","id":"sh/vahoza1g","slide":16,"name":"resource-auth-accent","bbox":[374,250,5,126]}
+{"kind":"textbox","id":"sh/o7qpg3ex","slide":16,"name":"resource-auth-title","text":"Consent Use Case","textPreview":"Consent Use Case","textChars":16,"textLines":1,"bbox":[390,262,148,34]}
+{"kind":"textbox","id":"sh/dsji5sne","slide":16,"name":"resource-auth-body","text":"scope, expiry, status\nprincipal and TPP binding\nre-authentication signal","textPreview":"scope, expiry, status | principal and TPP binding | re-authentication signal","textChars":72,"textLines":3,"bbox":[390,302,148,68]}
+{"kind":"shape","id":"sh/hk3q5o7q","slide":16,"name":"resource-agg-tile","bbox":[570,250,176,126]}
+{"kind":"shape","id":"sh/oza1gvy9","slide":16,"name":"resource-agg-accent","bbox":[570,250,5,126]}
+{"kind":"textbox","id":"sh/zed8v6ps","slide":16,"name":"resource-agg-title","text":"Resource Aggregator","textPreview":"Resource Aggregator","textChars":19,"textLines":1,"bbox":[586,262,148,34]}
+{"kind":"textbox","id":"sh/6xkf6dcb","slide":16,"name":"resource-agg-body","text":"account and loan reads\ndomain DTO assembly\nprovider timeout policy","textPreview":"account and loan reads | domain DTO assembly | provider timeout policy","textChars":66,"textLines":3,"bbox":[586,302,148,68]}
+{"kind":"shape","id":"sh/hwfyxobm","slide":16,"name":"resource-ports-tile","bbox":[790,250,176,126]}
+{"kind":"shape","id":"sh/obm58z25","slide":16,"name":"resource-ports-accent","bbox":[790,250,5,126]}
+{"kind":"textbox","id":"sh/zqtcj6to","slide":16,"name":"resource-ports-title","text":"Outbound ports","textPreview":"Outbound ports","textChars":14,"textLines":1,"bbox":[806,262,148,34]}
+{"kind":"textbox","id":"sh/65wjudg7","slide":16,"name":"resource-ports-body","text":"AccountAccessPort\nLoanAccessPort\nEntitlementPort\nAuditEvidencePort","textPreview":"AccountAccessPort | LoanAccessPort | EntitlementPort | AuditEvidencePort","textChars":66,"textLines":4,"bbox":[806,302,148,68]}
+{"kind":"shape","id":"sh/h0fepkzu","slide":16,"name":"resource-adapters-tile","bbox":[986,250,204,126]}
+{"kind":"shape","id":"sh/sfil0rqd","slide":16,"name":"resource-adapters-accent","bbox":[986,250,5,126]}
+{"kind":"textbox","id":"sh/ixczed8v","slide":16,"name":"resource-adapters-title","text":"Adapters","textPreview":"Adapters","textChars":8,"textLines":1,"bbox":[1002,262,176,34]}
+{"kind":"textbox","id":"sh/bi9s36hc","slide":16,"name":"resource-adapters-body","text":"provider ACL adapter\nsilver-copy projection\ncache and retry policy\nOpenTelemetry span writer","textPreview":"provider ACL adapter | silver-copy projection | cache and retry policy | OpenTelemetry span writer","textChars":92,"textLines":4,"bbox":[1002,302,176,68]}
+{"kind":"shape","id":"sh/032lszqt","slide":16,"name":"resource-tests-tile","bbox":[210,424,246,118]}
+{"kind":"shape","id":"sh/tovahoza","slide":16,"name":"resource-tests-accent","bbox":[210,424,5,118]}
+{"kind":"textbox","id":"sh/i9s36hcr","slide":16,"name":"resource-tests-title","text":"TDD focus","textPreview":"TDD focus","textChars":9,"textLines":1,"bbox":[226,436,218,34]}
+{"kind":"textbox","id":"sh/bulwval8","slide":16,"name":"resource-tests-body","text":"contract tests for ports\nconsent denial tests\nprovider timeout tests\nPII/log masking tests","textPreview":"contract tests for ports | consent denial tests | provider timeout tests | PII/log masking tests","textChars":90,"textLines":4,"bbox":[226,476,218,60]}
+{"kind":"shape","id":"sh/0fepkzup","slide":16,"name":"resource-nfr-tile","bbox":[516,424,246,118]}
+{"kind":"shape","id":"sh/p0bi9s36","slide":16,"name":"resource-nfr-accent","bbox":[516,424,5,118]}
+{"kind":"textbox","id":"sh/idonyd0z","slide":16,"name":"resource-nfr-title","text":"NFR focus","textPreview":"NFR focus","textChars":9,"textLines":1,"bbox":[532,436,218,34]}
+{"kind":"textbox","id":"sh/byhgn29g","slide":16,"name":"resource-nfr-body","text":"p95 read latency\nquota and replay control\nfreshness metadata\nlineage evidence","textPreview":"p95 read latency | quota and replay control | freshness metadata | lineage evidence","textChars":77,"textLines":4,"bbox":[532,476,218,60]}
+{"kind":"shape","id":"sh/fil0rqd4","slide":16,"name":"resource-evidence-tile","bbox":[822,424,246,118]}
+{"kind":"shape","id":"sh/qxs72x4n","slide":16,"name":"resource-evidence-accent","bbox":[822,424,5,118]}
+{"kind":"textbox","id":"sh/xobm58z2","slide":16,"name":"resource-evidence-title","text":"Evidence output","textPreview":"Evidence output","textChars":15,"textLines":1,"bbox":[838,436,218,34]}
+{"kind":"textbox","id":"sh/83itgfml","slide":16,"name":"resource-evidence-body","text":"traceparent and epoch\nconsent decision record\nprovider response class\naudit event","textPreview":"traceparent and epoch | consent decision record | provider response class | audit event","textChars":81,"textLines":4,"bbox":[838,476,218,60]}
+{"kind":"notes","id":"nt/8z25kb6x","slide":16,"text":"This component view is the HLD bridge for account, balance, transaction, loan and payoff reads. The API controller validates the Open Finance contract. ConsentAuthorizationUseCase enforces scope and principal binding. ResourceAggregationUseCase owns domain assembly. Outbound ports and adapters isolate provider details, silver-copy projection and telemetry."}
+{"kind":"slide","id":"sl/54zidony","slide":17,"title":"Payment separates command, status, and evidence","textShapes":23}
+{"kind":"textbox","id":"sh/m94fu18j","slide":17,"name":"slide-title-16","text":"Payment separates command, status, and evidence","textPreview":"Payment separates command, status, and evidence","textChars":47,"textLines":1,"bbox":[64,44,1040,74]}
+{"kind":"textbox","id":"sh/x0nuxc3y","slide":17,"name":"slide-subtitle-16","text":"The payment slice needs command discipline: idempotency, saga orchestration, provider normalization, outbox events, and status projection.","textPreview":"The payment slice needs command discipline: idempotency, saga orchestration, provider normalization, outbox events, and status projection.","textChars":138,"textLines":1,"bbox":[64,116,980,54]}
+{"kind":"shape","id":"sh/4fu18jqh","slide":17,"name":"title-rule-16","bbox":[64,178,140,4]}
+{"kind":"textbox","id":"sh/fil0rqd4","slide":17,"name":"footer-label-16","text":"OPF_Agentive_Platform_V4","textPreview":"OPF_Agentive_Platform_V4","textChars":24,"textLines":1,"bbox":[64,672,360,24]}
+{"kind":"textbox","id":"sh/qxs72x4n","slide":17,"name":"footer-page-16","text":"16","textPreview":"16","textChars":2,"textLines":1,"bbox":[1176,672,40,24]}
+{"kind":"shape","id":"sh/xobm58z2","slide":17,"name":"payment-command-rule","bbox":[88,214,250,4]}
+{"kind":"textbox","id":"sh/83itgfml","slide":17,"name":"payment-command-label","text":"Command boundary","textPreview":"Command boundary","textChars":16,"textLines":1,"bbox":[88,224,250,24]}
+{"kind":"shape","id":"sh/fepkzupw","slide":17,"name":"payment-core-rule","bbox":[378,214,388,4]}
+{"kind":"textbox","id":"sh/mtwra5gb","slide":17,"name":"payment-core-label","text":"Payment orchestration","textPreview":"Payment orchestration","textChars":21,"textLines":1,"bbox":[378,224,388,24]}
+{"kind":"shape","id":"sh/oj2t83it","slide":17,"name":"payment-provider-rule","bbox":[806,214,386,4]}
+{"kind":"textbox","id":"sh/d4vmtwra","slide":17,"name":"payment-provider-label","text":"Provider and evidence side","textPreview":"Provider and evidence side","textChars":26,"textLines":1,"bbox":[806,224,386,24]}
+{"kind":"shape","id":"sh/6dcbulwv","slide":17,"name":"payment-controller-tile","bbox":[88,262,250,116]}
+{"kind":"shape","id":"sh/vy90je9c","slide":17,"name":"payment-controller-accent","bbox":[88,262,5,116]}
+{"kind":"textbox","id":"sh/o7qpg3ex","slide":17,"name":"payment-controller-title","text":"Payment Controller","textPreview":"Payment Controller","textChars":18,"textLines":1,"bbox":[104,274,222,34]}
+{"kind":"textbox","id":"sh/dsji5sne","slide":17,"name":"payment-controller-body","text":"submit, status, cancel\nrequest object validation\nidempotency key","textPreview":"submit, status, cancel | request object validation | idempotency key","textChars":64,"textLines":3,"bbox":[104,314,222,58]}
+{"kind":"shape","id":"sh/61032lsz","slide":17,"name":"payment-usecase-tile","bbox":[378,250,180,128]}
+{"kind":"shape","id":"sh/vmtwra5g","slide":17,"name":"payment-usecase-accent","bbox":[378,250,5,128]}
+{"kind":"textbox","id":"sh/ovahoza1","slide":17,"name":"payment-usecase-title","text":"Payment Use Case","textPreview":"Payment Use Case","textChars":16,"textLines":1,"bbox":[394,262,152,34]}
+{"kind":"textbox","id":"sh/dg7adsji","slide":17,"name":"payment-usecase-body","text":"authorize consent\nbuild command aggregate\nenforce limits","textPreview":"authorize consent | build command aggregate | enforce limits","textChars":56,"textLines":3,"bbox":[394,302,152,70]}
+{"kind":"shape","id":"sh/1kre1w7m","slide":17,"name":"payment-saga-tile","bbox":[586,250,180,128]}
+{"kind":"shape","id":"sh/c3ylc7u5","slide":17,"name":"payment-saga-accent","bbox":[586,250,5,128]}
+{"kind":"textbox","id":"sh/ji5snelo","slide":17,"name":"payment-saga-title","text":"Payment Saga","textPreview":"Payment Saga","textChars":12,"textLines":1,"bbox":[602,262,152,34]}
+{"kind":"textbox","id":"sh/uxc3ylc7","slide":17,"name":"payment-saga-body","text":"risk step\nsubmit step\nstatus reconciliation\ncompensation policy","textPreview":"risk step | submit step | status reconciliation | compensation policy","textChars":63,"textLines":4,"bbox":[602,302,152,70]}
+{"kind":"shape","id":"sh/1cfa9w3m","slide":17,"name":"payment-acl-tile","bbox":[806,250,180,128]}
+{"kind":"shape","id":"sh/crmhk3q5","slide":17,"name":"payment-acl-accent","bbox":[806,250,5,128]}
+{"kind":"textbox","id":"sh/j6tovaho","slide":17,"name":"payment-acl-title","text":"Provider Payment Port","textPreview":"Provider Payment Port","textChars":21,"textLines":1,"bbox":[822,262,152,34]}
+{"kind":"textbox","id":"sh/ulwval87","slide":17,"name":"payment-acl-body","text":"typed payment command\nprovider mapping\nstatus normalization\nerror taxonomy","textPreview":"typed payment command | provider mapping | status normalization | error taxonomy","textChars":74,"textLines":4,"bbox":[822,302,152,70]}
+{"kind":"shape","id":"sh/18jqh0fe","slide":17,"name":"payment-outbox-tile","bbox":[1012,250,180,128]}
+{"kind":"shape","id":"sh/8nqxs72x","slide":17,"name":"payment-outbox-accent","bbox":[1012,250,5,128]}
+{"kind":"textbox","id":"sh/mhk3q5o7","slide":17,"name":"payment-outbox-title","text":"Outbox & projection","textPreview":"Outbox & projection","textChars":19,"textLines":1,"bbox":[1028,262,152,34]}
+{"kind":"textbox","id":"sh/b2hwfyxo","slide":17,"name":"payment-outbox-body","text":"transactional outbox\npayment status view\nKafka event envelope\nDLQ and replay","textPreview":"transactional outbox | payment status view | Kafka event envelope | DLQ and replay","textChars":76,"textLines":4,"bbox":[1028,302,152,70]}
+{"kind":"shape","id":"sh/4nap4r65","slide":17,"name":"payment-tests-tile","bbox":[204,410,254,132]}
+{"kind":"shape","id":"sh/t83itgfm","slide":17,"name":"payment-tests-accent","bbox":[204,410,5,132]}
+{"kind":"textbox","id":"sh/m58z25kb","slide":17,"name":"payment-tests-title","text":"TDD focus","textPreview":"TDD focus","textChars":9,"textLines":1,"bbox":[220,422,226,34]}
+{"kind":"textbox","id":"sh/bq1oryts","slide":17,"name":"payment-tests-body","text":"duplicate submit test\nrisk rejection test\nprovider timeout test\nstatus replay test","textPreview":"duplicate submit test | risk rejection test | provider timeout test | status replay test","textChars":82,"textLines":4,"bbox":[220,462,226,74]}
+{"kind":"shape","id":"sh/4byhgn29","slide":17,"name":"payment-nfr-tile","bbox":[512,410,254,132]}
+{"kind":"shape","id":"sh/twra5gbq","slide":17,"name":"payment-nfr-accent","bbox":[512,410,5,132]}
+{"kind":"textbox","id":"sh/m1cfa9w3","slide":17,"name":"payment-nfr-title","text":"NFR focus","textPreview":"NFR focus","textChars":9,"textLines":1,"bbox":[528,422,226,34]}
+{"kind":"textbox","id":"sh/bm58z25k","slide":17,"name":"payment-nfr-body","text":"exactly-once effect target\nbounded retries\naudit evidence\noperator override trail","textPreview":"exactly-once effect target | bounded retries | audit evidence | operator override trail","textChars":81,"textLines":4,"bbox":[528,462,226,74]}
+{"kind":"shape","id":"sh/vixczed8","slide":17,"name":"payment-evidence-tile","bbox":[820,410,254,132]}
+{"kind":"shape","id":"sh/2x4nap4r","slide":17,"name":"payment-evidence-accent","bbox":[820,410,5,132]}
+{"kind":"textbox","id":"sh/donyd0z6","slide":17,"name":"payment-evidence-title","text":"Evidence output","textPreview":"Evidence output","textChars":15,"textLines":1,"bbox":[836,422,226,34]}
+{"kind":"textbox","id":"sh/k3q5o7qp","slide":17,"name":"payment-evidence-body","text":"payment intent ID\nidempotency record\nrisk decision\nstatus projection event","textPreview":"payment intent ID | idempotency record | risk decision | status projection event","textChars":74,"textLines":4,"bbox":[836,462,226,74]}
+{"kind":"notes","id":"nt/54zidony","slide":17,"text":"This component view is the HLD bridge for payment initiation and status. PaymentController owns request validation and idempotency keys. PaymentCommandUseCase authorizes consent and builds the aggregate. PaymentSagaCoordinator sequences risk, provider submission and reconciliation. Outbox and projection components make status auditable and recoverable."}
+{"kind":"slide","id":"sl/m58z25kb","slide":18,"title":"The ACL component model keeps provider change contained","textShapes":21}
+{"kind":"textbox","id":"sh/mhk3q5o7","slide":18,"name":"slide-title-17","text":"The ACL component model keeps provider change contained","textPreview":"The ACL component model keeps provider change contained","textChars":55,"textLines":1,"bbox":[64,44,1040,74]}
+{"kind":"textbox","id":"sh/t83itgfm","slide":18,"name":"slide-subtitle-17","text":"Typed ports, model mapping, resilience policy, provider contracts, security, and route-level SLOs belong inside the anti-corruption boundary.","textPreview":"Typed ports, model mapping, resilience policy, provider contracts, security, and route-level SLOs belong inside the anti-corruption bound...","textChars":141,"textLines":1,"bbox":[64,116,980,54]}
+{"kind":"shape","id":"sh/4nap4r65","slide":18,"name":"title-rule-17","bbox":[64,178,140,4]}
+{"kind":"textbox","id":"sh/bq1oryts","slide":18,"name":"footer-label-17","text":"OPF_Agentive_Platform_V4","textPreview":"OPF_Agentive_Platform_V4","textChars":24,"textLines":1,"bbox":[64,672,360,24]}
+{"kind":"textbox","id":"sh/m58z25kb","slide":18,"name":"footer-page-17","text":"17","textPreview":"17","textChars":2,"textLines":1,"bbox":[1176,672,40,24]}
+{"kind":"shape","id":"sh/twra5gbq","slide":18,"name":"acl-left-rule","bbox":[88,214,300,4]}
+{"kind":"textbox","id":"sh/4byhgn29","slide":18,"name":"acl-left-label","text":"Open Finance side","textPreview":"Open Finance side","textChars":17,"textLines":1,"bbox":[88,224,300,24]}
+{"kind":"shape","id":"sh/bm58z25k","slide":18,"name":"acl-mid-rule","bbox":[434,214,418,4]}
+{"kind":"textbox","id":"sh/m1cfa9w3","slide":18,"name":"acl-mid-label","text":"Anti-corruption components","textPreview":"Anti-corruption components","textChars":26,"textLines":1,"bbox":[434,224,418,24]}
+{"kind":"shape","id":"sh/cfa9w3m9","slide":18,"name":"acl-right-rule","bbox":[898,214,294,4]}
+{"kind":"textbox","id":"sh/1032lszq","slide":18,"name":"acl-right-label","text":"Provider side","textPreview":"Provider side","textChars":13,"textLines":1,"bbox":[898,224,294,24]}
+{"kind":"shape","id":"sh/u9knih4b","slide":18,"name":"acl-ports-tile","bbox":[88,262,300,124]}
+{"kind":"shape","id":"sh/judg7ads","slide":18,"name":"acl-ports-accent","bbox":[88,262,5,124]}
+{"kind":"textbox","id":"sh/c7u54zid","slide":18,"name":"acl-ports-title","text":"Typed ports","textPreview":"Typed ports","textChars":11,"textLines":1,"bbox":[104,274,272,34]}
+{"kind":"textbox","id":"sh/1orytsvu","slide":18,"name":"acl-ports-body","text":"AccountAccessPort\nLoanAccessPort\nPaymentPort\nRiskDecisionPort","textPreview":"AccountAccessPort | LoanAccessPort | PaymentPort | RiskDecisionPort","textChars":61,"textLines":4,"bbox":[104,314,272,66]}
+{"kind":"shape","id":"sh/u18jqh0f","slide":18,"name":"acl-mapper-tile","bbox":[434,250,194,136]}
+{"kind":"shape","id":"sh/jm1cfa9w","slide":18,"name":"acl-mapper-accent","bbox":[434,250,5,136]}
+{"kind":"textbox","id":"sh/cvixczed","slide":18,"name":"acl-mapper-title","text":"Model mapper","textPreview":"Model mapper","textChars":12,"textLines":1,"bbox":[450,262,166,34]}
+{"kind":"textbox","id":"sh/5gbq1ory","slide":18,"name":"acl-mapper-body","text":"provider payload to OPF DTO\nidentifier normalization\ncurrency and date policy","textPreview":"provider payload to OPF DTO | identifier normalization | currency and date policy","textChars":77,"textLines":3,"bbox":[450,302,166,78]}
+{"kind":"shape","id":"sh/90je9cvi","slide":18,"name":"acl-resilience-tile","bbox":[658,250,194,136]}
+{"kind":"shape","id":"sh/gfmlkjm1","slide":18,"name":"acl-resilience-accent","bbox":[658,250,5,136]}
+{"kind":"textbox","id":"sh/rytsvu9k","slide":18,"name":"acl-resilience-title","text":"Resilience adapter","textPreview":"Resilience adapter","textChars":18,"textLines":1,"bbox":[674,262,166,34]}
+{"kind":"textbox","id":"sh/yd0z6103","slide":18,"name":"acl-resilience-body","text":"timeouts and bulkheads\nretry budget\ncircuit breaker\nerror taxonomy","textPreview":"timeouts and bulkheads | retry budget | circuit breaker | error taxonomy","textChars":66,"textLines":4,"bbox":[674,302,166,78]}
+{"kind":"shape","id":"sh/9s36hcrm","slide":18,"name":"acl-provider-tile","bbox":[898,262,294,124]}
+{"kind":"shape","id":"sh/g7adsji5","slide":18,"name":"acl-provider-accent","bbox":[898,262,5,124]}
+{"kind":"textbox","id":"sh/rmhk3q5o","slide":18,"name":"acl-provider-title","text":"Provider API facade","textPreview":"Provider API facade","textChars":19,"textLines":1,"bbox":[914,274,266,34]}
+{"kind":"textbox","id":"sh/y1kre1w7","slide":18,"name":"acl-provider-body","text":"account API\nloan API\npayment API\ncustomer/risk API","textPreview":"account API | loan API | payment API | customer/risk API","textChars":50,"textLines":4,"bbox":[914,314,266,66]}
+{"kind":"shape","id":"sh/5o7qpg3e","slide":18,"name":"acl-contracts-tile","bbox":[198,418,260,132]}
+{"kind":"shape","id":"sh/g3ex0nux","slide":18,"name":"acl-contracts-accent","bbox":[198,418,5,132]}
+{"kind":"textbox","id":"sh/adsji5sn","slide":18,"name":"acl-contracts-title","text":"Contracts","textPreview":"Contracts","textChars":9,"textLines":1,"bbox":[214,430,232,34]}
+{"kind":"textbox","id":"sh/3ylc7u54","slide":18,"name":"acl-contracts-body","text":"consumer-driven contract tests\nprovider sandbox stubs\nschema compatibility\nnegative response classes","textPreview":"consumer-driven contract tests | provider sandbox stubs | schema compatibility | negative response classes","textChars":100,"textLines":4,"bbox":[214,470,232,74]}
+{"kind":"shape","id":"sh/sji5snel","slide":18,"name":"acl-security-tile","bbox":[510,418,260,132]}
+{"kind":"shape","id":"sh/h4byhgn2","slide":18,"name":"acl-security-accent","bbox":[510,418,5,132]}
+{"kind":"textbox","id":"sh/a5gbq1or","slide":18,"name":"acl-security-title","text":"Security","textPreview":"Security","textChars":8,"textLines":1,"bbox":[526,430,232,34]}
+{"kind":"textbox","id":"sh/3m94fu18","slide":18,"name":"acl-security-body","text":"Vault credentials\nmTLS target\nleast-privilege adapter identity\nPII-safe logs","textPreview":"Vault credentials | mTLS target | least-privilege adapter identity | PII-safe logs","textChars":76,"textLines":4,"bbox":[526,470,232,74]}
+{"kind":"shape","id":"sh/s72x4nap","slide":18,"name":"acl-ops-tile","bbox":[822,418,260,132]}
+{"kind":"shape","id":"sh/lszqtcj6","slide":18,"name":"acl-ops-accent","bbox":[822,418,5,132]}
+{"kind":"textbox","id":"sh/a1gvy90j","slide":18,"name":"acl-ops-title","text":"Operations","textPreview":"Operations","textChars":10,"textLines":1,"bbox":[838,430,232,34]}
+{"kind":"textbox","id":"sh/zidonyd0","slide":18,"name":"acl-ops-body","text":"SLO per provider route\nadapter-level metrics\nprovider fault dashboard\nrelease evidence","textPreview":"SLO per provider route | adapter-level metrics | provider fault dashboard | release evidence","textChars":86,"textLines":4,"bbox":[838,470,232,74]}
+{"kind":"notes","id":"nt/m58z25kb","slide":18,"text":"This component view explains the anti-corruption boundary. Open Finance services depend on typed ports. The ACL owns model mapping, identifier normalization, timeout and retry policy, error taxonomy, provider API facade, contract tests, Vault credentials, PII-safe logging and adapter metrics."}
+{"kind":"slide","id":"sl/bat47y1k","slide":19,"title":"Agentive evidence components keep automation accountable","textShapes":21}
+{"kind":"textbox","id":"sh/1gvy90je","slide":19,"name":"slide-title-18","text":"Agentive evidence components keep automation accountable","textPreview":"Agentive evidence components keep automation accountable","textChars":56,"textLines":1,"bbox":[64,44,1040,74]}
+{"kind":"textbox","id":"sh/qtcj6tov","slide":19,"name":"slide-subtitle-18","text":"Agent work becomes usable only when model routing, memory, prompt policy, publication, economics, and audit fields are first-class components.","textPreview":"Agent work becomes usable only when model routing, memory, prompt policy, publication, economics, and audit fields are first-class compon...","textChars":142,"textLines":1,"bbox":[64,116,980,54]}
+{"kind":"shape","id":"sh/je9cvixc","slide":19,"name":"title-rule-18","bbox":[64,178,140,4]}
+{"kind":"textbox","id":"sh/87ed8bat","slide":19,"name":"footer-label-18","text":"OPF_Agentive_Platform_V4","textPreview":"OPF_Agentive_Platform_V4","textChars":24,"textLines":1,"bbox":[64,672,360,24]}
+{"kind":"textbox","id":"sh/xs72x4na","slide":19,"name":"footer-page-18","text":"18","textPreview":"18","textChars":2,"textLines":1,"bbox":[1176,672,40,24]}
+{"kind":"shape","id":"sh/q1orytsv","slide":19,"name":"agent-intake-rule","bbox":[86,214,240,4]}
+{"kind":"textbox","id":"sh/fmlkjm1c","slide":19,"name":"agent-intake-label","text":"Intake and planning","textPreview":"Intake and planning","textChars":19,"textLines":1,"bbox":[86,224,240,24]}
+{"kind":"shape","id":"sh/8jqh0fep","slide":19,"name":"agent-harness-rule","bbox":[364,214,430,4]}
+{"kind":"textbox","id":"sh/x4nap4r6","slide":19,"name":"agent-harness-label","text":"Agent harness","textPreview":"Agent harness","textChars":13,"textLines":1,"bbox":[364,224,430,24]}
+{"kind":"shape","id":"sh/1w7mp0bi","slide":19,"name":"agent-evidence-rule","bbox":[832,214,360,4]}
+{"kind":"textbox","id":"sh/8bat47y1","slide":19,"name":"agent-evidence-label","text":"Evidence publication","textPreview":"Evidence publication","textChars":20,"textLines":1,"bbox":[832,224,360,24]}
+{"kind":"shape","id":"sh/jqh0fepk","slide":19,"name":"agent-jira-tile","bbox":[86,262,240,124]}
+{"kind":"shape","id":"sh/q5o7qpg3","slide":19,"name":"agent-jira-accent","bbox":[86,262,5,124]}
+{"kind":"textbox","id":"sh/18jqh0fe","slide":19,"name":"agent-jira-title","text":"Jira adapter","textPreview":"Jira adapter","textChars":12,"textLines":1,"bbox":[102,274,212,34]}
+{"kind":"textbox","id":"sh/8nqxs72x","slide":19,"name":"agent-jira-body","text":"PRD/BRD intake\nHITL approval states\nepoch and trace fields","textPreview":"PRD/BRD intake | HITL approval states | epoch and trace fields","textChars":58,"textLines":3,"bbox":[102,314,212,66]}
+{"kind":"shape","id":"sh/j2t83itg","slide":19,"name":"agent-router-tile","bbox":[364,250,196,136]}
+{"kind":"shape","id":"sh/qh0fepkz","slide":19,"name":"agent-router-accent","bbox":[364,250,5,136]}
+{"kind":"textbox","id":"sh/1cfa9w3m","slide":19,"name":"agent-router-title","text":"Model router","textPreview":"Model router","textChars":12,"textLines":1,"bbox":[380,262,168,34]}
+{"kind":"textbox","id":"sh/crmhk3q5","slide":19,"name":"agent-router-body","text":"model-agnostic policy\ncost and latency route\nfallback model class","textPreview":"model-agnostic policy | cost and latency route | fallback model class","textChars":65,"textLines":3,"bbox":[380,302,168,78]}
+{"kind":"shape","id":"sh/sfil0rqd","slide":19,"name":"agent-memory-tile","bbox":[590,250,204,136]}
+{"kind":"shape","id":"sh/h0fepkzu","slide":19,"name":"agent-memory-accent","bbox":[590,250,5,136]}
+{"kind":"textbox","id":"sh/a9w3m94f","slide":19,"name":"agent-memory-title","text":"Memory boundary","textPreview":"Memory boundary","textChars":15,"textLines":1,"bbox":[606,262,176,34]}
+{"kind":"textbox","id":"sh/zupwb2hw","slide":19,"name":"agent-memory-body","text":"scoped retrieval\nPII sanitizer\nwrite approval gate\nsemantic cache","textPreview":"scoped retrieval | PII sanitizer | write approval gate | semantic cache","textChars":65,"textLines":4,"bbox":[606,302,176,78]}
+{"kind":"shape","id":"sh/orytsvu9","slide":19,"name":"agent-publish-tile","bbox":[832,262,360,124]}
+{"kind":"shape","id":"sh/hcrmhk3q","slide":19,"name":"agent-publish-accent","bbox":[832,262,5,124]}
+{"kind":"textbox","id":"sh/al87ed8b","slide":19,"name":"agent-publish-title","text":"Publication adapters","textPreview":"Publication adapters","textChars":20,"textLines":1,"bbox":[848,274,332,34]}
+{"kind":"textbox","id":"sh/z61032ls","slide":19,"name":"agent-publish-body","text":"Confluence evidence pack\nSlack collaboration log\nADR registry\nCI manifest","textPreview":"Confluence evidence pack | Slack collaboration log | ADR registry | CI manifest","textChars":73,"textLines":4,"bbox":[848,314,332,66]}
+{"kind":"shape","id":"sh/oza1gvy9","slide":19,"name":"agent-controls-1-tile","bbox":[196,418,260,132]}
+{"kind":"shape","id":"sh/hk3q5o7q","slide":19,"name":"agent-controls-1-accent","bbox":[196,418,5,132]}
+{"kind":"textbox","id":"sh/7mp0bi9s","slide":19,"name":"agent-controls-1-title","text":"Guardrails","textPreview":"Guardrails","textChars":10,"textLines":1,"bbox":[212,430,232,34]}
+{"kind":"textbox","id":"sh/e1w7mp0b","slide":19,"name":"agent-controls-1-body","text":"prompt injection corpus\ntool allow-list\nbudget pre-check\nHITL escalation","textPreview":"prompt injection corpus | tool allow-list | budget pre-check | HITL escalation","textChars":72,"textLines":4,"bbox":[212,470,232,74]}
+{"kind":"shape","id":"sh/psfil0rq","slide":19,"name":"agent-controls-2-tile","bbox":[510,418,260,132]}
+{"kind":"shape","id":"sh/w7mp0bi9","slide":19,"name":"agent-controls-2-accent","bbox":[510,418,5,132]}
+{"kind":"textbox","id":"sh/7adsji5s","slide":19,"name":"agent-controls-2-title","text":"Economics","textPreview":"Economics","textChars":9,"textLines":1,"bbox":[526,430,232,34]}
+{"kind":"textbox","id":"sh/epkzupwb","slide":19,"name":"agent-controls-2-body","text":"input/output tokens\nroute class\ncache hit ratio\ncost per approved package","textPreview":"input/output tokens | route class | cache hit ratio | cost per approved package","textChars":73,"textLines":4,"bbox":[526,470,232,74]}
+{"kind":"shape","id":"sh/pg3ex0nu","slide":19,"name":"agent-controls-3-tile","bbox":[824,418,260,132]}
+{"kind":"shape","id":"sh/wval87ed","slide":19,"name":"agent-controls-3-accent","bbox":[824,418,5,132]}
+{"kind":"textbox","id":"sh/36hcrmhk","slide":19,"name":"agent-controls-3-title","text":"Audit","textPreview":"Audit","textChars":5,"textLines":1,"bbox":[840,430,232,34]}
+{"kind":"textbox","id":"sh/eloj2t83","slide":19,"name":"agent-controls-3-body","text":"W3C trace context\nepoch seconds/millis\napproval actor\nartifact hash","textPreview":"W3C trace context | epoch seconds/millis | approval actor | artifact hash","textChars":67,"textLines":4,"bbox":[840,470,232,74]}
+{"kind":"notes","id":"nt/bat47y1k","slide":19,"text":"This component view gives the HLD for agentive delivery. Jira is the intake and approval source. The harness routes models, scopes memory, applies guardrails, controls cost and publishes evidence. Slack, Confluence, ADR, CI and CAB artifacts are outputs, not informal side effects."}
+{"kind":"slide","id":"sl/j2t83itg","slide":20,"title":"Silver copies do not replace source systems","textShapes":29}
+{"kind":"textbox","id":"sh/t83itgfm","slide":20,"name":"slide-title-19","text":"Silver copies do not replace source systems","textPreview":"Silver copies do not replace source systems","textChars":43,"textLines":1,"bbox":[64,44,1040,74]}
+{"kind":"textbox","id":"sh/mhk3q5o7","slide":20,"name":"slide-subtitle-19","text":"The design distinguishes authority, synchronization pattern, resilience, latency, and evidence needs rather than copying data without purpose.","textPreview":"The design distinguishes authority, synchronization pattern, resilience, latency, and evidence needs rather than copying data without pur...","textChars":142,"textLines":1,"bbox":[64,116,980,54]}
+{"kind":"shape","id":"sh/b2hwfyxo","slide":20,"name":"title-rule-19","bbox":[64,178,140,4]}
+{"kind":"textbox","id":"sh/4byhgn29","slide":20,"name":"footer-label-19","text":"OPF_Agentive_Platform_V4","textPreview":"OPF_Agentive_Platform_V4","textChars":24,"textLines":1,"bbox":[64,672,360,24]}
+{"kind":"textbox","id":"sh/twra5gbq","slide":20,"name":"footer-page-19","text":"19","textPreview":"19","textChars":2,"textLines":1,"bbox":[1176,672,40,24]}
+{"kind":"shape","id":"sh/m58z25kb","slide":20,"name":"matrix-header-bg","bbox":[60,208,1160,42]}
+{"kind":"textbox","id":"sh/bq1oryts","slide":20,"name":"matrix-header-0","text":"Data class","textPreview":"Data class","textChars":10,"textLines":1,"bbox":[72,218,266,24]}
+{"kind":"textbox","id":"sh/47y1kre1","slide":20,"name":"matrix-header-1","text":"Source of record","textPreview":"Source of record","textChars":16,"textLines":1,"bbox":[362,218,266,24]}
+{"kind":"textbox","id":"sh/tsvu9kni","slide":20,"name":"matrix-header-2","text":"OPF store","textPreview":"OPF store","textChars":9,"textLines":1,"bbox":[652,218,266,24]}
+{"kind":"textbox","id":"sh/90je9cvi","slide":20,"name":"matrix-header-3","text":"Sync pattern","textPreview":"Sync pattern","textChars":12,"textLines":1,"bbox":[942,218,266,24]}
+{"kind":"shape","id":"sh/gfmlkjm1","slide":20,"name":"matrix-row-bg-0","bbox":[60,250,1160,60]}
+{"kind":"textbox","id":"sh/rytsvu9k","slide":20,"name":"matrix-cell-0-0","text":"Consent and TPP admission","textPreview":"Consent and TPP admission","textChars":25,"textLines":1,"bbox":[72,261,266,46]}
+{"kind":"textbox","id":"sh/yd0z6103","slide":20,"name":"matrix-cell-0-1","text":"OPF identity-access","textPreview":"OPF identity-access","textChars":19,"textLines":1,"bbox":[362,261,266,46]}
+{"kind":"textbox","id":"sh/9s36hcrm","slide":20,"name":"matrix-cell-0-2","text":"OPF document store target","textPreview":"OPF document store target","textChars":25,"textLines":1,"bbox":[652,261,266,46]}
+{"kind":"textbox","id":"sh/g7adsji5","slide":20,"name":"matrix-cell-0-3","text":"Event-carried state transfer; revocation events","textPreview":"Event-carried state transfer; revocation events","textChars":47,"textLines":1,"bbox":[942,261,266,46]}
+{"kind":"shape","id":"sh/rmhk3q5o","slide":20,"name":"matrix-row-bg-1","bbox":[60,310,1160,60]}
+{"kind":"textbox","id":"sh/y1kre1w7","slide":20,"name":"matrix-cell-1-0","text":"Account, balance, transaction","textPreview":"Account, balance, transaction","textChars":29,"textLines":1,"bbox":[72,321,266,46]}
+{"kind":"textbox","id":"sh/5o7qpg3e","slide":20,"name":"matrix-cell-1-1","text":"BaaS provider","textPreview":"BaaS provider","textChars":13,"textLines":1,"bbox":[362,321,266,46]}
+{"kind":"textbox","id":"sh/g3ex0nux","slide":20,"name":"matrix-cell-1-2","text":"Optional silver-copy projection","textPreview":"Optional silver-copy projection","textChars":31,"textLines":1,"bbox":[652,321,266,46]}
+{"kind":"textbox","id":"sh/cfa9w3m9","slide":20,"name":"matrix-cell-1-3","text":"CDC plus outbox to CQRS read model","textPreview":"CDC plus outbox to CQRS read model","textChars":34,"textLines":1,"bbox":[942,321,266,46]}
+{"kind":"shape","id":"sh/1032lszq","slide":20,"name":"matrix-row-bg-2","bbox":[60,370,1160,60]}
+{"kind":"textbox","id":"sh/u9knih4b","slide":20,"name":"matrix-cell-2-0","text":"Loan and payoff data","textPreview":"Loan and payoff data","textChars":20,"textLines":1,"bbox":[72,381,266,46]}
+{"kind":"textbox","id":"sh/judg7ads","slide":20,"name":"matrix-cell-2-1","text":"BaaS provider","textPreview":"BaaS provider","textChars":13,"textLines":1,"bbox":[362,381,266,46]}
+{"kind":"textbox","id":"sh/c7u54zid","slide":20,"name":"matrix-cell-2-2","text":"Optional silver-copy projection","textPreview":"Optional silver-copy projection","textChars":31,"textLines":1,"bbox":[652,381,266,46]}
+{"kind":"textbox","id":"sh/1orytsvu","slide":20,"name":"matrix-cell-2-3","text":"CDC/outbox to CQRS read model","textPreview":"CDC/outbox to CQRS read model","textChars":29,"textLines":1,"bbox":[942,381,266,46]}
+{"kind":"shape","id":"sh/u18jqh0f","slide":20,"name":"matrix-row-bg-3","bbox":[60,430,1160,60]}
+{"kind":"textbox","id":"sh/jm1cfa9w","slide":20,"name":"matrix-cell-3-0","text":"Payment execution","textPreview":"Payment execution","textChars":17,"textLines":1,"bbox":[72,441,266,46]}
+{"kind":"textbox","id":"sh/cvixczed","slide":20,"name":"matrix-cell-3-1","text":"OPF mediator plus BaaS provider","textPreview":"OPF mediator plus BaaS provider","textChars":31,"textLines":1,"bbox":[362,441,266,46]}
+{"kind":"textbox","id":"sh/5gbq1ory","slide":20,"name":"matrix-cell-3-2","text":"Outbox and payment projection","textPreview":"Outbox and payment projection","textChars":29,"textLines":1,"bbox":[652,441,266,46]}
+{"kind":"textbox","id":"sh/val87ed8","slide":20,"name":"matrix-cell-3-3","text":"Saga, idempotent consumer, status projection","textPreview":"Saga, idempotent consumer, status projection","textChars":44,"textLines":1,"bbox":[942,441,266,46]}
+{"kind":"shape","id":"sh/6psfil0r","slide":20,"name":"matrix-row-bg-4","bbox":[60,490,1160,60]}
+{"kind":"textbox","id":"sh/dcbulwva","slide":20,"name":"matrix-cell-4-0","text":"Audit evidence","textPreview":"Audit evidence","textChars":14,"textLines":1,"bbox":[72,501,266,46]}
+{"kind":"textbox","id":"sh/kre1w7mp","slide":20,"name":"matrix-cell-4-1","text":"OPF","textPreview":"OPF","textChars":3,"textLines":1,"bbox":[362,501,266,46]}
+{"kind":"textbox","id":"sh/vixczed8","slide":20,"name":"matrix-cell-4-2","text":"Immutable evidence store target","textPreview":"Immutable evidence store target","textChars":31,"textLines":1,"bbox":[652,501,266,46]}
+{"kind":"textbox","id":"sh/2x4nap4r","slide":20,"name":"matrix-cell-4-3","text":"Event sourcing; append-only evidence log","textPreview":"Event sourcing; append-only evidence log","textChars":40,"textLines":1,"bbox":[942,501,266,46]}
+{"kind":"shape","id":"sh/donyd0z6","slide":20,"name":"matrix-v-0","bbox":[60,208,1,342]}
+{"kind":"shape","id":"sh/k3q5o7qp","slide":20,"name":"matrix-v-1","bbox":[350,208,1,342]}
+{"kind":"shape","id":"sh/vu9knih4","slide":20,"name":"matrix-v-2","bbox":[640,208,1,342]}
+{"kind":"shape","id":"sh/29gr2p8n","slide":20,"name":"matrix-v-3","bbox":[930,208,1,342]}
+{"kind":"shape","id":"sh/i5sneloj","slide":20,"name":"matrix-v-4","bbox":[1220,208,1,342]}
+{"kind":"shape","id":"sh/7qpg3ex0","slide":20,"name":"matrix-h-0","bbox":[60,208,1160,1]}
+{"kind":"shape","id":"sh/0bi9s36h","slide":20,"name":"matrix-h-1","bbox":[60,250,1160,1]}
+{"kind":"shape","id":"sh/pwb2hwfy","slide":20,"name":"matrix-h-2","bbox":[60,310,1160,1]}
+{"kind":"shape","id":"sh/ed8v6psf","slide":20,"name":"matrix-h-3","bbox":[60,370,1160,1]}
+{"kind":"shape","id":"sh/7y1kre1w","slide":20,"name":"matrix-h-4","bbox":[60,430,1160,1]}
+{"kind":"shape","id":"sh/wjudg7ad","slide":20,"name":"matrix-h-5","bbox":[60,490,1160,1]}
+{"kind":"shape","id":"sh/p4r65wju","slide":20,"name":"matrix-h-6","bbox":[60,550,1160,1]}
+{"kind":"textbox","id":"sh/ih4byhgn","slide":20,"name":"data-note","text":"Silver copies use CDC, outbox, CQRS, saga, and event-sourcing patterns with freshness, lineage, consent visibility, and minimization metadata.","textPreview":"Silver copies use CDC, outbox, CQRS, saga, and event-sourcing patterns with freshness, lineage, consent visibility, and minimization meta...","textChars":142,"textLines":1,"bbox":[100,590,1080,40]}
+{"kind":"notes","id":"nt/j2t83itg","slide":20,"text":"The data architecture is conservative. The BaaS provider remains authoritative for provider data. OPF owns consent, TPP admission, mediator state, and audit evidence. Synchronization uses event-carried state transfer for consent, CDC plus transactional outbox into CQRS read models for silver copies, saga and idempotent consumer patterns for payment status, and event sourcing for append-only evidence. Silver copies remain non-authoritative and must carry freshness metadata, lineage, consent visibility, and minimization controls."}
+{"kind":"slide","id":"sl/mhk3q5o7","slide":21,"title":"The agent workforce stays governed","textShapes":20}
+{"kind":"textbox","id":"sh/z25kb6xk","slide":21,"name":"slide-title-20","text":"The agent workforce stays governed","textPreview":"The agent workforce stays governed","textChars":34,"textLines":1,"bbox":[64,44,1040,74]}
+{"kind":"textbox","id":"sh/onyd0z61","slide":21,"name":"slide-subtitle-20","text":"RACI-named Agent-FTE roles stay model agnostic and are harnessed through identity, memory, budget, and HITL boundaries.","textPreview":"RACI-named Agent-FTE roles stay model agnostic and are harnessed through identity, memory, budget, and HITL boundaries.","textChars":119,"textLines":1,"bbox":[64,116,980,54]}
+{"kind":"shape","id":"sh/d8v6psfi","slide":21,"name":"title-rule-20","bbox":[64,178,140,4]}
+{"kind":"textbox","id":"sh/6tovahoz","slide":21,"name":"footer-label-20","text":"OPF_Agentive_Platform_V4","textPreview":"OPF_Agentive_Platform_V4","textChars":24,"textLines":1,"bbox":[64,672,360,24]}
+{"kind":"textbox","id":"sh/vahoza1g","slide":21,"name":"footer-page-20","text":"20","textPreview":"20","textChars":2,"textLines":1,"bbox":[1176,672,40,24]}
+{"kind":"shape","id":"sh/ovahoza1","slide":21,"name":"agent-box-0","bbox":[86,220,330,120]}
+{"kind":"shape","id":"sh/dg7adsji","slide":21,"name":"agent-accent-0","bbox":[86,220,6,120]}
+{"kind":"textbox","id":"sh/61032lsz","slide":21,"name":"agent-title-0","text":"Agent 6","textPreview":"Agent 6","textChars":7,"textLines":1,"bbox":[106,234,138,28]}
+{"kind":"textbox","id":"sh/vmtwra5g","slide":21,"name":"agent-role-0","text":"OPF_MICROSERVICE_ARCHITECT","textPreview":"OPF_MICROSERVICE_ARCHITECT","textChars":26,"textLines":1,"bbox":[106,263,292,18]}
+{"kind":"textbox","id":"sh/b2hwfyxo","slide":21,"name":"agent-body-0","text":"OPF HLD/LLD, DDD, hexagonal ports, ACL, mediator, JVM/load guidance","textPreview":"OPF HLD/LLD, DDD, hexagonal ports, ACL, mediator, JVM/load guidance","textChars":67,"textLines":1,"bbox":[106,286,292,42]}
+{"kind":"shape","id":"sh/mhk3q5o7","slide":21,"name":"agent-box-1","bbox":[460,220,330,120]}
+{"kind":"shape","id":"sh/t83itgfm","slide":21,"name":"agent-accent-1","bbox":[460,220,6,120]}
+{"kind":"textbox","id":"sh/4nap4r65","slide":21,"name":"agent-title-1","text":"Agent 7","textPreview":"Agent 7","textChars":7,"textLines":1,"bbox":[480,234,138,28]}
+{"kind":"textbox","id":"sh/bq1oryts","slide":21,"name":"agent-role-1","text":"DEVSECOPS_ARCHITECT","textPreview":"DEVSECOPS_ARCHITECT","textChars":19,"textLines":1,"bbox":[480,263,292,18]}
+{"kind":"textbox","id":"sh/m58z25kb","slide":21,"name":"agent-body-1","text":"CI/CD, security scans, deployment strategy, rollback and release evidence","textPreview":"CI/CD, security scans, deployment strategy, rollback and release evidence","textChars":73,"textLines":1,"bbox":[480,286,292,42]}
+{"kind":"shape","id":"sh/twra5gbq","slide":21,"name":"agent-box-2","bbox":[834,220,330,120]}
+{"kind":"shape","id":"sh/4byhgn29","slide":21,"name":"agent-accent-2","bbox":[834,220,6,120]}
+{"kind":"textbox","id":"sh/bm58z25k","slide":21,"name":"agent-title-2","text":"Agent 8","textPreview":"Agent 8","textChars":7,"textLines":1,"bbox":[854,234,138,28]}
+{"kind":"textbox","id":"sh/m1cfa9w3","slide":21,"name":"agent-role-2","text":"DATA_ARCHITECT","textPreview":"DATA_ARCHITECT","textChars":14,"textLines":1,"bbox":[854,263,292,18]}
+{"kind":"textbox","id":"sh/q5o7qpg3","slide":21,"name":"agent-body-2","text":"Data lifecycle, aggregate ownership, silver copies, lineage and retention","textPreview":"Data lifecycle, aggregate ownership, silver copies, lineage and retention","textChars":73,"textLines":1,"bbox":[854,286,292,42]}
+{"kind":"shape","id":"sh/jqh0fepk","slide":21,"name":"agent-box-3","bbox":[86,362,340,120]}
+{"kind":"shape","id":"sh/8bat47y1","slide":21,"name":"agent-accent-3","bbox":[86,362,6,120]}
+{"kind":"textbox","id":"sh/1w7mp0bi","slide":21,"name":"agent-title-3","text":"Agent 9","textPreview":"Agent 9","textChars":7,"textLines":1,"bbox":[106,376,138,28]}
+{"kind":"textbox","id":"sh/qh0fepkz","slide":21,"name":"agent-role-3","text":"SRE_ARCHITECT","textPreview":"SRE_ARCHITECT","textChars":13,"textLines":1,"bbox":[106,405,300,18]}
+{"kind":"textbox","id":"sh/j2t83itg","slide":21,"name":"agent-body-3","text":"SLO/SLI, DORA, T-shirt sizing, runbooks, resilience actions","textPreview":"SLO/SLI, DORA, T-shirt sizing, runbooks, resilience actions","textChars":59,"textLines":1,"bbox":[106,428,300,42]}
+{"kind":"shape","id":"sh/8nqxs72x","slide":21,"name":"agent-box-4","bbox":[460,362,340,120]}
+{"kind":"shape","id":"sh/18jqh0fe","slide":21,"name":"agent-accent-4","bbox":[460,362,6,120]}
+{"kind":"textbox","id":"sh/ulwval87","slide":21,"name":"agent-title-4","text":"Agent 10","textPreview":"Agent 10","textChars":8,"textLines":1,"bbox":[480,376,138,28]}
+{"kind":"textbox","id":"sh/j6tovaho","slide":21,"name":"agent-role-4","text":"BUSINESS_ARCHITECT","textPreview":"BUSINESS_ARCHITECT","textChars":18,"textLines":1,"bbox":[480,405,300,18]}
+{"kind":"textbox","id":"sh/pwb2hwfy","slide":21,"name":"agent-body-4","text":"Capability mapping, Nebras/Open Finance epics, interface expectations","textPreview":"Capability mapping, Nebras/Open Finance epics, interface expectations","textChars":69,"textLines":1,"bbox":[480,428,300,42]}
+{"kind":"textbox","id":"sh/0bi9s36h","slide":21,"name":"agent-controls","text":"Cross-cutting controls: model-agnostic harness, scoped memory, sanitized context, token budget, identity profile, Jira HITL approval.","textPreview":"Cross-cutting controls: model-agnostic harness, scoped memory, sanitized context, token budget, identity profile, Jira HITL approval.","textChars":133,"textLines":1,"bbox":[128,548,1024,48]}
+{"kind":"notes","id":"nt/mhk3q5o7","slide":21,"text":"The agent design is intentionally not tied to one model provider. The RACI matrix names this operating slice as Agent6 OPF_MICROSERVICE_ARCHITECT, Agent7 DEVSECOPS_ARCHITECT, Agent8 DATA_ARCHITECT, Agent9 SRE_ARCHITECT, and Agent10 BUSINESS_ARCHITECT. The harness controls context, memory, token budgets, identity, and approval boundaries. Agents can produce work and evidence, but sensitive actions require human approval and auditable tool boundaries."}
+{"kind":"slide","id":"sl/5wjudg7a","slide":22,"title":"Agent Economics must govern workload amplification","textShapes":17}
+{"kind":"textbox","id":"sh/yxobm58z","slide":22,"name":"slide-title-21","text":"Agent Economics must govern workload amplification","textPreview":"Agent Economics must govern workload amplification","textChars":50,"textLines":1,"bbox":[64,44,1040,74]}
+{"kind":"textbox","id":"sh/5o7qpg3e","slide":22,"name":"slide-subtitle-21","text":"The platform should be measured by delivery speed, avoided rework, operating quality, and controlled AI spend.","textPreview":"The platform should be measured by delivery speed, avoided rework, operating quality, and controlled AI spend.","textChars":110,"textLines":1,"bbox":[64,116,980,54]}
+{"kind":"shape","id":"sh/g3ex0nux","slide":22,"name":"title-rule-21","bbox":[64,178,140,4]}
+{"kind":"textbox","id":"sh/r65wjudg","slide":22,"name":"footer-label-21","text":"OPF_Agentive_Platform_V4","textPreview":"OPF_Agentive_Platform_V4","textChars":24,"textLines":1,"bbox":[64,672,360,24]}
+{"kind":"textbox","id":"sh/ylc7u54z","slide":22,"name":"footer-page-21","text":"21","textPreview":"21","textChars":2,"textLines":1,"bbox":[1176,672,40,24]}
+{"kind":"textbox","id":"sh/9cvixcze","slide":22,"name":"eco-num-0","text":"1","textPreview":"1","textChars":1,"textLines":1,"bbox":[96,222,42,40]}
+{"kind":"shape","id":"sh/gr2p8nqx","slide":22,"name":"eco-rule-0","bbox":[154,242,850,2]}
+{"kind":"textbox","id":"sh/rytsvu9k","slide":22,"name":"eco-title-0","text":"Draft estimate","textPreview":"Draft estimate","textChars":14,"textLines":1,"bbox":[178,218,360,34]}
+{"kind":"textbox","id":"sh/yd0z6103","slide":22,"name":"eco-body-0","text":"One CEC/HLD package: about 985k input and 242k output tokens across Agent1-Agent10.","textPreview":"One CEC/HLD package: about 985k input and 242k output tokens across Agent1-Agent10.","textChars":83,"textLines":1,"bbox":[566,220,560,44]}
+{"kind":"textbox","id":"sh/wb2hwfyx","slide":22,"name":"eco-num-1","text":"2","textPreview":"2","textChars":1,"textLines":1,"bbox":[96,308,42,40]}
+{"kind":"shape","id":"sh/lwval87e","slide":22,"name":"eco-rule-1","bbox":[154,328,850,2]}
+{"kind":"textbox","id":"sh/e9cvixcz","slide":22,"name":"eco-title-1","text":"Bigger risk","textPreview":"Bigger risk","textChars":11,"textLines":1,"bbox":[178,304,360,34]}
+{"kind":"textbox","id":"sh/3q5o7qpg","slide":22,"name":"eco-body-1","text":"Repeated full-context analysis, model escalation, rework loops, and agent fan-out.","textPreview":"Repeated full-context analysis, model escalation, rework loops, and agent fan-out.","textChars":82,"textLines":1,"bbox":[566,306,560,44]}
+{"kind":"textbox","id":"sh/w3m94fu1","slide":22,"name":"eco-num-2","text":"3","textPreview":"3","textChars":1,"textLines":1,"bbox":[96,394,42,40]}
+{"kind":"shape","id":"sh/loj2t83i","slide":22,"name":"eco-rule-2","bbox":[154,414,850,2]}
+{"kind":"textbox","id":"sh/ex0nuxc3","slide":22,"name":"eco-title-2","text":"Control answer","textPreview":"Control answer","textChars":14,"textLines":1,"bbox":[178,390,360,34]}
+{"kind":"textbox","id":"sh/3itgfmlk","slide":22,"name":"eco-body-2","text":"Budget gates, model routing, semantic cache, prompt policy, HITL escalation.","textPreview":"Budget gates, model routing, semantic cache, prompt policy, HITL escalation.","textChars":76,"textLines":1,"bbox":[566,392,560,44]}
+{"kind":"textbox","id":"sh/szqtcj6t","slide":22,"name":"eco-num-3","text":"4","textPreview":"4","textChars":1,"textLines":1,"bbox":[96,480,42,40]}
+{"kind":"shape","id":"sh/lkjm1cfa","slide":22,"name":"eco-rule-3","bbox":[154,500,850,2]}
+{"kind":"textbox","id":"sh/lc7u54zi","slide":22,"name":"eco-title-3","text":"ROI proof","textPreview":"ROI proof","textChars":9,"textLines":1,"bbox":[178,476,360,34]}
+{"kind":"textbox","id":"sh/wra5gbq1","slide":22,"name":"eco-body-3","text":"Lead time, approval time, rework avoided, evidence reuse, risk defects, token spend.","textPreview":"Lead time, approval time, rework avoided, evidence reuse, risk defects, token spend.","textChars":84,"textLines":1,"bbox":[566,478,560,44]}
+{"kind":"textbox","id":"sh/36hcrmhk","slide":22,"name":"eco-metrics","text":"Prompt optimization belongs in replicated harness policy. It must not become a central optimizer LLM single point of failure.","textPreview":"Prompt optimization belongs in replicated harness policy. It must not become a central optimizer LLM single point of failure.","textChars":125,"textLines":1,"bbox":[128,594,1024,38]}
+{"kind":"notes","id":"nt/5wjudg7a","slide":22,"text":"Use this as the Agent Economy slide. The planning estimate for one CEC/HLD evidence package is about 985,000 input tokens and 242,000 output tokens across Agent1-Agent10, using the local tier model in code. The bigger economic risk is not the first draft; it is repeated context loading, rework loops, model escalation, and unbounded agent fan-out. The answer is budget gates, route planning, semantic cache, prompt optimization as replicated policy, and ROI measured by lead time, rework avoided, evidence reuse, risk defects, and token spend per approved package."}
+{"kind":"slide","id":"sl/crmhk3q5","slide":23,"title":"Governance uses one traceable evidence chain","textShapes":19}
+{"kind":"textbox","id":"sh/m1cfa9w3","slide":23,"name":"slide-title-22","text":"Governance uses one traceable evidence chain","textPreview":"Governance uses one traceable evidence chain","textChars":44,"textLines":1,"bbox":[64,44,1040,74]}
+{"kind":"textbox","id":"sh/tsvu9kni","slide":23,"name":"slide-subtitle-22","text":"W3C trace context and epoch fields create one audit chain across tools, artifacts, approvals, and runtime events.","textPreview":"W3C trace context and epoch fields create one audit chain across tools, artifacts, approvals, and runtime events.","textChars":113,"textLines":1,"bbox":[64,116,980,54]}
+{"kind":"shape","id":"sh/47y1kre1","slide":23,"name":"title-rule-22","bbox":[64,178,140,4]}
+{"kind":"textbox","id":"sh/bat47y1k","slide":23,"name":"footer-label-22","text":"OPF_Agentive_Platform_V4","textPreview":"OPF_Agentive_Platform_V4","textChars":24,"textLines":1,"bbox":[64,672,360,24]}
+{"kind":"textbox","id":"sh/mp0bi9s3","slide":23,"name":"footer-page-22","text":"22","textPreview":"22","textChars":2,"textLines":1,"bbox":[1176,672,40,24]}
+{"kind":"shape","id":"sh/tgfmlkjm","slide":23,"name":"gov-node-0","bbox":[70,248,140,86]}
+{"kind":"textbox","id":"sh/4vmtwra5","slide":23,"name":"gov-node-text-0","text":"Jira PRD/BRD","textPreview":"Jira PRD/BRD","textChars":12,"textLines":1,"bbox":[80,270,120,44]}
+{"kind":"textbox","id":"sh/b2hwfyxo","slide":23,"name":"gov-arrow-0","text":"->","textPreview":"->","textChars":2,"textLines":1,"bbox":[214,276,28,28]}
+{"kind":"shape","id":"sh/mhk3q5o7","slide":23,"name":"gov-node-1","bbox":[242,248,140,86]}
+{"kind":"textbox","id":"sh/0z61032l","slide":23,"name":"gov-node-text-1","text":"W3C trace + epoch","textPreview":"W3C trace + epoch","textChars":17,"textLines":1,"bbox":[252,270,120,44]}
+{"kind":"textbox","id":"sh/pkzupwb2","slide":23,"name":"gov-arrow-1","text":"->","textPreview":"->","textChars":2,"textLines":1,"bbox":[386,276,28,28]}
+{"kind":"shape","id":"sh/itgfmlkj","slide":23,"name":"gov-node-2","bbox":[414,248,140,86]}
+{"kind":"textbox","id":"sh/7ed8bat4","slide":23,"name":"gov-node-text-2","text":"ADR + HLD/LLD","textPreview":"ADR + HLD/LLD","textChars":13,"textLines":1,"bbox":[424,270,120,44]}
+{"kind":"textbox","id":"sh/0nuxc3yl","slide":23,"name":"gov-arrow-2","text":"->","textPreview":"->","textChars":2,"textLines":1,"bbox":[558,276,28,28]}
+{"kind":"shape","id":"sh/p8nqxs72","slide":23,"name":"gov-node-3","bbox":[586,248,140,86]}
+{"kind":"textbox","id":"sh/ih4byhgn","slide":23,"name":"gov-node-text-3","text":"Tests + scans","textPreview":"Tests + scans","textChars":13,"textLines":1,"bbox":[596,270,120,44]}
+{"kind":"textbox","id":"sh/72x4nap4","slide":23,"name":"gov-arrow-3","text":"->","textPreview":"->","textChars":2,"textLines":1,"bbox":[730,276,28,28]}
+{"kind":"shape","id":"sh/wjudg7ad","slide":23,"name":"gov-node-4","bbox":[758,248,140,86]}
+{"kind":"textbox","id":"sh/p4r65wju","slide":23,"name":"gov-node-text-4","text":"Jira HITL approval","textPreview":"Jira HITL approval","textChars":18,"textLines":1,"bbox":[768,270,120,44]}
+{"kind":"textbox","id":"sh/9gr2p8nq","slide":23,"name":"gov-arrow-4","text":"->","textPreview":"->","textChars":2,"textLines":1,"bbox":[902,276,28,28]}
+{"kind":"shape","id":"sh/gvy90je9","slide":23,"name":"gov-node-5","bbox":[930,248,140,86]}
+{"kind":"textbox","id":"sh/ra5gbq1o","slide":23,"name":"gov-node-text-5","text":"Confluence pack","textPreview":"Confluence pack","textChars":15,"textLines":1,"bbox":[940,270,120,44]}
+{"kind":"textbox","id":"sh/2p8nqxs7","slide":23,"name":"gov-arrow-5","text":"->","textPreview":"->","textChars":2,"textLines":1,"bbox":[1074,276,28,28]}
+{"kind":"shape","id":"sh/94fu18jq","slide":23,"name":"gov-node-6","bbox":[1102,248,140,86]}
+{"kind":"textbox","id":"sh/kjm1cfa9","slide":23,"name":"gov-node-text-6","text":"Deployment evidence","textPreview":"Deployment evidence","textChars":19,"textLines":1,"bbox":[1112,270,120,44]}
+{"kind":"textbox","id":"sh/r2p8nqxs","slide":23,"name":"gov-fields","text":"Minimum evidence fields: traceparent, tracestate, baggage, epochSeconds, epochMillis, occurredAt, correlation ID, interaction ID, consent ID, evidence ID.","textPreview":"Minimum evidence fields: traceparent, tracestate, baggage, epochSeconds, epochMillis, occurredAt, correlation ID, interaction ID, consent...","textChars":154,"textLines":1,"bbox":[116,408,1048,70]}
+{"kind":"textbox","id":"sh/2hwfyxob","slide":23,"name":"gov-controls","text":"This gives ARB, CAB, risk, compliance, audit, and engineering one defensible chain instead of disconnected screenshots and manual status notes.","textPreview":"This gives ARB, CAB, risk, compliance, audit, and engineering one defensible chain instead of disconnected screenshots and manual status ...","textChars":143,"textLines":1,"bbox":[170,526,940,54]}
+{"kind":"notes","id":"nt/crmhk3q5","slide":23,"text":"Traceability is the governance spine. The platform records W3C trace context and epoch fields across Jira, Temporal, agents, Slack, Git, CI, Confluence, runtime, and memory updates. This makes evidence review faster and more defensible."}
+{"kind":"slide","id":"sl/bq1oryts","slide":24,"title":"Harden first, then scale BaaS provider capabilities","textShapes":14}
+{"kind":"textbox","id":"sh/9s36hcrm","slide":24,"name":"slide-title-23","text":"Harden first, then scale BaaS provider capabilities","textPreview":"Harden first, then scale BaaS provider capabilities","textChars":51,"textLines":1,"bbox":[64,44,1040,74]}
+{"kind":"textbox","id":"sh/y1kre1w7","slide":24,"name":"slide-subtitle-23","text":"The sequence reduces regulated launch risk before expanding provider capability, Agent Economy, and partner reach.","textPreview":"The sequence reduces regulated launch risk before expanding provider capability, Agent Economy, and partner reach.","textChars":114,"textLines":1,"bbox":[64,116,980,54]}
+{"kind":"shape","id":"sh/rmhk3q5o","slide":24,"name":"title-rule-23","bbox":[64,178,140,4]}
+{"kind":"textbox","id":"sh/gfmlkjm1","slide":24,"name":"footer-label-23","text":"OPF_Agentive_Platform_V4","textPreview":"OPF_Agentive_Platform_V4","textChars":24,"textLines":1,"bbox":[64,672,360,24]}
+{"kind":"textbox","id":"sh/90je9cvi","slide":24,"name":"footer-page-23","text":"23","textPreview":"23","textChars":2,"textLines":1,"bbox":[1176,672,40,24]}
+{"kind":"shape","id":"sh/yd0z6103","slide":24,"name":"timeline-rule-0","bbox":[122,264,318.67,4]}
+{"kind":"textbox","id":"sh/rytsvu9k","slide":24,"name":"timeline-kicker-0","text":"0-90 DAYS","textPreview":"0-90 DAYS","textChars":9,"textLines":1,"bbox":[110,230,342.67,28]}
+{"kind":"textbox","id":"sh/gr2p8nqx","slide":24,"name":"timeline-title-0","text":"Harden controls","textPreview":"Harden controls","textChars":15,"textLines":1,"bbox":[110,284,342.67,42]}
+{"kind":"textbox","id":"sh/9cvixcze","slide":24,"name":"timeline-body-0","text":"DPoP, mTLS, atomic budgets, prompt/tool security, OpenTelemetry, evidence packs, Kong parity.","textPreview":"DPoP, mTLS, atomic budgets, prompt/tool security, OpenTelemetry, evidence packs, Kong parity.","textChars":93,"textLines":1,"bbox":[114,334,334.67,92]}
+{"kind":"shape","id":"sh/tovahoza","slide":24,"name":"timeline-rule-1","bbox":[480.67,264,318.67,4]}
+{"kind":"textbox","id":"sh/032lszqt","slide":24,"name":"timeline-kicker-1","text":"NEXT RELEASE","textPreview":"NEXT RELEASE","textChars":12,"textLines":1,"bbox":[468.67,230,342.67,28]}
+{"kind":"textbox","id":"sh/bi9s36hc","slide":24,"name":"timeline-title-1","text":"Deliver BaaS provider slices","textPreview":"Deliver BaaS provider slices","textChars":28,"textLines":1,"bbox":[468.67,284,342.67,42]}
+{"kind":"textbox","id":"sh/ixczed8v","slide":24,"name":"timeline-body-1","text":"Account, balance, transaction, loan, payoff, payment consent, payment submit, payment status through typed ACL ports.","textPreview":"Account, balance, transaction, loan, payoff, payment consent, payment submit, payment status through typed ACL ports.","textChars":117,"textLines":1,"bbox":[472.67,334,334.67,92]}
+{"kind":"shape","id":"sh/p0bi9s36","slide":24,"name":"timeline-rule-2","bbox":[839.33,264,318.67,4]}
+{"kind":"textbox","id":"sh/0fepkzup","slide":24,"name":"timeline-kicker-2","text":"SCALE","textPreview":"SCALE","textChars":5,"textLines":1,"bbox":[827.33,230,342.67,28]}
+{"kind":"textbox","id":"sh/bulwval8","slide":24,"name":"timeline-title-2","text":"Industrialize platform","textPreview":"Industrialize platform","textChars":22,"textLines":1,"bbox":[827.33,284,342.67,42]}
+{"kind":"textbox","id":"sh/i9s36hcr","slide":24,"name":"timeline-body-2","text":"JVM isolation, quotas, semantic cache, SRE sizing, DR/BCP runbooks, memory governance, Confluence/Jira adapters.","textPreview":"JVM isolation, quotas, semantic cache, SRE sizing, DR/BCP runbooks, memory governance, Confluence/Jira adapters.","textChars":112,"textLines":1,"bbox":[831.33,334,334.67,92]}
+{"kind":"textbox","id":"sh/t47y1kre","slide":24,"name":"roadmap-why","text":"Why this order: close production blockers first, prove one integration slice end to end, then scale the operating model.","textPreview":"Why this order: close production blockers first, prove one integration slice end to end, then scale the operating model.","textChars":120,"textLines":1,"bbox":[130,566,1020,48]}
+{"kind":"notes","id":"nt/bq1oryts","slide":24,"text":"The roadmap distinguishes prototype scope from production scope. First harden identity proofing, DPoP and mTLS, atomic Agent-FTE budget consumption, prompt/tool security, JVM isolation, OpenTelemetry, and runbooks. Then deliver BaaS provider capability slices through the designed ports. Then scale platform economics, observability, and agent memory governance."}
+{"kind":"slide","id":"sl/61032lsz","slide":25,"title":"Decision ask: approve the baseline and fund the hardening","textShapes":13}
+{"kind":"textbox","id":"sh/byhgn29g","slide":25,"name":"slide-title-24","text":"Decision ask: approve the baseline and fund the hardening","textPreview":"Decision ask: approve the baseline and fund the hardening","textChars":57,"textLines":1,"bbox":[64,44,1040,74]}
+{"kind":"textbox","id":"sh/0je9cvix","slide":25,"name":"slide-subtitle-24","text":"Leadership approval should focus on architecture direction, P0/P1 control investment, ownership, and integration access.","textPreview":"Leadership approval should focus on architecture direction, P0/P1 control investment, ownership, and integration access.","textChars":120,"textLines":1,"bbox":[64,116,980,54]}
+{"kind":"shape","id":"sh/t47y1kre","slide":25,"name":"title-rule-24","bbox":[64,178,140,4]}
+{"kind":"textbox","id":"sh/il0rqd4v","slide":25,"name":"footer-label-24","text":"OPF_Agentive_Platform_V4","textPreview":"OPF_Agentive_Platform_V4","textChars":24,"textLines":1,"bbox":[64,672,360,24]}
+{"kind":"textbox","id":"sh/b6xkf6dc","slide":25,"name":"footer-page-24","text":"24","textPreview":"24","textChars":2,"textLines":1,"bbox":[1176,672,40,24]}
+{"kind":"shape","id":"sh/0rqd4vmt","slide":25,"name":"ask-box-0","bbox":[92,218,496,124]}
+{"kind":"textbox","id":"sh/tcj6tova","slide":25,"name":"ask-title-0","text":"Approve","textPreview":"Approve","textChars":7,"textLines":1,"bbox":[118,238,140,36]}
+{"kind":"textbox","id":"sh/ixczed8v","slide":25,"name":"ask-body-0","text":"OPF_Agentive_Platform_V4 as the governed Open Finance facade and agentive delivery baseline.","textPreview":"OPF_Agentive_Platform_V4 as the governed Open Finance facade and agentive delivery baseline.","textChars":92,"textLines":1,"bbox":[258,236,300,78]}
+{"kind":"shape","id":"sh/bi9s36hc","slide":25,"name":"ask-box-1","bbox":[644,218,496,124]}
+{"kind":"textbox","id":"sh/rytsvu9k","slide":25,"name":"ask-title-1","text":"Fund","textPreview":"Fund","textChars":4,"textLines":1,"bbox":[670,238,140,36]}
+{"kind":"textbox","id":"sh/yd0z6103","slide":25,"name":"ask-body-1","text":"P0/P1 security, resilience, observability, Agent Economy, DevSecOps, and BaaS provider ACL contract work.","textPreview":"P0/P1 security, resilience, observability, Agent Economy, DevSecOps, and BaaS provider ACL contract work.","textChars":105,"textLines":1,"bbox":[810,236,300,78]}
+{"kind":"shape","id":"sh/90je9cvi","slide":25,"name":"ask-box-2","bbox":[92,374,496,124]}
+{"kind":"textbox","id":"sh/gfmlkjm1","slide":25,"name":"ask-title-2","text":"Assign","textPreview":"Assign","textChars":6,"textLines":1,"bbox":[118,394,140,36]}
+{"kind":"textbox","id":"sh/rmhk3q5o","slide":25,"name":"ask-body-2","text":"Named owners for Front Deployed Engineer, ARB, CAB, product, compliance, SRE, data, finance, and platform.","textPreview":"Named owners for Front Deployed Engineer, ARB, CAB, product, compliance, SRE, data, finance, and platform.","textChars":106,"textLines":1,"bbox":[258,392,300,78]}
+{"kind":"shape","id":"sh/y1kre1w7","slide":25,"name":"ask-box-3","bbox":[644,374,496,124]}
+{"kind":"textbox","id":"sh/9s36hcrm","slide":25,"name":"ask-title-3","text":"Unblock","textPreview":"Unblock","textChars":7,"textLines":1,"bbox":[670,394,140,36]}
+{"kind":"textbox","id":"sh/g7adsji5","slide":25,"name":"ask-body-3","text":"BaaS provider sandbox, CMDB, Jira, Slack, Confluence, IdP, gateway, and evidence-store integrations.","textPreview":"BaaS provider sandbox, CMDB, Jira, Slack, Confluence, IdP, gateway, and evidence-store integrations.","textChars":100,"textLines":1,"bbox":[810,392,300,78]}
+{"kind":"textbox","id":"sh/nih4byhg","slide":25,"name":"ask-close","text":"The platform is ready for governed hardening and focused BaaS provider integration slices. It should not be treated as production-complete yet.","textPreview":"The platform is ready for governed hardening and focused BaaS provider integration slices. It should not be treated as production-complet...","textChars":143,"textLines":1,"bbox":[136,566,1008,48]}
+{"kind":"notes","id":"nt/61032lsz","slide":25,"text":"Close with a crisp ask. Approval is not a blanket production release. It is approval of the architecture baseline, funding for production hardening, assignment of accountable owners, and access to the systems needed for BaaS provider integration and CI/CD evidence."}

@@ -1,0 +1,44 @@
+@startuml Event_Ingestion_Sequence_v4
+title Autonomous Open Finance Event Ingestion - V4 Baseline
+autonumber
+
+actor "Open Finance Event Source\nTPP / CBUAE ecosystem" as Source
+queue "Kafka Topic\ncbuae.openfinance.events" as Kafka
+participant "AgentIngestionKafkaListener" as Listener
+participant "AiDataSanitizer" as Sanitizer
+participant "FteHarnessCoordinator" as Coordinator
+participant "FteCostOptimizer" as Optimizer
+participant "ModelAgnosticHarness" as Harness
+database "MongoMemoryBank\nAgentFteData + SessionMemory" as Memory
+
+Source -> Kafka : Publish event\nConsentCreated, ConsentRevoked,\nPaymentSettled
+Kafka -> Listener : consumeOpenFinanceEvent(eventPayload)
+activate Listener
+Listener -> Sanitizer : sanitize event JSON before prompt creation
+Sanitizer --> Listener : sanitized payload
+Listener -> Coordinator : dispatchTask(AUTONOMOUS_INGESTION, prompt)
+activate Coordinator
+
+Coordinator -> Optimizer : authorizeAndConsume(role, prompt)
+activate Optimizer
+Optimizer -> Memory : getFteData(sessionId)
+Memory --> Optimizer : AgentFteData
+Optimizer -> Optimizer : assert budget > required cost
+Optimizer -> Memory : persist consumed tokens
+Optimizer --> Coordinator : authorised
+deactivate Optimizer
+
+Coordinator -> Harness : executeWithMemory(sessionId, systemPrompt, prompt)
+activate Harness
+Harness -> Memory : load session memory
+Harness -> Harness : model route or deterministic fallback
+Harness -> Memory : save sanitized context and response
+Harness --> Coordinator : AI response string
+deactivate Harness
+
+Coordinator --> Listener : response
+deactivate Coordinator
+Listener -> Listener : log sanitized outcome\nwith correlation id target
+deactivate Listener
+
+@enduml

@@ -1,0 +1,36 @@
+@startuml State_Machine_v4
+title OPF_Agentive_Platform_V4 - Consent And TPP State Machines
+
+state "SCA Consent Lifecycle\n/internal/sca/*" as ConsentLifecycle {
+    [*] --> AwaitingAuthorisation : createConsent(scope, ttl)
+    AwaitingAuthorisation --> Authorised : authorizeConsent
+    AwaitingAuthorisation --> Expired : ttl elapsed
+    Authorised --> Expired : ttl elapsed
+    Authorised --> Revoked : revokeConsent
+    AwaitingAuthorisation --> Revoked : revokeConsent
+    Expired --> [*]
+    Revoked --> [*]
+
+    Authorised : validateAuthorizedConsent(scope)
+    Expired : requiresReauthentication = true
+    Revoked : terminal no further authorisation
+}
+
+state "TPP Admission Lifecycle\n/internal/keycloak/provision" as TppLifecycle {
+    [*] --> Submitted : provisionTpp(command)
+    Submitted --> RiskEvaluated : riskScore -> LOW/MEDIUM/HIGH
+    RiskEvaluated --> RequiresReview : HIGH without approval\nor request_changes
+    RiskEvaluated --> Approved : LOW/MEDIUM\nor reviewer approved
+    RiskEvaluated --> Rejected : reviewer rejected
+    RequiresReview --> Approved : reviewer approved
+    RequiresReview --> Rejected : reviewer rejected
+    Approved --> Provisioned : IdpClientProvisioningPort\nreturns client
+    Provisioned --> [*]
+    Rejected --> [*]
+
+    Submitted : capture evidence
+    RiskEvaluated : append audit events
+    Provisioned : local-idp or Keycloak client issued
+}
+
+@enduml

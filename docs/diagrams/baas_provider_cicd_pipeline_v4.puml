@@ -1,0 +1,51 @@
+@startuml BaaS_Provider_CICD_Pipeline_v4
+title BaaS Provider - DevSecOps CI/CD Gates
+
+skinparam rectangle {
+    BackgroundColor #438dd5
+    FontColor white
+}
+skinparam database {
+    BackgroundColor #f4f6f8
+    BorderColor #438dd5
+}
+
+actor "Developer / Agent-FTE" as Dev
+rectangle "Source Control\nOPF repo" as Repo
+rectangle "PR Governance\nADR / gap link,\nreview, branch policy" as PR
+rectangle "Build and Unit Tests\nMaven, npm, TypeScript" as Build
+rectangle "Architecture Gates\nArchUnit, hexagonal import ban,\nmodule boundary checks" as Arch
+rectangle "Contract Gates\nOpenAPI validation,\nBaaS provider stubs,\nresponse envelopes" as Contract
+rectangle "Security Gates\nSAST, SCA, secrets,\nIaC, container scan,\nFAPI negative tests" as Security
+rectangle "Integration Gates\nKeycloak, Kafka/outbox,\nBaaS provider sandbox adapters" as Integration
+rectangle "Resilience Gates\nBaaS provider outage,\ntimeout, retry, DLQ,\nidempotency replay" as Resilience
+rectangle "Documentation Gates\nPlantUML render,\nmarkdown link check,\nevidence updates" as Docs
+database "Evidence Pack\nCAB / ARB / audit" as Evidence
+rectangle "Artifact Registry\nimages, SBOM,\nscan reports" as Registry
+rectangle "GitOps Promotion\nsandbox -> SIT -> UAT\n-> pre-prod -> prod" as GitOps
+actor "CAB / CEC / Risk\nApprover" as Approver
+rectangle "Runtime Platform\nKubernetes / OpenShift,\nKong, OPF services, ACL" as Runtime
+
+Dev --> Repo : commit code, docs,\ndiagrams, tests
+Repo --> PR : open pull request
+PR --> Build
+Build --> Arch
+Arch --> Contract
+Contract --> Security
+Security --> Integration
+Integration --> Resilience
+Resilience --> Docs
+Docs --> Evidence : collect test, scan,\ncontract, diagram,\ntraceability results
+Security --> Registry : publish SBOM and\nsigned images if clean
+Evidence --> Approver : release decision
+Approver --> GitOps : approve promotion
+GitOps --> Runtime : deploy and verify
+Runtime --> Evidence : deployment result,\nsmoke tests,\nSLO snapshot
+
+note bottom of Security
+  Failing security, contract,
+  architecture, or evidence gates
+  blocks promotion.
+end note
+
+@enduml

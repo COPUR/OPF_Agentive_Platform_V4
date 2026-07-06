@@ -1,0 +1,49 @@
+@startuml Model_Agnostic_MCP_Agent_Communication_v4
+title OPF Model-Agnostic MCP Agent Communication V4
+
+left to right direction
+skinparam backgroundColor #f8fafc
+skinparam shadowing false
+skinparam roundcorner 14
+skinparam defaultFontName Arial
+skinparam defaultTextAlignment center
+skinparam ArrowColor #334155
+skinparam component {
+    BackgroundColor #ffffff
+    BorderColor #cbd5e1
+    FontColor #0b1f3a
+}
+skinparam database {
+    BackgroundColor #ffffff
+    BorderColor #94a3b8
+}
+
+actor "MCP Client\nany model runtime" as Client
+component "MCP Tool Boundary\nstable schemas\nJSON-RPC invocation" as MCP #dbeafe
+component "Harness Admission\nidentity, scope,\nschema, DLP,\ntrace + epoch" as Admission #dcfce7
+component "AI Security\nprompt injection,\nstreaming DLP,\ncontext poisoning,\ntool allow-list" as Security #fee2e2
+component "Model Router\nrule, cache,\nSLM, LLM,\nHITL candidate" as Router #fef3c7
+component "Sandwich Analyzer\nconfidence, schema,\npolicy, memory trust,\nside-effect class" as Sandwich #dcfce7
+component "FteHarnessCoordinator\nbudget, role,\npolicy, evidence" as Harness #dcfce7
+component "Durable Agent Execution\nTemporal + Agent1-Agent10\nstructured handoffs" as Agents #d9f3f5
+component "OPF Runtime\nhexagonal tool adapters,\ndomain services,\nBaaS provider ACL" as Runtime #f1f5f9
+database "Evidence + Memory\ntrace, epoch, route,\nconfidence, approved writes" as Evidence #fef9c3
+
+Client --> MCP : call tool
+MCP --> Admission : normalized envelope
+Admission --> Security : bounded context
+Security --> Router : safe route
+Router --> Sandwich : probabilistic signal
+Sandwich --> Harness : accepted,\ndegraded,\nor HITL required
+Harness --> Agents : accepted task
+Agents --> Runtime : approved action
+Sandwich --> Evidence : exit status
+Harness --> Evidence : route, cost,\napproval
+Runtime --> Evidence : result evidence
+
+legend bottom
+MCP is the capability boundary. The harness is the trust boundary.
+The sandwich analyzer is the deterministic exit from probabilistic reasoning.
+endlegend
+
+@enduml

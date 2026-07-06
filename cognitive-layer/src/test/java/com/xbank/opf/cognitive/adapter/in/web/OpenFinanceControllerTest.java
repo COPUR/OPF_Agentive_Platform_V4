@@ -1,27 +1,18 @@
 package com.xbank.opf.cognitive.adapter.in.web;
 
-import io.temporal.client.WorkflowClient;
-import com.xbank.opf.cognitive.adapter.out.temporal.OpenFinanceWorkflow;
+import com.xbank.opf.cognitive.domain.port.in.FetchAccountsUseCase;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 import java.util.Map;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 
 public class OpenFinanceControllerTest {
 
     @Test
+    @SuppressWarnings("unchecked")
     public void testGetAccounts() {
-        WorkflowClient mockClient = Mockito.mock(WorkflowClient.class);
-        OpenFinanceWorkflow mockWorkflow = Mockito.mock(OpenFinanceWorkflow.class);
-        
-        Mockito.when(mockClient.newWorkflowStub(eq(OpenFinanceWorkflow.class), any(io.temporal.client.WorkflowOptions.class)))
-               .thenReturn(mockWorkflow);
-        Mockito.when(mockWorkflow.fetchAccountsIntent(any()))
-               .thenReturn("MOCKED_ACCOUNTS");
+        FetchAccountsUseCase fetchAccountsUseCase = authorizationHeader -> "MOCKED_ACCOUNTS";
 
-        OpenFinanceController controller = new OpenFinanceController(mockClient);
+        OpenFinanceController controller = new OpenFinanceController(fetchAccountsUseCase);
         Map<String, Object> response = controller.getAccounts("Bearer token");
         
         assertNotNull(response);

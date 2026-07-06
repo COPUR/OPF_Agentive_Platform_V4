@@ -1,0 +1,31 @@
+@startuml OPF_Technology_Control_Spine_v4
+title OPF Technology Control Spine V4
+
+left to right direction
+skinparam backgroundColor #f8fafc
+skinparam shadowing false
+skinparam roundcorner 16
+skinparam defaultFontName Arial
+skinparam defaultTextAlignment center
+skinparam rectangle {
+    BackgroundColor #ffffff
+    BorderColor #cbd5e1
+    FontColor #0b1f3a
+}
+skinparam ArrowColor #64748b
+
+rectangle "Demand\nJira PRD/BRD\nNebras and CMDB input\nbusiness priority" as Demand #dbeafe
+rectangle "Control\nKong/API policy\nidentity and consent\nSCA, CAAP, FAPI2" as Control #d9f3f5
+rectangle "Delivery\nTemporal SDLC\nAgent1-Agent10\nADR, HLD, LLD" as Delivery #dcfce7
+rectangle "Execution\ndomain services\nmediator/outbox\nACL typed ports" as Execution #fef3c7
+rectangle "Evidence\nCI/CD gates\nConfluence pack\ntrace and epoch" as Evidence #f1f5f9
+
+Demand --> Control
+Control --> Delivery
+Delivery --> Execution
+Execution --> Evidence
+
+legend bottom
+Every handoff preserves owner, policy gate, traceparent, epoch fields, artifact hash, and approval status.
+endlegend
+@enduml

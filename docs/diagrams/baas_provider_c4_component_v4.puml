@@ -1,0 +1,135 @@
+@startuml BaaS_Provider_C4_Component_v4
+title BaaS Provider Integration - Component View
+
+skinparam package {
+    BackgroundColor #f4f6f8
+    BorderColor #a2b4c6
+}
+skinparam component {
+    BackgroundColor #85bbf0
+    BorderColor #2f6fa5
+}
+skinparam database {
+    BackgroundColor #ffffff
+    BorderColor #2f6fa5
+}
+
+package "Inbound API Adapters" {
+    component "OpenFinanceController\naccounts, balances,\ntransactions target" as OFController
+    component "LoanResourceController\nloans, schedule,\npayoff, offers target" as LoanController
+    component "PaymentInitiationController\npayment consent,\nsubmit, status target" as PaymentController
+    component "ConsentController\n/internal/sca/*" as ConsentController
+    component "TppProvisioningController\nTPP admission target" as TppController
+}
+
+package "Application Use Cases" {
+    component "GetAccountsUseCase\nGetBalancesUseCase\nGetTransactionsUseCase" as AccountUseCases
+    component "GetLoansUseCase\nGetLoanScheduleUseCase\nGetPayoffQuoteUseCase\nGetCreditOffersUseCase" as LoanUseCases
+    component "CreatePaymentConsentUseCase\nSubmitPaymentUseCase\nGetPaymentStatusUseCase" as PaymentUseCases
+    component "ManageConsentUseCase\nConsentManagementService" as ConsentUseCase
+    component "ProvisionTppUseCase\nTppProvisioningService" as TppUseCase
+}
+
+package "Domain and Policy" {
+    component "OpenFinanceRequestContext\ninteraction, TPP,\nclient, consent, scope" as RequestContext
+    component "ConsentDecision\nscope, status, expiry,\nresource binding" as ConsentDecision
+    component "ProviderResourceId\nmasks BaaS provider identifiers" as ProviderResourceId
+    component "PaymentConsentMatch\namount, currency,\ndebtor, creditor" as PaymentConsentMatch
+    component "AuditDecision\npermit / deny / metadata" as AuditDecision
+}
+
+package "Secondary Ports" {
+    component "ConsentDecisionPort" as ConsentDecisionPort
+    component "CustomerEntitlementPort" as EntitlementPort
+    component "BaaSProviderAccountPort" as BaaSProviderAccountPort
+    component "BaaSProviderLoanPort" as BaaSProviderLoanPort
+    component "BaaSProviderPaymentPort" as BaaSProviderPaymentPort
+    component "BaaSProviderRiskPort" as BaaSProviderRiskPort
+    component "AuditPort" as AuditPort
+    component "OutboxPort" as OutboxPort
+}
+
+package "Outbound Adapters" {
+    component "IdentityAccessConsentAdapter" as IdentityConsentAdapter
+    component "BaaSProviderCustomerEntitlementAclAdapter" as CustomerAcl
+    component "BaaSProviderAccountAclAdapter" as AccountAcl
+    component "BaaSProviderLoanAclAdapter" as LoanAcl
+    component "BaaSProviderPaymentAclAdapter" as PaymentAcl
+    component "BaaSProviderRiskAclAdapter" as RiskAcl
+    component "KafkaAuditAdapter" as KafkaAudit
+    component "OutboxRepositoryAdapter" as OutboxAdapter
+    component "BaaSProviderErrorMapper\n502/503/422/409 mapping" as ErrorMapper
+}
+
+database "OPF Consent / Audit / Outbox Stores" as OpfStores
+cloud "BaaS provider Account API" as BaaSProviderAccountApi
+cloud "BaaS provider Loan API" as BaaSProviderLoanApi
+cloud "BaaS provider Payment API" as BaaSProviderPaymentApi
+cloud "BaaS provider Customer API" as BaaSProviderCustomerApi
+cloud "BaaS provider Risk API" as BaaSProviderRiskApi
+
+OFController --> RequestContext
+LoanController --> RequestContext
+PaymentController --> RequestContext
+OFController --> AccountUseCases
+LoanController --> LoanUseCases
+PaymentController --> PaymentUseCases
+ConsentController --> ConsentUseCase
+TppController --> TppUseCase
+
+AccountUseCases --> ConsentDecisionPort
+AccountUseCases --> EntitlementPort
+AccountUseCases --> BaaSProviderAccountPort
+AccountUseCases --> AuditPort
+AccountUseCases --> ProviderResourceId
+
+LoanUseCases --> ConsentDecisionPort
+LoanUseCases --> EntitlementPort
+LoanUseCases --> BaaSProviderLoanPort
+LoanUseCases --> BaaSProviderRiskPort
+LoanUseCases --> AuditPort
+LoanUseCases --> ProviderResourceId
+
+PaymentUseCases --> ConsentDecisionPort
+PaymentUseCases --> PaymentConsentMatch
+PaymentUseCases --> BaaSProviderRiskPort
+PaymentUseCases --> OutboxPort
+PaymentUseCases --> AuditPort
+PaymentUseCases --> BaaSProviderPaymentPort : async worker path
+
+ConsentDecisionPort <|.. IdentityConsentAdapter
+EntitlementPort <|.. CustomerAcl
+BaaSProviderAccountPort <|.. AccountAcl
+BaaSProviderLoanPort <|.. LoanAcl
+BaaSProviderPaymentPort <|.. PaymentAcl
+BaaSProviderRiskPort <|.. RiskAcl
+AuditPort <|.. KafkaAudit
+OutboxPort <|.. OutboxAdapter
+
+IdentityConsentAdapter --> ConsentUseCase
+IdentityConsentAdapter --> ConsentDecision
+CustomerAcl --> BaaSProviderCustomerApi
+AccountAcl --> BaaSProviderAccountApi
+LoanAcl --> BaaSProviderLoanApi
+PaymentAcl --> BaaSProviderPaymentApi
+RiskAcl --> BaaSProviderRiskApi
+AccountAcl --> ErrorMapper
+LoanAcl --> ErrorMapper
+PaymentAcl --> ErrorMapper
+RiskAcl --> ErrorMapper
+KafkaAudit --> OpfStores
+OutboxAdapter --> OpfStores
+
+note right of PaymentUseCases
+  Payment submit must be outbox-backed.
+  Direct BaaS provider calls are allowed only for
+  status reconciliation and local sandbox stubs.
+end note
+
+note bottom of ProviderResourceId
+  BaaS provider internal IDs are never exposed
+  unless explicitly approved by the
+  OpenFinance resource contract.
+end note
+
+@enduml

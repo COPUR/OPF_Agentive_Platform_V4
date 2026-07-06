@@ -9,7 +9,7 @@ from verify_change_evidence import build_report
 
 class VerifyChangeEvidenceTest(unittest.TestCase):
     def test_accepts_docs_only_change(self):
-        report = build_report(["docs/gap_todo_v3.md"])
+        report = build_report(["docs/gap_todo_v4.md"])
 
         self.assertTrue(report.is_valid)
         self.assertFalse(report.needs_evidence)
@@ -37,7 +37,7 @@ class VerifyChangeEvidenceTest(unittest.TestCase):
         report = build_report([
             "identity-access/party-data-service/src/main/java/com/xbank/opf/party/application/service/TppProvisioningService.java",
             "identity-access/party-data-service/src/test/java/com/xbank/opf/party/application/service/TppProvisioningServiceTest.java",
-            "docs/gap_todo_v3.md",
+            "docs/gap_todo_v4.md",
         ])
 
         self.assertTrue(report.is_valid)

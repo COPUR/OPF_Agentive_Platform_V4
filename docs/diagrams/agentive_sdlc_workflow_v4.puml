@@ -1,0 +1,68 @@
+@startuml Agentive_SDLC_Workflow_v4
+title OPF Agentive SDLC Workflow V4 - Jira PRD/BRD To Production Evidence
+autonumber
+
+actor "Business Unit" as Business
+participant "Jira\nPRD/BRD Intake" as Jira
+participant "Temporal\nSdlcArchitectureWorkflow" as Temporal
+participant "Agent1\nAutonomous Ingestion" as A1
+participant "Agent10\nBusiness Architect" as A10
+participant "Agent2\nTopology Synthesis" as A2
+participant "Agent6\nOPF Microservice Architect" as A6
+participant "Agent8\nData Architect" as A8
+participant "Agent9\nSRE Architect" as A9
+participant "Agent7\nDevSecOps Architect" as A7
+participant "Agent3\nCompliance Validation" as A3
+participant "Agent4\nStakeholder Signoff" as A4
+participant "Slack\nCollaboration Thread" as Slack
+participant "Confluence\nDocumentation Space" as Confluence
+participant "CI/CD\nOPF DevSecOps V4" as CICD
+participant "Agent5\nDORA + Memory Update" as A5
+actor "Front Deployed\nEngineer" as FDE
+
+Business -> Jira : Create PRD/BRD epic\nacceptance criteria and constraints
+Jira -> Temporal : Start workflow\nwith Jira key and source links
+Temporal -> A1 : executeIngestion()
+A1 --> Temporal : sanitized evidence pack
+Temporal -> A1 : createTraceabilityRegister()
+A1 --> Temporal : W3C traceparent,\nepoch seconds/millis,\nevidence IDs, source map
+Temporal -> A10 : executeBusinessArchitecture()
+A10 --> Temporal : capabilities, epics,\njourneys, API family
+Temporal -> A2 : executeTopology()
+A2 --> Temporal : C4, CMDB,\ndependency and contract map
+Temporal -> A6 : executeOpfMicroserviceArchitecture()
+A6 --> Temporal : HLD/LLD, DDD,\nhexagonal ports, ACL,\nmediator, 12-factor
+Temporal -> A8 : executeDataArchitecture()
+A8 --> Temporal : lifecycle, lineage,\nsilver copy, retention
+Temporal -> A9 : executeSreArchitecture()
+A9 --> Temporal : SLO/SLI, DORA,\nT-shirt sizing, runbooks
+Temporal -> A7 : executeDevSecOps()
+A7 --> Temporal : CI/CD, scans,\nSBOM, deployment gates
+Temporal -> A3 : executeCompliance()
+A3 --> Temporal : compliance pass/fail\nand remediations
+Temporal -> A2 : createArchitectureDecisions()
+A2 --> Temporal : ADR pack
+Temporal -> A6 : createTddHexagonalImplementationPlan()
+A6 --> Temporal : TDD backlog\nand microservice plan
+Temporal -> A4 : coordinateSlackCollaboration()
+A4 -> Slack : Post handoff summary,\nblockers, trace links
+Slack --> A4 : thread URL
+Temporal -> A4 : requestHitlJiraApproval()
+A4 -> Jira : Create approval tasks\nfor FDE, ARB, CAB,\nrisk, compliance
+FDE -> Jira : Approve, reject,\nor request changes
+Jira --> Temporal : approval decision
+Temporal -> A4 : publishConfluenceDocumentation()
+A4 -> Confluence : Publish approved\nHLD, LLD, ADRs,\ndiagrams, test evidence
+Confluence --> Temporal : page IDs
+Temporal -> CICD : Run gated pipeline
+CICD --> Temporal : test, scan,\nrender, trace evidence
+Temporal -> A5 : updateDeploymentSkillsAndMemory()
+A5 --> Temporal : sanitized memory write,\nskill proposal, DORA/SLO evidence
+Temporal --> Jira : Update delivery status\nand evidence links
+
+note over Slack,Jira
+  Slack is informational.
+  Jira is the HITL approval ledger.
+end note
+
+@enduml

@@ -1,0 +1,63 @@
+@startuml Probabilistic_Deterministic_Sandwich_Model_v4
+title OPF Probabilistic-to-Deterministic Sandwich Model V4
+
+top to bottom direction
+skinparam backgroundColor #f8fafc
+skinparam shadowing false
+skinparam roundcorner 14
+skinparam defaultFontName Arial
+skinparam defaultTextAlignment center
+skinparam ArrowColor #334155
+skinparam component {
+    BackgroundColor #ffffff
+    BorderColor #cbd5e1
+    FontColor #0b1f3a
+}
+skinparam package {
+    BorderColor #cbd5e1
+    FontColor #0b1f3a
+}
+skinparam database {
+    BackgroundColor #ffffff
+    BorderColor #94a3b8
+}
+
+component "Deterministic Admission\nTyped envelope, traceparent, epoch,\nagent role, side-effect class,\nschema, consent, RBAC, budget" as Admission #dbeafe
+component "Probabilistic Reasoning\nModel route, agent reasoning,\nclassification, synthesis,\nconfidence, rationale, risk flags" as Reasoning #fef3c7
+component "Deterministic Exit\nSandwich analyzer, thresholds,\npolicy result, memory trust,\naccepted/degraded/HITL decision" as Exit #dcfce7
+component "Validated Contract\nAPI payload, ADR, test,\nrunbook, evidence note,\nor no side effect" as Contract #ffffff
+
+database "Evidence Ledger\ntrace, epoch,\nroute, confidence,\npolicy result,\nHITL approval" as Evidence #e0f2fe
+
+Admission --> Reasoning : allowed context
+Reasoning --> Exit : bounded probabilistic signal
+Exit --> Contract : deterministic status
+Contract --> Evidence : publish result
+Exit --> Evidence : block, degrade,\nor HITL record
+
+note right of Exit
+Implemented baseline:
+ProbabilisticToDeterministicSandwich
+returns ACCEPTED,
+DEGRADED_TO_DETERMINISTIC_RULE,
+or HITL_REQUIRED.
+end note
+
+note left of Admission
+Memory recall is scoped,
+sanitized, and trust scored
+before admission.
+end note
+
+note right of Contract
+Memory writes are allowed only
+after deterministic exit approval;
+incident mode freezes writes.
+end note
+
+legend bottom
+The sandwich converts probabilistic model output into deterministic banking behavior.
+The model can reason, but only deterministic contracts, thresholds, policy gates, and HITL decisions can execute side effects.
+endlegend
+
+@enduml

@@ -1,0 +1,107 @@
+@startuml C4_Component_v4
+title OPF_Agentive_Platform_V4 - Component View
+
+skinparam component {
+    BackgroundColor #85bbf0
+    BorderColor #2f6fa5
+}
+skinparam package {
+    BackgroundColor #f4f6f8
+    BorderColor #a2b4c6
+}
+
+package "cognitive-layer" {
+    component "OpenFinanceController\nGET /open-banking/v3.1/aisp/accounts" as OpenFinanceController
+    component "DeveloperPortalController\nPOST /souq/tpps/apply" as DeveloperPortalController
+    component "FetchAccountsUseCase\nFetchAccountsService" as FetchAccounts
+    component "OpenFinanceWorkflowPort" as OpenFinanceWorkflowPort
+    component "LocalOpenFinanceWorkflowAdapter\n<<local profile>>" as LocalWorkflowAdapter
+    component "TemporalOpenFinanceWorkflowAdapter\n<<non-local profile>>" as TemporalWorkflowAdapter
+    component "OpenFinanceWorkflow /\nAccountAccessWorkflow" as OpenFinanceWorkflow
+    component "CognitiveCircuitBreaker\nLlmClient / LocalLlmClient" as LlmBoundary
+    component "Agent3Scoper\nPII prompt scoping" as Agent3Scoper
+}
+
+package "identity-access / party-data-service" {
+    component "ApiSecurityConfig\nstateless resource server" as ApiSecurity
+    component "OpenFinanceJwtAuthenticationConverter\nJwtClaimAuthorizationManager" as JwtGuards
+    component "ConsentController\n/internal/sca/*" as ConsentController
+    component "ManageConsentUseCase\nConsentManagementService" as ConsentService
+    component "Consent aggregate\nConsentScope / ConsentStatus" as ConsentDomain
+    component "ConsentRepositoryPort\nInMemoryConsentRepository" as ConsentRepo
+    component "TppProvisioningController\n/internal/keycloak/provision" as TppController
+    component "ProvisionTppUseCase\nTppProvisioningService" as TppService
+    component "TppApplication aggregate\nRisk, reviewer, evidence, audit" as TppDomain
+    component "IdpClientProvisioningPort\nLocal + Keycloak adapters" as IdpPort
+    component "TppApplicationRepositoryPort\nInMemoryTppApplicationRepository" as TppRepo
+}
+
+package "ai-patterns" {
+    component "AgentFteWebSocketHandler" as WSHandler
+    component "AgentIngestionKafkaListener" as KafkaListener
+    component "AiDataSanitizer" as Sanitizer
+    component "FteHarnessCoordinator" as Coordinator
+    component "FteCostOptimizer" as Economics
+    component "ModelAgnosticHarness" as Harness
+    component "MongoMemoryBank\nMemoryBank port" as MemoryBank
+    component "AgentIdentityProviderPort\nMockCorporateIdpAdapter" as AgentIdentity
+    component "WebClientGithubAdapter /\nWebClientJiraAdapter" as WebClients
+}
+
+database "MongoDB / in-memory baseline" as Mongo
+queue "Kafka\ncbuae.openfinance.events" as KafkaTopic
+database "Temporal + pgvector" as TemporalDb
+cloud "Keycloak Admin API\nwhen opf.idp.provider=keycloak" as Keycloak
+
+OpenFinanceController --> FetchAccounts
+FetchAccounts --> OpenFinanceWorkflowPort
+OpenFinanceWorkflowPort <|.. LocalWorkflowAdapter
+OpenFinanceWorkflowPort <|.. TemporalWorkflowAdapter
+TemporalWorkflowAdapter --> OpenFinanceWorkflow
+OpenFinanceWorkflow --> LlmBoundary
+OpenFinanceWorkflow --> Agent3Scoper
+
+DeveloperPortalController --> OpenFinanceWorkflow : starts/represents admission workflow target
+
+ConsentController --> ConsentService
+ApiSecurity --> JwtGuards
+JwtGuards --> ConsentController : internal:consent.manage\nissuer, audience, expiry,\nidentity, client binding
+ConsentService --> ConsentDomain
+ConsentService --> ConsentRepo
+ConsentRepo --> Mongo
+TppController --> TppService
+JwtGuards --> TppController : internal:tpp.provision\nissuer, audience, expiry,\nidentity, client binding
+TppService --> TppDomain
+TppService --> TppRepo
+TppService --> IdpPort
+TppRepo --> Mongo
+IdpPort --> Keycloak : production adapter
+Keycloak --> ApiSecurity : JWT issuer / client claims
+
+WSHandler --> Coordinator
+KafkaTopic --> KafkaListener
+KafkaListener --> Sanitizer
+KafkaListener --> Coordinator
+Coordinator --> Economics
+Coordinator --> Harness
+Coordinator --> AgentIdentity
+Harness --> MemoryBank
+MemoryBank --> Mongo
+Harness --> WebClients
+Harness --> TemporalDb
+
+note bottom of TppController
+  Returns 201 when credentials are issued.
+  Returns 202 when admission is held for review
+  or rejected without provisioning.
+end note
+
+note right of ApiSecurity
+  Protects:
+  /internal/sca/** -> internal:consent.manage
+  /internal/keycloak/provision -> internal:tpp.provision
+  /souq/tpps/** -> portal:tpp.apply
+  /open-banking/v3.1/aisp/accounts -> openfinance:accounts.read
+end note
+
+@enduml

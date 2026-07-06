@@ -1,0 +1,161 @@
+name: OPF DevSecOps V4
+
+on:
+  pull_request:
+  push:
+    branches:
+      - master
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  java-tdd:
+    name: Java TDD - ${{ matrix.module }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        module:
+          - ai-patterns
+          - cognitive-layer
+          - mediator-layer
+          - anti-corruption-layer
+          - identity-access/party-data-service
+          - opf-nebras-java-sdk
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+      - name: Run Maven tests
+        run: mvn -q -f "${{ matrix.module }}/pom.xml" test
+
+  frontend-and-mcp:
+    name: Frontend/MCP Build - ${{ matrix.workspace }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        workspace:
+          - frontend-x-bank-souq
+          - opf-nebras-mcp-server
+          - presentation-layer/developer-portal
+          - presentation-layer/internal-hitl-dashboard
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install dependencies
+        working-directory: ${{ matrix.workspace }}
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+      - name: Build
+        working-directory: ${{ matrix.workspace }}
+        run: npm run build --if-present
+
+  architecture-and-docs:
+    name: Architecture, Contract, Traceability, Docs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install documentation tools
+        run: sudo apt-get update && sudo apt-get install -y ripgrep graphviz
+      - name: Change evidence unit tests
+        run: python3 -m unittest scripts/test_verify_change_evidence.py
+      - name: Verify change evidence
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            python3 scripts/verify_change_evidence.py --base-ref "origin/${{ github.base_ref }}" --head-ref HEAD
+          else
+            python3 scripts/verify_change_evidence.py --base-ref HEAD~1 --head-ref HEAD
+          fi
+      - name: Hexagonal domain boundary smoke check
+        run: |
+          ! rg -n "org\\.springframework|jakarta\\.persistence|javax\\.persistence|io\\.temporal|org\\.apache\\.kafka|reactor\\." --glob "**/src/main/java/**/domain/**"
+      - name: OpenAPI version smoke check
+        run: |
+          test -f docs/api/opf-agentive-platform-v4-api-contract-v0.1.0-openapi-3.1.yaml
+          rg -n "^openapi: 3\\.1\\.0" docs/api/opf-agentive-platform-v4-api-contract-v0.1.0-openapi-3.1.yaml
+          rg -n "version: 0\\.1\\.0" docs/api/opf-agentive-platform-v4-api-contract-v0.1.0-openapi-3.1.yaml
+      - name: Render PlantUML
+        run: |
+          curl -fsSL -o plantuml.jar https://github.com/plantuml/plantuml/releases/latest/download/plantuml.jar
+          mkdir -p docs/diagrams/rendered
+          java -jar plantuml.jar -tsvg -o rendered docs/diagrams/*.puml
+      - name: Markdown local link check
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          root = Path('.')
+          missing = []
+          for path in root.rglob('*.md'):
+              if any(part in {'.git', 'node_modules', 'target'} for part in path.parts):
+                  continue
+              text = path.read_text(encoding='utf-8')
+              for target in re.findall(r'\[[^\]]+\]\(([^)]+)\)', text):
+                  if re.match(r'^[a-zA-Z][a-zA-Z0-9+.-]*:', target) or target.startswith('#'):
+                      continue
+                  clean = target.split('#', 1)[0]
+                  if not clean:
+                      continue
+                  if not (path.parent / clean).exists():
+                      missing.append(f"{path}: {target}")
+          if missing:
+              print("\n".join(missing))
+              raise SystemExit(1)
+          print("markdown local references ok")
+          PY
+
+  security-and-iac:
+    name: Security, Dependency, IaC, Container Scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Trivy filesystem and IaC scan
+        uses: aquasecurity/trivy-action@0.24.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          format: table
+          exit-code: "1"
+          severity: CRITICAL,HIGH
+
+  deployment-evidence:
+    name: Deployment Evidence Gate
+    runs-on: ubuntu-latest
+    needs:
+      - java-tdd
+      - frontend-and-mcp
+      - architecture-and-docs
+      - security-and-iac
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    environment: opf-sandbox
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare CAB evidence manifest
+        run: |
+          mkdir -p build/evidence
+          {
+            echo "traceability=docs/w3c_traceability_v4.md"
+            echo "epoch_fields=epochSeconds,epochMillis,occurredAt"
+            echo "sdlc=docs/agentive_sdlc_workflow_v4.md"
+            echo "adr_registry=docs/architecture_decisions/README.md"
+            echo "approval_gate=Jira HITL approval required before environment promotion"
+            echo "confluence=publish approved documentation pack after Front Deployed Engineer approval"
+          } > build/evidence/opf-devsecops-v4-manifest.properties

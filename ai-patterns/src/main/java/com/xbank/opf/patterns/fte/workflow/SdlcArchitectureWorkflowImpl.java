@@ -16,16 +16,53 @@ public class SdlcArchitectureWorkflowImpl implements SdlcArchitectureWorkflow {
 
     @Override
     public String executeEndToEndArchitecture(String jiraPrdInput) {
-        
-        // 1. Ingestion Agent
         String context = activities.executeIngestion(jiraPrdInput);
-        
-        // 2. Topology Synthesis Agent
-        String lld = activities.executeTopology(context);
-        
-        // 3. Compliance Agent
-        String complianceResult = activities.executeCompliance(lld);
-        
-        return "SDLC E2E Complete. Compliance Result: " + complianceResult;
+        String traceability = activities.createTraceabilityRegister(context);
+        String businessArchitecture = activities.executeBusinessArchitecture(context);
+        String topology = activities.executeTopology(businessArchitecture);
+        String microserviceDesign = activities.executeOpfMicroserviceArchitecture(topology);
+        String dataArchitecture = activities.executeDataArchitecture(microserviceDesign);
+        String sreArchitecture = activities.executeSreArchitecture(microserviceDesign + "\n" + dataArchitecture);
+        String devSecOps = activities.executeDevSecOps(microserviceDesign + "\n" + dataArchitecture + "\n" + sreArchitecture);
+        String compliance = activities.executeCompliance(devSecOps + "\n" + traceability);
+        String architectureDecisions = activities.createArchitectureDecisions(compliance + "\n" + microserviceDesign);
+        String tddImplementation = activities.createTddHexagonalImplementationPlan(microserviceDesign + "\n" + architectureDecisions);
+        String slackCollaboration = activities.coordinateSlackCollaboration(traceability + "\n" + tddImplementation);
+        String jiraApproval = activities.requestHitlJiraApproval(slackCollaboration + "\n" + devSecOps + "\n" + compliance);
+        String confluencePublication = activities.publishConfluenceDocumentation(architectureDecisions + "\n" + tddImplementation + "\n" + jiraApproval);
+        String skillAndMemoryUpdate = activities.updateDeploymentSkillsAndMemory(confluencePublication + "\n" + traceability);
+
+        return """
+                SDLC E2E Complete
+                Traceability: %s
+                Business Architecture: %s
+                Topology: %s
+                OPF Microservice HLD/LLD: %s
+                Data Architecture: %s
+                SRE Architecture: %s
+                DevSecOps: %s
+                Compliance: %s
+                Architecture Decisions: %s
+                TDD Hexagonal Implementation: %s
+                Slack Collaboration: %s
+                Jira HITL Approval: %s
+                Confluence Publication: %s
+                Deployment Skill And Memory Update: %s
+                """.formatted(
+                traceability,
+                businessArchitecture,
+                topology,
+                microserviceDesign,
+                dataArchitecture,
+                sreArchitecture,
+                devSecOps,
+                compliance,
+                architectureDecisions,
+                tddImplementation,
+                slackCollaboration,
+                jiraApproval,
+                confluencePublication,
+                skillAndMemoryUpdate
+        );
     }
 }

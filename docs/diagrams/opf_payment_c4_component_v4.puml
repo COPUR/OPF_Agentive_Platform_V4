@@ -1,0 +1,42 @@
+@startuml OPF_Payment_C4_Component_v4
+title OPF Payment Orchestration - C4 Component View
+
+left to right direction
+skinparam backgroundColor #f8fafc
+skinparam shadowing false
+skinparam roundcorner 16
+skinparam defaultFontName Arial
+skinparam defaultTextAlignment center
+skinparam component {
+    BackgroundColor #ffffff
+    BorderColor #cbd5e1
+    FontColor #0b1f3a
+}
+skinparam package {
+    BorderColor #cbd5e1
+    FontColor #0b1f3a
+}
+
+package "Command Boundary" #dbeafe {
+    component "PaymentController\nsubmit, status, cancel\nidempotency key" as Controller
+}
+
+package "Payment Orchestration" #fef3c7 {
+    component "PaymentCommandUseCase\nconsent, limits, aggregate" as Command
+    component "PaymentSagaCoordinator\nrisk, submit, reconciliation" as Saga
+}
+
+package "Provider And Evidence Side" #d9f3f5 {
+    component "ProviderPaymentPort\nnormalized command and status" as ProviderPort
+    component "Outbox And Projection\nKafka envelope\nstatus view\nDLQ and replay" as Outbox
+}
+
+package "HLD Evidence" #dcfce7 {
+    component "TDD focus\nduplicate submit\nrisk rejection\nprovider timeout" as Tests
+    component "NFR focus\nbounded retry\naudit trail\noperator override" as Nfr
+}
+
+legend bottom
+Payment HLD separates command authority, orchestration state, provider translation, and recoverable evidence.
+endlegend
+@enduml

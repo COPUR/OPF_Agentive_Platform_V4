@@ -1,0 +1,71 @@
+@startuml Agent_FTE_Component_Demand_Timing_v4
+title OPF Agent-FTE Component Demand Timing V4
+
+top to bottom direction
+skinparam backgroundColor #f8fafc
+skinparam shadowing false
+skinparam roundcorner 14
+skinparam defaultFontName Arial
+skinparam defaultTextAlignment center
+skinparam component {
+    BackgroundColor #ffffff
+    BorderColor #cbd5e1
+    FontColor #0b1f3a
+}
+skinparam package {
+    BorderColor #cbd5e1
+    FontColor #0b1f3a
+}
+
+package "Demand Signals" #dbeafe {
+    component "Eager Demand\nT0 intake trigger\nJira PRD/BRD\nNebras event\nCMDB delta" as Eager
+    component "On-Demand\nT1 artifact trigger\nHLD/LLD request\nADR decision\nHITL refinement" as OnDemand
+    component "Load-Demand\nT2 continuous trigger\nqueue depth\ntoken burn\nCI backlog\nSLO pressure" as LoadDemand
+}
+
+package "Model-Agnostic Harness" #dcfce7 {
+    component "Agent Gateway\nidentity, scope,\nschema, DLP" as Gateway
+    component "Model Router\nrule, cache, SLM,\nLLM, HITL" as Router
+    component "FteHarnessCoordinator\nrole dispatch\nbudget, memory,\nevidence" as Harness
+    component "Temporal Workflow\nreplay-safe\nagent state" as Temporal
+}
+
+package "Agent Activation Pools" #f8fafc {
+    component "T0 Eager-Demand Pool\nstarts at intake to reduce cycle time\n\nAgent1 Autonomous Ingestion\nAgent10 Business Architect\nAgent3 Compliance Validation\nAgent5 Code Audit Telemetry" as EagerPool <<eager-demand>>
+    component "T1 On-Demand Pool\nruns when a governed artifact is needed\n\nAgent2 Topology Synthesis\nAgent6 OPF Microservice Architect\nAgent8 Data Architect\nAgent7 DevSecOps Architect\nAgent4 Stakeholder Signoff" as OnDemandPool <<on-demand>>
+    component "T2 Load-Demand Pool\nscales when operational signals rise\n\nAgent5 DORA and Cost Telemetry\nAgent7 DevSecOps release bursts\nAgent9 SRE Architect" as LoadDemandPool <<load-demand>>
+    EagerPool -[hidden]down-> OnDemandPool
+    OnDemandPool -[hidden]down-> LoadDemandPool
+}
+
+package "Governed Context" #f1f5f9 {
+    database "Memory Bank\nscoped, sanitized,\ntrust-scored" as Memory
+    database "Evidence Ledger\ntraceparent,\nepoch, approvals" as Evidence
+    component "Front Deployed Engineer\nHITL approval\nARB/CAB exceptions" as FDE
+}
+
+Eager --> Gateway : start package
+OnDemand --> Gateway : request artifact
+LoadDemand --> Gateway : scale/review
+Gateway -right-> Router : route by risk,\ncost, complexity
+Router -right-> Harness : provider-neutral\nmodel route
+Harness -right-> Temporal : durable activity
+
+Temporal --> EagerPool : T0 activate
+Temporal --> OnDemandPool : T1 invoke
+Temporal --> LoadDemandPool : T2 scale
+
+EagerPool --> Memory : sanitized context
+OnDemandPool --> Evidence : governed artifacts
+LoadDemandPool --> Evidence : telemetry + ROI
+Harness --> Memory : scoped read/write
+Harness --> Evidence : trace + epoch
+OnDemandPool --> FDE : approval request
+FDE --> Evidence : decision record
+
+legend bottom
+Eager-demand minimizes waiting at intake. On-demand preserves governance at artifact gates.
+Load-demand reacts to queue, token, CI/CD, SLO, and runtime pressure without changing model/provider contracts.
+endlegend
+
+@enduml

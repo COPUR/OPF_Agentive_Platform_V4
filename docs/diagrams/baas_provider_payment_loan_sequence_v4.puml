@@ -1,0 +1,60 @@
+@startuml BaaS_Provider_Payment_Loan_Sequence_v4
+title BaaS Provider - Loan Read And Payment Submission
+
+actor "TPP Client" as TPP
+participant "Kong API Gateway" as Kong
+participant "PaymentInitiationController\nor LoanResourceController" as Controller
+participant "IDAP ConsentDecisionPort" as Consent
+participant "Loan Use Case" as LoanUseCase
+participant "Payment Use Case" as PaymentUseCase
+participant "BaaSProviderRiskPort" as Risk
+participant "OutboxPort" as Outbox
+participant "Mediator Worker" as Worker
+participant "BaaS provider ACL Adapter" as ACL
+participant "BaaS provider Loan / Payment API" as BaasProviderSystem
+participant "AuditPort" as Audit
+
+group Loan read
+    TPP -> Kong : GET /loans/{loanId}/schedule
+    Kong -> Controller : normalized request context
+    Controller -> LoanUseCase : getSchedule(query)
+    LoanUseCase -> Consent : active loan consent,\nscope, resource binding
+    Consent --> LoanUseCase : permit
+    LoanUseCase -> ACL : BaaSProviderLoanPort.getRepaymentSchedule
+    ACL -> BaasProviderSystem : loan schedule request
+    BaasProviderSystem --> ACL : internal schedule
+    ACL --> LoanUseCase : OpenFinance schedule DTO
+    LoanUseCase -> Audit : LoanDataAccessed
+    LoanUseCase --> Controller : minimized response
+    Controller --> TPP : 200 schedule
+end
+
+group Payment submit
+    TPP -> Kong : POST /payments\nidempotency key,\nsigned request
+    Kong -> Controller : normalized request context
+    Controller -> PaymentUseCase : submitPayment(command)
+    PaymentUseCase -> Consent : validate active payment consent
+    Consent --> PaymentUseCase : permit
+    PaymentUseCase -> PaymentUseCase : exact consent match:\namount, currency, debtor,\ncreditor, reference, date
+    PaymentUseCase -> PaymentUseCase : idempotency hash check
+    PaymentUseCase -> Risk : assessPayment(command)
+    Risk -> ACL : BaaSProviderRiskPort.assessPayment
+    ACL -> BaasProviderSystem : risk/fraud request
+    BaasProviderSystem --> ACL : risk decision
+    ACL --> Risk : permit/deny score
+    Risk --> PaymentUseCase : permit
+    PaymentUseCase -> Outbox : persist PaymentCommandAccepted\nand outbox event atomically
+    Outbox --> PaymentUseCase : accepted
+    PaymentUseCase -> Audit : PaymentSubmittedAccepted
+    PaymentUseCase --> Controller : 202 accepted\npaymentId
+    Controller --> TPP : 202 accepted
+    Worker -> Outbox : poll pending command
+    Worker -> ACL : BaaSProviderPaymentPort.submitPayment
+    ACL -> BaasProviderSystem : BaaS provider payment instruction
+    BaasProviderSystem --> ACL : BaaS provider payment reference\nstatus
+    ACL --> Worker : normalized payment status
+    Worker -> Outbox : update projection,\nmark outbox processed
+    Worker -> Audit : PaymentAccepted/Rejected
+end
+
+@enduml

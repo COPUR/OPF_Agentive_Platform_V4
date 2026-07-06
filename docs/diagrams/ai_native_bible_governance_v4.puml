@@ -1,0 +1,66 @@
+@startuml AI_Native_Bible_Governance_v4
+title OPF AI-Native Bible Governance V4
+
+left to right direction
+skinparam backgroundColor #f8fafc
+skinparam shadowing false
+skinparam roundcorner 14
+skinparam defaultFontName Arial
+skinparam defaultTextAlignment center
+skinparam component {
+    BackgroundColor #ffffff
+    BorderColor #cbd5e1
+    FontColor #0b1f3a
+}
+skinparam package {
+    BorderColor #cbd5e1
+    FontColor #0b1f3a
+}
+
+package "Canonical AI-Native Bibles" #dbeafe {
+    component "AI-Native Architecture\nPillars Bible\nstrategic constraints\nsecurity, economics,\ndegradation" as Pillars
+    component "AI-Native MCP Agent\nCommunication Bible\nruntime envelopes\nmemory, HITL,\ntraceability" as Runtime
+}
+
+package "Architecture And Design Baseline" #d9f3f5 {
+    component "CODEX / README\narchitecture index" as Codex
+    component "HLD / LLD\ncomponent and contract views" as Design
+    component "Data / Integration / ACL\nlifecycle, mappings,\nprovider boundaries" as Integration
+}
+
+package "Governance Evidence" #fef9c3 {
+    component "ARB / ADR\naccepted decisions" as Arb
+    component "CAB\nrelease risk and rollback" as Cab
+    component "Delivery Standard\nTDD, docs, diagrams,\nverification" as Standard
+}
+
+package "Runtime Control Plane" #dcfce7 {
+    component "AI Security Control Plane\nprompt/tool policy\nstreaming DLP\ncontext poisoning\nfail-closed HITL" as AiSecurity
+    component "Model-Agnostic Harness\nroute, budget, DLP,\npolicy" as Harness
+    component "Agent-FTE Workforce\nAgent1-Agent10\nADM and SDLC roles" as Agents
+    component "Evidence Ledger\ntraceparent, epoch,\nJira, Confluence,\nCI/CD" as Evidence
+}
+
+Pillars --> Codex : strategic principles
+Pillars --> Design : workload and risk posture
+Runtime --> Design : MCP/harness contract
+Runtime --> Integration : memory, data,\nACL evidence rules
+Codex --> Arb : indexed decision context
+Design --> Arb : architecture approval
+Integration --> Cab : release risk controls
+Standard --> Cab : verification gates
+Arb --> AiSecurity : accepted controls
+Cab --> AiSecurity : release constraints
+AiSecurity --> Harness : safe context\nand tool policy
+Harness --> Agents : governed execution
+Agents --> Evidence : outputs and telemetry
+AiSecurity --> Evidence : security decisions
+Evidence --> Arb : decision evidence
+Evidence --> Cab : deployment evidence
+
+legend bottom
+The pillars bible governs why the architecture is AI-native.
+The communication bible governs how model-agnostic agents communicate and execute safely.
+endlegend
+
+@enduml

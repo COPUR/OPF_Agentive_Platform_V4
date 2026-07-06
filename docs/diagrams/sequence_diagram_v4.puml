@@ -1,0 +1,43 @@
+@startuml Sequence_Diagram_v4
+title Open Finance Account Access - V4 Baseline
+
+actor "TPP Client / SDK" as Client
+participant "Kong API Gateway" as Gateway
+participant "Identity Access\nConsentController" as Consent
+participant "OpenFinanceController" as Controller
+participant "FetchAccountsUseCase\nFetchAccountsService" as UseCase
+participant "OpenFinanceWorkflowPort" as WorkflowPort
+participant "LocalOpenFinanceWorkflowAdapter\nor Temporal adapter" as WorkflowAdapter
+participant "OpenFinanceWorkflow /\nAccountAccessWorkflow" as Workflow
+participant "Agent3Scoper /\nCognitiveCircuitBreaker" as Guardrails
+participant "Mediator + ACL\nplanned execution path" as MedAcl
+participant "BaaS Provider API\nplanned core source" as Provider
+
+Client -> Gateway : GET /open-banking/v3.1/aisp/accounts\nAuthorization, DPoP
+Gateway -> Consent : POST /internal/sca/consent/{id}/validate\nscope=accounts
+alt consent authorised
+    Consent --> Gateway : ConsentResponse Authorised
+    Gateway -> Controller : forward account request
+    Controller -> UseCase : fetchAccounts(authHeader)
+    UseCase -> WorkflowPort : fetchAccounts(authHeader)
+    WorkflowPort -> WorkflowAdapter : local or Temporal execution
+    WorkflowAdapter -> Workflow : execute account access intent
+    Workflow -> Guardrails : sanitize prompt and fallback if LLM fails
+    alt local / scaffold baseline
+        Workflow --> WorkflowAdapter : deterministic account payload
+    else future BaaS-provider-backed execution
+        Workflow -> MedAcl : fetch account data intent
+        MedAcl -> Provider : translate through typed ACL port
+        Provider --> MedAcl : provider response
+        MedAcl --> Workflow : Open Finance JSON fragment
+    end
+    WorkflowAdapter --> UseCase : workflow response
+    UseCase --> Controller : account payload
+    Controller --> Gateway : Data/Links/Meta envelope
+    Gateway --> Client : 200 OK
+else expired, revoked, or scope mismatch
+    Consent --> Gateway : 409/400 error response
+    Gateway --> Client : re-authentication required
+end
+
+@enduml

@@ -1,0 +1,42 @@
+@startuml OPF_Agentive_Evidence_C4_Component_v4
+title OPF Agentive Evidence - C4 Component View
+
+left to right direction
+skinparam backgroundColor #f8fafc
+skinparam shadowing false
+skinparam roundcorner 16
+skinparam defaultFontName Arial
+skinparam defaultTextAlignment center
+skinparam component {
+    BackgroundColor #ffffff
+    BorderColor #cbd5e1
+    FontColor #0b1f3a
+}
+skinparam package {
+    BorderColor #cbd5e1
+    FontColor #0b1f3a
+}
+
+package "Intake And Planning" #dbeafe {
+    component "Jira adapter\nPRD/BRD intake\nHITL approval states\ntrace and epoch fields" as Jira
+}
+
+package "Agent Harness" #d9f3f5 {
+    component "Model router\nmodel-agnostic route\ncost, latency, fallback" as Router
+    component "Memory boundary\nscoped retrieval\nPII sanitizer\nsemantic cache" as Memory
+}
+
+package "Evidence Publication" #dcfce7 {
+    component "Publication adapters\nConfluence evidence pack\nSlack collaboration log\nADR registry\nCI manifest" as Publish
+}
+
+package "Control Components" #fef3c7 {
+    component "Guardrails\nprompt injection corpus\ntool allow-list\nHITL escalation" as Guardrails
+    component "Economics\ntoken usage\ncache ratio\ncost per package" as Economics
+    component "Audit\nW3C trace\nepoch fields\nartifact hash" as Audit
+}
+
+legend bottom
+Agent automation is accountable only when harness, memory, cost, publication, and audit are first-class components.
+endlegend
+@enduml

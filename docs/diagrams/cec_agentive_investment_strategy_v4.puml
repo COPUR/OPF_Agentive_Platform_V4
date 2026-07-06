@@ -1,0 +1,51 @@
+@startuml CEC_Agentive_Investment_Strategy_v4
+title OPF_Agentive_Platform_V4 - CEC Investment Strategy
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam ArrowColor #334155
+skinparam DefaultFontName Arial
+skinparam rectangle {
+  BorderColor #CBD5E1
+  BackgroundColor #F8FAFC
+  FontColor #0B1F3A
+}
+
+rectangle "External Forces" as Forces {
+  rectangle "CBUAE Open Finance\nconsent, trust framework,\nregulated APIs" as Regulation
+  rectangle "Agentic AI adoption\nworkflow redesign,\ncost amplification" as Market
+  rectangle "AI risk oversight\nmodel risk, cyber,\nthird-party dependency" as Risk
+}
+
+rectangle "Platform Investment" as Platform {
+  rectangle "Agent-FTE Workforce\nRACI, skill evolution,\nHITL approvals" as Agents
+  rectangle "Architecture Factory\nHLD, LLD, ADR,\nC4/UML, TDD backlog" as Factory
+  rectangle "Control Spine\ntrace, epoch, tests,\nscans, Confluence evidence" as Spine
+  rectangle "Agent Economy\nbudget, routing,\nprompt optimization,\nROI telemetry" as Economy
+}
+
+rectangle "Business Outcomes" as Outcomes {
+  rectangle "Faster compliant OPF delivery" as Speed
+  rectangle "Lower rework and review friction" as Rework
+  rectangle "Board-ready evidence" as Evidence
+  rectangle "Controlled AI spend and resilience" as Cost
+}
+
+Regulation --> Agents
+Market --> Economy
+Risk --> Spine
+Agents --> Factory
+Factory --> Spine
+Spine --> Evidence
+Economy --> Cost
+Factory --> Speed
+Spine --> Rework
+Economy --> Rework
+
+note bottom of Platform
+Investment is justified when the platform becomes a repeatable control factory:
+each Jira intake produces architecture, code gates, evidence, approvals,
+and cost telemetry under one trace.
+end note
+@enduml

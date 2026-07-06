@@ -1,0 +1,67 @@
+@startuml OPF_Data_Memory_Lifecycle_v4
+title OPF Data, Silver Copy, Memory, And Evidence Lifecycle V4
+
+left to right direction
+skinparam backgroundColor #f8fafc
+skinparam shadowing false
+skinparam roundcorner 14
+skinparam defaultFontName Arial
+skinparam defaultTextAlignment center
+skinparam component {
+    BackgroundColor #ffffff
+    BorderColor #cbd5e1
+    FontColor #0b1f3a
+}
+skinparam database {
+    BackgroundColor #ffffff
+    BorderColor #94a3b8
+}
+skinparam package {
+    BorderColor #cbd5e1
+    FontColor #0b1f3a
+}
+
+package "Source And Consent" #dbeafe {
+    component "BaaS Provider\nsystem of record\ncustomer, account,\nloan, payment" as BaaS
+    component "Identity Access\nconsent, SCA,\nTPP admission" as Identity
+}
+
+package "OPF Data Projections" #d9f3f5 {
+    database "Silver Copies\nCQRS read models\nfreshness SLA\nsource lineage" as Silver
+    database "Transactional Outbox\npayment and write\ncommand evidence" as Outbox
+    component "Mediator\nsaga, idempotency,\nstatus projection" as Mediator
+}
+
+package "AI-Native Context Stores" #dcfce7 {
+    database "Memory Bank\nsanitized, scoped,\ntrust-scored" as Memory
+    database "Semantic Cache\npgvector\napproved patterns" as Cache
+    component "Harness Policy\nDLP, model route,\nbudget, HITL" as Harness
+}
+
+package "Audit And Lifecycle Controls" #fef9c3 {
+    database "Evidence Ledger\ntraceparent, epoch,\napproval, hash" as Evidence
+    component "Retention And Freeze\nlineage, purge,\nincident hold" as Retention
+}
+
+BaaS --> Silver : CDC / provider event\nidempotent projection
+Identity --> Silver : consent visibility\nrevocation events
+Identity --> Harness : approved scopes\nand identity family
+Silver --> Harness : scoped read context
+Harness --> Memory : sanitized write\nor freeze
+Harness --> Cache : approved embedding\nor cached route
+Mediator --> Outbox : command + event\nsame transaction
+Outbox --> BaaS : approved write path\nthrough ACL
+Silver --> Evidence : lineage and freshness
+Memory --> Evidence : provenance and trust score
+Cache --> Evidence : cache decision
+Outbox --> Evidence : command lifecycle
+Evidence --> Retention : retention class\nlegal hold
+Retention --> Memory : freeze or purge
+Retention --> Silver : replay or purge
+
+legend bottom
+Silver copies are resilience/read projections, not source of record.
+Memory and semantic cache are governed AI context stores, not uncontrolled model memory.
+endlegend
+
+@enduml

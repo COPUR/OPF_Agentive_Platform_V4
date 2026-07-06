@@ -1,32 +1,25 @@
-# React + TypeScript + Vite
+# X-Bank Souq Developer Portal
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+This React/Vite application is the current implemented developer portal surface for OPF_Agentive_Platform_V4. It presents the TPP onboarding, API catalogue, dashboard, and Open Finance readiness views used by partner and internal platform stakeholders.
 
-Currently, two official plugins are available:
+## Role In The Platform
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Displays API catalogue and onboarding states for TPP-facing journeys.
+- Aligns with the backend API families documented in `docs/api/opf-agentive-platform-v4-api-contract-v0.1.0-openapi-3.1.yaml`.
+- Represents the implemented portal surface, while `presentation-layer/*` contains separate Next.js shells for future portal and HITL experiences.
 
-## React Compiler
+## Local Commands
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
+npm run build
+npm run lint
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Architecture Notes
+
+- Runtime: React 19, TypeScript, Vite.
+- Route ownership: the portal should call Kong/API gateway routes once production ingress is hardened.
+- Current focus: dashboard, API catalogue, TPP onboarding, and operating model visibility.
+- Open gaps remain in `docs/gap_todo_v4.md` for gateway policies, quotas, audit logging, and production route ownership.

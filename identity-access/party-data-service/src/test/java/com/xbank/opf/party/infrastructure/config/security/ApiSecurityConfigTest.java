@@ -35,7 +35,7 @@ import org.springframework.test.web.servlet.MockMvc;
 @WebMvcTest(controllers = {ConsentController.class, TppProvisioningController.class})
 @Import(ApiSecurityConfig.class)
 class ApiSecurityConfigTest {
-    private static final String ISSUER = "https://idp.example.xbank.test/realms/opf-v3";
+    private static final String ISSUER = "https://idp.example.xbank.test/realms/opf-v4";
 
     @Autowired
     private MockMvc mockMvc;

@@ -1,0 +1,49 @@
+@startuml Probabilistic_Deterministic_Sandwich_Sequence_v4
+title OPF Probabilistic-to-Deterministic Sandwich Runtime Sequence V4
+
+skinparam backgroundColor #f8fafc
+skinparam shadowing false
+skinparam sequence {
+    ArrowColor #334155
+    LifeLineBorderColor #cbd5e1
+    LifeLineBackgroundColor #ffffff
+    ParticipantBorderColor #cbd5e1
+    ParticipantBackgroundColor #ffffff
+    ParticipantFontColor #0b1f3a
+}
+
+actor "Agent-FTE / MCP Client" as Client
+participant "Deterministic Admission\nEnvelope + schema + consent\ntraceparent + epoch" as Admission
+participant "AI Security Control Plane\nDLP + prompt/tool policy" as Security
+participant "Model Router\nrule/cache/SLM/LLM" as Router
+participant "Probabilistic Reasoning\nmodel or agent output" as Model
+participant "Sandwich Analyzer\nProbabilisticToDeterministicSandwich" as Sandwich
+participant "Deterministic Exit\ncontract, fallback, HITL" as Exit
+database "Evidence Ledger\ntrace + epoch + status" as Evidence
+database "Memory Bank\napproved writes only" as Memory
+
+Client -> Admission : task or tool request
+Admission -> Security : bounded context
+Security -> Router : safe route options
+Router -> Model : selected route
+Model --> Sandwich : probabilistic signal\nconfidence, rationale, risk flags
+Sandwich -> Exit : ACCEPTED, DEGRADED_TO_DETERMINISTIC_RULE,\nor HITL_REQUIRED
+
+alt ACCEPTED
+    Exit -> Evidence : validated contract evidence
+    Exit -> Memory : approved sanitized write
+    Exit --> Client : execute validated contract
+else DEGRADED_TO_DETERMINISTIC_RULE
+    Exit -> Evidence : degraded route evidence
+    Exit --> Client : use rule/template fallback
+else HITL_REQUIRED
+    Exit -> Evidence : block + approval request
+    Exit --> Client : Jira HITL escalation
+end
+
+note over Admission,Exit
+The model is allowed to reason only in the middle.
+Admission and exit remain deterministic banking controls.
+end note
+
+@enduml
