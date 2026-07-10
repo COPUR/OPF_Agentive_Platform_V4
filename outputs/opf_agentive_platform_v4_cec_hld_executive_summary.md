@@ -15,6 +15,7 @@ The refreshed CEC/HLD deck adds four explicit operating diagrams for the Technol
 - Identity-access has stateless OAuth2 resource-server gates for issuer, audience, scope, identity type, expiry, and client binding.
 - Consent lifecycle and TPP admission/provisioning are implemented behind application and adapter boundaries.
 - The cognitive layer has an account-access boundary for `GET /open-banking/v3.1/aisp/accounts`.
+- The anti-corruption layer implements the first BaaS provider account-query slice with a controller, primary use-case port, application service, DDD records, provider/silver-copy/audit outbound ports, structured trace/epoch evidence, business/technical exception paths, and an 86%+ TDD coverage gate.
 - `AgentFteCatalog` defines 10 governed Agent-FTE roles with identities, responsibilities, skill sources, collaborators, and memory/economics boundaries.
 - `AiEconomicsCalculator` and `FteCostOptimizer` provide the initial token/cost and Agent-FTE budget baseline.
 - `SemanticCacheGate` provides the deterministic reuse baseline before model routing, with privacy-scoped cache keys, freshness checks, hit/miss/stale telemetry, and fallback/HITL write-back rejection.

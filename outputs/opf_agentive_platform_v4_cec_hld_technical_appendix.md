@@ -84,9 +84,10 @@ The HLD extension added and rendered these wire-light component views:
 - `opf_resource_access_c4_component_v4.puml`
 - `opf_payment_c4_component_v4.puml`
 - `opf_acl_provider_c4_component_v4.puml`
+- `opf_acl_ddd_tactical_model_v4.puml`
 - `opf_agentive_evidence_c4_component_v4.puml`
 
-The validated source set also includes C4 context/container/component, agent identity, event ingestion, deployment sandbox, MCP Nebras, BaaS provider resource/payment sequences, CI/CD pipeline, Agentive SDLC, W3C traceability, DevSecOps pipeline, agent economy, and CEC investment strategy diagrams.
+The validated source set also includes C4 context/container/component, agent identity, event ingestion, deployment sandbox, MCP Nebras, BaaS provider resource/payment sequences, CI/CD pipeline, Agentive SDLC, W3C traceability, DevSecOps pipeline, agent economy, and CEC investment strategy diagrams. Slide 18 now uses the tactical ACL DDD render to show the implemented account-query proof point behind the HLD component model.
 
 ## CI/CD Gates Reflected In The Deck
 

@@ -55,7 +55,8 @@ The resource-access component view shows the shape of the account and loan retri
 ## Slide 17: Payment separates command, status, and evidence
 The payment slice is command-oriented. It requires idempotency, duplicate-submit protection, saga orchestration, provider status normalization, and outbox-backed projection. This is where 12-factor runtime discipline matters: stateless controllers, externalized state, bounded retries, and traceable side effects.
 
-## Slide 18: The ACL component model keeps provider change contained
+## Slide 18: The ACL component model is now executable
+Use this as the bridge from HLD to executable architecture. The ACL is no longer only a target-state component boundary: the first BaaS provider account-query slice now exists with `ProviderAccountAclController`, `QueryProviderAccountUseCase`, `ProviderAccountQueryService`, DDD records, `BaaSProviderAccountPort`, `SilverCopyAccountPort`, `AclAuditPort`, structured trace/epoch evidence, and tests above the 86% gate. The leadership point is reuse: balances, transactions, loans, payments, entitlement, risk, and payment-status reconciliation should follow this same tactical DDD template.
 The ACL is a design pattern boundary, not a pass-through adapter. It owns typed ports, DTO mapping, identifier normalization, resilience policy, provider contracts, security controls, and route-level SLOs. Provider volatility is absorbed here so OPF API contracts and domain use cases remain stable.
 
 ## Slide 19: Agentive evidence components keep automation accountable

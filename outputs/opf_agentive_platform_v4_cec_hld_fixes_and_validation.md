@@ -9,6 +9,7 @@
   - `docs/functional_requirements_v4.md`
   - `docs/non_functional_requirements_v4.md`
 - Linked FR/NFR from `README.md`, the RACI matrix, and the gap backlog.
+- Updated the CEC/HLD executive deck, presenter script, executive summary, and technical appendix so the implemented ACL DDD/TDD account-query proof is visible in the leadership storyline.
 - Standardized documentation wording on `CBUAE Open Finance` and `OPF_Agentive_Platform_V4`.
 - Updated diagram catalogue guidance to include SVG and PNG rendering paths.
 - Updated older output scripts to remove stale audience wording.
@@ -36,6 +37,7 @@
 - Added and rendered `Probabilistic_Deterministic_Sandwich_Sequence_v4`, and refreshed AI cognitive, AI security, model-agnostic MCP communication, and W3C traceability diagrams with sandwich-exit handling.
 - Added and rendered `Semantic_Cache_Gate_Component_v4` and `Semantic_Cache_Route_Sequence_v4`, then refreshed the C4 component, AI cognitive, model-agnostic MCP, technology control spine, agentive evidence, data lifecycle, sandwich, and agent economy diagrams to show deterministic reuse before model routing.
 - Added and rendered `OPF_Use_Case_Exception_Paths_v4` as the technical/business exception operating model for OPF use cases.
+- Refreshed all PlantUML SVG and PNG renders, including `OPF_ACL_DDD_Tactical_Model_v4`, for the current V4 diagram catalogue.
 - Verified the rendered SVGs had no PlantUML syntax/error markers.
 - Added a CEC/HLD use-case maturity section to the executive deck with an implemented/partial/target/hardening inventory, OPF business use-case map, and phased capability roadmap.
 - Added a CEC/HLD exception-path chapter with a technical/business exception operating model, use-case exception catalogue, and domain playbooks for TPP/consent, AISP resource reads, loans, payments, and agentive SDLC.
@@ -48,7 +50,7 @@
 - Technical appendix: `outputs/opf_agentive_platform_v4_cec_hld_technical_appendix.md`
 - Contact sheet: `outputs/opf_agentive_platform_v4_cec_hld_executive_deck_contact_sheet.png`
 
-The deck now contains 42 slides. Slides 7, 8, 9, 10, 11, and 13 contain the requested holistic, operating, and control views: OPF Enterprise Context Architecture, Technology Control Spine, Agent-FTE Operating Model, AI Security Control Plane, Agent ROI Scorecard, and Agent Skill Promotion Spine. Slides 14-19 add HLD depth with wire-light C4 component views before the data, agent workforce, economics, and governance spine. Slides 24-26 add the use-case maturity, OPF business use-case map, and capability roadmap section. Slides 27-34 add the exception-path chapter: exception operating model, two use-case exception catalogues, and domain handling playbooks for TPP/consent, AISP, loans, payments, and agentive SDLC. Slide 37 adds the holistic MCP Nebras-to-Agentive-Platform flow showing AI Security, deterministic semantic-cache reuse, AI Gateway routing, sandwich exit, Agent-FTE execution, BaaS ACL, evidence, memory, trace, and epoch in one CEC-level route. Slides 38-42 provide the professional decision close: investment case, CapEx/OpEx split, ROI model, Project Codex as the OPF system codex, and leadership approval ask.
+The deck now contains 42 slides. Slides 7, 8, 9, 10, 11, and 13 contain the requested holistic, operating, and control views: OPF Enterprise Context Architecture, Technology Control Spine, Agent-FTE Operating Model, AI Security Control Plane, Agent ROI Scorecard, and Agent Skill Promotion Spine. Slides 14-19 add HLD depth with wire-light C4 component views before the data, agent workforce, economics, and governance spine; slide 18 now shows the executable ACL DDD/TDD proof point with the tactical ACL render and 86%+ coverage gate. Slides 24-26 add the use-case maturity, OPF business use-case map, and capability roadmap section. Slides 27-34 add the exception-path chapter: exception operating model, two use-case exception catalogues, and domain handling playbooks for TPP/consent, AISP, loans, payments, and agentive SDLC. Slide 37 adds the holistic MCP Nebras-to-Agentive-Platform flow showing AI Security, deterministic semantic-cache reuse, AI Gateway routing, sandwich exit, Agent-FTE execution, BaaS ACL, evidence, memory, trace, and epoch in one CEC-level route. Slides 38-42 provide the professional decision close: investment case, CapEx/OpEx split, ROI model, Project Codex as the OPF system codex, and leadership approval ask.
 
 ## Validation Summary
 
@@ -62,8 +64,10 @@ The deck now contains 42 slides. Slides 7, 8, 9, 10, 11, and 13 contain the requ
 | PowerPoint slide overflow test | Passed |
 | PowerPoint final-file render to PNG | Passed |
 | Visual contact-sheet review | Passed |
-| Full PUML walkthrough deck regeneration from 48 diagram catalogue entries | Passed |
+| Scribd-ready PDF exports for CEC and full PUML walkthrough decks | Passed |
+| Full PUML walkthrough deck regeneration from 49 diagram catalogue entries | Passed |
 | Semantic-cache update slide added to all V4 leadership/HLD presentations | Passed |
+| CEC/HLD executive deck slide 18 refreshed with executable ACL DDD/TDD proof | Passed |
 | CEC/HLD executive deck slide 37 refreshed with holistic MCP Nebras-to-Agentive-Platform flow | Passed |
 | CEC/HLD executive deck slides 24-26 added for use-case maturity, OPF business use-case map, and capability roadmap | Passed |
 | CEC/HLD executive deck slides 27-34 added for technical/business exception catalogues and domain playbooks | Passed |
@@ -76,4 +80,4 @@ The deck now contains 42 slides. Slides 7, 8, 9, 10, 11, and 13 contain the requ
 
 This refreshed deck also uses current public market/regulatory research from CBUAE/Open Finance UAE, FSB, BCBS/BIS, McKinsey, Deloitte, and Gartner for the investment motivation and trend framing. The architecture claims remain grounded in the repository documentation, source code, configuration, CI workflows, PlantUML diagrams, and rendered diagram assets.
 
-`mvn test` completed with a successful reactor build. The run emitted JaCoCo instrumentation warnings against the local JDK class-file level, so CI hardening should pin the supported JDK/Jacoco pairing and keep that compatibility under Agent7 DevSecOps ownership.
+`mvn verify` completed with a successful reactor build after the JaCoCo 0.8.15 upgrade. The active instruction-coverage gates passed for `cognitive-layer`, `anti-corruption-layer`, and `opf-nebras-java-sdk`; the ACL account-query slice currently reports 87.40% instruction coverage against the 86% gate.
