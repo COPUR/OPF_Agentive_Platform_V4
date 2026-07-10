@@ -73,3 +73,12 @@ Agent-FTE activation is intentionally split into three timing modes so the platf
 - Agents that can create deployment, security, architecture, data, or regulated evidence changes must route through HITL sign-off for irreversible actions.
 - Long-term memory writes remain a security boundary: prompts, retrieved context, and generated architecture artifacts must be sanitized and provenance-tagged before persistence.
 - DevSecOps and SRE recommendations must be evidence-backed by HLD/LLD, CMDB, logs/metrics, Nebras report data, or explicit HITL estimates.
+
+## Skills Gained And Promoted
+
+| Date | Agent-FTE | Skill Gain | Evidence |
+|---|---|---|---|
+| 2026-07-10 | Agent6 `OPF_MICROSERVICE_ARCHITECT` | Promoted the first concrete ACL microservice slice from target design to DDD/hexagonal implementation: primary port, application service, typed domain records, provider/silver-copy/audit ports, and exception taxonomy. | `anti-corruption-layer/src/main/java/com/xbank/opf/acl/**`, [OPF ACL Tactical DDD Model](diagrams/rendered/OPF_ACL_DDD_Tactical_Model_v4.svg) |
+| 2026-07-10 | Agent7 `DEVSECOPS_ARCHITECT` | Upgraded coverage tooling to JaCoCo 0.8.15 and established an executable 86% instruction coverage gate for the covered Java slices. | `cognitive-layer/pom.xml`, `anti-corruption-layer/pom.xml`, `opf-nebras-java-sdk/pom.xml`, `mvn verify` |
+| 2026-07-10 | Agent9 `SRE_ARCHITECT` | Added deterministic technical-failure behavior for BaaS provider outage: fresh silver-copy fallback or explicit unavailable outcome with evidence. | `ProviderAccountQueryServiceTest`, `InMemorySilverCopyAccountAdapterTest` |
+| 2026-07-10 | Agent5 `CODE_AUDIT_TELEMETRY` | Replaced ACL console output with structured provider/audit logs carrying trace ID, interaction ID, epoch, consent ID, TPP ID, outcome, and reason code. | `BaaSProviderAdapter`, `StructuredAclAuditAdapter` |

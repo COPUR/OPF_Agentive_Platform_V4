@@ -10,6 +10,8 @@ The LLD is constrained by [AI-Native Architecture Pillars Bible](ai-native-pilla
 
 ![ACL Provider C4 Component](diagrams/rendered/OPF_ACL_Provider_C4_Component_v4.svg)
 
+![OPF ACL Tactical DDD Model](diagrams/rendered/OPF_ACL_DDD_Tactical_Model_v4.svg)
+
 ## Package And Module Layout
 
 Target package layout by module:
@@ -43,17 +45,16 @@ mediator-layer
 +-- infrastructure/adapter/out/acl
 
 anti-corruption-layer
-+-- domain/model/baasprovider
-+-- domain/model/openfinance
-+-- domain/port/in
-+-- domain/port/out
++-- application/port/in
 +-- application/service
-+-- infrastructure/adapter/in/rest
-+-- infrastructure/adapter/out/baasprovider
-+-- infrastructure/mapper
++-- domain/model
++-- domain/port/out
++-- infrastructure/adapter/in/web
++-- infrastructure/adapter/out
++-- infrastructure/config
 ```
 
-New source names should use `baasprovider` packages and `BaaSProvider*` types for ports, adapters, DTOs, tests, and documentation.
+New source names should use `BaaSProvider*` types for provider-facing ports, adapters, DTOs, tests, and documentation. The implemented account-query slice keeps OPF application names in `ProviderAccount*` records and keeps BaaS provider behavior behind `BaaSProviderAccountPort`.
 
 ## Primary Ports
 
@@ -68,6 +69,7 @@ New source names should use `baasprovider` packages and `BaaSProvider*` types fo
 | `CreatePaymentConsentUseCase` | mediator-layer or identity-access | `PaymentConsentResponse createPaymentConsent(CreatePaymentConsentCommand command)` | Payment consent lifecycle and evidence. |
 | `SubmitPaymentUseCase` | mediator-layer | `PaymentSubmissionResponse submitPayment(SubmitPaymentCommand command)` | Idempotent payment submission through BaaS provider. |
 | `GetPaymentStatusUseCase` | mediator-layer | `PaymentStatusResponse getStatus(PaymentStatusQuery query)` | Payment status from projection and BaaS provider reconciliation. |
+| `QueryProviderAccountUseCase` | anti-corruption-layer | `ProviderAccountQueryResult queryAccount(ProviderAccountQueryCommand command)` | Implemented internal ACL use case for BaaS provider account query with trace, epoch, evidence, business deny, technical fallback, and unavailable outcomes. |
 
 ## Secondary Ports
 
@@ -76,6 +78,7 @@ New source names should use `baasprovider` packages and `BaaSProvider*` types fo
 | `ConsentDecisionPort` | identity-access adapter | Validate active consent, scope, resource binding, expiry, revocation, TPP/client binding. |
 | `CustomerEntitlementPort` | ACL or BaaS provider customer adapter | Validate customer ownership, delegated party rights, KYC/eligibility where needed. |
 | `BaaSProviderAccountPort` | BaaS provider account ACL adapter | Retrieve accounts, balances, transactions, beneficiaries, statements. |
+| `SilverCopyAccountPort` | silver-copy projection adapter | Return a freshness-checked fallback account projection for technical provider failures only. |
 | `BaaSProviderLoanPort` | BaaS provider loan ACL adapter | Retrieve loans, schedules, arrears, payoff quote, credit offers. |
 | `BaaSProviderPaymentPort` | BaaS provider payment ACL adapter | Submit payment, get status, reconcile rail/core references. |
 | `BaaSProviderRiskPort` | BaaS provider risk ACL adapter | Assess payment, credit-offer, suspicious API patterns. |
@@ -131,6 +134,24 @@ The controller builds this from Spring Security authentication, headers, and gat
 ## ACL Adapter Contracts
 
 ### Account Adapter
+
+Implemented account-query slice:
+
+```java
+interface BaaSProviderAccountPort {
+    ProviderAccount fetchAccount(ProviderAccountQueryCommand command);
+}
+
+interface SilverCopyAccountPort {
+    Optional<ProviderAccount> findFreshAccount(String accountId, Instant notOlderThan);
+}
+
+interface AclAuditPort {
+    void record(AclEvidenceEvent event);
+}
+```
+
+Target expanded account adapter:
 
 ```java
 interface BaaSProviderAccountPort {
@@ -202,6 +223,14 @@ Mapping rules:
 
 Every error response includes `x-fapi-interaction-id`, `correlationId`, provider error code, safe message, and audit pointer.
 
+The implemented ACL slice separates exception behavior:
+
+| Exception Class | Result | Fallback Rule |
+|---|---|---|
+| `BaaSProviderBusinessException` | `BUSINESS_REJECTED` | No silver-copy fallback; business denies are deterministic fail-closed outcomes. |
+| `BaaSProviderTechnicalException` with fresh projection | `TECHNICAL_FALLBACK` | Use `SilverCopyAccountPort` only when `sourceTimestamp >= now - opf.acl.resilience.silver-copy-max-age`. |
+| `BaaSProviderTechnicalException` without fresh projection | `TECHNICAL_UNAVAILABLE` | Return unavailable and record evidence; do not synthesize provider facts. |
+
 ## Sequence Diagrams
 
 - Resource access: ![BaaS Provider Resource Access Sequence](diagrams/rendered/BaaS_Provider_Resource_Access_Sequence_v4.svg)
@@ -218,12 +247,20 @@ Every error response includes `x-fapi-interaction-id`, `correlationId`, provider
 | Security | JWT gates, DPoP proof, FAPI headers, idempotency replay rejection. |
 | Resilience | BaaS provider timeout, circuit breaker open, outbox retry, Kafka DLQ, duplicate payment submit. |
 
+Current executable evidence:
+
+| Module | Gate | Measured Instruction Coverage |
+|---|---|---|
+| `cognitive-layer` | JaCoCo 0.8.15, 86% minimum | 96.69% |
+| `anti-corruption-layer` | JaCoCo 0.8.15, 86% minimum | 87.40% |
+| `opf-nebras-java-sdk` | JaCoCo 0.8.15, 86% minimum | 95.45% |
+
 ## Implementation Backlog
 
 1. Add `OpenFinanceRequestContext` and controller mappers.
 2. Add `ConsentDecisionPort` adapter to identity-access validation endpoint or direct service boundary.
 3. Expand cognitive-layer primary ports for balances, transactions, loans, schedules, payoff quotes, and credit offers.
 4. Expand mediator primary ports for payment consent, submit, and status.
-5. Replace `CoreBankingPort` string-based compatibility execution with typed BaaS provider account, loan, payment, entitlement, risk, and audit ports.
+5. Retire `CoreBankingPort` after downstream callers migrate to typed BaaS provider account, loan, payment, entitlement, risk, and audit ports.
 6. Add local BaaS provider stub adapters and contract tests before live BaaS provider clients.
 7. Add OpenAPI contract validation and ArchUnit gates to CI.

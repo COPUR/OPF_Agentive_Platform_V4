@@ -12,9 +12,9 @@ The integration is governed by the paired AI-native bibles: [AI-Native Architect
 
 | Question | Current State | Target From This Design |
 |---|---|---|
-| Business use cases implemented? | Partially. `identity-access` implements consent lifecycle, TPP admission/provisioning, and JWT claim gates. `cognitive-layer` has an in-progress account-fetch use-case boundary. Real account, balance, loan, payment, and credit-offer use cases are not fully implemented against BaaS provider yet. | Implement account, balance, transaction, loan, schedule, payoff quote, credit offer, payment consent, payment submit, and payment status use cases through OPF input ports and BaaS provider ACL output ports. |
-| Anti-corruption layer HLD/detail design? | Scaffold only. `anti-corruption-layer` has `CoreBankingPort` and a placeholder compatibility adapter. | Formalize BaaS provider ACL as account, loan, payment, customer entitlement, risk, and audit adapters with OpenFinance-facing domain models and BaaS provider-facing DTO/SOAP/REST mappings. |
-| CI/CD designs? | Backlog. `docs/gap_todo_v4.md` tracks CI workflows and contract/security/resilience gates. | Add DevSecOps pipeline gates for Maven/npm/IaC, OpenAPI contract validation, ArchUnit, security scans, container scans, PlantUML render checks, and evidence-pack generation. |
+| Business use cases implemented? | Partially. `identity-access` implements consent lifecycle, TPP admission/provisioning, and JWT claim gates. `cognitive-layer` has an account-fetch use-case boundary. `anti-corruption-layer` now implements the first typed BaaS provider account query slice with deterministic business/technical exception outcomes. Balance, transaction, loan, payment, and credit-offer use cases remain backlog. | Implement the remaining account, balance, transaction, loan, schedule, payoff quote, credit offer, payment consent, payment submit, and payment status use cases through OPF input ports and BaaS provider ACL output ports. |
+| Anti-corruption layer HLD/detail design? | Improved. `anti-corruption-layer` now has `ProviderAccountAclController`, `QueryProviderAccountUseCase`, `ProviderAccountQueryService`, `BaaSProviderAccountPort`, `SilverCopyAccountPort`, `AclAuditPort`, typed domain records, exception taxonomy, and 12-factor `AclResilienceProperties`. `CoreBankingPort` remains only as a compatibility seam. | Extend the same pattern to loan, payment, customer-entitlement, risk, and audit adapters with OpenFinance-facing domain models and BaaS provider-facing DTO/SOAP/REST mappings. |
+| CI/CD designs? | Designed and partially executable. Maven reactor passes; JaCoCo 0.8.15 enforces an 86% instruction coverage gate for `cognitive-layer`, `anti-corruption-layer`, and `opf-nebras-java-sdk`. `ai-patterns`, `identity-access`, and `mediator-layer` still need the same gate once their coverage suites are expanded. | Add DevSecOps pipeline gates for Maven/npm/IaC, OpenAPI contract validation, ArchUnit, security scans, container scans, PlantUML render checks, evidence-pack generation, and repo-wide coverage rollout. |
 
 ## Integration Principles
 
@@ -58,6 +58,8 @@ At context level, OPF is the Open Finance provider facade. The BaaS provider is 
 
 ![BaaS Provider C4 Component](diagrams/rendered/BaaS_Provider_C4_Component_v4.svg)
 
+![OPF ACL Tactical DDD Model](diagrams/rendered/OPF_ACL_DDD_Tactical_Model_v4.svg)
+
 The OPF component model follows hexagonal boundaries:
 
 | Layer | Components |
@@ -70,7 +72,11 @@ The OPF component model follows hexagonal boundaries:
 
 New ACL work should use `BaaSProvider*` names for ports, adapters, DTOs, tests, and documentation so code and architecture language stay aligned.
 
+The first implemented ACL slice now proves the target pattern for account lookup. `ProviderAccountAclController` maps FAPI headers, consent ID, TPP ID, `traceparent`, and `x-opf-epoch` into `ProviderAccountQueryCommand`; `ProviderAccountQueryService` calls `BaaSProviderAccountPort`, falls back to `SilverCopyAccountPort` only for technical failures and fresh projections, records `AclEvidenceEvent` through `AclAuditPort`, and returns typed outcomes rather than ambiguous provider strings.
+
 ## Business Use Case Map
+
+Technical and business exception behavior for these use cases is governed by [OPF Use-Case Exception Paths](use_case_exception_paths_v4.md). The exception catalogue must be tested with negative paths before each domain slice is promoted beyond sandbox.
 
 | OPF Use Case | Controller | Required Checks | BaaS provider ACL port | Response |
 |---|---|---|---|---|
@@ -160,7 +166,7 @@ The CI/CD pipeline must gate both OPF implementation and BaaS provider integrati
 | Phase | Scope | Exit Criteria |
 |---|---|---|
 | 1. Design baseline | Add BaaS provider integration HLD/LLD and diagrams. | Docs and PlantUML render cleanly. |
-| 2. ACL contract slice | Add account, loan, payment, entitlement, risk, and audit ports plus local BaaS provider adapters. | Unit tests prove mapping and no controller-to-BaaS-provider direct dependency. |
+| 2. ACL contract slice | Account query slice implemented; extend account, loan, payment, entitlement, risk, and audit ports plus local BaaS provider adapters. | Unit tests prove mapping, business/technical exception behavior, silver-copy fallback, audit evidence, and no controller-to-BaaS-provider direct dependency. |
 | 3. Account resource | Implement account/balance/transaction reads through OPF use cases and ACL. | Consent-bound reads return OpenFinance envelopes and audit events. |
 | 4. Loan resource | Implement loan list, schedule, payoff, and credit-offer reads. | Internal BaaS provider IDs are hidden; field minimization is tested. |
 | 5. Payment initiation | Implement payment consent, submit, status through mediator/outbox and ACL. | Idempotent payment submit survives retries and BaaS provider timeout. |

@@ -8,12 +8,13 @@ This review is intentionally direct. The repository has strong architecture dire
 
 | Area | Current Fit | Evidence | Required Hardening |
 |---|---|---|---|
-| 12-factor configuration | Partial | Spring profiles, externalized adapter properties, Maven modules. | Centralize dependency/plugin versions, enforce env-driven secrets, remove placeholder credentials. |
-| Hexagonal DDD | Partial and improving | `OpenFinanceController` -> `FetchAccountsUseCase` -> `OpenFinanceWorkflowPort`; identity-access ports/adapters. | Expand use-case, command, response, value-object, and repository-port patterns across mediator, ACL, SDK, and identity slices. |
-| Clean code | Partial | Focused tests and clearer role names exist. | Replace placeholder logic, `System.out`, generic `Map` responses, and mock adapters in production profiles. |
+| 12-factor configuration | Partial and improving | Spring profiles, externalized adapter properties, Maven modules, and ACL `opf.acl.resilience.*` properties for fallback and timeout behavior. | Centralize dependency/plugin versions, enforce env-driven secrets, remove placeholder credentials, and roll the same property discipline into all adapters. |
+| Hexagonal DDD | Improving | `OpenFinanceController` -> `FetchAccountsUseCase` -> `OpenFinanceWorkflowPort`; identity-access ports/adapters; ACL `ProviderAccountAclController` -> `QueryProviderAccountUseCase` -> `ProviderAccountQueryService` -> `BaaSProviderAccountPort`/`SilverCopyAccountPort`/`AclAuditPort`. | Expand use-case, command, response, value-object, and repository-port patterns across mediator, remaining ACL slices, SDK, and identity slices. |
+| Clean code | Partial and improving | Focused tests, clearer role names, typed ACL command/result/domain records, and structured ACL audit logging exist. | Replace remaining placeholder logic, generic `Map` responses, and mock adapters in production profiles. |
 | JVM high-load resilience | Designed, not fully implemented | OpenShift manifests, Temporal/Kafka target, NFRs. | Add resource limits, heap policy, GC policy, queue bounds, virtual-thread policy, backpressure, and graceful shutdown tests. |
 | AI economics | Baseline implemented | `AiEconomicsCalculator`, `FteCostOptimizer`, `SemanticCacheGate`, `AiModelTier`, tests. | Add real token telemetry, atomic budget updates, persisted route/cache metrics, and spend caps. |
 | Agent-native safety | Designed, partially implemented | Agent-FTE RACI, memory sanitizer, harness, `SemanticCacheGate`, `ProbabilisticToDeterministicSandwich`, kill-switch requirements. | Add trust scoring, memory freeze, policy-as-code, gateway prompt/tool checks, pgvector adapter, and sandbox enforcement. |
+| TDD coverage gate | Partial and improving | JaCoCo 0.8.15 enforces 86% instruction coverage for `cognitive-layer`, `anti-corruption-layer`, and `opf-nebras-java-sdk`. Current measurements: 96.69%, 87.40%, and 95.45%. | Add equivalent coverage gates for `ai-patterns`, `identity-access`, and `mediator-layer` after expanding tests for their Spring/Temporal/integration surfaces. |
 | AI-native bible governance | Baseline established | `docs/ai-native-pillars.md`, `docs/ai-native.md`, ADR-0005, HLD/LLD references. | Keep CODEX, ARB/CAB, data, integration, ACL, and diagrams synchronized on each AI/agent change. |
 
 ## 2. 12-Factor Assessment
@@ -30,7 +31,7 @@ This review is intentionally direct. The repository has strong architecture dire
 | Concurrency | Partial | Needs explicit thread pool, virtual-thread, Temporal worker, Kafka consumer, and HTTP client concurrency limits. |
 | Disposability | Partial | Requires readiness/liveness, graceful shutdown, idempotent retries, and workflow resume tests. |
 | Dev/prod parity | Partial | Sandbox exists; production secret, mesh, and policy parity remain backlog. |
-| Logs | Partial | Replace console output with structured logs and trace-linked audit events. |
+| Logs | Partial and improving | ACL account-query path now uses structured provider/audit logs with trace and epoch fields; remaining modules still need log redaction tests and runtime sanitizer enforcement. |
 | Admin processes | Partial | Agent memory/skill changes require Jira HITL and evidence, but runtime tooling remains target-state. |
 
 ## 3. Hexagonal DDD Findings
@@ -44,9 +45,10 @@ Strong patterns:
 
 Gaps:
 
+- The ACL account-query slice now uses typed command/result/domain records and ports; this should be the template for future BaaS provider account, loan, payment, entitlement, and risk adapters.
 - Some runtime responses are generic maps rather than domain/API response records.
 - `FetchAccountsService` still resolves a placeholder user ID and should use a verified principal.
-- Mediator and ACL modules remain scaffolds for outbox, saga, adapter mapping, and persistence.
+- Mediator remains scaffolded for outbox, saga, and persistence. ACL now has one executable account-query slice, while loan, payment, entitlement, risk, and persistence adapters remain target-state.
 - Domain value objects for consent IDs, TPP IDs, interaction IDs, money, payment IDs, and source offsets need broader use.
 - Repository ports and persistence adapters need typed documents/entities and indexes.
 
@@ -94,10 +96,11 @@ Required:
 | P0 | Add prompt-route policy interface with deterministic fallback templates. | Agent5, Agent7 |
 | P0 | Extend the sandwich analyzer from baseline heuristics to OpenAPI/MCP schema validation, policy-as-code, real confidence telemetry, and side-effect-specific thresholds. | Agent3, Agent6, Agent7 |
 | P0 | Add timeouts, retry policies, circuit breakers, and queue bounds to outbound adapters. | Agent7, Agent9 |
-| P1 | Centralize Maven dependency/plugin versions and Java version policy. | Agent7 |
+| P1 | Centralize Maven dependency/plugin versions and Java version policy; keep JaCoCo on the Java-26-compatible toolchain. | Agent7 |
 | P1 | Add JVM runbook and service-class sizing to HLD/LLD templates. | Agent6, Agent9 |
 | P1 | Add OpenTelemetry and DORA/SLO dashboards for token spend and latency. | Agent5, Agent9 |
 | P1 | Replace generic response maps with versioned Open Finance response DTOs. | Agent6 |
+| P1 | Roll 86% coverage gates into `ai-patterns`, `identity-access`, and `mediator-layer` with focused domain/application tests before broad Spring-context tests. | Agent6, Agent7 |
 
 ## 7. CEC-Ready Position
 

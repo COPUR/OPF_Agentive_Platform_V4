@@ -16,6 +16,7 @@ skinparam database {
 
 package "Inbound API Adapters" {
     component "OpenFinanceController\naccounts, balances,\ntransactions target" as OFController
+    component "ProviderAccountAclController\nimplemented internal ACL route\n/internal/acl/v4/provider/accounts/{id}" as AclController
     component "LoanResourceController\nloans, schedule,\npayoff, offers target" as LoanController
     component "PaymentInitiationController\npayment consent,\nsubmit, status target" as PaymentController
     component "ConsentController\n/internal/sca/*" as ConsentController
@@ -24,6 +25,7 @@ package "Inbound API Adapters" {
 
 package "Application Use Cases" {
     component "GetAccountsUseCase\nGetBalancesUseCase\nGetTransactionsUseCase" as AccountUseCases
+    component "QueryProviderAccountUseCase\nProviderAccountQueryService\nimplemented account ACL slice" as ProviderAccountUseCase
     component "GetLoansUseCase\nGetLoanScheduleUseCase\nGetPayoffQuoteUseCase\nGetCreditOffersUseCase" as LoanUseCases
     component "CreatePaymentConsentUseCase\nSubmitPaymentUseCase\nGetPaymentStatusUseCase" as PaymentUseCases
     component "ManageConsentUseCase\nConsentManagementService" as ConsentUseCase
@@ -34,6 +36,8 @@ package "Domain and Policy" {
     component "OpenFinanceRequestContext\ninteraction, TPP,\nclient, consent, scope" as RequestContext
     component "ConsentDecision\nscope, status, expiry,\nresource binding" as ConsentDecision
     component "ProviderResourceId\nmasks BaaS provider identifiers" as ProviderResourceId
+    component "AclTraceContext\ntraceId, interactionId,\nepoch" as AclTraceContext
+    component "AclEvidenceEvent\npermit, deny, fallback,\nunavailable" as AclEvidence
     component "PaymentConsentMatch\namount, currency,\ndebtor, creditor" as PaymentConsentMatch
     component "AuditDecision\npermit / deny / metadata" as AuditDecision
 }
@@ -45,6 +49,7 @@ package "Secondary Ports" {
     component "BaaSProviderLoanPort" as BaaSProviderLoanPort
     component "BaaSProviderPaymentPort" as BaaSProviderPaymentPort
     component "BaaSProviderRiskPort" as BaaSProviderRiskPort
+    component "SilverCopyAccountPort\nfreshness-checked fallback" as SilverCopyAccountPort
     component "AuditPort" as AuditPort
     component "OutboxPort" as OutboxPort
 }
@@ -53,10 +58,12 @@ package "Outbound Adapters" {
     component "IdentityAccessConsentAdapter" as IdentityConsentAdapter
     component "BaaSProviderCustomerEntitlementAclAdapter" as CustomerAcl
     component "BaaSProviderAccountAclAdapter" as AccountAcl
+    component "InMemorySilverCopyAccountAdapter\nlocal projection baseline" as SilverCopyAdapter
     component "BaaSProviderLoanAclAdapter" as LoanAcl
     component "BaaSProviderPaymentAclAdapter" as PaymentAcl
     component "BaaSProviderRiskAclAdapter" as RiskAcl
     component "KafkaAuditAdapter" as KafkaAudit
+    component "StructuredAclAuditAdapter\ntrace-linked decision event" as StructuredAclAudit
     component "OutboxRepositoryAdapter" as OutboxAdapter
     component "BaaSProviderErrorMapper\n502/503/422/409 mapping" as ErrorMapper
 }
@@ -69,6 +76,7 @@ cloud "BaaS provider Customer API" as BaaSProviderCustomerApi
 cloud "BaaS provider Risk API" as BaaSProviderRiskApi
 
 OFController --> RequestContext
+AclController --> ProviderAccountUseCase
 LoanController --> RequestContext
 PaymentController --> RequestContext
 OFController --> AccountUseCases
@@ -82,6 +90,11 @@ AccountUseCases --> EntitlementPort
 AccountUseCases --> BaaSProviderAccountPort
 AccountUseCases --> AuditPort
 AccountUseCases --> ProviderResourceId
+ProviderAccountUseCase --> BaaSProviderAccountPort
+ProviderAccountUseCase --> SilverCopyAccountPort
+ProviderAccountUseCase --> AclTraceContext
+ProviderAccountUseCase --> AclEvidence
+ProviderAccountUseCase --> AuditPort
 
 LoanUseCases --> ConsentDecisionPort
 LoanUseCases --> EntitlementPort
@@ -100,16 +113,19 @@ PaymentUseCases --> BaaSProviderPaymentPort : async worker path
 ConsentDecisionPort <|.. IdentityConsentAdapter
 EntitlementPort <|.. CustomerAcl
 BaaSProviderAccountPort <|.. AccountAcl
+SilverCopyAccountPort <|.. SilverCopyAdapter
 BaaSProviderLoanPort <|.. LoanAcl
 BaaSProviderPaymentPort <|.. PaymentAcl
 BaaSProviderRiskPort <|.. RiskAcl
 AuditPort <|.. KafkaAudit
+AuditPort <|.. StructuredAclAudit
 OutboxPort <|.. OutboxAdapter
 
 IdentityConsentAdapter --> ConsentUseCase
 IdentityConsentAdapter --> ConsentDecision
 CustomerAcl --> BaaSProviderCustomerApi
 AccountAcl --> BaaSProviderAccountApi
+SilverCopyAdapter --> OpfStores
 LoanAcl --> BaaSProviderLoanApi
 PaymentAcl --> BaaSProviderPaymentApi
 RiskAcl --> BaaSProviderRiskApi
@@ -118,6 +134,7 @@ LoanAcl --> ErrorMapper
 PaymentAcl --> ErrorMapper
 RiskAcl --> ErrorMapper
 KafkaAudit --> OpfStores
+StructuredAclAudit --> OpfStores
 OutboxAdapter --> OpfStores
 
 note right of PaymentUseCases

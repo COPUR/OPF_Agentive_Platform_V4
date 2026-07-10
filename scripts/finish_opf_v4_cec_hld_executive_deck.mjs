@@ -165,7 +165,7 @@ async function main() {
       color: colors.text,
     });
     addPillar(slide, 0, "Reusable regulated core", "Gateway, identity, consent, ACL, evidence, and trace controls are built once and reused by multiple OPF domains.", colors.blue, 72, 270);
-    addPillar(slide, 1, "Faster accountable delivery", "Agent-FTE and Codex workflows generate ADRs, C4/UML, tests, CI evidence, and review packs without removing human approval.", colors.teal, 366, 270);
+    addPillar(slide, 1, "Faster accountable delivery", "Agent-FTE and Project Codex workflows generate ADRs, C4/UML, tests, CI evidence, and review packs without removing human approval.", colors.teal, 366, 270);
     addPillar(slide, 2, "Lower risk of fragmentation", "A single control spine prevents parallel partner channels, manual evidence gaps, model sprawl, and provider-coupled API designs.", colors.green, 660, 270);
     addPillar(slide, 3, "Board-ready evidence", "Every package ties Jira, W3C trace, epoch, tests, diagrams, scans, Confluence, and CAB/ARB decisions into one chain.", colors.amber, 954, 270);
     addRect(slide, "investment-close", { left: 96, top: 492, width: 1088, height: 82 }, "#e0f2fe", "#93c5fd");
@@ -195,7 +195,7 @@ async function main() {
     addTableHeader(slide, "funding", 72, 248, 1136, ["Investment lane", "CapEx builds", "OpEx operates", "Governance metric"]);
     const rows = [
       ["Platform controls", "Kong policies, CAAP/FAPI2, mTLS/DPoP, consent, ACL patterns", "Policy drift checks, certificate rotation, entitlement review", "Control reuse and policy pass rate"],
-      ["Agent-FTE + Codex", "Harness, prompts, memory, workflow templates, evidence generators", "Token budget, model routing, review queues, skill promotion", "Cost per approved package"],
+      ["Agent-FTE + Project Codex", "Harness, prompts, memory, workflow templates, evidence generators", "Token budget, model routing, review queues, skill promotion", "Cost per approved package"],
       ["Data and evidence", "Silver-copy patterns, outbox, lineage, trace/epoch, evidence store", "Retention, freshness checks, audit packs, Confluence publication", "Evidence completeness"],
       ["Resilience and SRE", "Telemetry, dashboards, runbooks, DR/BCP, load and JVM baselines", "SLO review, incident learning, capacity and FinOps operations", "SLO and DORA movement"],
     ];
@@ -270,42 +270,52 @@ async function main() {
     });
     setNotes(slide, [
       "This slide deliberately uses a transparent ROI model rather than unsupported ROI claims.",
-      "Codex and Agent-FTE value should be sold as capacity release and evidence reuse. The token cost for one draft package is not the economic risk; uncontrolled loops, repeated context loading, and review rework are.",
+      "Project Codex and Agent-FTE value should be sold as capacity release and evidence reuse. The token cost for one draft package is not the economic risk; uncontrolled loops, repeated context loading, and review rework are.",
     ]);
   }
 
   {
     const slide = deck.slides.add();
-    addHeader(slide, 30, "Codex turns architecture work into governed evidence", "DELIVERY LEVERAGE");
-    addText(slide, "codex-subtitle", "Codex is positioned as the front-deployed engineering cockpit: it helps produce, test, render, validate, and publish evidence while the Agent-FTE harness keeps identity, memory, budget, and HITL boundaries explicit.", { left: 64, top: 176, width: 1050, height: 52 }, {
+    addHeader(slide, 30, "Project Codex defines the OPF agent equation", "SYSTEM CODEX SOURCE OF TRUTH");
+    addText(slide, "codex-subtitle", "Project Codex is the OPF source of truth: a governed architecture book that binds language, rules, decisions, interdependencies, context, and evidence before agents or teams act.", { left: 64, top: 176, width: 1050, height: 52 }, {
       fontSize: 18,
       color: colors.text,
     });
+    addRect(slide, "system-codex-equation-band", { left: 74, top: 228, width: 1132, height: 174 }, "#e0f2fe", "#93c5fd");
+    addText(slide, "system-codex-equation-label", "OPF agent equation", { left: 96, top: 238, width: 220, height: 22 }, {
+      fontSize: 16,
+      bold: true,
+      color: colors.blue,
+    });
+    addText(slide, "system-codex-equation", "Agent-FTE = Model Profile + Managed Harness + Bounded Skill + Governed OPF Context", { left: 314, top: 236, width: 780, height: 24 }, {
+      fontSize: 19,
+      bold: true,
+      color: colors.ink,
+    });
     const flow = [
-      ["Jira PRD/BRD", "Business intent, priority, risk, and acceptance evidence."],
-      ["Codex workspace", "Code, docs, ADRs, PUML, tests, decks, and validation run together."],
-      ["Agent-FTE harness", "Model routing, semantic cache, budget, memory, tool access, HITL."],
-      ["CI/CD evidence", "Tests, scans, OpenAPI, diagrams, deployment evidence manifest."],
-      ["ARB/CAB pack", "One traceable decision pack for leadership and engineering."],
+      ["Model Profile", "Replaceable compute by quality, economy, latency, and context fit."],
+      ["Managed Harness", "Tools, memory, routing, budget gates, traces, and stop paths."],
+      ["Bounded Skill", "Agent-FTE role, RACI owner, tool contract, and evidence duty."],
+      ["Governed OPF Context", "CBUAE, Nebras, CAAP/FAPI, ACL, data policy, freshness, provenance."],
     ];
     flow.forEach((item, idx) => {
-      const left = 72 + idx * 222;
-      const color = [colors.blue, colors.teal, colors.amber, colors.green, colors.red][idx];
-      addRect(slide, `codex-flow-${idx}`, { left, top: 268, width: 184, height: 128 }, colors.white, colors.line);
-      addRule(slide, `codex-flow-accent-${idx}`, { left, top: 268, width: 184, height: 5 }, color);
-      addText(slide, `codex-flow-title-${idx}`, item[0], { left: left + 14, top: 292, width: 156, height: 28 }, {
+      const left = 110 + idx * 270;
+      const color = [colors.blue, colors.teal, colors.amber, colors.green][idx];
+      addRect(slide, `codex-flow-${idx}`, { left, top: 282, width: 218, height: 92 }, colors.white, colors.line);
+      addRule(slide, `codex-flow-accent-${idx}`, { left, top: 282, width: 218, height: 5 }, color);
+      addText(slide, `codex-flow-title-${idx}`, item[0], { left: left + 16, top: 302, width: 186, height: 22 }, {
         fontSize: 17,
         color,
         bold: true,
         alignment: "center",
       });
-      addText(slide, `codex-flow-body-${idx}`, item[1], { left: left + 14, top: 330, width: 156, height: 50 }, {
+      addText(slide, `codex-flow-body-${idx}`, item[1], { left: left + 16, top: 332, width: 186, height: 30 }, {
         fontSize: 12,
         color: colors.text,
         alignment: "center",
       });
       if (idx < flow.length - 1) {
-        addText(slide, `codex-arrow-${idx}`, ">", { left: left + 190, top: 312, width: 28, height: 34 }, {
+        addText(slide, `codex-arrow-${idx}`, "+", { left: left + 230, top: 310, width: 32, height: 34 }, {
           fontSize: 30,
           bold: true,
           color: colors.muted,
@@ -313,20 +323,44 @@ async function main() {
         });
       }
     });
-    addRect(slide, "codex-marketing-box", { left: 110, top: 468, width: 1060, height: 86 }, "#fff7ed", "#fdba74");
-    addText(slide, "codex-marketing-title", "Internal stakeholder message", { left: 140, top: 488, width: 280, height: 26 }, {
+    const pillars = [
+      ["Project Lexicon", "OPF terms, acronyms, agent names, domain language.", colors.blue],
+      ["Principles", "API, identity, data, AI security, resilience rules.", colors.teal],
+      ["Decision History", "ADRs, rejected options, CAB and ARB rationale.", colors.amber],
+      ["Interdependencies", "C4/UML maps for services, teams, tools, providers.", colors.green],
+      ["Evidence Index", "Jira, trace, epoch, tests, CI, Confluence links.", colors.red],
+    ];
+    pillars.forEach((pillar, idx) => {
+      const left = 72 + idx * 226;
+      addRect(slide, `codex-pillar-${idx}`, { left, top: 430, width: 190, height: 112 }, colors.white, colors.line);
+      addRule(slide, `codex-pillar-accent-${idx}`, { left, top: 430, width: 190, height: 5 }, pillar[2]);
+      addText(slide, `codex-pillar-title-${idx}`, pillar[0], { left: left + 14, top: 454, width: 162, height: 24 }, {
+        fontSize: 16,
+        bold: true,
+        color: pillar[2],
+        alignment: "center",
+      });
+      addText(slide, `codex-pillar-body-${idx}`, pillar[1], { left: left + 14, top: 486, width: 162, height: 38 }, {
+        fontSize: 11,
+        color: colors.text,
+        alignment: "center",
+      });
+    });
+    addRect(slide, "codex-marketing-box", { left: 96, top: 584, width: 1088, height: 64 }, "#fff7ed", "#fdba74");
+    addText(slide, "codex-marketing-title", "Why it matters", { left: 128, top: 604, width: 180, height: 24 }, {
       fontSize: 18,
       color: colors.amber,
       bold: true,
     });
-    addText(slide, "codex-marketing-body", "This is how we industrialize architecture: every diagram, ADR, control, test, approval, and cost signal becomes a reusable asset instead of a meeting artifact.", { left: 430, top: 486, width: 680, height: 40 }, {
-      fontSize: 19,
+    addText(slide, "codex-marketing-body", "Project Codex prevents interpretation drift: every agent output and governance decision traces back to the same vocabulary, principles, ADRs, dependency maps, and approved context evidence.", { left: 314, top: 598, width: 806, height: 40 }, {
+      fontSize: 17,
       color: colors.ink,
       bold: true,
     });
     setNotes(slide, [
-      "Use this slide to sell Codex without overselling autonomy.",
-      "The value is not that Codex replaces architects. The value is that Codex keeps code, documents, diagrams, tests, and presentation artifacts in one workspace, so architecture decisions become repeatable evidence.",
+      "Use this slide as the OPF System Codex slide.",
+      "The attached reference used the agent equation and Enterprise Context Architecture doctrine. This OPF version translates that pattern into the V4 platform: Agent-FTE equals model profile plus managed harness plus bounded skill plus governed OPF context.",
+      "Project Codex is the authoritative OPF architecture source of truth: lexicon, principles, ADR history, dependency maps, evidence lineage, and context rules.",
     ]);
   }
 

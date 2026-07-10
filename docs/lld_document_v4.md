@@ -48,7 +48,11 @@ The workflow is covered by `SdlcArchitectureWorkflowImplTest`, while `SdlcArchit
 ## 2.2 BaaS Provider Integration LLD
 The BaaS provider integration LLD is captured separately in [BaaS Provider Integration LLD](baas_provider_integration_lld_v4.md). It defines OPF primary ports, BaaS provider ACL secondary ports, `OpenFinanceRequestContext`, consent-bound resource reads, mediator/outbox-backed payment submission, error mapping, and CI/CD test gates.
 
+The implemented ACL account-query slice now follows the DDD/hexagonal pattern: `ProviderAccountAclController` maps internal headers to `ProviderAccountQueryCommand`; `ProviderAccountQueryService` implements `QueryProviderAccountUseCase`; `BaaSProviderAccountPort`, `SilverCopyAccountPort`, and `AclAuditPort` isolate provider calls, fallback projections, and evidence; `AclResilienceProperties` externalizes silver-copy fallback behavior and provider timeout. Business exceptions fail closed. Technical exceptions can use a fresh silver copy or return unavailable with evidence.
+
 ![ACL Provider C4 Component](diagrams/rendered/OPF_ACL_Provider_C4_Component_v4.svg)
+
+![OPF ACL Tactical DDD Model](diagrams/rendered/OPF_ACL_DDD_Tactical_Model_v4.svg)
 
 ## 3. State Management
 The current executable state model covers SCA consent and TPP admission. Payment saga/outbox states remain part of the mediator hardening backlog.

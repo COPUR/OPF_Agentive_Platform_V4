@@ -1,0 +1,62 @@
+@startuml OPF_Use_Case_Exception_Paths_v4
+title OPF_Agentive_Platform_V4 - Use-Case Exception Paths
+
+skinparam backgroundColor #f8fafc
+skinparam shadowing false
+skinparam roundcorner 16
+skinparam defaultFontName Aptos
+skinparam defaultTextAlignment center
+skinparam rectangle {
+  BackgroundColor #ffffff
+  BorderColor #cbd5e1
+  FontColor #0b1f3a
+}
+skinparam component {
+  BackgroundColor #ffffff
+  BorderColor #cbd5e1
+  FontColor #0b1f3a
+}
+skinparam ArrowColor #64748b
+
+rectangle "OPF use case\nTPP, consent, AISP,\nloans, payments, agents" as UseCase #dbeafe
+rectangle "Detect\npolicy, telemetry,\ncontract, timeout,\nHITL signal" as Detect #ffffff
+rectangle "Classify\ntechnical or business\nsecurity or compliance" as Classify #ffffff
+rectangle "Contain\nfail closed,\nfreeze write,\nbound retry" as Contain #fee2e2
+rectangle "Recover\ndeterministic fallback,\nsource refresh,\nsaga, HITL" as Recover #dcfce7
+rectangle "Evidence\nW3C trace,\nepoch, owner,\npolicy result" as Evidence #ccfbf1
+rectangle "Learn\nnegative test,\nrunbook,\nskill update,\nbacklog" as Learn #ffedd5
+
+UseCase --> Detect
+Detect --> Classify
+Classify --> Contain
+Contain --> Recover
+Recover --> Evidence
+Evidence --> Learn
+
+rectangle "Technical Exception Lane" as Tech #eff6ff {
+  component "Provider timeout\nor schema drift" as Provider
+  component "Stale silver copy\nor freshness breach" as Freshness
+  component "Model route, DLP,\ncache, budget,\nmemory trust failure" as AiFailure
+  component "Pipeline, telemetry,\nor infrastructure fault" as Platform
+}
+
+rectangle "Business Exception Lane" as Biz #fff7ed {
+  component "Consent revoked,\nexpired, or insufficient" as Consent
+  component "TPP high risk,\nincomplete evidence,\nreview conflict" as TppRisk
+  component "Entitlement,\neligibility, risk,\nfunds, or cutoff denial" as DomainDeny
+  component "CAB, ARB, HITL,\nor scope rejection" as GovernanceDeny
+}
+
+Classify -down-> Tech
+Classify -down-> Biz
+
+Tech --> Contain : fail closed or degrade
+Biz --> Contain : deny or HITL
+
+note bottom of Evidence
+  Exception is handled only when the user-safe response,
+  trace, epoch evidence, owner, recovery state, and
+  testable recovery rule are recorded.
+end note
+
+@enduml

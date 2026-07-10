@@ -378,7 +378,7 @@ Definition of done:
 
 ### Java P1: Refactor `anti-corruption-layer`
 
-1. Replace placeholder provider adapter string responses with typed request/response models.
+1. Extend the typed ACL account-query pattern to remaining provider adapters so loan, payment, entitlement, and risk paths also use typed request/response models.
 2. Add domain/output port models for core banking execution.
 3. Keep SOAP/XML transformation inside `infrastructure.adapter.out.finacle`.
 4. Add mappers for Open Finance command to BaaS provider request.

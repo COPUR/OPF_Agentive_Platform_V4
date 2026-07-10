@@ -1,0 +1,85 @@
+@startuml OPF_ACL_DDD_Tactical_Model_v4
+title OPF ACL Tactical DDD Model - Account Query Slice V4
+
+left to right direction
+skinparam backgroundColor #f8fafc
+skinparam shadowing false
+skinparam roundcorner 14
+skinparam defaultFontName Arial
+skinparam defaultTextAlignment center
+skinparam component {
+    BackgroundColor #ffffff
+    BorderColor #cbd5e1
+    FontColor #0b1f3a
+}
+skinparam package {
+    BorderColor #cbd5e1
+    FontColor #0b1f3a
+}
+
+package "Inbound Adapter" #dbeafe {
+    component "ProviderAccountAclController\nHTTP adapter\nmaps FAPI headers, traceparent,\nepoch, consent, TPP" as Controller
+}
+
+package "Application Layer" #d9f3f5 {
+    component "QueryProviderAccountUseCase\nprimary port" as UseCase
+    component "ProviderAccountQueryCommand\nvalidated command\naccountId, consentId, tppId,\ninteractionId, traceId, epoch" as Command
+    component "ProviderAccountQueryService\norchestrates provider call,\nsilver-copy fallback,\naudit evidence" as Service
+    component "ProviderAccountQueryResult\nPERMITTED\nBUSINESS_REJECTED\nTECHNICAL_FALLBACK\nTECHNICAL_UNAVAILABLE" as Result
+}
+
+package "Domain Model" #fef3c7 {
+    component "ProviderAccount\naccountId, providerReference,\naccountType, currency,\nsourceTimestamp, silverCopy" as Account
+    component "AclTraceContext\ntraceId, interactionId, epoch" as Trace
+    component "AclEvidenceEvent\noutcome, reasonCode,\nsource, recordedAt" as Evidence
+    component "BaaSProviderBusinessException\nbusiness deny, no fallback" as BusinessException
+    component "BaaSProviderTechnicalException\ntechnical outage, fallback allowed" as TechnicalException
+}
+
+package "Outbound Ports" #ecfccb {
+    component "BaaSProviderAccountPort\nfetchAccount(command)" as ProviderPort
+    component "SilverCopyAccountPort\nfindFreshAccount(accountId, notOlderThan)" as SilverPort
+    component "AclAuditPort\nrecord(evidence)" as AuditPort
+}
+
+package "Adapters And 12F Config" #f1f5f9 {
+    component "BaaSProviderAdapter\nprovider mapping\nstructured logs\ncompatibility CoreBankingPort" as ProviderAdapter
+    component "InMemorySilverCopyAccountAdapter\nlocal fallback projection" as SilverAdapter
+    component "StructuredAclAuditAdapter\ntrace-linked decision logging" as AuditAdapter
+    component "AclResilienceProperties\nopf.acl.resilience.*\nmax age, timeout, fallback flag" as Config
+    component "Clock bean\nexternalized time boundary\nfor deterministic tests" as Clock
+}
+
+package "TDD Evidence" #dcfce7 {
+    component "ProviderAccountQueryServiceTest\nsuccess, business deny,\ntechnical fallback,\nunavailable, validation" as ServiceTest
+    component "BaaSProviderAdapterTest\nmapping and exception taxonomy" as AdapterTest
+    component "JaCoCo gate\n86% minimum\nmodule measured 87.40%" as Coverage
+}
+
+Controller --> UseCase
+Controller --> Command
+UseCase <|.. Service
+Service --> Result
+Service --> Account
+Service --> Trace
+Service --> Evidence
+Service --> BusinessException
+Service --> TechnicalException
+Service --> ProviderPort
+Service --> SilverPort
+Service --> AuditPort
+Service --> Config
+Service --> Clock
+ProviderPort <|.. ProviderAdapter
+SilverPort <|.. SilverAdapter
+AuditPort <|.. AuditAdapter
+ServiceTest ..> Service
+AdapterTest ..> ProviderAdapter
+Coverage ..> ServiceTest
+Coverage ..> AdapterTest
+
+legend bottom
+DDD rule: provider language is translated inside the ACL. OPF application code receives typed domain outcomes,
+not provider payloads, console messages, or ambiguous strings.
+endlegend
+@enduml

@@ -21,6 +21,11 @@ This standard keeps implementation, tests, and documentation moving together. It
    - The PR description must name the tests run and the documents updated.
    - If no documentation change is needed, record the reason in the PR description and add a reviewer-visible note.
 
+4. **Coverage gates are executable, not aspirational**
+   - New Java behavior must include focused tests at the touched boundary.
+   - Modules with a JaCoCo gate must keep instruction coverage at or above 86%.
+   - Current enforced modules are `cognitive-layer`, `anti-corruption-layer`, and `opf-nebras-java-sdk`; remaining modules must not claim the 86% gate until their POMs enforce it and their tests pass.
+
 ## Documentation Update Matrix
 
 | Change Type | Required Documentation Evidence |
@@ -28,6 +33,7 @@ This standard keeps implementation, tests, and documentation moving together. It
 | REST/API request, response, status, error, auth, or URL behavior | `docs/api/opf-agentive-platform-v4-api-contract-v0.1.0-openapi-3.1.yaml` and, when narrative changes, `docs/api_and_ai_anatomy_v4.md` |
 | Domain workflow, state machine, consent, TPP admission, or security decision | `docs/gap_todo_v4.md`, relevant HLD/LLD section, and ARB/CAB docs when risk posture changes |
 | Architecture boundary, port/adapter shape, dependency direction, or module responsibility | `docs/lld_document_v4.md`, `docs/system_architecture_v4.md`, or `docs/refactor_gap_report.md` |
+| ACL provider mapping, silver-copy fallback, provider exception taxonomy, or BaaS provider integration behavior | `docs/baas_provider_integration_system_design_v4.md`, `docs/baas_provider_integration_lld_v4.md`, `docs/lld_document_v4.md`, and relevant ACL/DDD diagrams |
 | Deployment, infrastructure, secrets, resilience, or DR/BCP behavior | `docs/deployment_plan_v4.md`, `docs/technology_architecture_v4.md`, and CAB docs when operational risk changes |
 | AI, agent, model, memory, MCP, or prompt/data-safety behavior | Both AI-native bibles must be checked: `docs/ai-native-pillars.md` for strategic principle fit and `docs/ai-native.md` for runtime communication fit. Update `docs/agent-native-arch.md` or `docs/nebras_mcp_integration_v4.md` when their requirements or MCP implementation guidance changes. |
 | Probabilistic-to-deterministic sandwich behavior, model confidence handling, deterministic fallback, or HITL gating | `docs/ai-native.md`, `docs/api_and_ai_anatomy_v4.md`, `docs/hld_document_v4.md`, `docs/lld_document_v4.md`, `docs/diagrams/README.md`, and relevant ARB/CAB notes |
@@ -45,6 +51,7 @@ This standard keeps implementation, tests, and documentation moving together. It
 | Frontend | Component or workflow tests for user-visible states, form validation, and API error handling |
 | Agentive SDLC | Temporal workflow tests for ordered handoffs and activity routing tests for Agent-FTE role ownership |
 | AI harness sandwich | Unit tests for accepted, deterministic fallback, HITL-required, schema-invalid, policy-unsafe, and side-effect threshold behavior |
+| ACL and provider integration | Application tests with fake provider/silver-copy/audit ports, adapter tests for provider mapping and exception taxonomy, and coverage gate evidence |
 
 ## Skill-Set Operating Rule
 
@@ -69,3 +76,9 @@ python3 scripts/verify_change_evidence.py \
 ```
 
 The verifier fails production-source changes that do not include both test and documentation evidence.
+
+Coverage-gated Java slices should also pass:
+
+```bash
+mvn -pl cognitive-layer,anti-corruption-layer,opf-nebras-java-sdk verify
+```

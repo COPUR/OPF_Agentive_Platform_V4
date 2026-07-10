@@ -41,7 +41,7 @@ The deck and briefing were grounded in the repository documentation, diagrams, s
 | Probabilistic-to-deterministic sandwich | `ProbabilisticToDeterministicSandwich` integrated in `ModelAgnosticHarness`; accepted, degraded, or HITL-required behavior before memory persistence. | Concrete OpenAPI/MCP schema validation, policy-as-code, real confidence telemetry, memory trust scoring, and side-effect-specific thresholds. |
 | JVM / High Load | Java 17, Spring Boot 3.x, Temporal/Kafka topology, OpenShift target. | Service-class heap, GC, queue, worker, Kafka, backpressure, graceful shutdown, and isolation policies. |
 
-The refreshed deck now uses 31 slides. Slides 1-6 establish the CEC-level investment, motivation, architecture equation, and human accountability model. Slides 7-13 add the requested CEC-to-HLD operating views: Enterprise Context Architecture, Technology Control Spine, Agent-FTE Operating Model, AI Security Control Plane, Agent ROI Scorecard, BaaS provider ACL boundary, and Agent Skill Promotion Spine. Slides 14-19 provide the HLD bridge with minimalist C4-style component views for bounded contexts, resource access, payment, ACL, and agentive evidence. Slides 20-26 close the technical narrative on data, workforce, economics, traceability, roadmap, decision ask, and the holistic MCP Nebras-to-Agentive-Platform route across AI Security, deterministic semantic-cache reuse, AI Gateway routing, sandwich exit, Agent-FTE execution, BaaS ACL, evidence, memory, trace, and epoch. Slides 27-31 convert the HLD case into an investment and decision close: reusable control factory, CapEx/OpEx, ROI, Codex leverage, and leadership approval.
+The refreshed deck now uses 42 slides. Slides 1-6 establish the CEC-level investment, motivation, architecture equation, and human accountability model. Slides 7-13 add the requested CEC-to-HLD operating views: Enterprise Context Architecture, Technology Control Spine, Agent-FTE Operating Model, AI Security Control Plane, Agent ROI Scorecard, BaaS provider ACL boundary, and Agent Skill Promotion Spine. Slides 14-19 provide the HLD bridge with minimalist C4-style component views for bounded contexts, resource access, payment, ACL, and agentive evidence. Slides 20-23 close the core technical narrative on data, workforce, economics, and traceability. Slides 24-26 add the use-case maturity inventory, OPF use-case domain map, and capability roadmap, separating implemented baselines from partial scaffolds and intended business capabilities. Slides 27-34 add the technical and business exception-path chapter: exception operating model, use-case exception catalogues, and domain playbooks for TPP/consent, AISP, loans, payments, and agentive SDLC. Slides 35-37 continue the hardening and holistic MCP Nebras-to-Agentive-Platform route across AI Security, deterministic semantic-cache reuse, AI Gateway routing, sandwich exit, Agent-FTE execution, BaaS ACL, evidence, memory, trace, and epoch. Slides 38-42 convert the HLD case into an investment and decision close: reusable control factory, CapEx/OpEx, ROI, Project Codex as the OPF system codex, and leadership approval.
 
 ## Agent-FTE Operating Model
 
@@ -73,6 +73,7 @@ The HLD extension added and rendered these wire-light component views:
 - `ai_security_control_plane_v4.puml`
 - `semantic_cache_gate_component_v4.puml`
 - `semantic_cache_route_sequence_v4.puml`
+- `opf_use_case_exception_paths_v4.puml`
 - `mcp_nebras_agentive_platform_flow_v4.puml`
 - `probabilistic_deterministic_sandwich_model_v4.puml`
 - `probabilistic_deterministic_sandwich_sequence_v4.puml`
@@ -91,6 +92,16 @@ The validated source set also includes C4 context/container/component, agent ide
 
 The DevSecOps design gates include Maven tests, npm builds, architecture boundary smoke checks, OpenAPI version checks, PlantUML render checks, Markdown local link checks, change-evidence verification, gitleaks, Trivy filesystem/IaC scanning, and deployment evidence manifest generation with traceability, epoch fields, ADR registry, Jira HITL approval, and Confluence publication references.
 
+## Exception-Path Design Basis
+
+The added exception chapter maps every intended OPF use-case family to one probable technical exception and one probable business exception, then shows deterministic handling patterns for each domain:
+
+- TPP and consent: proof/SCA failure and high-risk or revoked consent, handled through fail-closed authorization, safe errors, HITL remediation, and traceable deny evidence.
+- AISP resource access: BaaS provider timeout or stale silver copy and consent/resource mismatch, handled through circuit breakers, freshness checks, data minimization, and observable 403/503/stale-safe outcomes.
+- Loans: payoff quote or schedule freshness failure and entitlement/eligibility denial, handled through source revalidation, validity windows, policy reason codes, and no model override.
+- Payments: timeout after accepted payment command and consent/funds/sanctions/cutoff decline, handled through transactional outbox, saga, idempotent consumer, reconciliation, compensation, DLQ, and status projection.
+- Agentive SDLC: DLP, route, cache, budget, schema, confidence, or memory-trust failure and HITL/CAB rejection, handled through AI Security, deterministic route-down, sandwich exit, write freeze, and approved skill promotion only.
+
 ## External Research Used For Strategy Framing
 
-The refreshed motivation and trend slides also use current public sources from CBUAE/Open Finance UAE, FSB, BCBS/BIS, McKinsey, Deloitte, and Gartner. These sources support the thesis that Open Finance delivery, agentic AI adoption, AI risk governance, and software operating-model economics are converging.
+The refreshed motivation, trend, and exception-handling slides use current public sources from CBUAE/Open Finance UAE, OpenID Foundation FAPI 2.0, OWASP LLM Top 10, AWS and Azure Well-Architected reliability guidance, FSB, BCBS/BIS, McKinsey, Deloitte, and Gartner. These sources support the thesis that Open Finance delivery, agentic AI adoption, AI risk governance, resilience engineering, and software operating-model economics are converging.

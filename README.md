@@ -60,7 +60,7 @@ The repository is structured into distinct Maven modules, compiling down to a re
 * **`cognitive-layer/`**: Houses the Temporal `OpenFinanceWorkflow` and `OpenFinanceController` REST entry points.
 * **`mediator-layer/`**: The `AgentWorkflowOrchestrator` implements CQRS and Event Sourcing via Kafka Outbox patterns.
 * **`identity-access/`**: The Party Data Service handling SCA consent, TPP admission provisioning, Keycloak integration, and stateless OAuth2 resource-server claim gates.
-* **`anti-corruption-layer/`**: Compatibility adapters translating modern JSON intents into BaaS provider REST/SOAP payloads behind typed ACL ports.
+* **`anti-corruption-layer/`**: Compatibility adapters translating modern JSON intents into BaaS provider REST/SOAP payloads behind typed ACL ports. The first account-query slice is implemented with `ProviderAccountAclController`, `QueryProviderAccountUseCase`, `ProviderAccountQueryService`, provider/silver-copy/audit ports, structured trace/epoch evidence, and business/technical exception outcomes.
 * **`frontend-x-bank-souq/`**: The React/Vite Developer Portal. The `presentation-layer/` Next.js apps remain separate presentation/HITL shells.
 
 ---
@@ -120,6 +120,7 @@ For an exhaustive dive into specific architectural constraints, refer to the fol
 | **Business Context** | CBUAE regulations and business alignment | [Link](docs/business_context_and_regulations_v4.md) |
 | **Functional Requirements** | Implemented, target, and backlog functional requirements | [Link](docs/functional_requirements_v4.md) |
 | **Non-Functional Requirements** | Security, resilience, observability, performance, maintainability, and governance requirements | [Link](docs/non_functional_requirements_v4.md) |
+| **Use-Case Exception Paths** | Technical and business exception catalogue, domain playbooks, evidence fields, and negative-test implications | [Link](docs/use_case_exception_paths_v4.md) |
 | **Deployment Plan** | OpenShift / Terraform execution strategy | [Link](docs/deployment_plan_v4.md) |
 | **Architecture Review Board**| ARB Decisions & Derogations | [Link](docs/arb_document_v4.md) |
 | **Change Advisory Board** | CAB Deployment Risks | [Link](docs/cab_document_v4.md) |
@@ -139,6 +140,7 @@ For an exhaustive dive into specific architectural constraints, refer to the fol
 | **Architecture Decision Registry** | ADR index for accepted OPF V4 delivery, traceability, and DevSecOps/HITL decisions | [Link](docs/architecture_decisions/README.md) |
 | **BaaS Provider Integration System Design** | End-to-end integration of OPF controllers, IDAP, mediator, ACL, and BaaS provider APIs | [Link](docs/baas_provider_integration_system_design_v4.md) |
 | **BaaS Provider Integration LLD** | Low-level hexagonal ports, adapters, request context, ACL mappings, and test gates | [Link](docs/baas_provider_integration_lld_v4.md) |
+| **OPF ACL Tactical DDD Model** | Implemented account-query ACL slice with DDD records, ports/adapters, fallback, evidence, and 86% coverage gate | [Link](docs/diagrams/rendered/OPF_ACL_DDD_Tactical_Model_v4.svg) |
 | **Versioned OpenAPI Contract** | Implemented API contract with platform and contract versioning | [Link](docs/api/opf-agentive-platform-v4-api-contract-v0.1.0-openapi-3.1.yaml) |
 | **Diagram Catalogue** | PlantUML source/render mapping and regeneration command | [Link](docs/diagrams/README.md) |
 

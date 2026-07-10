@@ -75,28 +75,83 @@ Use this as the Agent Economy slide. The planning estimate for one CEC/HLD evide
 ## Slide 23: Governance uses one traceable evidence chain
 Traceability is the governance spine. The platform records W3C trace context and epoch fields across Jira, Temporal, agents, Slack, Git, CI, Confluence, runtime, and memory updates. This makes evidence review faster and more defensible.
 
-## Slide 24: Harden first, then scale BaaS provider capabilities
+## Slide 24: Use-case maturity makes the investment honest
+Use this as the credibility slide. The platform has meaningful implemented baselines: TPP admission, consent lifecycle, JWT gates, Agent-FTE workflows, semantic cache, sandwich control, documentation, diagrams, and CI evidence. It also has partial scaffolds and intended business capabilities that still need delivery through BaaS-backed ACL, mediator, persistence, observability, and gateway hardening.
+
+The executive point is simple: approve V4 as a control baseline and roadmap, not as a claim that every Open Finance resource and payment capability is production-complete today.
+
+## Slide 25: Business use cases mature by domain slice
+Use this as the use-case map. The release train starts from the strongest baseline: TPP and consent. It then matures AISP resources, loans, payments, and agentive delivery operations. The key release rule is that no domain slice scales until identity, consent, ACL, evidence, observability, and rollback gates are proven for the prior slice.
+
+## Slide 26: Roadmap hardens controls before business expansion
+Use this as the capability roadmap. The sequence is intentionally conservative. First harden the control spine: DPoP, mTLS, Kong routes, Mongo consent, Keycloak tests, semantic-cache telemetry, OpenTelemetry, threat models, and JVM baselines. Then deliver the account resource slice. Then add loan and payment slices with mediator/outbox, idempotency, retry, and DLQ. Then scale partner catalogue, quotas, ROI dashboard, model-route SLOs, Confluence publication, skill promotion, and production evidence packs.
+
+The decision gate for every phase is tested control, traceable evidence, named owner, HITL approval, and rollback path.
+
+## Slide 27: Exceptions are designed as controlled paths
+Use this as the exception operating model. The point is that exceptions are not afterthoughts. Each failure path must be detected, classified, contained, recovered, evidenced, and fed back into learning. Separate technical exceptions from business exceptions: runtime, provider, model, cache, pipeline, and telemetry failures belong in the technical lane; consent, eligibility, risk, entitlement, approval, and product-rule exceptions belong in the business lane.
+
+The executive message is that an exception is not handled until the user-safe response, W3C trace, epoch evidence, owning agent, retry or approval state, and testable recovery rule are recorded.
+
+## Slide 28: Access and resource reads have explicit exception branches
+Use this as the first use-case exception catalogue. It covers TPP application, consent lifecycle, account list, balance read, and transaction read. The probable technical failures are IdP provisioning outage, proof failure, BaaS provider timeout, stale silver copy, and provider schema drift. The probable business failures are high-risk TPP evidence, revoked or insufficient consent, missing entitlement, scope mismatch, and unsupported transaction purpose.
+
+The important release message is that negative tests must exist before the first BaaS-backed resource slice moves beyond sandbox.
+
+## Slide 29: Loans, payments, and agents need stronger exception controls
+Use this as the second use-case exception catalogue. Loan and payment paths add freshness, eligibility, risk, idempotency, and reconciliation concerns. Agentive SDLC adds DLP, budget, cache, model route, memory trust, and HITL rejection concerns. The payment submit/status row is the most sensitive: a timeout after command acceptance creates uncertainty and must not be retried blindly.
+
+The release guard is idempotency, replay, compensation, HITL, and no-direct-model-side-effect behavior.
+
+## Slide 30: TPP and consent exceptions fail closed first
+This is the domain playbook for trust entry. The likely technical exception is proof or SCA callback failure: issuer, audience, scope, expiry, client binding, mTLS, DPoP, or interaction proof cannot be verified. The likely business exception is a high-risk TPP, incomplete evidence, revoked consent, expired consent, or missing scope.
+
+The handling path is fail closed, return a safe standards-aligned error, open HITL where remediation is possible, record the audit evidence, and remediate through re-authentication, re-submission, or denial.
+
+## Slide 31: AISP reads degrade only when data remains trustworthy
+This is the domain playbook for account, balance, and transaction reads. The likely technical exception is BaaS read timeout, provider schema drift, or stale silver copy. The likely business exception is consent scope or ownership mismatch.
+
+The handling path is consent check, bounded source retry, freshness check, safe response, and observability. A stale projection can only be used when freshness, lineage, consent visibility, and minimization controls remain valid.
+
+## Slide 32: Loan exceptions protect freshness and eligibility
+This is the domain playbook for loan list, schedule, payoff quote, and credit offers. The likely technical exception is expired quote or schedule freshness. The likely business exception is entitlement or eligibility denial.
+
+The key message is no model override. Agent-FTEs may summarize, route, or evidence a decision, but they cannot convert a risk decline into an offer or reuse an expired quote as current data.
+
+## Slide 33: Payment exceptions require idempotent recovery
+This is the payment playbook. The likely technical exception is timeout after payment command acceptance. The likely business exception is consent mismatch, insufficient funds, sanctions/risk block, or cutoff decline.
+
+The handling path is persist command with idempotency key and outbox, execute once through the saga worker, reconcile provider status, compensate or repair if needed, and notify with a user-safe status plus evidence. This is where transactional outbox, saga, idempotent consumer, DLQ, reconciliation, compensation, and status projection are mandatory design patterns.
+
+## Slide 34: Agentive delivery exceptions stop before side effects
+Use this as the AI-native exception playbook. The likely technical exception is AI route, semantic cache, DLP, budget, schema, confidence, or memory trust failure. The likely business exception is Front Deployed Engineer, CAB/ARB, product, risk, or compliance rejection.
+
+The handling path is AI Security and DLP gate, route down to cache/rule/SLM/HITL, sandwich exit, freeze writes where needed, and promote skills only after approval. Agents can draft and evidence; they cannot push memory, deployment, or regulated changes through a failed exit gate.
+
+## Slide 35: Harden first, then scale BaaS provider capabilities
 The roadmap distinguishes prototype scope from production scope. First harden identity proofing, DPoP and mTLS, atomic Agent-FTE budget consumption, prompt/tool security, JVM isolation, OpenTelemetry, and runbooks. Then deliver BaaS provider capability slices through the designed ports. Then scale platform economics, observability, and agent memory governance.
 
-## Slide 25: Decision ask: approve the baseline and fund the hardening
+## Slide 36: Decision ask: approve the baseline and fund the hardening
 Close with a crisp ask. Approval is not a blanket production release. It is approval of the architecture baseline, funding for production hardening, assignment of accountable owners, and access to the systems needed for BaaS provider integration and CI/CD evidence.
 
-## Slide 26: Nebras, cache, models, agents, and BaaS stay on one governed route
+## Slide 37: Nebras, cache, models, agents, and BaaS stay on one governed route
 Use this as the holistic CEC-level AI-native control-flow slide. The message is that Nebras, MCP, AI Security, semantic cache, model routing, Agent-FTE execution, OPF domains, BaaS provider ACL, evidence, and memory are not separate experiments. They are one governed route.
 
 The first leadership takeaway is cost and latency control: deterministic reuse happens before model routing when policy, privacy, freshness, and telemetry pass. The second takeaway is safety: probabilistic output must pass the sandwich analyzer before it can reach agents, OPF domains, BaaS ACL ports, memory, or cache write-back. The third takeaway is auditability: the response carries route state, W3C trace, epoch, token cost, HITL status, and evidence references.
 
-## Slide 27: The investment case is a reusable control factory
+## Slide 38: The investment case is a reusable control factory
 Shift from technical explanation to investment logic. The platform is not asking leadership to fund one more integration. It creates reusable controls for regulated Open Finance, BaaS provider integration, direct partner APIs, and governed AI delivery. The stakeholder message is simple: fund the platform once, then reuse its controls across every OPF domain instead of paying for repeated one-off integrations and manual evidence cycles.
 
-## Slide 28: CapEx builds the spine; OpEx runs the control loop
-Use this slide with finance, technology, risk, and product together. CapEx funds reusable assets: gateway policy, identity, consent, ACL patterns, Agent-FTE harnesses, Codex evidence workflows, data lineage, outbox, observability, and runbooks. OpEx funds the control loop: policy drift checks, token budgets, model routing, SRE, approval queues, audit evidence, and skill governance. This positions the platform as a product line, not a hidden project cost center.
+## Slide 39: CapEx builds the spine; OpEx runs the control loop
+Use this slide with finance, technology, risk, and product together. CapEx funds reusable assets: gateway policy, identity, consent, ACL patterns, Agent-FTE harnesses, Project Codex source-of-truth workflows, data lineage, outbox, observability, and runbooks. OpEx funds the control loop: policy drift checks, token budgets, model routing, SRE, approval queues, audit evidence, and skill governance. This positions the platform as a product line, not a hidden project cost center.
 
-## Slide 29: ROI improves when evidence becomes reusable
+## Slide 40: ROI improves when evidence becomes reusable
 This is the ROI slide, and it should be presented as a measured operating model rather than a fixed promise. The economic argument is governed throughput: approved packages, fewer review loops, reusable evidence, reduced audit preparation, lower integration rework, and controlled model/token spend. The illustrative scenario shows how even modest review/rework reduction can release meaningful architecture and engineering capacity before risk benefits are counted.
 
-## Slide 30: Codex turns architecture work into governed evidence
-Use this as the Codex value slide. Codex is not positioned as an uncontrolled agent. It is the front-deployed engineering cockpit where code, ADRs, diagrams, tests, CI evidence, decks, and validation stay synchronized. The Agent-FTE harness keeps model routing, semantic cache, memory, token budget, tool access, and HITL approval explicit. The message is that architecture becomes reusable evidence, not just meeting output.
+## Slide 41: Project Codex is the OPF system codex
+Use this as the System Codex slide. Codex comes from the historic idea of a bound book; in this platform, Project Codex is the authoritative source of truth for the OPF program. It contains the project lexicon, design and architectural principles, historical decisions, system interdependencies, and governed evidence.
 
-## Slide 31: Approve the platform as a funded control factory
+The key message is consistency. Project Codex keeps terminology, architecture rules, ADRs, C4/UML, tests, dependency maps, and approval evidence synchronized so teams do not reinterpret the platform differently as delivery scales.
+
+## Slide 42: Approve the platform as a funded control factory
 End here and ask for a decision. The requested approval is bounded: approve V4 as the governed architecture baseline, fund the first 90-day production hardening release, assign named owners, and unblock the required BaaS provider, CMDB, Jira, Slack, Confluence, IdP, gateway, secrets, telemetry, and evidence-store integrations. Close by making the cost of inaction visible: repeated integration spend, fragmented AI experiments, manual governance rework, and slower regulated delivery.

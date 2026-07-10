@@ -30,6 +30,7 @@ This document defines the non-functional requirement baseline for OPF_Agentive_P
 | Payment and BaaS provider write paths use idempotency, outbox, retry, DLQ, and compensation. | No duplicate or lost regulated side effects. | Target/backlog. |
 | Gateway, Kafka, Temporal, MongoDB, Postgres, and BaaS provider failure modes have runbooks. | CAB-ready operational recovery. | Backlog. |
 | Mesh containment and deterministic agent kill switch. | Revoke identity, stop runtime, freeze memory, sever events. | Designed requirement; implementation backlog. |
+| Use-case exception paths have negative tests, owner routing, and recovery evidence. | Proof failure, revoked consent, stale silver copy, provider timeout, payment ambiguity, and AI memory/HITL failures are handled predictably. | Documentation baseline in `docs/use_case_exception_paths_v4.md`; implementation backlog. |
 
 ## NFR-4 Observability And Traceability
 
@@ -38,6 +39,7 @@ This document defines the non-functional requirement baseline for OPF_Agentive_P
 | W3C trace context with `traceparent`, `tracestate`, `epochSeconds`, `epochMillis`, and `occurredAt`. | Cross-tool audit spine. | Designed and workflow-prompted baseline. |
 | OpenTelemetry across gateway, cognitive, mediator, identity, ACL, and agent workflows. | End-to-end traces and metrics. | Backlog. |
 | Structured audit events for consent, TPP admission, security decisions, agent actions, and admin overrides. | Audit-grade evidence. | Partial; TPP/consent evidence baseline exists. |
+| Exception evidence records include trace, epoch, owner, policy result, user-safe response, and recovery state. | Exceptions are replayable and CAB/ARB-reviewable. | Documentation baseline; telemetry persistence backlog. |
 | SLO/SLI and DORA metrics for platform, agent, and OPF microservices. | Operational excellence and ROI tracking. | Designed; Agent5/Agent9 ownership assigned. |
 
 ## NFR-5 Performance, Scalability, And Economics
@@ -56,8 +58,9 @@ This document defines the non-functional requirement baseline for OPF_Agentive_P
 
 | Requirement | Target | Current Status |
 |---|---|---|
-| Java/Spring services follow hexagonal DDD boundaries. | Domain logic isolated from frameworks and adapters. | In progress; ports/use-case patterns established in slices. |
-| Behavior changes use TDD. | Tests precede production change. | Delivery standard and evidence verifier exist. |
+| Java/Spring services follow hexagonal DDD boundaries. | Domain logic isolated from frameworks and adapters. | In progress; ports/use-case patterns established in cognitive, identity, and ACL account-query slices. |
+| Behavior changes use TDD. | Tests precede production change and coverage is measurable. | Delivery standard, evidence verifier, and JaCoCo 86% gates exist for `cognitive-layer`, `anti-corruption-layer`, and `opf-nebras-java-sdk`. |
+| Coverage-gated modules stay above 86% instruction coverage. | Prevents architecture claims from drifting away from executable evidence. | Current measurements: cognitive 96.69%, ACL 87.40%, SDK 95.45%; rollout to remaining modules is backlog. |
 | Architecture decisions are captured as ADRs. | Decision history is auditable. | ADR registry baseline exists. |
 | PlantUML diagrams and renders remain synchronized. | Docs and visuals do not drift. | SVG and PNG regeneration baseline exists. |
 | CODEX, ARB/CAB, HLD, LLD, integration, data, and ACL docs reference relevant current diagrams. | Architecture evidence is consumable by CEC and engineering. | Updated diagram catalogue and documentation baseline. |

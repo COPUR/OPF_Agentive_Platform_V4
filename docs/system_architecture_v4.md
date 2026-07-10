@@ -44,6 +44,6 @@ This document outlines the core architectural components of OPF_Agentive_Platfor
 - **Storage Strategy**: Golden CDC source replicated to a Silver Copy to support CQRS for Read Services.
 
 ## Integration And Provider Boundaries
-- **Anti-Corruption Layer (ACL)**: Spring Boot boundary for typed BaaS provider ports, provider DTO mapping, circuit-breaker/resilience policy, and Open Finance domain isolation.
+- **Anti-Corruption Layer (ACL)**: Spring Boot boundary for typed BaaS provider ports, provider DTO mapping, circuit-breaker/resilience policy, silver-copy fallback, trace/epoch evidence, and Open Finance domain isolation. The first account-query slice is implemented with DDD command/result/domain records and an 86% JaCoCo gate.
 - **BaaS Provider Integration**: The BaaS provider is the target provider system of record for account, loan, payment, customer entitlement, and risk capabilities. The integration design is documented in [BaaS Provider Integration System Design](baas_provider_integration_system_design_v4.md) and [BaaS Provider Integration LLD](baas_provider_integration_lld_v4.md).
 - **Provider Core Systems**: Account, customer, loan, payment, entitlement, risk, and audit APIs remain behind the ACL and are never called directly by TPPs, agents, or presentation surfaces.

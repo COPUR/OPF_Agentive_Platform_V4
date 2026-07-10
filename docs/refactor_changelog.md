@@ -33,7 +33,7 @@
 
 ### Known Follow-Ups
 
-- JaCoCo 0.8.11 logs instrumentation warnings under the local Java 26 runtime, although tests pass.
+- JaCoCo was upgraded to 0.8.15 for coverage-gated Java slices to support the local Java 26 runtime and enforce the 86% instruction coverage gate.
 - Root Maven aggregation is present, but dependency and plugin versions still need central management.
 - Temporal worker registration remains incomplete for a full Spring runtime.
 

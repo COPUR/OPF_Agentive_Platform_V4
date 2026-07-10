@@ -30,4 +30,5 @@ Deployment of the v4 Open Finance API Gateway and Mediator layer.
 - Deployment evidence must include the W3C trace ID, epoch seconds, epoch milliseconds, CI run ID, Jira approval key, Confluence page IDs, release tag, smoke-test result, SLO snapshot, and rollback target.
 - Agent Economy evidence must include estimated and actual tokens, model route, guardrail cost, cache decision, Agent-FTE role, budget exception status, quality/rework outcome, and approval decision.
 - Diagram evidence must include refreshed SVG and PNG renders for changed PlantUML sources, including AI-native bible governance, data lifecycle, agent timing, ADM/SDLC, integration, and ACL diagrams when affected.
+- Java source changes must include local test evidence. Coverage-gated modules must keep JaCoCo instruction coverage at or above 86%; current gated slices are cognitive, ACL, and SDK.
 - Sandwich evidence must include model route, confidence signal, schema/policy result, side-effect class, deterministic exit status, and HITL approval key when required.

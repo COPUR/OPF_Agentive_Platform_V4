@@ -1,5 +1,5 @@
 @startuml OPF_ACL_Provider_C4_Component_v4
-title OPF Provider ACL - C4 Component View
+title OPF BaaS Provider ACL - Implemented C4 Component View
 
 left to right direction
 skinparam backgroundColor #f8fafc
@@ -18,25 +18,55 @@ skinparam package {
 }
 
 package "Open Finance Side" #dbeafe {
-    component "Typed ports\nAccountAccessPort\nLoanAccessPort\nPaymentPort\nRiskDecisionPort" as Ports
+    component "ProviderAccountAclController\n/internal/acl/v4/provider/accounts/{accountId}\nheaders: consent, TPP, FAPI interaction,\ntraceparent, epoch" as Controller
+    component "QueryProviderAccountUseCase\nprimary port" as PrimaryPort
 }
 
 package "Anti-Corruption Components" #d9f3f5 {
-    component "Model mapper\nOPF DTOs\nidentifier normalization\ncurrency/date policy" as Mapper
-    component "Resilience adapter\ntimeouts\nretry budget\ncircuit breaker\nerror taxonomy" as Resilience
+    component "ProviderAccountQueryService\nhexagonal application service\nbusiness exception -> deny\ntechnical exception -> fallback/unavailable" as Service
+    component "Domain model\nProviderAccount\nAclTraceContext\nAclEvidenceEvent" as Domain
+    component "Error taxonomy\nBaaSProviderBusinessException\nBaaSProviderTechnicalException" as ErrorTaxonomy
+    component "12-factor resilience config\nAclResilienceProperties\nsilver-copy max age\nprovider timeout" as Config
 }
 
 package "Provider Side" #f1f5f9 {
-    component "Provider API facade\naccount, loan, payment,\ncustomer, risk" as Provider
+    component "BaaSProviderAccountPort\nsecondary port" as ProviderPort
+    component "BaaSProviderAdapter\nstructured log\nprovider ID normalization" as ProviderAdapter
+    component "BaaS provider account API\nsystem of record" as Provider
+}
+
+package "Silver Copy And Evidence" #ecfccb {
+    component "SilverCopyAccountPort\nfreshness boundary" as SilverPort
+    component "InMemorySilverCopyAccountAdapter\nlocal deterministic adapter" as SilverAdapter
+    component "AclAuditPort\ntrace + epoch evidence" as AuditPort
+    component "StructuredAclAuditAdapter\nPII-safe decision event" as AuditAdapter
 }
 
 package "Cross-Cutting Evidence" #dcfce7 {
-    component "Contract tests\nsandbox stubs\nschema compatibility" as Contracts
-    component "Security\nVault credentials\nPII-safe logs\nmTLS target" as Security
+    component "TDD coverage gate\nJaCoCo 86% minimum\nProviderAccountQueryServiceTest\nBaaSProviderAdapterTest" as Tests
+    component "Security\nmTLS target\nprovider credential vault target\nno TPP token leakage" as Security
     component "Operations\nroute SLOs\nadapter metrics\nrelease evidence" as Ops
 }
 
+Controller --> PrimaryPort
+PrimaryPort --> Service
+Service --> Domain
+Service --> ProviderPort
+Service --> SilverPort
+Service --> AuditPort
+Service --> Config
+Service --> ErrorTaxonomy
+ProviderPort <|.. ProviderAdapter
+ProviderAdapter --> Provider
+SilverPort <|.. SilverAdapter
+AuditPort <|.. AuditAdapter
+Tests ..> Service
+Tests ..> ProviderAdapter
+Security ..> ProviderAdapter
+Ops ..> AuditAdapter
+
 legend bottom
-The ACL is the change absorber. Provider payloads, identifiers, errors, and credentials do not leak into OPF contracts.
+The ACL is now an executable change absorber. Provider identifiers, errors, credentials, and outage behavior stay behind typed ports,
+while Open Finance use cases receive deterministic permit, business-reject, technical-fallback, or unavailable outcomes.
 endlegend
 @enduml

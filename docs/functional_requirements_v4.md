@@ -41,10 +41,10 @@ This document defines the functional requirement baseline for OPF_Agentive_Platf
 
 | Requirement | Status | Evidence |
 |---|---|---|
-| Keep OPF controllers/use cases isolated from BaaS provider clients. | Target design | BaaS provider system design and LLD. |
-| Provide typed ACL ports for account, loan, payment, entitlement, risk, and audit. | Target | BaaS provider LLD. |
-| Translate BaaS provider internal identifiers and payloads into OPF domain models. | Target | BaaS provider ACL mapping tables. |
-| Replace placeholder provider adapter responses with typed BaaS provider adapters. | Backlog | Gap backlog. |
+| Keep OPF controllers/use cases isolated from BaaS provider clients. | Partial and improving | First ACL account-query slice uses controller -> primary port -> service -> outbound ports. |
+| Provide typed ACL ports for account, loan, payment, entitlement, risk, and audit. | Partial | `BaaSProviderAccountPort`, `SilverCopyAccountPort`, and `AclAuditPort` implemented; loan/payment/entitlement/risk ports remain target. |
+| Translate BaaS provider internal identifiers and payloads into OPF domain models. | Partial | `ProviderAccount` maps account ID, provider reference, account type, currency, source timestamp, and silver-copy flag. |
+| Replace remaining placeholder provider adapter responses with typed BaaS provider adapters. | Partial | Account query is typed through `BaaSProviderAdapter.fetchAccount`; loan, payment, entitlement, and risk adapters remain target-state. |
 
 ## FR-6 Agentive SDLC And Governance
 
@@ -82,3 +82,11 @@ This document defines the functional requirement baseline for OPF_Agentive_Platf
 | Reject fallback and HITL responses from semantic-cache write-back. | Implemented baseline | `SemanticCacheGate`; `ModelAgnosticHarnessSemanticCacheTest`; `SemanticCacheGateTest`. |
 | Render HLD and sequence views for the sandwich model. | Implemented baseline | `Probabilistic_Deterministic_Sandwich_Model_v4` and `Probabilistic_Deterministic_Sandwich_Sequence_v4`. |
 | Enforce OpenAPI/MCP schema, policy-as-code, real confidence telemetry, and side-effect thresholds through the sandwich analyzer. | Backlog hardening | Gap backlog and AI-native communication bible. |
+
+## FR-10 Use-Case Exception Paths
+
+| Requirement | Status | Evidence |
+|---|---|---|
+| Maintain a technical and business exception catalogue across TPP/consent, AISP resources, loans, payments, and agentive SDLC. | Documentation baseline | `docs/use_case_exception_paths_v4.md`; CEC/HLD slides 27-34. |
+| Define deterministic handling paths for proof failure, revoked consent, stale silver copy, provider timeout, payment idempotency ambiguity, and AI memory/HITL failures. | Documentation baseline | HLD, BaaS provider integration design, and exception-path document. |
+| Add negative tests for each exception catalogue row before promoting the relevant domain slice. | Backlog hardening | Exception-path backlog implications; CI/CD gate target. |

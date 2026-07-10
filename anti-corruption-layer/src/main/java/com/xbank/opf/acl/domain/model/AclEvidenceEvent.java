@@ -1,0 +1,87 @@
+package com.xbank.opf.acl.domain.model;
+
+import com.xbank.opf.acl.application.port.in.ProviderAccountQueryCommand;
+
+import java.time.Instant;
+
+public record AclEvidenceEvent(
+        AclEvidenceOutcome outcome,
+        String accountId,
+        String consentId,
+        String tppId,
+        AclTraceContext traceContext,
+        String source,
+        String reasonCode,
+        String message,
+        Instant recordedAt
+) {
+    public AclEvidenceEvent {
+        if (outcome == null) {
+            throw new IllegalArgumentException("outcome is required");
+        }
+        traceContext = traceContext == null ? AclTraceContext.unknown() : traceContext;
+        source = normalize(source, "UNKNOWN");
+        reasonCode = normalize(reasonCode, "NONE");
+        message = normalize(message, "");
+        recordedAt = recordedAt == null ? Instant.now() : recordedAt;
+    }
+
+    public static AclEvidenceEvent permitted(
+            ProviderAccountQueryCommand command,
+            String source,
+            String message
+    ) {
+        return fromCommand(AclEvidenceOutcome.PERMITTED, command, source, "PERMIT", message);
+    }
+
+    public static AclEvidenceEvent denied(
+            ProviderAccountQueryCommand command,
+            String reasonCode,
+            String message
+    ) {
+        return fromCommand(AclEvidenceOutcome.BUSINESS_REJECTED, command, "POLICY", reasonCode, message);
+    }
+
+    public static AclEvidenceEvent fallback(
+            ProviderAccountQueryCommand command,
+            String reasonCode,
+            String message
+    ) {
+        return fromCommand(AclEvidenceOutcome.TECHNICAL_FALLBACK, command, "SILVER_COPY", reasonCode, message);
+    }
+
+    public static AclEvidenceEvent unavailable(
+            ProviderAccountQueryCommand command,
+            String reasonCode,
+            String message
+    ) {
+        return fromCommand(AclEvidenceOutcome.TECHNICAL_UNAVAILABLE, command, "BAAS_PROVIDER", reasonCode, message);
+    }
+
+    private static AclEvidenceEvent fromCommand(
+            AclEvidenceOutcome outcome,
+            ProviderAccountQueryCommand command,
+            String source,
+            String reasonCode,
+            String message
+    ) {
+        return new AclEvidenceEvent(
+                outcome,
+                command.accountId(),
+                command.consentId(),
+                command.tppId(),
+                command.traceContext(),
+                source,
+                reasonCode,
+                message,
+                Instant.now()
+        );
+    }
+
+    private static String normalize(String value, String fallback) {
+        if (value == null || value.isBlank()) {
+            return fallback;
+        }
+        return value.trim();
+    }
+}
