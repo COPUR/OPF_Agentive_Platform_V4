@@ -125,6 +125,7 @@ For an exhaustive dive into specific architectural constraints, refer to the fol
 | **Architecture Review Board**| ARB Decisions & Derogations | [Link](docs/arb_document_v4.md) |
 | **Change Advisory Board** | CAB Deployment Risks | [Link](docs/cab_document_v4.md) |
 | **Gap To-Do List** | Prioritized implementation backlog | [Link](docs/gap_todo_v4.md) |
+| **GitHub Delivery Board** | Operational epic board with priority, delivery wave, T-shirt size, Agent-FTE ownership, and production-readiness milestone | [Link](https://github.com/users/COPUR/projects/2) |
 | **Delivery Standard** | TDD, documentation evidence, and PR governance | [Link](docs/delivery_standard_v4.md) |
 | **Agent-FTE Workforce** | Agent1-Agent10 roles, learned skillset sources, and OPF operating model | [Link](docs/agent_fte_workforce_v4.md) |
 | **Agent-FTE RACI Matrix** | Responsibility, accountability, consultation, and information flow for employed agents and project documents | [Link](docs/agent_fte_raci_matrix_v4.md) |

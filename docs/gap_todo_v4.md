@@ -2,6 +2,41 @@
 
 This backlog turns the role-fit gap analysis into executable work. Items are grouped by the regulated banking capability they unblock.
 
+## GitHub Delivery Governance
+
+**Last portfolio review:** 2026-08-03
+
+**Operational board:** [OPF Agentive Platform V4 Delivery](https://github.com/users/COPUR/projects/2)
+
+**Release milestone:** [V4 Production Readiness](https://github.com/COPUR/OPF_Agentive_Platform_V4/milestone/1)
+
+The detailed checklist in this document remains the architecture backlog and source of truth. GitHub issues are delivery epics that consolidate related checklist items into testable outcomes. At the 2026-08-03 review, 37 open checklist items were grouped into 12 epics: three P0 release blockers, eight P1 production-hardening epics, and one P2 governance scale-out epic.
+
+| Epic | Priority | Delivery Wave | Size | Responsible Agent-FTEs |
+|---|---|---|---:|---|
+| [#1 FAPI 2.0, DPoP, mTLS, and identity separation](https://github.com/COPUR/OPF_Agentive_Platform_V4/issues/1) | P0 | Wave 1 | XL | Agent3, Agent7, Agent6 |
+| [#2 AI data protection and deterministic side-effect admission](https://github.com/COPUR/OPF_Agentive_Platform_V4/issues/2) | P0 | Wave 1 | XL | Agent3, Agent8, Agent6, Agent5 |
+| [#3 Consent, TPP admission, and API contract gates](https://github.com/COPUR/OPF_Agentive_Platform_V4/issues/3) | P0 | Wave 1 | L | Agent6, Agent8, Agent3, Agent7 |
+| [#4 Kong API platform and developer onboarding](https://github.com/COPUR/OPF_Agentive_Platform_V4/issues/4) | P1 | Wave 2 | L | Agent6, Agent7, Agent10 |
+| [#5 Mediator outbox, idempotency, retry, and compensation](https://github.com/COPUR/OPF_Agentive_Platform_V4/issues/5) | P1 | Wave 2 | XL | Agent6, Agent9, Agent7, Agent8 |
+| [#6 Runtime resilience, DR/BCP, and agent containment](https://github.com/COPUR/OPF_Agentive_Platform_V4/issues/6) | P1 | Wave 2 | XL | Agent9, Agent7, Agent5 |
+| [#7 End-to-end observability, SLOs, and evidence packs](https://github.com/COPUR/OPF_Agentive_Platform_V4/issues/7) | P1 | Wave 2 | L | Agent5, Agent9, Agent7, Agent1 |
+| [#8 Model-agnostic MCP, semantic cache, and Agent FinOps](https://github.com/COPUR/OPF_Agentive_Platform_V4/issues/8) | P1 | Wave 2 | XL | Agent5, Agent7, Agent6, Agent8 |
+| [#9 OPF domain APIs and typed BaaS ACL integrations](https://github.com/COPUR/OPF_Agentive_Platform_V4/issues/9) | P1 | Wave 2 | XL | Agent6, Agent8, Agent10 |
+| [#10 JVM, 12-factor, and container capacity controls](https://github.com/COPUR/OPF_Agentive_Platform_V4/issues/10) | P1 | Wave 2 | L | Agent9, Agent6, Agent7, Agent5 |
+| [#11 Jira HITL, Slack, and Confluence adapters](https://github.com/COPUR/OPF_Agentive_Platform_V4/issues/11) | P1 | Wave 2 | L | Agent4, Agent1, Agent5, Agent7 |
+| [#12 TDD, exception coverage, threat models, and quality gates](https://github.com/COPUR/OPF_Agentive_Platform_V4/issues/12) | P2 | Wave 3 | L | Agent6, Agent7, Agent3, Agent5 |
+
+### Recommended Execution Sequence
+
+1. Close issues #1-#3 as the regulated production boundary. No payment or autonomous side-effect path should be promoted before these controls pass.
+2. Start issues #7 and #10 early in Wave 2 so every subsequent implementation produces telemetry, capacity evidence, and operable service defaults.
+3. Deliver issue #4 for governed ingress, issue #5 for durable command processing, and issue #6 for recovery and containment.
+4. Promote issue #8 only after AI data-protection gates from issue #2 are executable; keep cache and prompt optimization fail-open only to deterministic fallback, never to ungoverned model execution.
+5. Expand business capability through issue #9 after consent, mediator, observability, and runtime prerequisites are demonstrable.
+6. Implement issue #11 alongside delivery work so Jira remains the HITL approval ledger and Confluence receives only approved evidence.
+7. Apply issue #12 continuously as a quality policy, with final closure after all promoted modules and exception paths satisfy the evidence gates.
+
 ## P0 - Regulated Security Boundary
 
 - [x] Implement Spring Security resource-server configuration for public and internal APIs.
