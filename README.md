@@ -144,6 +144,11 @@ For an exhaustive dive into specific architectural constraints, refer to the fol
 | **OPF ACL Tactical DDD Model** | Implemented account-query ACL slice with DDD records, ports/adapters, fallback, evidence, and 86% coverage gate | [Link](docs/diagrams/rendered/OPF_ACL_DDD_Tactical_Model_v4.svg) |
 | **Versioned OpenAPI Contract** | Implemented API contract with platform and contract versioning | [Link](docs/api/opf-agentive-platform-v4-api-contract-v0.1.0-openapi-3.1.yaml) |
 | **Diagram Catalogue** | PlantUML source/render mapping and regeneration command | [Link](docs/diagrams/README.md) |
+| **TOGAF ADM Cycle Review** | Preliminary + Phases A–H Assessment & Matrix | [Link](docs/togaf_adm_cycle_review_v4.md) |
+| **Product Backlog (ADM)** | TOGAF ADM Mapped Epics `#1`–`#12` & Waves | [Link](BACKLOG.md) |
+| **Prioritized TODOs** | Actionable Wave 1–3 Engineering Checklist | [Link](TODO.md) |
+
+![TOGAF ADM Cycle](docs/diagrams/rendered/TOGAF_ADM_Cycle_v4.svg)
 
 ## Chapter 10: Executive Presentation Pack
 

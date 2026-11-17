@@ -1,0 +1,48 @@
+# Product Backlog — OPF_Agentive_Platform_V4 (TOGAF 10 ADM & Wave Roadmap)
+
+**ADM Review:** [docs/togaf_adm_cycle_review_v4.md](docs/togaf_adm_cycle_review_v4.md)  
+**Detailed Epics & Evidence Log:** [docs/gap_todo_v4.md](docs/gap_todo_v4.md) | **Checklist:** [TODO.md](TODO.md)
+
+---
+
+## TOGAF ADM Phase Mapping to V4 Delivery Epics
+
+| Epic / Issue Ref | TOGAF ADM Phase | BDAT Domain | Priority | Wave | Status | Lead Agent-FTEs |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `OPF4-EPIC-00` (Toolchain & Guardrails) | Preliminary Phase | Tech / Governance | P0 | Baseline | `DONE` | Agent7, Agent6 |
+| [#1 FAPI 2.0, DPoP, mTLS & Identity Separation](docs/gap_todo_v4.md#github-delivery-governance) | Phase C (App) / Phase D | Security / Tech | P0 | Wave 1 | `IN_PROGRESS` | Agent3, Agent7, Agent6 |
+| [#2 AI Data Protection & Side-Effect Admission](docs/gap_todo_v4.md#github-delivery-governance) | Phase C (Data & App) | Data / Security | P0 | Wave 1 | `IN_PROGRESS` | Agent3, Agent8, Agent6, Agent5 |
+| [#3 Consent, TPP Admission & OpenAPI Gates](docs/gap_todo_v4.md#github-delivery-governance) | Phase B / Phase C | Business / Data | P0 | Wave 1 | `IN_PROGRESS` | Agent6, Agent8, Agent3, Agent7 |
+| [#4 Kong API Platform & Developer Onboarding](docs/gap_todo_v4.md#github-delivery-governance) | Phase D / Phase C | Technology / App | P1 | Wave 2 | `READY` | Agent6, Agent7, Agent10 |
+| [#5 Mediator Outbox, Idempotency & Saga](docs/gap_todo_v4.md#github-delivery-governance) | Phase C / Phase E | Data / App | P1 | Wave 2 | `READY` | Agent6, Agent9, Agent7, Agent8 |
+| [#6 Runtime Resilience, DR/BCP & Containment](docs/gap_todo_v4.md#github-delivery-governance) | Phase D / Phase F | Technology / Ops | P1 | Wave 2 | `READY` | Agent9, Agent7, Agent5 |
+| [#7 End-to-End Observability, SLOs & Evidence](docs/gap_todo_v4.md#github-delivery-governance) | Phase G / Phase H | Operations / Gov | P1 | Wave 2 | `IN_PROGRESS` | Agent5, Agent9, Agent7, Agent1 |
+| [#8 Model-Agnostic MCP, `pgvector` Cache & FinOps](docs/gap_todo_v4.md#github-delivery-governance) | Phase C / Phase H | AI / Data / Econ | P1 | Wave 2 | `IN_PROGRESS` | Agent5, Agent7, Agent6, Agent8 |
+| [#9 OPF Domain APIs & Typed BaaS ACL Slices](docs/gap_todo_v4.md#github-delivery-governance) | Phase B / Phase C | Business / App | P1 | Wave 2 | `IN_PROGRESS` | Agent6, Agent8, Agent10 |
+| [#10 JVM, 12-Factor & Capacity Controls](docs/gap_todo_v4.md#github-delivery-governance) | Phase D / Phase F | Technology / SRE | P1 | Wave 2 | `IN_PROGRESS` | Agent9, Agent6, Agent7, Agent5 |
+| [#11 Jira HITL, Slack & Confluence Adapters](docs/gap_todo_v4.md#github-delivery-governance) | Phase B / Phase G | Governance / Comms | P1 | Wave 2 | `READY` | Agent4, Agent1, Agent5, Agent7 |
+| [#12 TDD, Threat Models, Coverage & Boot 4.1.x](docs/gap_todo_v4.md#github-delivery-governance) | Preliminary / Phase G–H | Quality / Gov | P2 | Wave 3 | `IN_PROGRESS` | Agent6, Agent7, Agent3, Agent5 |
+
+---
+
+## Highlighted Backlog Stories & Acceptance Criteria
+
+### Wave 1 — Regulated Production Boundary (P0 Blockers)
+- **`OPF4-US-001`** *(Epic #1 | `DONE`)*: Stateless Spring Security OAuth2 resource-server gates (`ApiSecurityConfig`, `JwtClaimAuthorizationManager`).
+- **`OPF4-US-002`** *(Epic #1 | `READY`)*: Server-side DPoP proof validation, mTLS boundary enforcement at Kong/mesh, and CAAP/FAPI2 executable CI tests.
+- **`OPF4-US-003`** *(Epic #1 | `READY`)*: Replace placeholder principal resolution in `FetchAccountsService` with verified JWT principal mapping.
+- **`OPF4-US-004`** *(Epic #2 | `IN_PROGRESS`)*: Extend `ProbabilisticToDeterministicSandwich` from harness baseline into MCP tool execution, JSON schema validation, structured PII tokenization/reconstruction, and regression corpus.
+- **`OPF4-US-005`** *(Epic #3 | `READY`)*: Migrate `InMemoryConsentRepository` / `InMemoryTppApplicationRepository` to MongoDB with indexes, add Keycloak integration test, and automate OpenAPI CI validation.
+
+### Wave 2 — Platform Hardening, BaaS ACL & Agent Economics (P1)
+- **`OPF4-US-006`** *(Epic #4 | `READY`)*: Split Kong routes, add TPP quotas/replay protection/audit logs, and align portal onboarding states.
+- **`OPF4-US-007`** *(Epic #5 | `READY`)*: Implement `mediator-layer` transactional outbox, Kafka retry/DLQ/idempotency keys, and Temporal compensation paths.
+- **`OPF4-US-008`** *(Epic #6, #10 | `READY`)*: Document and enforce JVM sizing (`-XX:MaxRAMPercentage`, G1GC, bounded worker pools), PDB/HPA/NetworkPolicies, and DR/BCP runbooks.
+- **`OPF4-US-009`** *(Epic #7 | `IN_PROGRESS`)*: Wire OpenTelemetry tracing across all 5 service boundaries, define model-route SLOs, and export trace/epoch-linked CAB/ARB evidence packs.
+- **`OPF4-US-010`** *(Epic #8 | `IN_PROGRESS`)*: Replace `InMemorySemanticCacheStore` with `pgvector` adapter, make `FteCostOptimizer` budget decrement atomic, capture actual model tokens, and implement shared MCP envelope + contract tests.
+- **`OPF4-US-011`** *(Epic #9 | `IN_PROGRESS`)*: Expand typed DDD BaaS ACL pattern (proven in `anti-corruption-layer` account query) to loan, payment, entitlement, and risk slices.
+- **`OPF4-US-012`** *(Epic #11 | `READY`)*: Wire production Jira HITL approval, Slack coordination, and Confluence evidence publication adapters.
+
+### Wave 3 — Toolchain Evolution & Quality Scale-Out (P0/P2)
+- **`OPF4-US-013`** *(Baseline | `DONE`)*: Configure all 6 modules on Java 26 JVM runtime (`21` bytecode target) with ByteBuddy `1.17.5`, JaCoCo `0.8.15`, `.gitignore` build-artifact guardrails, and TOGAF ADM diagram/review pack.
+- **`OPF4-US-014`** *(Epic #12 | `READY`)*: Roll out 86% JaCoCo coverage gate to `ai-patterns`, `identity-access/party-data-service`, and `mediator-layer`, add formal threat models, and plan Spring Boot `4.1.x` upgrade for native `--release 26` bytecode.

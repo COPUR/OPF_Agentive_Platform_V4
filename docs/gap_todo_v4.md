@@ -10,7 +10,7 @@ This backlog turns the role-fit gap analysis into executable work. Items are gro
 
 **Release milestone:** [V4 Production Readiness](https://github.com/COPUR/OPF_Agentive_Platform_V4/milestone/1)
 
-The detailed checklist in this document remains the architecture backlog and source of truth. GitHub issues are delivery epics that consolidate related checklist items into testable outcomes. At the 2026-08-03 review, 37 open checklist items were grouped into 12 epics: three P0 release blockers, eight P1 production-hardening epics, and one P2 governance scale-out epic.
+The detailed checklist in this document, alongside root [`BACKLOG.md`](../BACKLOG.md), [`TODO.md`](../TODO.md), and the [TOGAF 10 ADM Cycle Review](togaf_adm_cycle_review_v4.md), forms the governed delivery baseline. GitHub issues are delivery epics that consolidate related checklist items into testable outcomes. At the 2026-08-03 review, 37 open checklist items were grouped into 12 epics: three P0 release blockers, eight P1 production-hardening epics, and one P2 governance scale-out epic.
 
 | Epic | Priority | Delivery Wave | Size | Responsible Agent-FTEs |
 |---|---|---|---:|---|
@@ -150,3 +150,4 @@ The detailed checklist in this document remains the architecture backlog and sou
 - 2026-07-10: Implemented the first DDD/hexagonal BaaS provider ACL account-query slice in `anti-corruption-layer`: `ProviderAccountAclController`, `QueryProviderAccountUseCase`, `ProviderAccountQueryService`, typed command/result/domain records, `BaaSProviderAccountPort`, `SilverCopyAccountPort`, `AclAuditPort`, structured audit adapter, 12-factor resilience properties, business and technical exception paths, fresh silver-copy fallback, and tests.
 - 2026-07-10: Upgraded JaCoCo to 0.8.15 for the coverage-gated Java slices and enforced the 86% instruction coverage rule for `cognitive-layer`, `anti-corruption-layer`, and `opf-nebras-java-sdk`. Measured coverage: 96.69%, 87.40%, and 95.45%; full Maven reactor `mvn verify` passed.
 - 2026-07-10: Added the OPF ACL Tactical DDD Model diagram, updated ACL/BaaS provider C4 component diagrams, rendered SVG/PNG outputs, and refreshed HLD, LLD, integration, delivery, architecture-quality, agent-workforce, ADR, and diagram-catalogue documentation.
+- 2026-11-18: Completed TOGAF 10 ADM Cycle Review ([`togaf_adm_cycle_review_v4.md`](togaf_adm_cycle_review_v4.md)), created root [`BACKLOG.md`](../BACKLOG.md) and [`TODO.md`](../TODO.md) aligned to `#1`–`#12`, appended `.gitignore` compile/runtime guardrails, aligned all 6 modules on Java 26 JVM runtime (`21` bytecode target, ByteBuddy `1.17.5`, JaCoCo `0.8.15` passing `mvn verify`), and added [`TOGAF_ADM_Cycle_v4.svg`](diagrams/rendered/TOGAF_ADM_Cycle_v4.svg).

@@ -55,6 +55,15 @@ The platform strictly separates Read commands from Write operations using CQRS (
 
 Silver copies are resilience and latency projections only. They must never become the source of record, and every projected field must be linked to consent scope, source lineage, freshness metadata, and an epoch-aware trace.
 
+## 2.2 Data Component Implementation Matrix (V4)
+
+| Data Domain | Production / Target Engine | Current V4 Implementation Status | Backlog Epic |
+| :--- | :--- | :--- | :--- |
+| Semantic Cache Store | PostgreSQL + `pgvector` (`semantic_cache_entries`) | `SemanticCacheGate` + `SemanticCachePolicy` + `DeterministicEmbeddingGenerator` + `InMemorySemanticCacheStore` + telemetry implemented | `#8` (`pgvector` adapter) |
+| Agent Memory Bank | MongoDB `MongoMemoryBank` + admission gates | `MongoMemoryBank`, `AiDataSanitizer`, and `ProbabilisticToDeterministicSandwich` exit checks implemented | `#2` (trust scoring & freeze) |
+| Consent & TPP Store | MongoDB typed `party_data` + indexes | Hexagonal ports with `InMemoryConsentRepository` / `InMemoryTppApplicationRepository`; `PartyDataMongoRepository` remains target typed conversion | `#3` |
+| Payment Outbox & Silver Copy | PostgreSQL `transaction_outbox` + Kafka CDC + CQRS read model | `InMemorySilverCopyAccountAdapter` implemented for ACL account fallback; mediator outbox & CDC publisher remain open | `#5`, `#9` |
+
 ## 3. Data Sovereignty & PII Handling
 Because AI models are non-deterministic, raw PII (Personally Identifiable Information) must never enter the prompt context window.
 - **The Harness Layer**: Before any prompt is sent to the local Llama-3 model, a Java interface interceptor (`Agent3Scoper`) scans the payload.

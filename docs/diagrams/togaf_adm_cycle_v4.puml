@@ -1,0 +1,46 @@
+@startuml TOGAF_ADM_Cycle_v4
+title OPF_Agentive_Platform_V4 — TOGAF 10 ADM Cycle, Delivery Waves & Agent1-10 Governance
+
+skinparam shadowing false
+skinparam backgroundColor #f8fafc
+skinparam rectangle {
+    BackgroundColor #eff6ff
+    BorderColor #2563eb
+    RoundCorner 12
+}
+
+rectangle "Preliminary Phase\nPaired AI-Native Bibles (ai-native-pillars.md + ai-native.md)\nADR-0001..0008, RACI, pom.xml (JDK 26 JVM / JaCoCo 0.8.15), .gitignore" as P0 #f1f5f9
+
+package "OPF V4 TOGAF ADM Architecture Cycle" {
+    rectangle "Phase A: Architecture Vision\nAgent1 + Agent10 + Front Deployed Engineer\nOPF-ECA & CEC Investment Strategy" as PA #dbeafe
+    rectangle "Phase B: Business Architecture\n10-Role AgentFteCatalog & FR/NFR Baselines\nConsent, TPP Admission & Exception Paths" as PB #dcfce7
+    rectangle "Phase C: Information Systems\nSemanticCacheGate + Deterministic Sandwich\nTyped BaaS ACL Account Slice (87.4% JaCoCo)\nWave 1-2: DPoP, Mongo, Outbox, Payment/Loan ACL" as PC #e0f2fe
+    rectangle "Phase D: Technology Architecture\nSpring Boot 3.2.x (JDK 26 JVM / ByteBuddy 1.17.5)\nKong Gateway Target + OTel + JVM Sizing (#10)" as PD #ede9fe
+
+    rectangle "Architecture Requirements Management\nJira PRD/BRD + W3C Trace + Epoch Fields\nBACKLOG.md + TODO.md + gap_todo_v4.md (#1-#12)" as RM #ffedd5
+
+    rectangle "Phase E: Opportunities & Solutions\nWave 1 (P0 #1-#3) -> Wave 2 (P1 #4-#11)\n-> Wave 3 (P2 #12 + Boot 4.1.x)" as PE #fef9c3
+    rectangle "Phase F: Migration Planning\nSdlcArchitectureWorkflow & Release Gates\nBaaS Provider Strangler Integration" as PF #fef3c7
+    rectangle "Phase G: Implementation Governance\nopf-devsecops-v4.yml, 86% JaCoCo Gates\nHexagonal Domain Checks & Jira HITL + Confluence" as PG #fce7f3
+    rectangle "Phase H: Change Management\nAgent5 DORA & Agent Economics FinOps Loop\nSkill Promotion Spine & Cache/Sandwich Telemetry" as PH #f3e8ff
+}
+
+P0 --> PA
+PA --> PB
+PB --> PC
+PC --> PD
+PD --> PE
+PE --> PF
+PF --> PG
+PG --> PH
+PH --> PA : Continuous Evolution
+
+RM <--> PA
+RM <--> PB
+RM <--> PC
+RM <--> PD
+RM <--> PE
+RM <--> PF
+RM <--> PG
+RM <--> PH
+@enduml

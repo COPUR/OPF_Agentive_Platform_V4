@@ -14,7 +14,7 @@ This document outlines the concrete technology stack powering the Agentive Open 
 ## 2. Application Layer (Frontend & Backend)
 - **Frontend surfaces**: `frontend-x-bank-souq` is the current React/Vite portal. `presentation-layer/developer-portal` and `presentation-layer/internal-hitl-dashboard` are Next.js shells tracked separately from the implemented Vite portal.
 - **Gateway & WebSockets**: Kong API/AI Gateway is the target ingress pattern. `AgentFteWebSocketHandler` exists in `ai-patterns`; production route ownership and gateway policies remain backlog items.
-- **Microservices Core**: Java 17, Spring Boot 3.x, and Temporal SDK are the current Maven baseline.
+- **Microservices Core**: Root Maven aggregator [`pom.xml`](../pom.xml) runs all 6 modules on the **Java 26 JVM runtime** (Java 21 LTS bytecode target under Spring Boot `3.2.x` ASM bounds) with ByteBuddy `1.17.5`, JaCoCo `0.8.15` (86% gate on coverage-gated slices), and Temporal SDK `1.22.3`. Native `--release 26` bytecode emission is planned with a Spring Boot `4.1.x` upgrade (`OPF4-US-014`).
 - **Identity Provider (IAM)**: Strict **Hexagonal Architecture** manages Agent identities via `AgentIdentityProviderPort` and local `MockCorporateIdpAdapter`, manages TPP IdP clients via `IdpClientProvisioningPort` with local and Keycloak adapters, and enforces Spring Security OAuth2 resource-server claim gates in `identity-access/party-data-service`.
 
 ## 3. Cognitive Agent-FTE Workflow Engine
