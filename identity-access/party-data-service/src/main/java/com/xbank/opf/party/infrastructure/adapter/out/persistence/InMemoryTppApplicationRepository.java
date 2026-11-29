@@ -5,9 +5,11 @@ import com.xbank.opf.party.domain.port.out.TppApplicationRepositoryPort;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
 @Repository
+@ConditionalOnProperty(name = "opf.persistence.mode", havingValue = "memory", matchIfMissing = true)
 public class InMemoryTppApplicationRepository implements TppApplicationRepositoryPort {
     private final ConcurrentMap<String, TppApplication> applications = new ConcurrentHashMap<>();
 

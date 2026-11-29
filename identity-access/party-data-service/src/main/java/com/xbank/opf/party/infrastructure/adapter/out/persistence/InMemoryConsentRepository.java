@@ -5,9 +5,11 @@ import com.xbank.opf.party.domain.port.out.ConsentRepositoryPort;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
 @Repository
+@ConditionalOnProperty(name = "opf.persistence.mode", havingValue = "memory", matchIfMissing = true)
 public class InMemoryConsentRepository implements ConsentRepositoryPort {
     private final ConcurrentMap<String, Consent> consents = new ConcurrentHashMap<>();
 

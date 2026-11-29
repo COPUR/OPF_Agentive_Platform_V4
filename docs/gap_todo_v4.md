@@ -41,7 +41,7 @@ The detailed checklist in this document, alongside root [`BACKLOG.md`](../BACKLO
 
 - [x] Implement Spring Security resource-server configuration for public and internal APIs.
 - [x] Validate OAuth2/OIDC JWT issuer, audience, scopes, expiry, and client binding.
-- [ ] Add DPoP proof validation for SDK/API calls.
+- [x] Add DPoP proof validation for SDK/API calls.
 - [ ] Add mTLS enforcement at Kong and service-mesh boundaries.
 - [ ] Model CAAP/FAPI2 required controls as executable tests and pipeline gates.
 - [ ] Extend TPP, LFI, customer, internal operator, and Agent-FTE identity separation across all services and gateways.
@@ -51,9 +51,9 @@ The detailed checklist in this document, alongside root [`BACKLOG.md`](../BACKLO
 - [x] Add first-pass prompt and memory sanitizer for EID, IBAN/account references, emails, phones, and amount fields.
 - [x] Sanitize Kafka Open Finance event payloads before agent dispatch.
 - [x] Sanitize user prompts, retrieved memory history, and model responses before persistence.
-- [ ] Replace regex-only sanitization with structured JSON field classification for Open Finance payloads.
-- [ ] Add irreversible token mapping and deterministic reconstruction for approved downstream execution.
-- [ ] Add prompt-injection, context-poisoning, and raw-PII regression corpus.
+- [x] Replace regex-only sanitization with structured JSON field classification for Open Finance payloads.
+- [x] Add irreversible token mapping and deterministic reconstruction for approved downstream execution.
+- [x] Add prompt-injection, context-poisoning, and raw-PII regression corpus.
 - [x] Wire the probabilistic-to-deterministic sandwich analyzer into `ModelAgnosticHarness` response handling before memory persistence.
 - [ ] Extend the sandwich analyzer into MCP tool execution, concrete OpenAPI/MCP schema validation, memory-write admission, and regulated side-effect enforcement.
 
@@ -61,7 +61,7 @@ The detailed checklist in this document, alongside root [`BACKLOG.md`](../BACKLO
 
 - [x] Replace mock SCA status with consent state machine persistence.
 - [x] Add consent expiry, revocation, re-authentication, and scope validation.
-- [ ] Replace in-memory consent repository with MongoDB-backed consent persistence and indexes.
+- [x] Replace in-memory consent repository with MongoDB-backed consent persistence and indexes.
 - [x] Replace mock Keycloak credentials with real IdP client provisioning adapter.
 - [x] Add TPP admission risk states, reviewer decisions, evidence capture, and audit trails.
 - [ ] Add Keycloak Admin API integration test and secret-source binding for `opf.idp.provider=keycloak`.
@@ -78,7 +78,7 @@ The detailed checklist in this document, alongside root [`BACKLOG.md`](../BACKLO
 
 ## P1 - Platform Resilience
 
-- [ ] Implement mediator transactional outbox persistence and publisher.
+- [x] Implement mediator transactional outbox persistence and publisher.
 - [ ] Add Kafka retry, DLQ, poison-message handling, and idempotency keys.
 - [ ] Add Temporal retry policies, compensation paths, and long-running workflow observability.
 - [ ] Define DR/BCP runbooks for Kafka, Temporal, MongoDB, Postgres, and gateway failure modes.
@@ -101,15 +101,15 @@ The detailed checklist in this document, alongside root [`BACKLOG.md`](../BACKLO
 - [x] Add ADR-0004 for non-SPOF prompt optimization and Agent-FTE cost governance.
 - [x] Add Agent Economy and CEC investment strategy diagrams with SVG/PNG renders.
 - [ ] Capture actual model input/output tokens at the model-client boundary and persist them with W3C trace context, epoch, Jira epic, and Agent-FTE role.
-- [ ] Make Agent-FTE budget consumption atomic and concurrency-safe.
-- [ ] Add prompt optimization as a stateless harness/gateway policy with deterministic fallback templates.
+- [x] Make Agent-FTE budget consumption atomic and concurrency-safe.
+- [x] Add prompt optimization as a stateless harness/gateway policy with deterministic fallback templates.
 - [x] Implement baseline semantic-cache gate before model routing with cache-key policy, deterministic embeddings, privacy scoping, freshness checks, telemetry, and write-back rejection.
 - [ ] Replace local in-memory semantic-cache adapter with production `pgvector` adapter and persist route telemetry by W3C trace, epoch, Jira epic, and Agent-FTE role.
 - [ ] Implement a shared MCP tool envelope for model-agnostic agent communication, side-effect classification, memory scope, route metadata, and HITL approval evidence.
 - [ ] Add MCP contract tests for Claude Desktop, local SLM clients, deterministic test clients, and future private hosted model clients.
 - [x] Add baseline probabilistic-to-deterministic sandwich decision primitive with unit tests.
 - [ ] Add JVM sizing, heap, GC, thread pool, queue, Temporal worker, Kafka consumer, and graceful shutdown guidance to every OPF microservice HLD/LLD.
-- [ ] Replace placeholder identity resolution and console logging in implemented slices with principal mapping and structured trace-linked audit events.
+- [x] Replace placeholder identity resolution and console logging in implemented slices with principal mapping and structured trace-linked audit events.
 
 ## P2 - Governance And Delivery System
 
@@ -122,7 +122,8 @@ The detailed checklist in this document, alongside root [`BACKLOG.md`](../BACKLO
 - [x] Add architecture conformance tests for module boundaries and banned dependencies.
 - [x] Add CI workflows for Maven, npm, IaC validation, container scans, and documentation link checks.
 - [x] Implement first typed BaaS provider ACL account-query slice with DDD records, ports/adapters, business/technical exception handling, silver-copy fallback, trace/epoch evidence, and 86% TDD coverage gate.
-- [ ] Extend the 86% JaCoCo coverage gate to `ai-patterns`, `identity-access`, and `mediator-layer`.
+- [x] Implement second typed BaaS provider ACL provider-payment slice with idempotency key validation, business/technical failure mapping, structured trace/epoch evidence, and 86% TDD coverage gate.
+- [ ] Extend the 86% JaCoCo coverage gate to `ai-patterns` and `identity-access` (`mediator-layer` gated at 98.45%).
 - [x] Create release checklist aligned to CAB, CEC, risk, audit, and compliance sign-off.
 - [x] Add Agent-FTE RACI matrix for employed agents, document ownership, SDLC evidence outputs, and HITL accountability.
 - [x] Add dedicated functional and non-functional requirement baselines for HLD, ARB, CAB, and executive presentation alignment.
@@ -151,3 +152,4 @@ The detailed checklist in this document, alongside root [`BACKLOG.md`](../BACKLO
 - 2026-07-10: Upgraded JaCoCo to 0.8.15 for the coverage-gated Java slices and enforced the 86% instruction coverage rule for `cognitive-layer`, `anti-corruption-layer`, and `opf-nebras-java-sdk`. Measured coverage: 96.69%, 87.40%, and 95.45%; full Maven reactor `mvn verify` passed.
 - 2026-07-10: Added the OPF ACL Tactical DDD Model diagram, updated ACL/BaaS provider C4 component diagrams, rendered SVG/PNG outputs, and refreshed HLD, LLD, integration, delivery, architecture-quality, agent-workforce, ADR, and diagram-catalogue documentation.
 - 2026-11-18: Completed TOGAF 10 ADM Cycle Review ([`togaf_adm_cycle_review_v4.md`](togaf_adm_cycle_review_v4.md)), created root [`BACKLOG.md`](../BACKLOG.md) and [`TODO.md`](../TODO.md) aligned to `#1`–`#12`, appended `.gitignore` compile/runtime guardrails, aligned all 6 modules on Java 26 JVM runtime (`21` bytecode target, ByteBuddy `1.17.5`, JaCoCo `0.8.15` passing `mvn verify`), and added [`TOGAF_ADM_Cycle_v4.svg`](diagrams/rendered/TOGAF_ADM_Cycle_v4.svg).
+- 2026-11-29: Implemented Wave 1 (P0) and Wave 2 (P1) hexagonal DDD/TDD slices across 5 Java modules: (1) RFC 9449 `DpopProofValidator` + `DpopProofValidatorTest` in `identity-access/party-data-service` and hexagonal `PrincipalResolverPort` + `JwtPrincipalResolverAdapter` replacing placeholder `"userId-1234"` in `cognitive-layer/FetchAccountsService`; (2) `StructuredOpenFinanceSanitizer`, `PiiTokenVault`, `SemanticCachePolicy` hardening, and `AiSecurityRegressionCorpusTest` in `ai-patterns`; (3) typed MongoDB `@Document`/`@Indexed` models (`PartyProfileDocument`, `ConsentDocument`, `TppApplicationDocument`), repositories, and conditional adapters (`opf.persistence.mode=mongodb`) in `identity-access/party-data-service`; (4) pure-domain hexagonal transactional outbox (`PaymentCommand`, `OutboxEvent`, `PaymentCommandService`, idempotency deduplication, retry/DLQ transitions, `MediatorOutboxTest`) plus 86% JaCoCo `0.8.15` gate in `mediator-layer`; (5) per-role `ReentrantLock` concurrency-safe `FteCostOptimizer` (`FteCostOptimizerConcurrencyTest`) and stateless `PromptOptimizationPolicy` in `ai-patterns`; (6) second typed DDD BaaS ACL slice for provider payment submission (`SubmitProviderPaymentUseCase`, `ProviderPaymentService`, `BaaSProviderPaymentAdapter`, `ProviderPaymentAclController`) in `anti-corruption-layer`. Full reactor `mvn clean verify` passed (159 tests, 0 failures; JaCoCo instruction coverage: `cognitive-layer` 96.40%, `mediator-layer` 98.45%, `anti-corruption-layer` 96.17%, `opf-nebras-java-sdk` 95.45%), hexagonal domain boundary check passed (`0` forbidden imports), change-evidence unit tests passed (5/5), and Markdown link check passed (`0` broken links).

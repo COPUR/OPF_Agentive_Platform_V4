@@ -15,6 +15,6 @@ public class PartyDataRepositoryAdapter implements PartyDataPort {
     
     @Override
     public Optional<Object> findById(String id) {
-        return mongoRepository.findById(id);
+        return mongoRepository.findById(id).map(document -> (Object) document);
     }
 }

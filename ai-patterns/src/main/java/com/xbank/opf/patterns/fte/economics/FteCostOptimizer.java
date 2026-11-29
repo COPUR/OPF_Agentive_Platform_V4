@@ -5,15 +5,22 @@ import com.xbank.opf.patterns.fte.FteOnboardingService;
 import com.xbank.opf.patterns.fte.config.FteProperties;
 import com.xbank.opf.patterns.harness.AgentFteData;
 import com.xbank.opf.patterns.harness.MemoryBank;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.locks.ReentrantLock;
 
 @Service
 public class FteCostOptimizer {
 
+    private static final Logger log = LoggerFactory.getLogger(FteCostOptimizer.class);
+
     private final MemoryBank memoryBank;
     private final FteProperties properties;
+    private final ConcurrentHashMap<AgentFteRole, ReentrantLock> roleLocks = new ConcurrentHashMap<>();
 
     public FteCostOptimizer(MemoryBank memoryBank, FteProperties properties) {
         this.memoryBank = memoryBank;
@@ -21,33 +28,47 @@ public class FteCostOptimizer {
     }
 
     /**
-     * Authorizes and consumes the estimated AI credits required to perform the task.
-     * Throws an exception if the FTE does not have enough budget.
+     * Atomically authorizes and consumes the estimated AI credits required to perform the task.
+     * Per-role locking prevents concurrent requests from overspending an Agent-FTE's budget.
      *
      * @param role The Agent-FTE performing the task.
      * @param prompt The task prompt.
      */
     public void authorizeAndConsume(AgentFteRole role, String prompt) {
-        String sessionId = FteOnboardingService.getSessionIdForRole(role);
-        AgentFteData fteData = memoryBank.getFteData(sessionId);
-
-        if (fteData == null) {
-            throw new IllegalStateException("Agent FTE profile not found in memory bank for role: " + role);
+        if (role == null) {
+            throw new IllegalArgumentException("AgentFteRole is required");
         }
+        ReentrantLock roleLock = roleLocks.computeIfAbsent(role, ignored -> new ReentrantLock());
+        roleLock.lock();
+        try {
+            String sessionId = FteOnboardingService.getSessionIdForRole(role);
+            AgentFteData fteData = memoryBank.getFteData(sessionId);
 
-        FteEconomicsProfile economy = fteData.getEconomicsProfile();
-        FteTaskComplexity inferredComplexity = FteTaskComplexity.inferFromPrompt(prompt);
-        BigDecimal requiredCost = getCostForComplexity(inferredComplexity);
+            if (fteData == null) {
+                throw new IllegalStateException("Agent FTE profile not found in memory bank for role: " + role);
+            }
 
-        if (economy.getCurrentBudget().compareTo(requiredCost) < 0) {
-            throw new InsufficientFteBudgetException(role, economy.getCurrentBudget(), requiredCost);
+            FteEconomicsProfile economy = fteData.getEconomicsProfile();
+            FteTaskComplexity inferredComplexity = FteTaskComplexity.inferFromPrompt(prompt);
+            BigDecimal requiredCost = getCostForComplexity(inferredComplexity);
+
+            if (economy.getCurrentBudget().compareTo(requiredCost) < 0) {
+                throw new InsufficientFteBudgetException(role, economy.getCurrentBudget(), requiredCost);
+            }
+
+            economy.consume(requiredCost);
+            memoryBank.updateFteData(sessionId, fteData);
+
+            log.info(
+                    "fte_cost_authorized role={} complexity={} requiredCost={} remainingBudget={}",
+                    role,
+                    inferredComplexity,
+                    requiredCost,
+                    economy.getCurrentBudget()
+            );
+        } finally {
+            roleLock.unlock();
         }
-
-        // Consume the budget and persist
-        economy.consume(requiredCost);
-        memoryBank.updateFteData(sessionId, fteData);
-        
-        System.out.println("Cost Optimizer: Authorized " + requiredCost + " credits for " + role + " (" + inferredComplexity + " complexity). Remaining budget: " + economy.getCurrentBudget());
     }
 
     private BigDecimal getCostForComplexity(FteTaskComplexity complexity) {

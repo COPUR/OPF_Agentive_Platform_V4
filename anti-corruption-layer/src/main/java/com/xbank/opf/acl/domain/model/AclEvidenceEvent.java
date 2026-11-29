@@ -1,6 +1,7 @@
 package com.xbank.opf.acl.domain.model;
 
 import com.xbank.opf.acl.application.port.in.ProviderAccountQueryCommand;
+import com.xbank.opf.acl.application.port.in.ProviderPaymentCommand;
 
 import java.time.Instant;
 
@@ -56,6 +57,50 @@ public record AclEvidenceEvent(
             String message
     ) {
         return fromCommand(AclEvidenceOutcome.TECHNICAL_UNAVAILABLE, command, "BAAS_PROVIDER", reasonCode, message);
+    }
+
+    public static AclEvidenceEvent paymentSubmitted(
+            ProviderPaymentCommand command,
+            String source,
+            String message
+    ) {
+        return fromPaymentCommand(AclEvidenceOutcome.PERMITTED, command, source, "PAYMENT_SUBMITTED", message);
+    }
+
+    public static AclEvidenceEvent paymentDenied(
+            ProviderPaymentCommand command,
+            String reasonCode,
+            String message
+    ) {
+        return fromPaymentCommand(AclEvidenceOutcome.BUSINESS_REJECTED, command, "POLICY", reasonCode, message);
+    }
+
+    public static AclEvidenceEvent paymentUnavailable(
+            ProviderPaymentCommand command,
+            String reasonCode,
+            String message
+    ) {
+        return fromPaymentCommand(AclEvidenceOutcome.TECHNICAL_UNAVAILABLE, command, "BAAS_PROVIDER", reasonCode, message);
+    }
+
+    private static AclEvidenceEvent fromPaymentCommand(
+            AclEvidenceOutcome outcome,
+            ProviderPaymentCommand command,
+            String source,
+            String reasonCode,
+            String message
+    ) {
+        return new AclEvidenceEvent(
+                outcome,
+                command.sourceAccountId(),
+                command.consentId(),
+                command.tppId(),
+                command.traceContext(),
+                source,
+                reasonCode,
+                message,
+                Instant.now()
+        );
     }
 
     private static AclEvidenceEvent fromCommand(
