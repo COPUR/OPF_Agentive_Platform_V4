@@ -7,7 +7,7 @@ This document outlines the API specifications required for CBUAE Open Finance co
 
 ## Part 1: Open Finance API Endpoints
 
-The versioned API contract is maintained in [`docs/api/opf-agentive-platform-v4-api-contract-v0.1.0-openapi-3.1.yaml`](api/opf-agentive-platform-v4-api-contract-v0.1.0-openapi-3.1.yaml). The identity-access service now enforces stateless Spring Security resource-server gates for issuer, audience, scope, identity type, expiry, and client binding. DPoP proof validation, Kong policy rollout, and mesh mTLS enforcement remain P0/P1 hardening items tracked in the backlog.
+The versioned API contract is maintained in [`docs/api/opf-agentive-platform-v4-api-contract-v0.1.0-openapi-3.1.yaml`](api/opf-agentive-platform-v4-api-contract-v0.1.0-openapi-3.1.yaml). The `identity-access/party-data-service` module enforces stateless Spring Security resource-server gates (issuer, audience, scope, identity type, expiry, client binding), RFC 9449 `DpopProofValidator`, `Fapi2JarmAndJweService` (PKCE S256, JARM RS256, AES-256-GCM JWE), RFC 8594 `/v1/` `Deprecation`/`Sunset`/`Link` and W3C `traceparent` headers via `ApiSunsetAndDeprecationFilter`, and self-service FAPI 2.0 sandbox endpoints via `DeveloperPortalSandboxController` (`/portal/sandbox/*` with RFC 9457 `ProblemDetail`). Kong policy rollout and mesh mTLS enforcement remain P0/P1 hardening items tracked in the backlog.
 
 ### 1.0 Implemented Token Gates
 | API family | Audience | Required scope | Allowed identity type |
@@ -17,7 +17,7 @@ The versioned API contract is maintained in [`docs/api/opf-agentive-platform-v4-
 | Internal TPP provisioning | `opf-internal-api` | `internal:tpp.provision` | `INTERNAL_OPERATOR`, `LFI`, `AGENT_FTE` |
 | Open Finance AISP accounts | `opf-open-finance-api` | `openfinance:accounts.read` | `TPP` |
 
-All protected families require an unexpired token from the configured issuer and client binding through `client_id`/`azp` plus `cnf` confirmation or an explicit `opf_client_binding` claim. Runtime JWT signature verification is fail-closed unless `spring.security.oauth2.resourceserver.jwt.jwk-set-uri` or `spring.security.oauth2.resourceserver.jwt.issuer-uri` is configured. This is bearer-token claim enforcement; DPoP HTTP proof verification remains a separate backlog item.
+All protected families require an unexpired token from the configured issuer and client binding through `client_id`/`azp` plus `cnf` confirmation or an explicit `opf_client_binding` claim. Runtime JWT signature verification is fail-closed unless `spring.security.oauth2.resourceserver.jwt.jwk-set-uri` or `spring.security.oauth2.resourceserver.jwt.issuer-uri` is configured. Server-side RFC 9449 DPoP proof validation (`DpopProofValidator`) and FAPI 2.0 PKCE/JARM/JWE cryptographic helpers (`Fapi2JarmAndJweService`) are implemented in `identity-access/party-data-service`; Kong/mesh mTLS certificate-pinning enforcement remains a separate backlog item.
 
 ### 1.1 Account Information Service Provider (AISP)
 | Method | Endpoint | Description | Requires Consent |

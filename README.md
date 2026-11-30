@@ -55,12 +55,14 @@ Our AI stack uses the **Probabilistic-to-Deterministic Sandwich Pattern**: deter
 ---
 
 ## Chapter 4: Implementation Tiers (The Codebase)
-The repository is structured into distinct Maven modules, compiling down to a resilient Spring Boot 3.x backend:
+The repository is structured into 6 Maven modules under the root aggregator [`pom.xml`](pom.xml), validated on the **Java 26 JVM runtime** (`Java 21` bytecode target for Spring Boot `3.2.x` ASM compatibility, ByteBuddy `1.17.5`, JaCoCo `0.8.15` with an 86% coverage gate on coverage-gated slices) and organized around clean **Hexagonal (Ports & Adapters)** boundaries:
 * **Kong Gateway**: Replaced the previous Spring Gateway pattern with Kong API Gateway (North-South) & Kong AI Gateway (Mesh).
-* **`cognitive-layer/`**: Houses the Temporal `OpenFinanceWorkflow` and `OpenFinanceController` REST entry points.
-* **`mediator-layer/`**: The `AgentWorkflowOrchestrator` implements CQRS and Event Sourcing via Kafka Outbox patterns.
-* **`identity-access/`**: The Party Data Service handling SCA consent, TPP admission provisioning, Keycloak integration, and stateless OAuth2 resource-server claim gates.
-* **`anti-corruption-layer/`**: Compatibility adapters translating modern JSON intents into BaaS provider REST/SOAP payloads behind typed ACL ports. The first account-query slice is implemented with `ProviderAccountAclController`, `QueryProviderAccountUseCase`, `ProviderAccountQueryService`, provider/silver-copy/audit ports, structured trace/epoch evidence, and business/technical exception outcomes.
+* **`cognitive-layer/`**: Houses `OpenFinanceController` (`GET /open-banking/v3.1/aisp/accounts`), `FetchAccountsUseCase` / `FetchAccountsService`, `OpenFinanceWorkflowPort` (`LocalOpenFinanceWorkflowAdapter` / `TemporalOpenFinanceWorkflowAdapter`), and `PrincipalResolverPort` (`JwtPrincipalResolverAdapter`).
+* **`mediator-layer/`**: Implements a hexagonal transactional outbox (`PersistPaymentCommandUseCase`, `PaymentCommandService`, `PaymentCommand`, `OutboxEvent`, idempotency deduplication, retry/DLQ transitions, and `AgentWorkflowOrchestrator`) with a 98.45% JaCoCo gate.
+* **`identity-access/party-data-service/`**: Implements SCA consent, TPP admission provisioning, typed MongoDB documents/adapters (`PartyProfileDocument`, `ConsentDocument`, `TppApplicationDocument`), stateless OAuth2 resource-server claim gates, `DpopProofValidator` (RFC 9449), `Fapi2JarmAndJweService` (RFC 7636 PKCE S256, JARM RS256, AES-256-GCM JWE), `ApiSunsetAndDeprecationFilter` (RFC 8594 `Deprecation`/`Sunset`/`Link` on `/v1/` routes + `X-Request-ID` and W3C `traceparent`), and `DeveloperPortalSandboxController` (`/portal/sandbox/status`, `/portal/sandbox/tokens/simulate`, `/portal/sandbox/openapi` with RFC 9457 `ProblemDetail`).
+* **`anti-corruption-layer/`**: Compatibility adapters translating modern JSON intents into BaaS provider REST/SOAP payloads behind typed ACL ports. Implemented hexagonal slices include account queries (`ProviderAccountAclController`, `QueryProviderAccountUseCase`, `ProviderAccountQueryService`, provider/silver-copy/audit ports) and payment submissions (`ProviderPaymentAclController`, `SubmitProviderPaymentUseCase`, `ProviderPaymentService`, `BaaSProviderPaymentAdapter`).
+* **`ai-patterns/` & `opf-nebras-java-sdk/`**: Houses `ModelAgnosticHarness`, `SemanticCacheGate`, `ProbabilisticToDeterministicSandwich`, `StructuredOpenFinanceSanitizer`, `PiiTokenVault`, `PromptOptimizationPolicy`, concurrency-safe `FteCostOptimizer`, and the Nebras client SDK.
+* **`observability/`**: Ships the OpenTelemetry & Grafana baseline pack — [`observability/otel-collector-config.yaml`](observability/otel-collector-config.yaml) (OTLP gRPC `4317` / HTTP `4318`, `attributes/pii_redact` stripping `authorization` and `dpop`, exporting traces to Tempo, logs to Loki, metrics to Prometheus `:8889`) and [`observability/grafana-api-gateway-dashboard.json`](observability/grafana-api-gateway-dashboard.json) (p95 route latency, RFC 9457 4xx/5xx error rate, Kafka outbox lag).
 * **`frontend-x-bank-souq/`**: The React/Vite Developer Portal. The `presentation-layer/` Next.js apps remain separate presentation/HITL shells.
 
 ---
@@ -143,6 +145,7 @@ For an exhaustive dive into specific architectural constraints, refer to the fol
 | **BaaS Provider Integration LLD** | Low-level hexagonal ports, adapters, request context, ACL mappings, and test gates | [Link](docs/baas_provider_integration_lld_v4.md) |
 | **OPF ACL Tactical DDD Model** | Implemented account-query ACL slice with DDD records, ports/adapters, fallback, evidence, and 86% coverage gate | [Link](docs/diagrams/rendered/OPF_ACL_DDD_Tactical_Model_v4.svg) |
 | **Versioned OpenAPI Contract** | Implemented API contract with platform and contract versioning | [Link](docs/api/opf-agentive-platform-v4-api-contract-v0.1.0-openapi-3.1.yaml) |
+| **Observability Pack (OTel & Grafana)** | OTLP collector with PII header redaction and API Gateway / Outbox SLO dashboard | [OTel](observability/otel-collector-config.yaml) / [Grafana](observability/grafana-api-gateway-dashboard.json) |
 | **Diagram Catalogue** | PlantUML source/render mapping and regeneration command | [Link](docs/diagrams/README.md) |
 | **TOGAF ADM Cycle Review** | Preliminary + Phases A–H Assessment & Matrix | [Link](docs/togaf_adm_cycle_review_v4.md) |
 | **Product Backlog (ADM)** | TOGAF ADM Mapped Epics `#1`–`#12` & Waves | [Link](BACKLOG.md) |

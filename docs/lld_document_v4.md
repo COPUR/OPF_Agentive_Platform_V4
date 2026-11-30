@@ -58,15 +58,19 @@ The implemented ACL account-query slice now follows the DDD/hexagonal pattern: `
 The current executable state model covers SCA consent and TPP admission. Payment saga/outbox states remain part of the mediator hardening backlog.
 ![Consent and TPP State Machines](diagrams/rendered/State_Machine_v4.svg)
 
-## 4. Identity-Access Security Components
+## 4. Identity-Access Security, FAPI 2.0 & Sandbox Components
 - `ApiSecurityConfig`: stateless Spring Security filter chain for `/internal/sca/**`, `/internal/keycloak/provision`, `/souq/tpps/**`, and `/open-banking/v3.1/aisp/accounts`.
 - `OpenFinanceJwtAuthenticationConverter`: maps OAuth scopes, roles, and `opf_identity_type`/`identity_type`/`client_type` claims into authorities.
 - `JwtClaimAuthorizationManager`: denies requests unless issuer, audience, required scope, allowed identity type, expiry, and client binding are all present and valid.
 - `JwtDecoder`: uses the configured Spring `jwk-set-uri` or `issuer-uri`; without either setting the decoder fails closed instead of accepting unsigned/local tokens.
+- `DpopProofValidator`: validates RFC 9449 DPoP proof JWT headers/claims (`typ=dpop+jwt`, `alg`, `jwk`, `htm`, `htu`, `iat`, `jti`, `ath`, `jkt`).
+- `Fapi2JarmAndJweService`: implements RFC 7636 PKCE S256 challenge/verifier validation, JARM `RS256` (`oauth-authz-resp+jwt`) signing/verification, and compact AES-256-GCM JWE encryption/decryption.
+- `ApiSunsetAndDeprecationFilter`: injects `X-Request-ID` and W3C `traceparent` headers on every response and emits RFC 8594 `Deprecation: true`, `Sunset`, and `Link` headers on `/v1/` routes.
+- `DeveloperPortalSandboxController`: exposes `/portal/sandbox/status`, `/portal/sandbox/tokens/simulate`, and `/portal/sandbox/openapi` with RFC 9457 `ProblemDetail` error payloads.
 
 ## 5. Database Schema (Silver Copy)
-- `party_data`: Target MongoDB document store for party profiles, consent records, TPP applications, and memory-bank records. Current consent and TPP repositories have in-memory adapters behind ports, with Mongo persistence tracked in the backlog.
-- `transaction_outbox`: Planned mediator persistence for unsynced events before Kafka publishing.
+- `party_data`: Typed MongoDB documents (`PartyProfileDocument`, `ConsentDocument`, `TppApplicationDocument` with `@Document`/`@Indexed`) and conditional Mongo adapters (`MongoConsentRepositoryAdapter`, `MongoTppApplicationRepositoryAdapter` under `opf.persistence.mode=mongodb`) sit behind hexagonal ports alongside in-memory defaults for local tests.
+- `transaction_outbox`: Hexagonal `mediator-layer` domain/port model (`PaymentCommand`, `OutboxEvent`, `PaymentCommandService`, idempotency deduplication, retry/DLQ transitions) backed by repository and publisher ports.
 - `semantic_cache_entries`: Production-target `pgvector` table for semantic cache entries with route, privacy scope, privacy partition, normalized intent, key hash, role/content, embedding, created/expires timestamps, and trace ID. The current executable baseline uses the `SemanticCacheStorePort` with `InMemorySemanticCacheStore`.
 
 ![OPF Data Memory Lifecycle](diagrams/rendered/OPF_Data_Memory_Lifecycle_v4.svg)

@@ -22,10 +22,11 @@ rectangle "OPF_Agentive_Platform_V4" {
     rectangle "Cognitive Layer\ncognitive-layer\n<<Spring Boot + Temporal ports>>" as Cognitive
     rectangle "Identity Access\nparty-data-service\n<<Spring Boot hexagonal + resource server>>" as Identity
     rectangle "AI Patterns\nai-patterns\n<<Agent-FTE harness>>" as AiPatterns
-    rectangle "Mediator Layer\nmediator-layer\n<<CQRS / outbox scaffold>>" as Mediator
+    rectangle "Mediator Layer\nmediator-layer\n<<CQRS / transactional outbox>>" as Mediator
     rectangle "Anti-Corruption Layer\nanti-corruption-layer\n<<BaaS provider adapters>>" as ACL
     rectangle "Nebras MCP Server\nopf-nebras-mcp-server\n<<TypeScript MCP>>" as MCP
-    rectangle "Nebras Java SDK\nopf-nebras-java-sdk\n<<client stub>>" as SDK
+    rectangle "Nebras Java SDK\nopf-nebras-java-sdk\n<<client SDK>>" as SDK
+    rectangle "Observability Pack\nobservability/\n<<OTel Collector + Tempo/Loki/Grafana>>" as Observability
 
     database "MongoDB\nParty data, consent,\nTPP applications, memory" as Mongo
     database "PostgreSQL pgvector\nSemantic cache / Temporal DB" as Postgres
@@ -68,10 +69,16 @@ note right of Identity
   - Spring Security resource server
   - issuer/audience/scope gates
   - identity type and client binding
-  - consent lifecycle
-  - scope validation
+  - DPoP (RFC 9449) + FAPI2 PKCE/JARM/JWE
+  - RFC 8594 Sunset + traceparent filter
+  - Developer Sandbox API (/portal/sandbox/*)
+  - consent lifecycle & scope validation
   - TPP risk/reviewer/evidence/audit
   - local + Keycloak IdP adapters
 end note
+
+Identity ..> Observability : OTLP + PII redaction
+Cognitive ..> Observability : W3C traceparent
+Mediator ..> Observability : outbox lag metrics
 
 @enduml

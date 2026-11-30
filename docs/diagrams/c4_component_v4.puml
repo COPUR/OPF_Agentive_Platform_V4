@@ -25,15 +25,19 @@ package "cognitive-layer" {
 package "identity-access / party-data-service" {
     component "ApiSecurityConfig\nstateless resource server" as ApiSecurity
     component "OpenFinanceJwtAuthenticationConverter\nJwtClaimAuthorizationManager" as JwtGuards
+    component "DpopProofValidator\nRFC 9449 proof checks" as DpopValidator
+    component "Fapi2JarmAndJweService\nPKCE S256, JARM RS256, JWE" as Fapi2Crypto
+    component "ApiSunsetAndDeprecationFilter\nRFC 8594 Sunset + W3C traceparent" as SunsetFilter
+    component "DeveloperPortalSandboxController\n/portal/sandbox/* (RFC 9457)" as SandboxController
     component "ConsentController\n/internal/sca/*" as ConsentController
     component "ManageConsentUseCase\nConsentManagementService" as ConsentService
     component "Consent aggregate\nConsentScope / ConsentStatus" as ConsentDomain
-    component "ConsentRepositoryPort\nInMemoryConsentRepository" as ConsentRepo
+    component "ConsentRepositoryPort\nInMemory + Mongo adapters" as ConsentRepo
     component "TppProvisioningController\n/internal/keycloak/provision" as TppController
     component "ProvisionTppUseCase\nTppProvisioningService" as TppService
     component "TppApplication aggregate\nRisk, reviewer, evidence, audit" as TppDomain
     component "IdpClientProvisioningPort\nLocal + Keycloak adapters" as IdpPort
-    component "TppApplicationRepositoryPort\nInMemoryTppApplicationRepository" as TppRepo
+    component "TppApplicationRepositoryPort\nInMemory + Mongo adapters" as TppRepo
 }
 
 package "ai-patterns" {
@@ -70,6 +74,9 @@ DeveloperPortalController --> OpenFinanceWorkflow : starts/represents admission 
 
 ConsentController --> ConsentService
 ApiSecurity --> JwtGuards
+ApiSecurity --> DpopValidator : FAPI2 DPoP verification
+SunsetFilter --> SandboxController : X-Request-ID + traceparent
+SandboxController --> Fapi2Crypto : PKCE / JARM / JWE simulation
 JwtGuards --> ConsentController : internal:consent.manage\nissuer, audience, expiry,\nidentity, client binding
 ConsentService --> ConsentDomain
 ConsentService --> ConsentRepo

@@ -35,12 +35,13 @@ Instead of hardcoded APIs, core flows are represented by dynamic **Agent Workflo
 - **Kong API Gateway (North-South):** Secures incoming REST TPP traffic and manages OAuth2/OIDC boundaries.
 - **Kong AI Gateway:** DB-less sandbox gateway target for AI intent routing, prompt/tool policy checks, and rate limiting.
 - **Cognitive Layer (Spring Boot + Temporal ports):** Orchestrates Open Finance account access and TPP admission workflow boundaries.
-- **Identity Access Service:** Implements SCA consent lifecycle, TPP admission provisioning, and Spring Security JWT claim gates with hexagonal ports.
+- **Identity Access Service:** Implements SCA consent lifecycle, TPP admission provisioning, typed MongoDB documents/adapters, Spring Security JWT claim gates, `DpopProofValidator`, `Fapi2JarmAndJweService` (PKCE S256, JARM, JWE), `ApiSunsetAndDeprecationFilter` (RFC 8594 Sunset + `traceparent`), and `DeveloperPortalSandboxController` (`/portal/sandbox/*`) with hexagonal ports.
 - **Agent-FTE Workforce:** Ten cataloged agents with seeded identities, memory sessions, token budgets, prompts, skill sources, and collaboration boundaries.
 - **Agentive SDLC Workflow:** Temporal delivery workflow that coordinates Agent1-Agent10 from Jira PRD/BRD intake through Confluence-published evidence and deployment memory updates.
-- **Agent Economy And Prompt Optimization:** `AiEconomicsCalculator` and `FteCostOptimizer` provide a baseline; production hardening requires actual token telemetry, atomic budget updates, model-route metrics, cache metrics, and trace-linked economics evidence. See [Agent Economics](agent_economics_v4.md).
+- **Agent Economy And Prompt Optimization:** `AiEconomicsCalculator` and `FteCostOptimizer` (concurrency-safe per-role `ReentrantLock`) paired with stateless `PromptOptimizationPolicy`; production hardening requires actual token telemetry, model-route metrics, cache metrics, and trace-linked economics evidence. See [Agent Economics](agent_economics_v4.md).
 - **Deterministic Reuse / Semantic Cache:** `SemanticCacheGate`, `SemanticCachePolicy`, `DeterministicEmbeddingGenerator`, `SemanticCacheStorePort`, and `SemanticCacheTelemetryPort` provide the implemented baseline for safe semantic reuse. The in-memory adapter supports tests/local mode; `pgvector` is the production adapter target.
-- **Mediator (CQRS/Saga):** Target boundary for distributed transaction state and outbox-backed command execution.
+- **Mediator (CQRS/Saga):** Implemented hexagonal transactional outbox (`PersistPaymentCommandUseCase`, `PaymentCommandService`, `PaymentCommand`, `OutboxEvent`, idempotency deduplication, retry/DLQ transitions); live Kafka broker consumer retry/DLQ and Temporal compensation remain in Wave 2.
+- **Observability Pack:** [`observability/otel-collector-config.yaml`](../observability/otel-collector-config.yaml) and [`observability/grafana-api-gateway-dashboard.json`](../observability/grafana-api-gateway-dashboard.json) provide the OTel Collector PII-redacting pipeline and Grafana SLO dashboard baseline.
 - **Provider Core Systems:** BaaS provider integration via typed ACL ports and adapters.
 - **BaaS Provider System:** Target provider integration for account, loan, payment, customer entitlement, and risk APIs through OPF ACL adapters.
 
