@@ -43,6 +43,6 @@
 - **`OPF4-US-011`** *(Epic #9 | `IN_PROGRESS`)*: Expanded typed DDD BaaS ACL pattern to provider payment submission (`SubmitProviderPaymentUseCase`, `ProviderPaymentService`, `BaaSProviderPaymentAdapter`, `ProviderPaymentAclController`, idempotency & trace/epoch audit evidence); remaining: loan, entitlement, and risk slices.
 - **`OPF4-US-012`** *(Epic #11 | `READY`)*: Wire production Jira HITL approval, Slack coordination, and Confluence evidence publication adapters.
 
-### Wave 3 — Toolchain Evolution & Quality Scale-Out (P0/P2)
+### Wave 3 — Toolchain Evolution & Quality Scale-Out (P1 — Prioritized with Wave 2)
 - **`OPF4-US-013`** *(Baseline | `DONE`)*: Configure all 6 modules on Java 26 JVM runtime (`21` bytecode target) with ByteBuddy `1.17.5`, JaCoCo `0.8.15`, `.gitignore` build-artifact guardrails, and TOGAF ADM diagram/review pack.
-- **`OPF4-US-014`** *(Epic #12 | `IN_PROGRESS`)*: 86% JaCoCo `0.8.15` gate active on `cognitive-layer`, `anti-corruption-layer`, `opf-nebras-java-sdk`, and `mediator-layer`; remaining: extend gate to `ai-patterns` and `identity-access/party-data-service`, add formal threat models, and plan Spring Boot `4.1.x` upgrade for native `--release 26` bytecode.
+- **`OPF4-US-014`** *(Epic #12 | `IN_PROGRESS` — Next Priority alongside Wave 2)*: Extend 86% JaCoCo `0.8.15` gate to `ai-patterns` and `identity-access/party-data-service`, add formal threat models, and execute **Spring Boot `3.2.3 -> 4.1.2` + Java 26 (`--release 26`, Virtual Threads, Jackson 3 `tools.jackson`, Spring Modulith Outbox, W3C `traceparent`)** per [ADR-0015](docs/adr/ADR-0015-spring-boot-4-1-modernization-and-wave2.md).
