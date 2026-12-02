@@ -15,7 +15,7 @@ services:
       - opf-network
 
   mongodb:
-    image: mongo:8.0.37
+    image: mongo:8.0.38
     environment:
       MONGO_INITDB_ROOT_USERNAME: root
       MONGO_INITDB_ROOT_PASSWORD: password
