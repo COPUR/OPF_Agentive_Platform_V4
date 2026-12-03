@@ -18,6 +18,9 @@ jobs:
       - name: Run verifier unit tests
         run: python3 -m unittest scripts/test_verify_change_evidence.py
 
+      - name: Run Compose MongoDB LTS tests
+        run: python3 -m unittest scripts/test_compose_mongodb_lts.py
+
       - name: Verify source changes include tests and docs
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
