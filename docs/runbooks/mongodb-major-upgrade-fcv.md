@@ -14,3 +14,7 @@ Never skip major versions on an existing `/data/db` volume:
 3. **Step 2 (`7.0 -> 8.0.38`):**
    - Upgrade binaries to `8.0.38`, validate smoke tests, then set `db.adminCommand({ setFeatureCompatibilityVersion: "8.0", confirm: true })` ONLY after bake window.
 4. **Rollback:** While `FCV` remains at the prior major version before the bake commit, binary downgrade is reversible; once bumped, restore from the pre-step snapshot.
+
+## Minimum patch baseline
+
+- `scripts/test_compose_mongodb_lts.py` enforces `mongo:8.0.38` or newer on the 8.0 LTS track and runs in the Change Evidence workflow; any older 8.0 patch fails CI.
