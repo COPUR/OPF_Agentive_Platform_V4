@@ -28,31 +28,40 @@ public class ApiSecurityConfig {
     SecurityFilterChain apiSecurityFilterChain(
             HttpSecurity http,
             SecurityPropertiesBinding properties,
-            OpenFinanceJwtAuthenticationConverter jwtAuthenticationConverter
+            OpenFinanceJwtAuthenticationConverter jwtAuthenticationConverter,
+            MtlsCertificateBindingValidator mtlsValidator
     ) throws Exception {
         JwtClaimAuthorizationManager consentManager = new JwtClaimAuthorizationManager(
                 properties,
                 properties.getInternalAudience(),
                 properties.getInternalIdentityTypes(),
-                Set.of("SCOPE_internal:consent.manage")
+                Set.of("SCOPE_internal:consent.manage"),
+                java.time.Clock.systemUTC(),
+                mtlsValidator
         );
         JwtClaimAuthorizationManager tppProvisioningManager = new JwtClaimAuthorizationManager(
                 properties,
                 properties.getInternalAudience(),
                 properties.getInternalIdentityTypes(),
-                Set.of("SCOPE_internal:tpp.provision")
+                Set.of("SCOPE_internal:tpp.provision"),
+                java.time.Clock.systemUTC(),
+                mtlsValidator
         );
         JwtClaimAuthorizationManager developerPortalManager = new JwtClaimAuthorizationManager(
                 properties,
                 properties.getDeveloperAudience(),
                 properties.getTppIdentityTypes(),
-                Set.of("SCOPE_portal:tpp.apply")
+                Set.of("SCOPE_portal:tpp.apply"),
+                java.time.Clock.systemUTC(),
+                mtlsValidator
         );
         JwtClaimAuthorizationManager openFinanceAispManager = new JwtClaimAuthorizationManager(
                 properties,
                 properties.getOpenFinanceAudience(),
                 properties.getTppIdentityTypes(),
-                Set.of("SCOPE_openfinance:accounts.read")
+                Set.of("SCOPE_openfinance:accounts.read"),
+                java.time.Clock.systemUTC(),
+                mtlsValidator
         );
 
         return http
@@ -78,6 +87,11 @@ public class ApiSecurityConfig {
     @Bean
     OpenFinanceJwtAuthenticationConverter jwtAuthenticationConverter(SecurityPropertiesBinding properties) {
         return new OpenFinanceJwtAuthenticationConverter(properties);
+    }
+
+    @Bean
+    MtlsCertificateBindingValidator mtlsCertificateBindingValidator(SecurityPropertiesBinding properties) {
+        return new MtlsCertificateBindingValidator(properties.getAllowedMeshSpiffePrincipals());
     }
 
     @Bean

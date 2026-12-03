@@ -10,6 +10,12 @@ public class OpenFinanceSecurityProperties {
     private String developerAudience = "opf-developer-api";
     private String openFinanceAudience = "opf-open-finance-api";
     private boolean requireClientBinding = true;
+    private boolean requireMtlsHeaderBinding = false;
+    private Set<String> allowedMeshSpiffePrincipals = Set.of(
+            "spiffe://cluster.local/ns/opf-sandbox/sa/kong-gateway",
+            "spiffe://cluster.local/ns/opf-sandbox/sa/cognitive-layer",
+            "spiffe://cluster.local/ns/opf-sandbox/sa/mediator-layer"
+    );
     private List<String> identityTypeClaimNames = new ArrayList<>(
             List.of("opf_identity_type", "identity_type", "client_type")
     );
@@ -89,5 +95,23 @@ public class OpenFinanceSecurityProperties {
 
     public void setCustomerIdentityTypes(Set<String> customerIdentityTypes) {
         this.customerIdentityTypes = customerIdentityTypes;
+    }
+
+    public boolean isRequireMtlsHeaderBinding() {
+        return requireMtlsHeaderBinding;
+    }
+
+    public void setRequireMtlsHeaderBinding(boolean requireMtlsHeaderBinding) {
+        this.requireMtlsHeaderBinding = requireMtlsHeaderBinding;
+    }
+
+    public Set<String> getAllowedMeshSpiffePrincipals() {
+        return allowedMeshSpiffePrincipals;
+    }
+
+    public void setAllowedMeshSpiffePrincipals(Set<String> allowedMeshSpiffePrincipals) {
+        this.allowedMeshSpiffePrincipals = allowedMeshSpiffePrincipals == null
+                ? Set.of()
+                : Set.copyOf(allowedMeshSpiffePrincipals);
     }
 }

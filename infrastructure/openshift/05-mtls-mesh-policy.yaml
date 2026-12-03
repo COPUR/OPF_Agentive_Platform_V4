@@ -1,0 +1,44 @@
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: default
+  namespace: opf-sandbox
+spec:
+  mtls:
+    mode: STRICT
+---
+apiVersion: networking.istio.io/v1beta1
+kind: DestinationRule
+metadata:
+  name: opf-mesh-strict-mtls
+  namespace: opf-sandbox
+spec:
+  host: "*.opf-sandbox.svc.cluster.local"
+  trafficPolicy:
+    tls:
+      mode: ISTIO_MUTUAL
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: opf-party-data-east-west-mtls
+  namespace: opf-sandbox
+spec:
+  selector:
+    matchLabels:
+      app: party-data-service
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        principals:
+        - "cluster.local/ns/opf-sandbox/sa/kong-gateway"
+        - "cluster.local/ns/opf-sandbox/sa/cognitive-layer"
+        - "cluster.local/ns/opf-sandbox/sa/mediator-layer"
+    to:
+    - operation:
+        paths:
+        - "/open-banking/v3.1/*"
+        - "/souq/tpps/*"
+        - "/internal/sca/*"
+        - "/internal/keycloak/provision"
