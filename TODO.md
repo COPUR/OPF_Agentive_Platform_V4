@@ -9,7 +9,7 @@
 
 ## Wave 1 — P0 Regulated Production Blockers (`#1`–`#3`)
 - [x] Add server-side DPoP proof validation (`DpopProofValidator` + `DpopProofValidatorTest` in `identity-access/party-data-service`) (`#1`).
-- [ ] Add mTLS enforcement at Kong/mesh and CAAP/FAPI2 executable CI tests (`#1`).
+- [x] Add mTLS enforcement at Kong/mesh and CAAP/FAPI2 executable CI tests (`#1`).
 - [x] Replace placeholder principal resolution in `FetchAccountsService` with hexagonal `PrincipalResolverPort` + `JwtPrincipalResolverAdapter` (`#1`).
 - [ ] Extend TPP, LFI, customer, operator, and Agent-FTE identity separation across remaining gateways and services (`#1`).
 - [x] Replace regex-only sanitization with structured JSON field classification (`StructuredOpenFinanceSanitizer`) + irreversible token mapping (`PiiTokenVault`) + security regression corpus (`AiSecurityRegressionCorpusTest`) (`#2`).
