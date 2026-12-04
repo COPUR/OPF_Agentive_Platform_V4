@@ -53,6 +53,29 @@ class VerifyChangeEvidenceTest(unittest.TestCase):
         self.assertTrue(report.is_valid)
         self.assertEqual((), report.changed_paths)
 
+    def test_rejects_manifest_and_lockfile_without_evidence(self):
+        report = build_report([
+            "presentation-layer/developer-portal/package-lock.json",
+            "presentation-layer/developer-portal/package.json",
+        ])
+
+        self.assertFalse(report.is_valid)
+
+    def test_accepts_lockfile_without_package_manifest(self):
+        report = build_report(["presentation-layer/developer-portal/package-lock.json"])
+
+        self.assertTrue(report.is_valid)
+        self.assertFalse(report.needs_evidence)
+
+    def test_accepts_compose_and_docs_only_change(self):
+        report = build_report([
+            "docker-compose.yml",
+            "docs/runbooks/mongo-upgrade.md",
+        ])
+
+        self.assertTrue(report.is_valid)
+        self.assertFalse(report.needs_evidence)
+
 
 if __name__ == "__main__":
     unittest.main()
