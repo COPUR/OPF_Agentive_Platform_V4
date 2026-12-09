@@ -11,7 +11,7 @@
 - [x] Add server-side DPoP proof validation (`DpopProofValidator` + `DpopProofValidatorTest` in `identity-access/party-data-service`) (`#1`).
 - [x] Add mTLS enforcement at Kong/mesh and CAAP/FAPI2 executable CI tests (`#1`).
 - [x] Replace placeholder principal resolution in `FetchAccountsService` with hexagonal `PrincipalResolverPort` + `JwtPrincipalResolverAdapter` (`#1`).
-- [ ] Extend TPP, LFI, customer, operator, and Agent-FTE identity separation across remaining gateways and services (`#1`).
+- [x] Extend TPP, LFI, customer, operator, and Agent-FTE identity separation across remaining gateways and services (`#1`).
 - [x] Replace regex-only sanitization with structured JSON field classification (`StructuredOpenFinanceSanitizer`) + irreversible token mapping (`PiiTokenVault`) + security regression corpus (`AiSecurityRegressionCorpusTest`) (`#2`).
 - [ ] Extend `ProbabilisticToDeterministicSandwich` into MCP tool execution, schema validation, and memory-write admission (`#2`).
 - [x] Add typed MongoDB documents & indexes (`PartyProfileDocument`, `ConsentDocument`, `TppApplicationDocument`) and conditional MongoDB adapters for consent and TPP repositories (`#3`).

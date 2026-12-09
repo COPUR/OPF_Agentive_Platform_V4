@@ -10,7 +10,7 @@
 | Epic / Issue Ref | TOGAF ADM Phase | BDAT Domain | Priority | Wave | Status | Lead Agent-FTEs |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `OPF4-EPIC-00` (Toolchain & Guardrails) | Preliminary Phase | Tech / Governance | P0 | Baseline | `DONE` | Agent7, Agent6 |
-| [#1 FAPI 2.0, DPoP, mTLS & Identity Separation](docs/gap_todo_v4.md#github-delivery-governance) | Phase C (App) / Phase D | Security / Tech | P0 | Wave 1 | `IN_PROGRESS` | Agent3, Agent7, Agent6 |
+| [#1 FAPI 2.0, DPoP, mTLS & Identity Separation](docs/gap_todo_v4.md#github-delivery-governance) | Phase C (App) / Phase D | Security / Tech | P0 | Wave 1 | `DONE` | Agent3, Agent7, Agent6 |
 | [#2 AI Data Protection & Side-Effect Admission](docs/gap_todo_v4.md#github-delivery-governance) | Phase C (Data & App) | Data / Security | P0 | Wave 1 | `IN_PROGRESS` | Agent3, Agent8, Agent6, Agent5 |
 | [#3 Consent, TPP Admission & OpenAPI Gates](docs/gap_todo_v4.md#github-delivery-governance) | Phase B / Phase C | Business / Data | P0 | Wave 1 | `IN_PROGRESS` | Agent6, Agent8, Agent3, Agent7 |
 | [#4 Kong API Platform & Developer Onboarding](docs/gap_todo_v4.md#github-delivery-governance) | Phase D / Phase C | Technology / App | P1 | Wave 2 | `READY` | Agent6, Agent7, Agent10 |
@@ -30,7 +30,7 @@
 ### Wave 1 — Regulated Production Boundary (P0 Blockers)
 - **`OPF4-US-001`** *(Epic #1 | `DONE`)*: Stateless Spring Security OAuth2 resource-server gates (`ApiSecurityConfig`, `JwtClaimAuthorizationManager`).
 - **`OPF4-US-002`** *(Epic #1 | `DONE`)*: Server-side DPoP proof validation (`DpopProofValidator`, RFC 9449), RFC 8705 mTLS certificate-bound token verification (`MtlsCertificateBindingValidator`), Kong `mtls-auth` and Istio `PeerAuthentication: STRICT` / `DestinationRule: ISTIO_MUTUAL` / `AuthorizationPolicy` manifests, and CAAP/FAPI 2.0 executable CI compliance tests (`CaapFapi2ExecutableComplianceCiTest`).
-- **`OPF4-US-003`** *(Epic #1 | `DONE`)*: Replaced placeholder principal resolution in `FetchAccountsService` with hexagonal `PrincipalResolverPort` + `JwtPrincipalResolverAdapter` (`sub`/`client_id` JWT extraction with deterministic opaque fallback and anonymous handling).
+- **`OPF4-US-003`** *(Epic #1 | `DONE`)*: Replaced placeholder principal resolution in `FetchAccountsService` with hexagonal `PrincipalResolverPort` + `JwtPrincipalResolverAdapter` (`sub`/`client_id` JWT extraction with deterministic opaque fallback and anonymous handling), and extended five-family (`TPP`, `LFI`, `CUSTOMER`, `INTERNAL_OPERATOR`, `AGENT_FTE`) identity separation across Kong, Istio, `party-data-service`, `cognitive-layer`, `anti-corruption-layer`, `ai-patterns` (including HITL separation of duties), and `mediator-layer` (`OPF-7` / `OPF4-T02`).
 - **`OPF4-US-004`** *(Epic #2 | `IN_PROGRESS`)*: Added `StructuredOpenFinanceSanitizer`, `PiiTokenVault` (deterministic tokenization + gated downstream reconstruction), and `AiSecurityRegressionCorpusTest`; remaining: extend `ProbabilisticToDeterministicSandwich` into MCP tool execution and OpenAPI/MCP JSON schema validation.
 - **`OPF4-US-005`** *(Epic #3 | `IN_PROGRESS`)*: Replaced untyped Mongo repository with typed `PartyProfileDocument`, `ConsentDocument`, `TppApplicationDocument` (`@Document`/`@Indexed`), `MongoConsentRepositoryAdapter`, and `MongoTppApplicationRepositoryAdapter` (`opf.persistence.mode=mongodb`); remaining: live Keycloak Admin API integration test and CI OpenAPI contract validation.
 

@@ -354,6 +354,107 @@ class CaapFapi2ExecutableComplianceCiTest {
         assertThat(mtlsScheme.get("type")).isEqualTo("mutualTLS");
     }
 
+    @Test
+    @SuppressWarnings("unchecked")
+    void caapInfraGate04_verifiesCrossGatewayAndMeshIdentitySeparationPolicies() throws Exception {
+        Path repoRoot = locateRepoRoot();
+
+        // 1. Kong API Gateway enforces route-level ACL consumer group separation across all 4 services and 5 identity families
+        Map<String, Object> kongConfig = new Yaml().load(
+                Files.readString(repoRoot.resolve("infrastructure/sandbox/kong/kong.yml"), StandardCharsets.UTF_8)
+        );
+        List<Map<String, Object>> services = (List<Map<String, Object>>) kongConfig.get("services");
+        List<String> serviceNames = services.stream().map(svc -> (String) svc.get("name")).toList();
+        assertThat(serviceNames).contains(
+                "ai-cognitive-layer",
+                "opf-party-data-service",
+                "opf-anti-corruption-layer",
+                "opf-ai-patterns-fte"
+        );
+
+        java.util.Set<String> allConsumerGroups = new java.util.LinkedHashSet<>();
+        for (Map<String, Object> svc : services) {
+            String svcName = (String) svc.get("name");
+            List<Map<String, Object>> routes = (List<Map<String, Object>>) svc.get("routes");
+            assertThat(routes).as("Service %s must define routes", svcName).isNotEmpty();
+            for (Map<String, Object> route : routes) {
+                assertThat((List<String>) route.get("protocols")).containsExactly("https");
+                assertThat(route.get("https_redirect_status_code")).isEqualTo(426);
+                List<Map<String, Object>> routePlugins = (List<Map<String, Object>>) route.get("plugins");
+                Map<String, Object> aclPlugin = routePlugins.stream()
+                        .filter(p -> "acl".equals(p.get("name")))
+                        .findFirst()
+                        .orElseThrow(() -> new AssertionError("Missing route acl plugin on " + route.get("name")));
+                Map<String, Object> aclConfig = (Map<String, Object>) aclPlugin.get("config");
+                List<String> allowGroups = (List<String>) aclConfig.get("allow");
+                assertThat(allowGroups).isNotEmpty();
+                allConsumerGroups.addAll(allowGroups);
+
+                if ("opf-anti-corruption-layer".equals(svcName)) {
+                    assertThat(allowGroups).doesNotContain("tpp-consumers", "customer-consumers");
+                }
+                if ("agent-fte-hitl-approve-route".equals(route.get("name"))) {
+                    assertThat(allowGroups).containsExactly("internal-operator-consumers");
+                }
+            }
+        }
+        assertThat(allConsumerGroups).contains(
+                "tpp-consumers",
+                "lfi-consumers",
+                "customer-consumers",
+                "internal-operator-consumers",
+                "agent-fte-consumers"
+        );
+
+        // 2. Istio service mesh enforces RequestAuthentication + per-service AuthorizationPolicy across all 5 services & 5 identity families
+        List<Map<String, Object>> meshDocs = loadAllYamlDocs(
+                repoRoot.resolve("infrastructure/openshift/05-mtls-mesh-policy.yaml")
+        );
+        Map<String, Object> requestAuth = findByKind(meshDocs, "RequestAuthentication");
+        assertThat(requestAuth).isNotNull();
+
+        List<Map<String, Object>> authzPolicies = meshDocs.stream()
+                .filter(doc -> "AuthorizationPolicy".equals(doc.get("kind")))
+                .toList();
+        List<String> targetedApps = authzPolicies.stream()
+                .map(doc -> (Map<String, Object>) doc.get("spec"))
+                .map(spec -> (Map<String, Object>) spec.get("selector"))
+                .map(sel -> (Map<String, Object>) sel.get("matchLabels"))
+                .map(labels -> (String) labels.get("app"))
+                .toList();
+        assertThat(targetedApps).contains(
+                "party-data-service",
+                "cognitive-layer",
+                "anti-corruption-layer",
+                "ai-patterns",
+                "mediator-layer"
+        );
+
+        java.util.Set<String> allMeshIdentityClaims = new java.util.LinkedHashSet<>();
+        for (Map<String, Object> policy : authzPolicies) {
+            Map<String, Object> spec = (Map<String, Object>) policy.get("spec");
+            Map<String, Object> selector = (Map<String, Object>) spec.get("selector");
+            String app = (String) ((Map<String, Object>) selector.get("matchLabels")).get("app");
+            List<Map<String, Object>> rules = (List<Map<String, Object>>) spec.get("rules");
+            for (Map<String, Object> rule : rules) {
+                List<Map<String, Object>> when = (List<Map<String, Object>>) rule.get("when");
+                assertThat(when).as("Policy for %s must enforce identity-type claim condition", app).isNotEmpty();
+                for (Map<String, Object> cond : when) {
+                    if ("request.auth.claims[opf_identity_type]".equals(cond.get("key"))) {
+                        List<String> values = (List<String>) cond.get("values");
+                        allMeshIdentityClaims.addAll(values);
+                        if ("anti-corruption-layer".equals(app)) {
+                            assertThat(values).doesNotContain("TPP", "CUSTOMER");
+                        }
+                    }
+                }
+            }
+        }
+        assertThat(allMeshIdentityClaims).containsExactlyInAnyOrder(
+                "TPP", "LFI", "CUSTOMER", "INTERNAL_OPERATOR", "AGENT_FTE"
+        );
+    }
+
     private org.springframework.security.oauth2.jwt.Jwt.Builder internalConsentJwt(
             org.springframework.security.oauth2.jwt.Jwt.Builder token,
             String thumbprint
