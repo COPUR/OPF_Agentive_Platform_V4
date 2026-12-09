@@ -61,6 +61,9 @@ jobs:
       - name: Build
         working-directory: ${{ matrix.workspace }}
         run: npm run build --if-present
+      - name: Unit tests with coverage gate (lines and functions >= 85%)
+        working-directory: ${{ matrix.workspace }}
+        run: npm run test:coverage --if-present
 
   architecture-and-docs:
     name: Architecture, Contract, Traceability, Docs
