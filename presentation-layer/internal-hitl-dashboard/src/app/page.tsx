@@ -43,7 +43,9 @@ export default function HITLDashboard() {
   }, [messages, isTyping]);
 
   useEffect(() => {
-    const socket = new WebSocket("ws://localhost:8080/ws/agent-fte");
+    const wsBase = process.env.NEXT_PUBLIC_AGENT_WS_URL || "";
+    if (!wsBase) return;
+    const socket = new WebSocket(wsBase);
 
     socket.onopen = () => {
       setConnectionStatus("Connected");

@@ -17,7 +17,9 @@ export default function DeveloperPortal() {
   useEffect(() => {
     if (!isChatOpen) return;
 
-    const socket = new WebSocket("ws://localhost:8080/ws/agent-fte");
+    const wsBase = process.env.NEXT_PUBLIC_AGENT_WS_URL || "";
+    if (!wsBase) return;
+    const socket = new WebSocket(wsBase);
 
     socket.onmessage = (event) => {
       try {
