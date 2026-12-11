@@ -1,111 +1,106 @@
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
 import {
   CallToolRequestSchema,
   ListToolsRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
-import * as crypto from "crypto";
+import * as crypto from "node:crypto";
+import * as path from "node:path";
+import { pathToFileURL } from "node:url";
 
-const server = new Server(
+export const NEBRAS_TOOLS = [
   {
-    name: "nebras-openfinance-mcp",
-    version: "1.0.0",
+    name: "nebras_initiate_consent",
+    description:
+      "Initiates a Strong Customer Authentication (SCA) flow and returns an authorization URL.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        scope: {
+          type: "string",
+          description: "The API Scope (e.g. DOMESTIC_PAYMENT, ACCOUNT_READ)",
+        },
+      },
+      required: ["scope"],
+    },
   },
   {
-    capabilities: {
-      tools: {},
+    name: "nebras_execute_salary_batch",
+    description: "Executes a bulk salary payment intent under the Open Finance schema.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        corporateAccountId: {
+          type: "string",
+          description: "The source corporate account ID.",
+        },
+        totalEmployees: {
+          type: "number",
+          description: "Total number of employees in the batch.",
+        },
+        totalAmount: {
+          type: "number",
+          description: "Total AED amount to disburse.",
+        },
+        consentToken: {
+          type: "string",
+          description: "The SCA consent token authorized by the company.",
+        },
+      },
+      required: ["corporateAccountId", "totalEmployees", "totalAmount", "consentToken"],
     },
-  }
-);
-
-/**
- * Define the Tools exposed to the AI Agent
- */
-server.setRequestHandler(ListToolsRequestSchema, async () => {
-  return {
-    tools: [
-      {
-        name: "nebras_initiate_consent",
-        description: "Initiates a Strong Customer Authentication (SCA) flow and returns an authorization URL.",
-        inputSchema: {
-          type: "object",
-          properties: {
-            scope: {
-              type: "string",
-              description: "The API Scope (e.g. DOMESTIC_PAYMENT, ACCOUNT_READ)",
-            },
-          },
-          required: ["scope"],
+  },
+  {
+    name: "nebras_execute_car_lease",
+    description: "Executes a single car lease loan repayment.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        leaseContractId: {
+          type: "string",
+          description: "The Car Lease Contract Reference.",
+        },
+        customerAccountId: {
+          type: "string",
+          description: "The source customer account ID.",
+        },
+        monthlyInstallment: {
+          type: "number",
+          description: "The AED installment amount.",
+        },
+        consentToken: {
+          type: "string",
+          description: "The SCA consent token authorized by the customer.",
         },
       },
-      {
-        name: "nebras_execute_salary_batch",
-        description: "Executes a bulk salary payment intent under the Open Finance schema.",
-        inputSchema: {
-          type: "object",
-          properties: {
-            corporateAccountId: {
-              type: "string",
-              description: "The source corporate account ID.",
-            },
-            totalEmployees: {
-              type: "number",
-              description: "Total number of employees in the batch.",
-            },
-            totalAmount: {
-              type: "number",
-              description: "Total AED amount to disburse.",
-            },
-            consentToken: {
-              type: "string",
-              description: "The SCA consent token authorized by the company.",
-            },
-          },
-          required: ["corporateAccountId", "totalEmployees", "totalAmount", "consentToken"],
-        },
-      },
-      {
-        name: "nebras_execute_car_lease",
-        description: "Executes a single car lease loan repayment.",
-        inputSchema: {
-          type: "object",
-          properties: {
-            leaseContractId: {
-              type: "string",
-              description: "The Car Lease Contract Reference.",
-            },
-            customerAccountId: {
-              type: "string",
-              description: "The source customer account ID.",
-            },
-            monthlyInstallment: {
-              type: "number",
-              description: "The AED installment amount.",
-            },
-            consentToken: {
-              type: "string",
-              description: "The SCA consent token authorized by the customer.",
-            },
-          },
-          required: ["leaseContractId", "customerAccountId", "monthlyInstallment", "consentToken"],
-        },
-      }
-    ],
-  };
-});
+      required: [
+        "leaseContractId",
+        "customerAccountId",
+        "monthlyInstallment",
+        "consentToken",
+      ],
+    },
+  },
+] as const;
+
+export type ToolArgs = Record<string, unknown> | undefined;
 
 /**
- * Handle Tool Execution
+ * Dispatches an MCP tool call for the Nebras Open Finance server.
  */
-server.setRequestHandler(CallToolRequestSchema, async (request) => {
-  const { name, arguments: args } = request.params;
-
+export async function handleToolCall(name: string, args: ToolArgs) {
   if (name === "nebras_initiate_consent") {
     const scope = String(args?.scope);
     const consentId = crypto.randomUUID();
     const url = `https://auth.opf.xbank.com/consent?id=${consentId}&scope=${scope}`;
     return {
-      content: [{ type: "text", text: `Success: Generated Consent URL.\nRedirect user to: ${url}\nConsent ID: ${consentId}` }],
+      content: [
+        {
+          type: "text",
+          text: `Success: Generated Consent URL.\nRedirect user to: ${url}\nConsent ID: ${consentId}`,
+        },
+      ],
     };
   }
 
@@ -115,11 +110,14 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       intent: "DOMESTIC_PAYMENT",
       type: "SALARY_BATCH",
       sourceAccount: args?.corporateAccountId,
-      amount: args?.totalAmount
+      amount: args?.totalAmount,
     });
     return {
       content: [
-        { type: "text", text: `Success: Salary Batch submitted.\nIntent ID: ${intentId}\nPayload Encrypted: ${payload}\nAgentive Workflow is now processing this batch.` }
+        {
+          type: "text",
+          text: `Success: Salary Batch submitted.\nIntent ID: ${intentId}\nPayload Encrypted: ${payload}\nAgentive Workflow is now processing this batch.`,
+        },
       ],
     };
   }
@@ -128,24 +126,71 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
     const intentId = "INTENT_" + crypto.randomUUID().substring(0, 8);
     return {
       content: [
-        { type: "text", text: `Success: Car Lease Payment submitted.\nIntent ID: ${intentId}\nAgentive Workflow is now processing this lease payment.` }
+        {
+          type: "text",
+          text: `Success: Car Lease Payment submitted.\nIntent ID: ${intentId}\nAgentive Workflow is now processing this lease payment.`,
+        },
       ],
     };
   }
 
   throw new Error(`Unknown tool: ${name}`);
-});
-
-/**
- * Start the MCP Server using Stdio Transport
- */
-async function main() {
-  const transport = new StdioServerTransport();
-  await server.connect(transport);
-  console.error("Nebras Open Finance MCP Server running on stdio");
 }
 
-main().catch((error) => {
+/**
+ * Creates a configured Nebras Open Finance MCP server instance.
+ */
+export function createNebrasServer(): Server {
+  const server = new Server(
+    {
+      name: "nebras-openfinance-mcp",
+      version: "1.0.0",
+    },
+    {
+      capabilities: {
+        tools: {},
+      },
+    },
+  );
+
+  server.setRequestHandler(ListToolsRequestSchema, async () => {
+    return { tools: [...NEBRAS_TOOLS] };
+  });
+
+  server.setRequestHandler(CallToolRequestSchema, async (request) => {
+    return handleToolCall(request.params.name, request.params.arguments);
+  });
+
+  return server;
+}
+
+/**
+ * Connects a Nebras MCP server to the supplied transport (defaults to stdio).
+ */
+export async function main(
+  transport: Transport = new StdioServerTransport(),
+): Promise<Server> {
+  const server = createNebrasServer();
+  await server.connect(transport);
+  console.error("Nebras Open Finance MCP Server running on stdio");
+  return server;
+}
+
+/**
+ * Logs fatal startup errors and terminates the process.
+ */
+export function handleFatalError(
+  error: unknown,
+  exitFn: (code: number) => never = process.exit,
+): never {
   console.error("Server error:", error);
-  process.exit(1);
-});
+  return exitFn(1);
+}
+
+const isDirectRun =
+  typeof process.argv[1] === "string" &&
+  import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+
+if (isDirectRun) {
+  main().catch(handleFatalError);
+}
