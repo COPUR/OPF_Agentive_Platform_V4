@@ -29,7 +29,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "26"
           cache: maven
       - name: Run Maven tests
         run: mvn -q -f "${{ matrix.module }}/pom.xml" test
@@ -61,6 +61,9 @@ jobs:
       - name: Build
         working-directory: ${{ matrix.workspace }}
         run: npm run build --if-present
+      - name: Unit tests with coverage gate (lines and functions >= 85%)
+        working-directory: ${{ matrix.workspace }}
+        run: npm run test:coverage --if-present
 
   architecture-and-docs:
     name: Architecture, Contract, Traceability, Docs
@@ -121,14 +124,20 @@ jobs:
   security-and-iac:
     name: Security, Dependency, IaC, Container Scan
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      security-events: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Secret scan
         uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Trivy filesystem and IaC scan
-        uses: aquasecurity/trivy-action@0.24.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: fs
           scan-ref: .

@@ -21,6 +21,7 @@ final class JwtClaimAuthorizationManager implements AuthorizationManager<Request
     private final Set<String> allowedIdentityTypes;
     private final Set<String> requiredAuthorities;
     private final Clock clock;
+    private final MtlsCertificateBindingValidator mtlsValidator;
 
     JwtClaimAuthorizationManager(
             OpenFinanceSecurityProperties properties,
@@ -28,7 +29,14 @@ final class JwtClaimAuthorizationManager implements AuthorizationManager<Request
             Set<String> allowedIdentityTypes,
             Set<String> requiredAuthorities
     ) {
-        this(properties, requiredAudience, allowedIdentityTypes, requiredAuthorities, Clock.systemUTC());
+        this(
+                properties,
+                requiredAudience,
+                allowedIdentityTypes,
+                requiredAuthorities,
+                Clock.systemUTC(),
+                new MtlsCertificateBindingValidator(properties.getAllowedMeshSpiffePrincipals())
+        );
     }
 
     JwtClaimAuthorizationManager(
@@ -38,11 +46,30 @@ final class JwtClaimAuthorizationManager implements AuthorizationManager<Request
             Set<String> requiredAuthorities,
             Clock clock
     ) {
+        this(
+                properties,
+                requiredAudience,
+                allowedIdentityTypes,
+                requiredAuthorities,
+                clock,
+                new MtlsCertificateBindingValidator(properties.getAllowedMeshSpiffePrincipals(), clock)
+        );
+    }
+
+    JwtClaimAuthorizationManager(
+            OpenFinanceSecurityProperties properties,
+            String requiredAudience,
+            Set<String> allowedIdentityTypes,
+            Set<String> requiredAuthorities,
+            Clock clock,
+            MtlsCertificateBindingValidator mtlsValidator
+    ) {
         this.properties = properties;
         this.requiredAudience = requiredAudience;
         this.allowedIdentityTypes = normalizeSet(allowedIdentityTypes);
         this.requiredAuthorities = Set.copyOf(requiredAuthorities);
         this.clock = clock;
+        this.mtlsValidator = mtlsValidator;
     }
 
     @Override
@@ -60,8 +87,25 @@ final class JwtClaimAuthorizationManager implements AuthorizationManager<Request
                 && hasExpectedAudience(jwt)
                 && hasRequiredAuthorities(authentication)
                 && hasAllowedIdentityType(jwt, authentication)
-                && hasClientBinding(jwt);
+                && hasClientBinding(jwt)
+                && hasValidMtlsCertificateBinding(jwt, context);
         return new AuthorizationDecision(granted);
+    }
+
+    private boolean hasValidMtlsCertificateBinding(Jwt jwt, RequestAuthorizationContext context) {
+        if (context == null || context.getRequest() == null) {
+            return !properties.isRequireMtlsHeaderBinding();
+        }
+        boolean certPresented = mtlsValidator.hasPresentedCertificate(context.getRequest());
+        if (!certPresented) {
+            return !properties.isRequireMtlsHeaderBinding();
+        }
+        try {
+            mtlsValidator.validateRequest(context.getRequest(), jwt);
+            return true;
+        } catch (MtlsCertificateBindingValidator.MtlsValidationException ex) {
+            return false;
+        }
     }
 
     private boolean hasExpectedIssuer(Jwt jwt) {

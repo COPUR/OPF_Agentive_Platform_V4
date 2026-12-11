@@ -1,45 +1,267 @@
-export function Dashboard() {
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  DashboardApiError,
+  DashboardClient,
+  type DashboardConsentSummary,
+  type DashboardKpis,
+} from '../api/dashboardClient';
+
+interface DashboardProps {
+  apiBaseUrl: string;
+  accessToken: string;
+  customerSubject: string;
+}
+
+export function Dashboard({ apiBaseUrl, accessToken, customerSubject }: DashboardProps) {
+  const client = useMemo(() => new DashboardClient(apiBaseUrl, accessToken), [apiBaseUrl, accessToken]);
+
+  const [kpis, setKpis] = useState<DashboardKpis | null>(null);
+  const [consents, setConsents] = useState<DashboardConsentSummary[]>([]);
+  const [selectedConsentId, setSelectedConsentId] = useState('');
+  const [amount, setAmount] = useState('');
+  const [payeeName, setPayeeName] = useState('');
+  const [paymentStatus, setPaymentStatus] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const refreshSeqRef = useRef(0);
+
+  const refreshDashboard = useCallback(async () => {
+    const seq = ++refreshSeqRef.current;
+    const [kpiData, consentItems] = await Promise.all([client.getKpis(), client.listConsents()]);
+    if (seq !== refreshSeqRef.current) {
+      return;
+    }
+    setKpis(kpiData);
+    setConsents(consentItems);
+    if (consentItems.length > 0) {
+      setSelectedConsentId((prev) => {
+        if (prev && consentItems.some((c) => c.consentId === prev)) {
+          return prev;
+        }
+        const active = consentItems.find((c) => c.status === 'Authorised');
+        return active ? active.consentId : consentItems[0].consentId;
+      });
+    }
+  }, [client]);
+
+  useEffect(() => {
+    let active = true;
+    Promise.resolve()
+      .then(() => refreshDashboard())
+      .catch((err: unknown) => {
+        if (active) {
+          setErrorMessage(err instanceof Error ? err.message : 'Failed to load dashboard telemetry');
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    const timer = window.setInterval(() => {
+      if (active) {
+        refreshDashboard().catch(() => {});
+      }
+    }, 750);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
+  }, [refreshDashboard]);
+
+  async function handlePaymentSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setSubmitting(true);
+    setErrorMessage('');
+    setPaymentStatus('');
+    try {
+      const parsedAmount = Number(amount);
+      const selectedConsent = consents.find((c) => c.consentId === selectedConsentId);
+      const outcome = await client.submitPayment({
+        consentId: selectedConsentId,
+        amount: parsedAmount,
+        currency: selectedConsent?.currency || 'AED',
+        payeeName: payeeName.trim(),
+      });
+      setConsents((prev) =>
+        prev.map((c) =>
+          c.consentId === outcome.consentId
+            ? { ...c, remainingMonthlyCapAmount: outcome.remainingMonthlyCapAmount }
+            : c
+        )
+      );
+      await refreshDashboard();
+      setPaymentStatus(outcome.status);
+    } catch (err: unknown) {
+      if (err instanceof DashboardApiError) {
+        setErrorMessage(err.message);
+      } else {
+        setErrorMessage(err instanceof Error ? err.message : 'Payment submission failed');
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleRevoke(consentId: string) {
+    setErrorMessage('');
+    setPaymentStatus('');
+    try {
+      await client.revokeConsent(consentId);
+      await refreshDashboard();
+    } catch (err: unknown) {
+      setErrorMessage(err instanceof Error ? err.message : 'Consent revocation failed');
+    }
+  }
+
+  const readyAttr = !loading && kpis !== null ? 'dashboard-ready' : undefined;
+
   return (
-    <div>
-      <div className="page-header">
-        <h1>Developer Dashboard</h1>
-        <p>Monitor your Open Finance Integrations and Agentive workflows.</p>
-      </div>
+    <div data-testid={readyAttr}>
+      <header className="page-header">
+        <div>
+          <h1>Open Finance Customer Dashboard</h1>
+          <p>Live VRP consents, payment telemetry, cap controls, and instant revocation.</p>
+        </div>
+        <div className="session-pill" aria-label="Signed in customer">
+          Signed in: <strong>{customerSubject}</strong>
+        </div>
+      </header>
 
-      <div className="grid-3" style={{ marginBottom: '40px' }}>
-        <div className="glass-card">
-          <h3 style={{ color: 'var(--text-secondary)' }}>Active APIs</h3>
-          <div style={{ fontSize: '36px', color: 'var(--accent-cyan)' }}>2</div>
+      <section aria-label="Live Open Finance KPIs">
+        <div className="grid-3">
+          <div className="glass-card">
+            <h2 className="kpi-label">Consent Volume</h2>
+            <div className="kpi-value" data-kpi="consent-volume">
+              {kpis ? `${kpis.totalConsents} total (${kpis.activeConsents} active)` : 'Loading...'}
+            </div>
+          </div>
+          <div className="glass-card">
+            <h2 className="kpi-label">Revocation Rate</h2>
+            <div className="kpi-value" data-kpi="revocation-rate">
+              {kpis
+                ? `${Number(kpis.revocationRatePct).toFixed(2)}% (${kpis.revokedConsents} revoked)`
+                : 'Loading...'}
+            </div>
+          </div>
+          <div className="glass-card">
+            <h2 className="kpi-label">Payment Telemetry</h2>
+            <div className="kpi-value" data-kpi="payment-telemetry">
+              {kpis
+                ? `${kpis.totalPayments} payments (${kpis.acceptedPayments} accepted, avg ${Number(kpis.avgLatencyMs).toFixed(1)} ms)`
+                : 'Loading...'}
+            </div>
+          </div>
         </div>
-        <div className="glass-card">
-          <h3 style={{ color: 'var(--text-secondary)' }}>Consent Status</h3>
-          <div style={{ fontSize: '36px', color: '#ffaa00' }}>3 Pending</div>
-        </div>
-        <div className="glass-card">
-          <h3 style={{ color: 'var(--text-secondary)' }}>Agentive Calls (24h)</h3>
-          <div style={{ fontSize: '36px', color: 'var(--accent-purple)' }}>14,205</div>
-        </div>
-      </div>
+      </section>
 
-      <h2>Available Integrations</h2>
       <div className="grid-2">
-        <div className="glass-card">
-          <h3>Nebras Java SDK</h3>
-          <p style={{ marginTop: '8px', color: 'var(--text-secondary)' }}>
-            DPoP Cryptography & Consent Tokenization abstracted.
-          </p>
-          <button className="btn-primary" style={{ marginTop: '16px' }}>Download SDK</button>
-        </div>
-        
-        <div className="glass-card">
-          <h3>Nebras MCP Server</h3>
-          <p style={{ marginTop: '8px', color: 'var(--text-secondary)' }}>
-            Expose Open Finance to your local AI LLM Agents.
-          </p>
-          <button className="btn-primary" style={{ marginTop: '16px', background: 'var(--accent-cyan)', color: 'black' }}>
-            View Configuration
-          </button>
-        </div>
+        <section className="glass-card" aria-label="Customer VRP Consents">
+          <h2>Your Consents</h2>
+          <ul className="consent-list" data-consent-list="true">
+            {consents.length === 0 ? (
+              <li className="consent-row">No Open Finance consents found for {customerSubject}.</li>
+            ) : (
+              consents.map((consent) => {
+                const isRevoked = consent.status.toLowerCase() === 'revoked';
+                const remainingFormatted = `${Number(consent.remainingMonthlyCapAmount).toFixed(2)} ${consent.currency}`;
+                const perCapFormatted = `${Number(consent.perPaymentCapAmount).toFixed(2)} ${consent.currency}`;
+                const monthlyCapFormatted = `${Number(consent.monthlyCapAmount).toFixed(2)} ${consent.currency}`;
+                return (
+                  <li key={consent.consentId} className="consent-row" data-consent-id={consent.consentId}>
+                    <div className="consent-row-header">
+                      <span className="consent-id">{consent.consentId}</span>
+                      <span
+                        className={`status-badge ${isRevoked ? 'revoked' : ''}`}
+                        data-consent-status="true"
+                      >
+                        {consent.status}
+                      </span>
+                    </div>
+                    <div className="consent-meta">
+                      <span>Per-payment cap: {perCapFormatted}</span>
+                      <span>Monthly cap: {monthlyCapFormatted}</span>
+                      <span>
+                        Remaining monthly cap:{' '}
+                        <strong data-consent-remaining-cap="true">{remainingFormatted}</strong>
+                      </span>
+                    </div>
+                    <div>
+                      <button
+                        type="button"
+                        className="btn-danger"
+                        disabled={isRevoked}
+                        onClick={() => handleRevoke(consent.consentId)}
+                      >
+                        Revoke
+                      </button>
+                    </div>
+                  </li>
+                );
+              })
+            )}
+          </ul>
+        </section>
+
+        <section className="glass-card" aria-label="Payment Execution">
+          <h2>Make a Payment</h2>
+          <form data-testid="payment-form" onSubmit={handlePaymentSubmit}>
+            <div className="form-field">
+              <label htmlFor="payment-consent">Consent</label>
+              <select
+                id="payment-consent"
+                name="consentId"
+                data-testid="payment-consent-select"
+                value={selectedConsentId}
+                onChange={(e) => setSelectedConsentId(e.target.value)}
+                required
+              >
+                {consents.map((c) => (
+                  <option key={c.consentId} value={c.consentId}>
+                    {c.consentId} ({c.status})
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="form-field">
+              <label htmlFor="payment-amount">Amount (AED)</label>
+              <input
+                id="payment-amount"
+                name="amount"
+                type="number"
+                step="0.01"
+                min="0.01"
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+                required
+              />
+            </div>
+            <div className="form-field">
+              <label htmlFor="payment-payee">Payee Name</label>
+              <input
+                id="payment-payee"
+                name="payeeName"
+                type="text"
+                value={payeeName}
+                onChange={(e) => setPayeeName(e.target.value)}
+                required
+              />
+            </div>
+            <button type="submit" className="btn-primary" data-testid="submit-payment" disabled={submitting}>
+              {submitting ? 'Submitting...' : 'Submit Payment'}
+            </button>
+          </form>
+
+          {paymentStatus && (
+            <div className="status-success" data-testid="payment-status" aria-live="polite">
+              {paymentStatus}
+            </div>
+          )}
+          {errorMessage && (
+            <div className="alert-error" role="alert">
+              {errorMessage}
+            </div>
+          )}
+        </section>
       </div>
     </div>
   );

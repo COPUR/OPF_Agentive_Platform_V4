@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verify;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -18,6 +19,7 @@ import com.xbank.opf.party.domain.model.TppApplication;
 import com.xbank.opf.party.domain.model.TppReviewerDecision;
 import com.xbank.opf.party.domain.port.out.IdpClient;
 import com.xbank.opf.party.infrastructure.adapter.in.web.ConsentController;
+import com.xbank.opf.party.infrastructure.adapter.in.web.DeveloperPortalSandboxController;
 import com.xbank.opf.party.infrastructure.adapter.in.web.TppProvisioningController;
 import java.time.Duration;
 import java.time.Instant;
@@ -32,8 +34,8 @@ import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.web.servlet.MockMvc;
 
-@WebMvcTest(controllers = {ConsentController.class, TppProvisioningController.class})
-@Import(ApiSecurityConfig.class)
+@WebMvcTest(controllers = {ConsentController.class, TppProvisioningController.class, DeveloperPortalSandboxController.class})
+@Import({ApiSecurityConfig.class, Fapi2JarmAndJweService.class})
 class ApiSecurityConfigTest {
     private static final String ISSUER = "https://idp.example.xbank.test/realms/opf-v4";
 
@@ -137,6 +139,67 @@ class ApiSecurityConfigTest {
                 .andExpect(status().isCreated());
 
         verify(provisionTppUseCase).provisionTpp(any(TppProvisioningCommand.class));
+    }
+
+    @Test
+    void allowsCustomerIdentityOnConsentAuthorizeButRejectsOnCreationAndProvisioning() throws Exception {
+        Consent authorized = Consent.create(
+                "c-33333333-3333-4333-8333-333333333333",
+                ConsentScope.parseRequired("accounts balances"),
+                Instant.parse("2026-07-02T08:00:00Z"),
+                Duration.ofMinutes(15)
+        ).authorize(Instant.parse("2026-07-02T08:01:00Z"));
+        given(manageConsentUseCase.authorizeConsent("c-33333333-3333-4333-8333-333333333333"))
+                .willReturn(authorized);
+
+        mockMvc.perform(post("/internal/sca/consent/c-33333333-3333-4333-8333-333333333333/authorize")
+                        .with(jwt().jwt(token -> baseToken(token)
+                                .audience(List.of("opf-internal-api"))
+                                .claim("scope", "internal:consent.manage")
+                                .claim("opf_identity_type", "CUSTOMER"))))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(post("/internal/sca/consent")
+                        .with(jwt().jwt(token -> baseToken(token)
+                                .audience(List.of("opf-internal-api"))
+                                .claim("scope", "internal:consent.manage")
+                                .claim("opf_identity_type", "CUSTOMER")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(post("/internal/keycloak/provision")
+                        .with(jwt().jwt(token -> baseToken(token)
+                                .audience(List.of("opf-internal-api"))
+                                .claim("scope", "internal:tpp.provision")
+                                .claim("opf_identity_type", "CUSTOMER")))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void enforcesIdentitySeparationOnDeveloperPortalSandbox() throws Exception {
+        mockMvc.perform(get("/portal/sandbox/status")
+                        .with(jwt().jwt(token -> baseToken(token)
+                                .audience(List.of("opf-developer-api"))
+                                .claim("scope", "portal:tpp.apply")
+                                .claim("opf_identity_type", "TPP"))))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/portal/sandbox/status")
+                        .with(jwt().jwt(token -> baseToken(token)
+                                .audience(List.of("opf-developer-api"))
+                                .claim("scope", "portal:tpp.apply")
+                                .claim("opf_identity_type", "AGENT_FTE"))))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(get("/portal/sandbox/status")
+                        .with(jwt().jwt(token -> baseToken(token)
+                                .audience(List.of("opf-developer-api"))
+                                .claim("scope", "portal:tpp.apply")
+                                .claim("opf_identity_type", "CUSTOMER"))))
+                .andExpect(status().isForbidden());
     }
 
     private org.springframework.security.oauth2.jwt.Jwt.Builder baseToken(

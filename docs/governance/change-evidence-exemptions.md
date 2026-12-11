@@ -7,4 +7,4 @@ These changes do not count as production source:
 - Lockfiles (`package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`, and the other names in the script).
 - Compose files (`docker-compose*.yml`, `compose.yaml`, `compose.yml`).
 
-A `package.json` change is still production source unless every commit in the range is authored by `dependabot[bot]`. A Dependabot-only range passes the gate so dependency pull requests are not blocked on a hand-written test.
+A `package.json` change is still production source unless every commit in the PR range (`base..head`) is authored by `dependabot[bot]` and only dependency manifests, lockfiles, compose files, Dockerfiles, or workflows are modified. A Dependabot-only dependency range passes the gate without bypassing checks on application source code.

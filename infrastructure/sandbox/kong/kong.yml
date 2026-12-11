@@ -6,9 +6,30 @@ services:
     url: http://temporal:7233
     routes:
       - name: autonomous-intent-route
+        protocols:
+          - https
+        https_redirect_status_code: 426
         paths:
           - /ai-intent
+        plugins:
+          - name: acl
+            config:
+              hide_groups_header: true
+              allow:
+                - agent-fte-consumers
+                - internal-operator-consumers
     plugins:
+      # North-South mTLS enforcement (CBUAE Open Finance / FAPI 2.0)
+      # CA certificate bundle is provisioned out-of-band via Vault/Secret Manager.
+      - name: mtls-auth
+        config:
+          ca_certificates:
+            - 11111111-1111-4111-8111-111111111111
+          revocation_check_mode: STRICT
+          allow_partial_chain: false
+          skip_consumer_lookup: false
+          authenticated_group_by: CN
+          send_ca_dn: true
       # Mock configuration for AI Gateway Guardrails
       - name: ai-prompt-guard
         config:
@@ -29,4 +50,179 @@ services:
       - name: rate-limiting
         config:
           minute: 100
+          policy: local
+
+  - name: opf-party-data-service
+    url: http://party-data-service.opf-sandbox.svc.cluster.local:8082
+    routes:
+      - name: open-finance-aisp-route
+        protocols:
+          - https
+        https_redirect_status_code: 426
+        paths:
+          - /open-banking/v3.1/aisp/accounts
+        plugins:
+          - name: acl
+            config:
+              hide_groups_header: true
+              allow:
+                - tpp-consumers
+                - customer-consumers
+      - name: developer-portal-tpp-route
+        protocols:
+          - https
+        https_redirect_status_code: 426
+        paths:
+          - /souq/tpps
+        plugins:
+          - name: acl
+            config:
+              hide_groups_header: true
+              allow:
+                - tpp-consumers
+      - name: developer-portal-sandbox-route
+        protocols:
+          - https
+        https_redirect_status_code: 426
+        paths:
+          - /portal/sandbox
+        plugins:
+          - name: acl
+            config:
+              hide_groups_header: true
+              allow:
+                - tpp-consumers
+                - internal-operator-consumers
+      - name: customer-sca-authorize-route
+        protocols:
+          - https
+        https_redirect_status_code: 426
+        paths:
+          - /internal/sca/consent/authorize
+        plugins:
+          - name: acl
+            config:
+              hide_groups_header: true
+              allow:
+                - customer-consumers
+                - internal-operator-consumers
+                - lfi-consumers
+                - agent-fte-consumers
+      - name: internal-sca-route
+        protocols:
+          - https
+        https_redirect_status_code: 426
+        paths:
+          - /internal/sca
+        plugins:
+          - name: acl
+            config:
+              hide_groups_header: true
+              allow:
+                - internal-operator-consumers
+                - lfi-consumers
+                - agent-fte-consumers
+    plugins:
+      # Regulated Open Finance North-South mTLS boundary (RFC 8705 / FAPI 2.0)
+      - name: mtls-auth
+        config:
+          ca_certificates:
+            - 11111111-1111-4111-8111-111111111111
+          revocation_check_mode: STRICT
+          allow_partial_chain: false
+          skip_consumer_lookup: false
+          authenticated_group_by: CN
+          send_ca_dn: true
+      - name: rate-limiting
+        config:
+          minute: 120
+          policy: local
+
+  - name: opf-anti-corruption-layer
+    url: http://anti-corruption-layer.opf-sandbox.svc.cluster.local:8084
+    routes:
+      - name: internal-acl-accounts-route
+        protocols:
+          - https
+        https_redirect_status_code: 426
+        paths:
+          - /internal/acl/v4/provider/accounts
+        plugins:
+          - name: acl
+            config:
+              hide_groups_header: true
+              allow:
+                - lfi-consumers
+                - internal-operator-consumers
+                - agent-fte-consumers
+      - name: internal-acl-payments-route
+        protocols:
+          - https
+        https_redirect_status_code: 426
+        paths:
+          - /internal/acl/v4/provider/payments
+        plugins:
+          - name: acl
+            config:
+              hide_groups_header: true
+              allow:
+                - lfi-consumers
+                - internal-operator-consumers
+                - agent-fte-consumers
+    plugins:
+      - name: mtls-auth
+        config:
+          ca_certificates:
+            - 11111111-1111-4111-8111-111111111111
+          revocation_check_mode: STRICT
+          allow_partial_chain: false
+          skip_consumer_lookup: false
+          authenticated_group_by: CN
+          send_ca_dn: true
+      - name: rate-limiting
+        config:
+          minute: 120
+          policy: local
+
+  - name: opf-ai-patterns-fte
+    url: http://ai-patterns.opf-sandbox.svc.cluster.local:8085
+    routes:
+      - name: agent-fte-execution-route
+        protocols:
+          - https
+        https_redirect_status_code: 426
+        paths:
+          - /api/fte
+        plugins:
+          - name: acl
+            config:
+              hide_groups_header: true
+              allow:
+                - agent-fte-consumers
+                - internal-operator-consumers
+      - name: agent-fte-hitl-approve-route
+        protocols:
+          - https
+        https_redirect_status_code: 426
+        paths:
+          - /api/fte/scrum/approve
+        plugins:
+          - name: acl
+            config:
+              hide_groups_header: true
+              allow:
+                - internal-operator-consumers
+    plugins:
+      - name: mtls-auth
+        config:
+          ca_certificates:
+            - 11111111-1111-4111-8111-111111111111
+          revocation_check_mode: STRICT
+          allow_partial_chain: false
+          skip_consumer_lookup: false
+          authenticated_group_by: CN
+          send_ca_dn: true
+      - name: rate-limiting
+        config:
+          minute: 60
           policy: local
