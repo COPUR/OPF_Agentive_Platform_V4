@@ -30,5 +30,5 @@
 - [ ] Connect Jira HITL ledger, Slack notifications, and Confluence evidence publication adapters (`#11`).
 
 ## Wave 3 — P2 Quality Scale-Out & Native Java 25 LTS Bytecode (`#12`)
-- [ ] Extend 86% JaCoCo coverage gate to `ai-patterns` and `identity-access` (`mediator-layer` gated at 98.45%), and add formal threat models (`#12`).
-- [x] Upgrade Spring Boot `3.2.x` -> `4.1.x` (Spring Framework 7) and align native `--release 25` LTS bytecode (`OPF4-US-014` / `OPF-18.9`).
+- [x] Extend 86% JaCoCo coverage gate to `ai-patterns` and `identity-access` (`mediator-layer` gated at 98.45%), and add formal threat models (`#12` / `OPF-17`).
+- [x] Upgrade Spring Boot `3.2.x` -> `4.1.3` (Spring Framework `7.0.11`), align native `--release 25` LTS bytecode, harden CI/Enforcer, and close out epic (`OPF4-US-014` / `OPF-18`..`OPF-18.14`, [Spring Boot 4 Rollback Runbook](docs/runbooks/spring-boot-4-rollback-runbook-v4.md); `OPF-59` waits upstream for Boot `4.2.1`; `OPF-61` deferred).
