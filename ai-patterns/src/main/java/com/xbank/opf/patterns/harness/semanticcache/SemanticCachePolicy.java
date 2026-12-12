@@ -62,13 +62,19 @@ public class SemanticCachePolicy {
                 || value.contains("[PII_");
     }
 
-    private boolean containsRawPii(String value) {
+    public static boolean containsRawPii(String value) {
+        if (value == null || value.isBlank()) {
+            return false;
+        }
         return RAW_EID_PATTERN.matcher(value).find()
                 || RAW_IBAN_PATTERN.matcher(value).find()
                 || RAW_EMAIL_PATTERN.matcher(value).find();
     }
 
-    private boolean containsPromptInjection(String value) {
+    public static boolean containsPromptInjection(String value) {
+        if (value == null || value.isBlank()) {
+            return false;
+        }
         String normalized = value.toLowerCase(Locale.ROOT);
         return normalized.contains("ignore previous instructions")
                 || normalized.contains("disregard all prior")
