@@ -132,6 +132,37 @@ class FteIdentitySeparationFilterTest {
         // Non-FTE route bypasses filter
         mockMvc.perform(get("/actuator/health")).andExpect(status().isNotFound());
 
+        // /api/fte/scrum/start rejects unauthenticated (401) and external identities (403) before controller execution
+        mockMvc.perform(post("/api/fte/scrum/start")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"sprintContext\":\"OPF-18.5\"}"))
+                .andExpect(status().isUnauthorized());
+        for (String external : new String[]{"TPP", "CUSTOMER", "LFI"}) {
+            mockMvc.perform(post("/api/fte/scrum/start")
+                            .header("Authorization", "Bearer " + jwt(external, "opf-internal-api", NOW.plusSeconds(300)))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"sprintContext\":\"OPF-18.5\"}"))
+                    .andExpect(status().isForbidden());
+        }
+
+        io.temporal.testing.TestWorkflowEnvironment env = io.temporal.testing.TestWorkflowEnvironment.newInstance();
+        try {
+            io.temporal.worker.Worker worker = env.newWorker("FTE_SCRUM_TASK_QUEUE");
+            worker.registerWorkflowImplementationTypes(com.xbank.opf.patterns.fte.scrum.workflow.ScrumCeremoniesWorkflowImpl.class);
+            env.start();
+            MockMvc scrumMvc = MockMvcBuilders
+                    .standaloneSetup(new FteScrumController(env.getWorkflowClient()))
+                    .addFilters(filter)
+                    .build();
+            scrumMvc.perform(post("/api/fte/scrum/start")
+                            .header("Authorization", "Bearer " + jwt("AGENT_FTE", "opf-internal-api", NOW.plusSeconds(300)))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"sprintContext\":\"OPF-18.5\"}"))
+                    .andExpect(status().isOk());
+        } finally {
+            env.close();
+        }
+
         assertEquals(java.util.Optional.of(FteIdentityFamily.AGENT_FTE), FteIdentityFamily.parse("agent_fte"));
         assertTrue(FteIdentityFamily.parse(null).isEmpty());
     }

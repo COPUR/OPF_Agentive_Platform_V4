@@ -2,9 +2,13 @@ package com.xbank.opf.acl.infrastructure.adapter.in.web;
 
 import tools.jackson.databind.ObjectMapper;
 import com.xbank.opf.acl.application.port.in.ProviderAccountQueryResult;
+import com.xbank.opf.acl.application.port.in.ProviderEntitlementResult;
+import com.xbank.opf.acl.application.port.in.ProviderLoanResult;
+import com.xbank.opf.acl.application.port.in.ProviderRiskResult;
 import com.xbank.opf.acl.application.service.ProviderPaymentService;
 import com.xbank.opf.acl.domain.model.AclEvidenceEvent;
 import com.xbank.opf.acl.domain.model.AclIdentityFamily;
+import com.xbank.opf.acl.domain.model.AclSliceStatus;
 import com.xbank.opf.acl.domain.model.ProviderAccount;
 import com.xbank.opf.acl.infrastructure.adapter.out.BaaSProviderPaymentAdapter;
 import com.xbank.opf.acl.infrastructure.adapter.out.StructuredAclAuditAdapter;
@@ -14,6 +18,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Instant;
@@ -46,7 +51,13 @@ class AclIdentitySeparationFilterTest {
                     new ProviderPaymentAclController(new ProviderPaymentService(
                             new BaaSProviderPaymentAdapter(Clock.fixed(NOW, ZoneOffset.UTC)),
                             new StructuredAclAuditAdapter()
-                    ))
+                    )),
+                    new ProviderEntitlementAclController(cmd -> new ProviderEntitlementResult(
+                            AclSliceStatus.PERMITTED, cmd.subjectId(), "RETAIL", java.util.List.of("accounts"), null, "ok", null)),
+                    new ProviderRiskAclController(cmd -> new ProviderRiskResult(
+                            AclSliceStatus.PERMITTED, cmd.subjectOrAccountId(), 15, "LOW", null, "ok", null)),
+                    new ProviderLoanAclController(cmd -> new ProviderLoanResult(
+                            AclSliceStatus.PERMITTED, cmd.loanId(), "PERSONAL", BigDecimal.TEN, "AED", null, "ok", null))
             )
             .addFilters(filter)
             .build();
@@ -148,6 +159,58 @@ class AclIdentitySeparationFilterTest {
 
         assertEquals(java.util.Optional.of(AclIdentityFamily.INTERNAL_OPERATOR), AclIdentityFamily.parse("internal-operator"));
         assertTrue(AclIdentityFamily.parse("").isEmpty());
+    }
+
+    @Test
+    void enforcesIdentitySeparationAcrossEntitlementRiskAndLoanAclControllers() throws Exception {
+        String lfiJwt = jwt("LFI", "opf-internal-api", NOW.plusSeconds(300));
+        String tppJwt = jwt("TPP", "opf-internal-api", NOW.plusSeconds(300));
+
+        // Entitlements: 401 anon, 403 TPP, 200 LFI
+        mockMvc.perform(get("/internal/acl/v4/provider/entitlements/SUB-1")
+                        .header("x-consent-id", "C1").header("x-tpp-id", "T1")
+                        .header("x-fapi-interaction-id", "I1").header("traceparent", "00-a-b-01"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/internal/acl/v4/provider/entitlements/SUB-1")
+                        .header("Authorization", "Bearer " + tppJwt)
+                        .header("x-consent-id", "C1").header("x-tpp-id", "T1")
+                        .header("x-fapi-interaction-id", "I1").header("traceparent", "00-a-b-01"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/internal/acl/v4/provider/entitlements/SUB-1")
+                        .header("Authorization", "Bearer " + lfiJwt)
+                        .header("x-consent-id", "C1").header("x-tpp-id", "T1")
+                        .header("x-fapi-interaction-id", "I1").header("traceparent", "00-a-b-01"))
+                .andExpect(status().isOk());
+
+        // Risk: 401 anon, 403 TPP, 200 LFI
+        String riskBody = "{\"subjectOrAccountId\":\"ACC-1\",\"requestedAmount\":10.0,\"currency\":\"AED\",\"consentId\":\"C1\",\"tppId\":\"T1\",\"interactionId\":\"I1\",\"traceId\":\"00-a-b-01\",\"epoch\":1}";
+        mockMvc.perform(post("/internal/acl/v4/provider/risk/evaluate")
+                        .contentType(MediaType.APPLICATION_JSON).content(riskBody))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/internal/acl/v4/provider/risk/evaluate")
+                        .header("Authorization", "Bearer " + tppJwt)
+                        .contentType(MediaType.APPLICATION_JSON).content(riskBody))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/internal/acl/v4/provider/risk/evaluate")
+                        .header("Authorization", "Bearer " + lfiJwt)
+                        .contentType(MediaType.APPLICATION_JSON).content(riskBody))
+                .andExpect(status().isOk());
+
+        // Loans: 401 anon, 403 TPP, 200 LFI
+        mockMvc.perform(get("/internal/acl/v4/provider/loans/LN-1")
+                        .header("x-consent-id", "C1").header("x-tpp-id", "T1")
+                        .header("x-fapi-interaction-id", "I1").header("traceparent", "00-a-b-01"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/internal/acl/v4/provider/loans/LN-1")
+                        .header("Authorization", "Bearer " + tppJwt)
+                        .header("x-consent-id", "C1").header("x-tpp-id", "T1")
+                        .header("x-fapi-interaction-id", "I1").header("traceparent", "00-a-b-01"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/internal/acl/v4/provider/loans/LN-1")
+                        .header("Authorization", "Bearer " + lfiJwt)
+                        .header("x-consent-id", "C1").header("x-tpp-id", "T1")
+                        .header("x-fapi-interaction-id", "I1").header("traceparent", "00-a-b-01"))
+                .andExpect(status().isOk());
     }
 
     private static String jwt(String identityType, String audience, Instant exp) {
