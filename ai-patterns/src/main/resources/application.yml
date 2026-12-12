@@ -1,4 +1,25 @@
+spring:
+  kafka:
+    producer:
+      acks: all
+      properties:
+        enable.idempotence: true
+    consumer:
+      enable-auto-commit: false
+      auto-offset-reset: earliest
+      properties:
+        partition.assignment.strategy: org.apache.kafka.clients.consumer.CooperativeStickyAssignor
+    listener:
+      ack-mode: manual-immediate
+      observation-enabled: true
+    template:
+      observation-enabled: true
+
 opf:
+  events:
+    topic:
+      ingestion: cbuae.openfinance.events
+      ingestion-dlt: cbuae.openfinance.events.dlt
   fte:
     economics:
       initial-budget: 100.00
