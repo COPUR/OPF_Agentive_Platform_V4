@@ -4,7 +4,8 @@ This Next.js application is the internal Human-in-the-Loop dashboard shell for O
 
 ## Role In The Platform
 
-- Surfaces agent workflow status, blockers, evidence, and approval requests.
+- Surfaces agent workflow status, blockers, evidence, and approval requests alongside the canonical customer portal `frontend-x-bank-souq` per [ADR-0005](../../docs/architecture_decisions/ADR-0005-canonical-dashboard-ui.md).
+- Configure `NEXT_PUBLIC_AGENT_WS_URL` via environment variables (see `.env.example`); zero hardcoded hostnames in source.
 - Aligns to the Agent-FTE operating model in `docs/agent_fte_workforce_v4.md` and the RACI matrix in `docs/agent_fte_raci_matrix_v4.md`.
 - Jira remains the approval ledger; this shell must display or route approval work, not replace Jira approval evidence.
 

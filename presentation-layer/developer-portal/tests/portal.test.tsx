@@ -1,5 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import DeveloperPortal from "../src/app/page.js";
@@ -233,5 +235,16 @@ describe("DeveloperPortal chat client and components", () => {
     assert.match(openHtml, /Agent-FTE Support/);
     assert.match(openHtml, /Need OAuth metadata/);
     assert.match(openHtml, /OPF Integration Agent/);
+  });
+
+  it("reads WebSocket base from NEXT_PUBLIC_AGENT_WS_URL and provides .env.example without hardcoded hosts", () => {
+    const appRoot = path.resolve(process.cwd());
+    const envExamplePath = path.join(appRoot, ".env.example");
+    assert.equal(fs.existsSync(envExamplePath), true, ".env.example must exist");
+    const envExample = fs.readFileSync(envExamplePath, "utf8");
+    assert.match(envExample, /^NEXT_PUBLIC_AGENT_WS_URL=/m);
+    const pageSrc = fs.readFileSync(path.join(appRoot, "src/app/page.tsx"), "utf8");
+    assert.doesNotMatch(pageSrc, /localhost/);
+    assert.match(pageSrc, /process\.env\.NEXT_PUBLIC_AGENT_WS_URL/);
   });
 });
