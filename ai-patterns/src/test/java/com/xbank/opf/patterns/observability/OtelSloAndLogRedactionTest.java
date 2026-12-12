@@ -2,14 +2,20 @@ package com.xbank.opf.patterns.observability;
 
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.LoggerContext;
-import ch.qos.logback.classic.PatternLayout;
+import ch.qos.logback.classic.joran.JoranConfigurator;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.classic.util.LogbackMDCAdapter;
-import ch.qos.logback.core.read.ListAppender;
+import ch.qos.logback.core.Appender;
+import ch.qos.logback.core.ConsoleAppender;
+import ch.qos.logback.core.encoder.LayoutWrappingEncoder;
 import org.junit.jupiter.api.Test;
 
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.PrintStream;
 import java.math.BigDecimal;
-import java.util.List;
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -44,15 +50,26 @@ class OtelSloAndLogRedactionTest {
                 140L,
                 true,
                 new BigDecimal("0.0025"),
-                "Customer IBAN AE070331234567890123456 Bearer synth_bearer_placeholder"
+                "Customer IBAN AE070331234567890123456 Bearer abc+def/ghi="
         );
         assertEquals(child.traceId(), span.traceId());
         assertFalse(span.sanitizedSummary().contains("AE070331234567890123456"));
-        assertFalse(span.sanitizedSummary().contains("synth_bearer_placeholder"));
+        assertFalse(span.sanitizedSummary().contains("abc+def/ghi="));
+        assertEquals(1, recorder.recordedSpans().size());
+        assertEquals(span.spanId(), recorder.recordedSpans().get(0).spanId());
+
+        OtelSpanRecord nullSummarySpan = new OtelSpanRecord(
+                child.traceId(), child.spanId(), "gpt-4o-mini", 10L, true, BigDecimal.ZERO, null, Instant.now()
+        );
+        assertEquals("", nullSummarySpan.sanitizedSummary());
+        assertThrows(IllegalArgumentException.class, () -> new OtelSpanRecord("", "s", "r", 1L, true, BigDecimal.ZERO, "", Instant.now()));
+        assertThrows(IllegalArgumentException.class, () -> new OtelSpanRecord("t", "", "r", 1L, true, BigDecimal.ZERO, "", Instant.now()));
+        assertThrows(IllegalArgumentException.class, () -> new OtelSpanRecord("t", "s", "", 1L, true, BigDecimal.ZERO, "", Instant.now()));
+        assertThrows(IllegalArgumentException.class, () -> new OtelSpanRecord("t", "s", "r", -1L, true, BigDecimal.ZERO, "", Instant.now()));
     }
 
     @Test
-    void modelRouteSloEvaluatorDetectsBreachesAndComputesP95() {
+    void modelRouteSloEvaluatorDetectsLatencyAvailabilityAndCostBreaches() {
         ModelRouteSloPolicy policy = new ModelRouteSloPolicy("gpt-4o-mini", 500L, 0.95d, new BigDecimal("0.05"));
         ModelRouteSloEvaluator evaluator = new ModelRouteSloEvaluator(policy);
 
@@ -63,59 +80,72 @@ class OtelSloAndLogRedactionTest {
         ModelRouteSloEvaluation healthy = evaluator.evaluate("gpt-4o-mini");
         assertTrue(healthy.sloMet());
         assertEquals(20, healthy.sampleCount());
-        assertTrue(healthy.p95LatencyMs() <= 500L);
+        assertEquals(210L, healthy.p95LatencyMs());
         assertEquals(1.0d, healthy.availabilityRatio(), 0.0001);
 
-        evaluator.record("gpt-4o-mini", 950L, false, new BigDecimal("0.08"));
-        evaluator.record("gpt-4o-mini", 1100L, false, new BigDecimal("0.09"));
+        evaluator.record("gpt-4o-mini", 950L, false, new BigDecimal("1.50"));
+        evaluator.record("gpt-4o-mini", 1100L, false, new BigDecimal("1.50"));
         ModelRouteSloEvaluation breached = evaluator.evaluate("gpt-4o-mini");
         assertFalse(breached.sloMet());
+        assertEquals(950L, breached.p95LatencyMs());
+        assertEquals(20.0d / 22.0d, breached.availabilityRatio(), 0.0001);
         assertTrue(breached.breachReasons().stream().anyMatch(r -> r.contains("p95LatencyMs")));
         assertTrue(breached.breachReasons().stream().anyMatch(r -> r.contains("availability")));
+        assertTrue(breached.breachReasons().stream().anyMatch(r -> r.contains("avgCostPerCallUsd")));
+
+        assertThrows(IllegalArgumentException.class, () -> evaluator.evaluate(null));
+        assertThrows(IllegalArgumentException.class, () -> evaluator.evaluate("  "));
     }
 
     @Test
-    void runtimeLogbackConverterScrubsSensitivePiiAndTokensWhilePreservingTraceIds() {
+    void logbackSpringXmlRedactsMessagesAndExceptionsWhilePreservingTraceIds() throws Exception {
+        ByteArrayOutputStream captured = new ByteArrayOutputStream();
+        PrintStream origOut = System.out;
         LoggerContext context = new LoggerContext();
         LogbackMDCAdapter mdcAdapter = new LogbackMDCAdapter();
         context.setMDCAdapter(mdcAdapter);
-        PatternLayout layout = new PatternLayout();
-        layout.setContext(context);
-        layout.getInstanceConverterMap().put("redactedMsg", RedactingMessageConverter.class.getName());
-        layout.setPattern("%level trace=%X{traceId:-none} span=%X{spanId:-none} - %redactedMsg");
-        layout.start();
 
-        Logger logger = context.getLogger("com.xbank.opf.runtime.AuditTest");
-        ListAppender<ILoggingEvent> appender = new ListAppender<>();
-        appender.setContext(context);
-        appender.start();
-        logger.addAppender(appender);
-
-        mdcAdapter.put("traceId", "4bf92f3577b34da6a3ce929d0e0e4736");
-        mdcAdapter.put("spanId", "00f067aa0ba902b7");
-        final String formatted;
-        final String syntheticBearer = "eyJhbGciOiJSUzI1NiJ9" + ".placeholder.sig";
-        final String syntheticPassword = "SyntheticPassValue987";
         try {
-            logger.info(
+            System.setOut(new PrintStream(captured, true, StandardCharsets.UTF_8));
+            JoranConfigurator configurator = new JoranConfigurator();
+            configurator.setContext(context);
+            try (InputStream xml = getClass().getClassLoader().getResourceAsStream("logback-spring.xml")) {
+                configurator.doConfigure(xml);
+            }
+
+            Logger root = context.getLogger(Logger.ROOT_LOGGER_NAME);
+            Appender<ILoggingEvent> consoleAppender = root.getAppender("CONSOLE");
+            assertTrue(consoleAppender instanceof ConsoleAppender<?>);
+            assertTrue(((ConsoleAppender<?>) consoleAppender).getEncoder() instanceof LayoutWrappingEncoder<?>);
+
+            Logger logger = context.getLogger("com.xbank.opf.runtime.AuditTest");
+            mdcAdapter.put("traceId", "4bf92f3577b34da6a3ce929d0e0e4736");
+            mdcAdapter.put("spanId", "00f067aa0ba902b7");
+            String syntheticBearer = "eyJhbGciOiJSUzI1NiJ9" + ".placeholder.sig";
+            String syntheticPassword = "SyntheticPassValue987";
+
+            logger.error(
                     "Dispatched payment iban=AE070331234567890123456 eid=784-1988-1234567-1 Authorization: Bearer "
-                            + syntheticBearer + " password=" + syntheticPassword
+                            + syntheticBearer + " password=" + syntheticPassword,
+                    new IllegalStateException("Failure near iban=AE070331234567890123456 Bearer abc+def/123=")
             );
-            List<ILoggingEvent> events = appender.list;
-            assertEquals(1, events.size());
-            formatted = layout.doLayout(events.get(0));
         } finally {
             mdcAdapter.clear();
+            context.stop();
+            System.setOut(origOut);
         }
-        assertTrue(formatted.contains("trace=4bf92f3577b34da6a3ce929d0e0e4736"));
-        assertTrue(formatted.contains("span=00f067aa0ba902b7"));
-        assertFalse(formatted.contains("AE070331234567890123456"));
-        assertFalse(formatted.contains("784-1988-1234567-1"));
-        assertFalse(formatted.contains("eyJhbGciOiJSUzI1NiJ9"));
-        assertFalse(formatted.contains(syntheticPassword));
-        assertTrue(formatted.contains("[REDACTED_IBAN]"));
-        assertTrue(formatted.contains("[REDACTED_EID]"));
-        assertTrue(formatted.contains("[REDACTED_SECRET]"));
+
+        String logged = captured.toString(StandardCharsets.UTF_8);
+        assertTrue(logged.contains("trace=4bf92f3577b34da6a3ce929d0e0e4736"));
+        assertTrue(logged.contains("span=00f067aa0ba902b7"));
+        assertFalse(logged.contains("AE070331234567890123456"));
+        assertFalse(logged.contains("784-1988-1234567-1"));
+        assertFalse(logged.contains("eyJhbGciOiJSUzI1NiJ9"));
+        assertFalse(logged.contains("SyntheticPassValue987"));
+        assertFalse(logged.contains("abc+def/123="));
+        assertTrue(logged.contains("[REDACTED_IBAN]"));
+        assertTrue(logged.contains("[REDACTED_EID]"));
+        assertTrue(logged.contains("[REDACTED_SECRET]"));
     }
 
     @Test

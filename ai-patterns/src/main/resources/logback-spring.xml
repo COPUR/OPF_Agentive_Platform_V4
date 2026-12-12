@@ -1,10 +1,12 @@
 <configuration>
     <conversionRule conversionWord="redactedMsg"
                     converterClass="com.xbank.opf.patterns.observability.RedactingMessageConverter"/>
+    <conversionRule conversionWord="redactedEx"
+                    converterClass="com.xbank.opf.patterns.observability.RedactingThrowableConverter"/>
 
     <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
         <encoder>
-            <pattern>%d{yyyy-MM-dd'T'HH:mm:ss.SSSX} [%thread] %-5level %logger{36} trace=%X{traceId:-none} span=%X{spanId:-none} - %redactedMsg%n</pattern>
+            <pattern>%d{yyyy-MM-dd'T'HH:mm:ss.SSSX} [%thread] %-5level %logger{36} trace=%X{traceId:-none} span=%X{spanId:-none} - %redactedMsg%n%redactedEx</pattern>
         </encoder>
     </appender>
 

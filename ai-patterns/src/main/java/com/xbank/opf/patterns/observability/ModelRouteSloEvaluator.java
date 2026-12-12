@@ -37,6 +37,9 @@ public class ModelRouteSloEvaluator {
     }
 
     public ModelRouteSloEvaluation evaluate(String modelRoute) {
+        if (modelRoute == null || modelRoute.isBlank()) {
+            throw new IllegalArgumentException("modelRoute is required");
+        }
         List<Sample> samples = samplesByRoute.getOrDefault(modelRoute, List.of());
         if (samples.isEmpty()) {
             return new ModelRouteSloEvaluation(modelRoute, 0, 0L, 1.0d, true, List.of());

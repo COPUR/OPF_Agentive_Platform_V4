@@ -18,7 +18,7 @@ public class OtelSpanTelemetryRecorder {
     private static final Pattern IBAN_PATTERN = Pattern.compile("\\bAE\\d{21}\\b");
     private static final Pattern EID_PATTERN = Pattern.compile("\\b784-\\d{4}-\\d{7}-\\d\\b");
     private static final Pattern SECRET_PATTERN = Pattern.compile(
-            "(?i)(Bearer\\s+[A-Za-z0-9._-]+|secret_tok_[A-Za-z0-9_-]+|AIza[0-9A-Za-z_-]+|(?:apiKey|password|secret)\\s*=\\s*\\S+)"
+            "(?i)(Bearer\\s+[A-Za-z0-9._~+/=-]+|secret_tok_[A-Za-z0-9_-]+|AIza[0-9A-Za-z_-]+|(?:apiKey|password|secret)\\s*=\\s*\\S+)"
     );
 
     private final List<OtelSpanRecord> spans = new CopyOnWriteArrayList<>();

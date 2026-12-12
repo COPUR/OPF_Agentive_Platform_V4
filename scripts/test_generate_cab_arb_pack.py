@@ -33,7 +33,7 @@ class GenerateCabArbPackTest(unittest.TestCase):
                 0,
             )
 
-    def test_fails_closed_when_mandatory_governance_artifacts_are_missing(self):
+    def test_fails_closed_when_artifacts_missing_or_secret_leaked_in_docs_or_adr(self):
         with tempfile.TemporaryDirectory() as tmp:
             empty_root = pathlib.Path(tmp)
             out_dir = empty_root / "out"
@@ -44,6 +44,21 @@ class GenerateCabArbPackTest(unittest.TestCase):
                 generate_cab_arb_pack.main(["--repo-root", str(empty_root), "--out-dir", str(out_dir)]),
                 1,
             )
+
+            synthetic_pem = "-----BEGIN RSA " + "PRIVATE KEY-----\nTEST"
+            for rel in generate_cab_arb_pack.REQUIRED_GOVERNANCE_FILES:
+                p = empty_root / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(f"ok\n{synthetic_pem}\n" if rel == "TODO.md" else "clean\n", encoding="utf-8")
+            adr = empty_root / "docs/architecture_decisions/adr-test.md"
+            adr.parent.mkdir(parents=True, exist_ok=True)
+            adr.write_text(f"adr\n{synthetic_pem}\n", encoding="utf-8")
+
+            secret_res = generate_cab_arb_pack.build_evidence_pack(empty_root, out_dir)
+            self.assertFalse(secret_res.valid)
+            joined = "\n".join(secret_res.errors)
+            self.assertIn("potential secret pattern detected in TODO.md", joined)
+            self.assertIn("potential secret pattern detected in docs/architecture_decisions/adr-test.md", joined)
 
 
 if __name__ == "__main__":

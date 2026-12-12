@@ -38,6 +38,18 @@ def _sha256_file(path: pathlib.Path) -> str:
     return digest.hexdigest()
 
 
+def _record_clean_artifact(
+    path: pathlib.Path,
+    rel: str,
+    errors: list[str],
+    artifacts: list[dict[str, str]],
+) -> None:
+    raw = path.read_text(encoding="utf-8", errors="replace")
+    if SECRET_LEAK_RE.search(raw):
+        errors.append(f"potential secret pattern detected in {rel}")
+    artifacts.append({"path": rel, "sha256": _sha256_file(path)})
+
+
 def build_evidence_pack(
     repo_root: pathlib.Path,
     out_dir: pathlib.Path,
@@ -52,10 +64,7 @@ def build_evidence_pack(
         if not target.is_file():
             errors.append(f"missing required governance artifact: {rel}")
             continue
-        raw = target.read_text(encoding="utf-8", errors="replace")
-        if SECRET_LEAK_RE.search(raw):
-            errors.append(f"potential secret pattern detected in {rel}")
-        artifacts.append({"path": rel, "sha256": _sha256_file(target)})
+        _record_clean_artifact(target, rel, errors, artifacts)
 
     adr_dir = repo_root / "docs/architecture_decisions"
     adr_paths = (
@@ -68,8 +77,7 @@ def build_evidence_pack(
 
     adr_names = tuple(p.relative_to(repo_root).as_posix() for p in adr_paths)
     for adr_path in adr_paths:
-        rel_adr = adr_path.relative_to(repo_root).as_posix()
-        artifacts.append({"path": rel_adr, "sha256": _sha256_file(adr_path)})
+        _record_clean_artifact(adr_path, adr_path.relative_to(repo_root).as_posix(), errors, artifacts)
 
     json_path = out_dir / "cab-arb-evidence-pack.json"
     markdown_path = out_dir / "cab-arb-evidence-pack.md"
