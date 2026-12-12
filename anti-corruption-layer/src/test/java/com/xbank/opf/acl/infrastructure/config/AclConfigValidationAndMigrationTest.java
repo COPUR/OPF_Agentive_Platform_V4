@@ -2,6 +2,7 @@ package com.xbank.opf.acl.infrastructure.config;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.boot.SpringBootVersion;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.builder.SpringApplicationBuilder;
@@ -52,6 +53,12 @@ class AclConfigValidationAndMigrationTest {
 
     @Test
     void startupFailsFastWhenResilienceOrCapacityConfigIsInvalid() {
+        String bootVersion = SpringBootVersion.getVersion();
+        assertNotNull(bootVersion, "SpringBootVersion must resolve from spring-boot jar manifest");
+        assertTrue(
+                bootVersion.compareTo("4.1.3") >= 0,
+                () -> "Expected Spring Boot runtime >= 4.1.3, found " + bootVersion
+        );
         assertNull(AclResilienceProperties.class.getAnnotation(ConfigurationProperties.class));
 
         new ApplicationContextRunner()

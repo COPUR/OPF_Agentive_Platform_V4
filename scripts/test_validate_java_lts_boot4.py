@@ -25,6 +25,7 @@ class ValidateJavaLtsBoot4Test(unittest.TestCase):
     def test_validates_repo_uses_spring_boot_4_1_and_latest_java_lts_25(self):
         self.assertEqual(validate_java_lts_boot4.LATEST_JAVA_LTS, "25")
         self.assertEqual(validate_java_lts_boot4.LATEST_JAVA_LTS_CLASS_MAJOR, 69)
+        self.assertGreaterEqual(validate_java_lts_boot4.MIN_SPRING_BOOT_VERSION, (4, 1, 3))
         repo_root = pathlib.Path(__file__).resolve().parent.parent
         res = validate_java_lts_boot4.validate_repo(repo_root)
         self.assertTrue(res.valid, msg=str(res.errors))
@@ -40,7 +41,7 @@ class ValidateJavaLtsBoot4Test(unittest.TestCase):
                 (root / mod / "target" / "classes").mkdir(parents=True)
                 pom_xml = (
                     "<project><parent><artifactId>spring-boot-starter-parent</artifactId>"
-                    "<version>4.1.2</version></parent>"
+                    "<version>4.1.3</version></parent>"
                     "<properties><java.version>25</java.version></properties></project>"
                     if mod in validate_java_lts_boot4.SPRING_BOOT_MODULES
                     else (
@@ -93,6 +94,18 @@ class ValidateJavaLtsBoot4Test(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate_java_lts_boot4.read_classfile_major(root / "ai-patterns" / "pom.xml")
 
+            # Downgrade one module to Boot 4.1.2 -> must fail closed on minimum 4.1.3 patch
+            (root / "ai-patterns" / "pom.xml").write_text(
+                "<project><parent><artifactId>spring-boot-starter-parent</artifactId>"
+                "<version>4.1.2</version></parent>"
+                "<properties><java.version>25</java.version></properties></project>",
+                encoding="utf-8",
+            )
+            self._write_workflow(root, java_version="25", distribution="temurin")
+            stale_boot = validate_java_lts_boot4.validate_repo(root, check_classfiles=False)
+            self.assertFalse(stale_boot.valid)
+            self.assertIn("4.1.3", "\n".join(stale_boot.errors))
+
     def test_rejects_legacy_jackson2_databind_imports_while_allowing_annotations(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
@@ -101,7 +114,7 @@ class ValidateJavaLtsBoot4Test(unittest.TestCase):
                 (root / mod / "src" / "main" / "java" / "com" / "xbank").mkdir(parents=True)
                 pom_xml = (
                     "<project><parent><artifactId>spring-boot-starter-parent</artifactId>"
-                    "<version>4.1.2</version></parent>"
+                    "<version>4.1.3</version></parent>"
                     "<properties><java.version>25</java.version></properties></project>"
                     if mod in validate_java_lts_boot4.SPRING_BOOT_MODULES
                     else "<project><properties><maven.compiler.release>25</maven.compiler.release></properties></project>"
@@ -149,7 +162,7 @@ class ValidateJavaLtsBoot4Test(unittest.TestCase):
                     (root / mod / "src" / "main" / "java" / "com" / "xbank").mkdir(parents=True)
                     pom_xml = (
                         "<project><parent><artifactId>spring-boot-starter-parent</artifactId>"
-                        "<version>4.1.2</version></parent>"
+                        "<version>4.1.3</version></parent>"
                         "<properties><java.version>25</java.version></properties></project>"
                         if mod in validate_java_lts_boot4.SPRING_BOOT_MODULES
                         else "<project><properties><maven.compiler.release>25</maven.compiler.release></properties></project>"
@@ -189,7 +202,7 @@ class ValidateJavaLtsBoot4Test(unittest.TestCase):
                     )
                     pom_xml = (
                         f"<project><parent><artifactId>spring-boot-starter-parent</artifactId>"
-                        f"<version>4.1.2</version></parent>"
+                        f"<version>4.1.3</version></parent>"
                         f"<properties><java.version>25</java.version></properties>{deps}</project>"
                         if mod in validate_java_lts_boot4.SPRING_BOOT_MODULES
                         else "<project><properties><maven.compiler.release>25</maven.compiler.release></properties></project>"
