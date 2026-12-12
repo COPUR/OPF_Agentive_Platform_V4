@@ -1,0 +1,158 @@
+package com.xbank.opf.party.infrastructure.config;
+
+import com.xbank.opf.party.infrastructure.config.security.OpenFinanceSecurityProperties;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.AssertTrue;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.validation.annotation.Validated;
+
+/**
+ * Single validated configuration loader for the party-data-service module.
+ */
+@Validated
+@ConfigurationProperties(prefix = "opf")
+public class PartyModuleProperties {
+
+    @NotNull
+    @Valid
+    private final OpenFinanceSecurityProperties security = new OpenFinanceSecurityProperties();
+
+    @NotNull
+    @Valid
+    private final Party party = new Party();
+
+    @NotNull
+    @Valid
+    private final Consent consent = new Consent();
+
+    @NotNull
+    @Valid
+    private final Idp idp = new Idp();
+
+    @NotNull
+    @Valid
+    private final Keycloak keycloak = new Keycloak();
+
+    public OpenFinanceSecurityProperties getSecurity() {
+        return security;
+    }
+
+    public Party getParty() {
+        return party;
+    }
+
+    public Consent getConsent() {
+        return consent;
+    }
+
+    public Idp getIdp() {
+        return idp;
+    }
+
+    public Keycloak getKeycloak() {
+        return keycloak;
+    }
+
+    @AssertTrue(message = "opf.keycloak.admin-base-url must not be blank when opf.idp.provider=keycloak")
+    public boolean isKeycloakConfigValid() {
+        return !"keycloak".equalsIgnoreCase(idp.getProvider())
+                || (keycloak.getAdminBaseUrl() != null && !keycloak.getAdminBaseUrl().isBlank());
+    }
+
+    public static class Party {
+        @NotNull
+        @Valid
+        private final Capacity capacity = new Capacity();
+
+        public Capacity getCapacity() {
+            return capacity;
+        }
+    }
+
+    public static class Capacity {
+        @Min(1)
+        private int mongoMaxPoolSize = 40;
+
+        public int getMongoMaxPoolSize() {
+            return mongoMaxPoolSize;
+        }
+
+        public void setMongoMaxPoolSize(int mongoMaxPoolSize) {
+            this.mongoMaxPoolSize = mongoMaxPoolSize;
+        }
+    }
+
+    public static class Consent {
+        @Min(1)
+        private long defaultTtlMinutes = 15;
+
+        public long getDefaultTtlMinutes() {
+            return defaultTtlMinutes;
+        }
+
+        public void setDefaultTtlMinutes(long defaultTtlMinutes) {
+            this.defaultTtlMinutes = defaultTtlMinutes;
+        }
+    }
+
+    public static class Idp {
+        @NotNull
+        @Pattern(regexp = "local|keycloak", message = "opf.idp.provider must be 'local' or 'keycloak'")
+        private String provider = "local";
+
+        public String getProvider() {
+            return provider;
+        }
+
+        public void setProvider(String provider) {
+            this.provider = provider;
+        }
+    }
+
+    public static class Keycloak {
+        private String adminBaseUrl = "";
+
+        @NotBlank
+        private String realm = "opf";
+
+        private String adminToken = "";
+
+        private String adminTokenFile = "";
+
+        public String getAdminBaseUrl() {
+            return adminBaseUrl;
+        }
+
+        public void setAdminBaseUrl(String adminBaseUrl) {
+            this.adminBaseUrl = adminBaseUrl;
+        }
+
+        public String getRealm() {
+            return realm;
+        }
+
+        public void setRealm(String realm) {
+            this.realm = realm;
+        }
+
+        public String getAdminToken() {
+            return adminToken;
+        }
+
+        public void setAdminToken(String adminToken) {
+            this.adminToken = adminToken;
+        }
+
+        public String getAdminTokenFile() {
+            return adminTokenFile;
+        }
+
+        public void setAdminTokenFile(String adminTokenFile) {
+            this.adminTokenFile = adminTokenFile;
+        }
+    }
+}

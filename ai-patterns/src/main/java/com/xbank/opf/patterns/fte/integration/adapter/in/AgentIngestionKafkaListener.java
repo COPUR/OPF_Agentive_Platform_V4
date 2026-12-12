@@ -2,11 +2,11 @@ package com.xbank.opf.patterns.fte.integration.adapter.in;
 
 import com.xbank.opf.patterns.fte.AgentFteRole;
 import com.xbank.opf.patterns.fte.FteHarnessCoordinator;
+import com.xbank.opf.patterns.fte.config.AiPatternsModuleProperties;
 import com.xbank.opf.patterns.harness.AiDataSanitizer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.annotation.BackOff;
 import org.springframework.kafka.annotation.DltHandler;
 import org.springframework.kafka.annotation.KafkaListener;
@@ -48,7 +48,16 @@ public class AgentIngestionKafkaListener {
             FteHarnessCoordinator fteHarnessCoordinator,
             AiDataSanitizer dataSanitizer,
             @Autowired(required = false) KafkaTemplate<String, Object> kafkaTemplate,
-            @Value("${opf.events.topic.ingestion-dlt:" + DEFAULT_DLT_TOPIC + "}") String dltTopic
+            AiPatternsModuleProperties properties
+    ) {
+        this(fteHarnessCoordinator, dataSanitizer, kafkaTemplate, properties.getEvents().getTopic().getIngestionDlt());
+    }
+
+    public AgentIngestionKafkaListener(
+            FteHarnessCoordinator fteHarnessCoordinator,
+            AiDataSanitizer dataSanitizer,
+            KafkaTemplate<String, Object> kafkaTemplate,
+            String dltTopic
     ) {
         this.fteHarnessCoordinator = fteHarnessCoordinator;
         this.dataSanitizer = dataSanitizer;

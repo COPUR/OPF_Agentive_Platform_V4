@@ -6,9 +6,8 @@ spring:
       enabled: true
   lifecycle:
     timeout-per-shutdown-phase: ${SHUTDOWN_TIMEOUT:30s}
-  data:
-    mongodb:
-      uri: ${MONGODB_URI:mongodb://localhost:27017/opf_party}
+  mongodb:
+    uri: ${MONGODB_URI:mongodb://localhost:27017/opf_party}
 
 server:
   port: ${SERVER_PORT:8081}

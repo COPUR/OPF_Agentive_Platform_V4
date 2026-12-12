@@ -1,8 +1,9 @@
 package com.xbank.opf.patterns.fte.integration.adapter.out;
 
+import com.xbank.opf.patterns.fte.config.AiPatternsModuleProperties;
 import com.xbank.opf.patterns.fte.identity.domain.AgentIdentityProfile;
 import com.xbank.opf.patterns.fte.integration.port.out.GithubClientPort;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 
@@ -11,8 +12,12 @@ public class WebClientGithubAdapter implements GithubClientPort {
 
     private final WebClient webClient;
 
-    public WebClientGithubAdapter(WebClient.Builder webClientBuilder, 
-                                  @Value("${github.api.url:https://api.github.com}") String githubApiUrl) {
+    @Autowired
+    public WebClientGithubAdapter(WebClient.Builder webClientBuilder, AiPatternsModuleProperties properties) {
+        this(webClientBuilder, properties.getIntegrations().getGithub().getUrl());
+    }
+
+    public WebClientGithubAdapter(WebClient.Builder webClientBuilder, String githubApiUrl) {
         this.webClient = webClientBuilder.baseUrl(githubApiUrl).build();
     }
 

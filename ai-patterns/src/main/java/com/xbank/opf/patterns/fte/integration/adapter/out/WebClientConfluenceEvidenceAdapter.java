@@ -1,10 +1,10 @@
 package com.xbank.opf.patterns.fte.integration.adapter.out;
 
+import com.xbank.opf.patterns.fte.config.AiPatternsModuleProperties;
 import com.xbank.opf.patterns.fte.identity.domain.AgentIdentityProfile;
 import com.xbank.opf.patterns.fte.integration.port.out.ConfluenceEvidencePort;
 import com.xbank.opf.patterns.fte.integration.port.out.ConfluencePublicationResult;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 
@@ -26,9 +26,21 @@ public class WebClientConfluenceEvidenceAdapter implements ConfluenceEvidencePor
     @Autowired
     public WebClientConfluenceEvidenceAdapter(
             WebClient.Builder webClientBuilder,
-            @Value("${opf.integrations.confluence.url:https://xbank.atlassian.net/wiki/rest/api}") String baseUrl,
-            @Value("${opf.integrations.confluence.token:}") String bearerToken,
-            @Value("${opf.integrations.confluence.dry-run:true}") boolean dryRun
+            AiPatternsModuleProperties properties
+    ) {
+        this(
+                webClientBuilder,
+                properties.getIntegrations().getConfluence().getUrl(),
+                properties.getIntegrations().getConfluence().getToken(),
+                properties.getIntegrations().getConfluence().isDryRun()
+        );
+    }
+
+    public WebClientConfluenceEvidenceAdapter(
+            WebClient.Builder webClientBuilder,
+            String baseUrl,
+            String bearerToken,
+            boolean dryRun
     ) {
         this.webClient = webClientBuilder.baseUrl(baseUrl).build();
         this.bearerToken = bearerToken;

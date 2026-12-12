@@ -9,11 +9,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
 
-@Service
 public class ConsentManagementService implements ManageConsentUseCase {
     private static final String CONSENT_ID_PREFIX = "c-";
 
@@ -21,11 +17,7 @@ public class ConsentManagementService implements ManageConsentUseCase {
     private final Clock clock;
     private final Duration defaultTtl;
 
-    @Autowired
-    public ConsentManagementService(
-            ConsentRepositoryPort repository,
-            @Value("${opf.consent.default-ttl-minutes:15}") long defaultTtlMinutes
-    ) {
+    public ConsentManagementService(ConsentRepositoryPort repository, long defaultTtlMinutes) {
         this(repository, Clock.systemUTC(), Duration.ofMinutes(defaultTtlMinutes));
     }
 
