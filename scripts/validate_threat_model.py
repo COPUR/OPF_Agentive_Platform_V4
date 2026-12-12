@@ -24,6 +24,13 @@ STRIDE_CATEGORIES = (
     "Denial of Service",
     "Elevation of Privilege",
 )
+REQUIRED_BOUNDARIES = ("TB-1", "TB-2", "TB-3", "TB-4", "TB-5")
+IGNORED_PARTS = {".git", "node_modules", "target", ".venv"}
+SYMBOL_RE = re.compile(
+    r"^[A-Z][A-Za-z0-9_]+(?:Test|Filter|Gate|Validator|Service|Adapter|Vault|Sanitizer|"
+    r"Sandwich|Optimizer|Breaker|Policy|Port|Context|Profile|Listener|Orchestrator|Store|Scope|Config)$"
+)
+PATH_PREFIXES = ("infrastructure/", "scripts/", "docs/", ".github/", "opf-nebras-mcp-server/")
 
 
 @dataclasses.dataclass(frozen=True)
@@ -32,6 +39,31 @@ class ThreatModelValidationResult:
     module_count: int
     stride_category_count: int
     errors: tuple[str, ...]
+
+
+def _collect_repo_stems(repo_root: pathlib.Path) -> set[str]:
+    stems: set[str] = set()
+    for path in repo_root.rglob("*"):
+        if any(part in IGNORED_PARTS for part in path.parts):
+            continue
+        if path.is_file() and path.suffix in {".java", ".py", ".ts"}:
+            stems.add(path.stem)
+    return stems
+
+
+def _validate_threat_references(repo_root: pathlib.Path, doc_text: str, errors: list[str]) -> None:
+    stems = _collect_repo_stems(repo_root)
+    seen: set[str] = set()
+    for token in re.findall(r"`([^`\n]+)`", doc_text):
+        cleaned = token.strip()
+        if not cleaned or cleaned in seen:
+            continue
+        seen.add(cleaned)
+        if cleaned.startswith(PATH_PREFIXES) or cleaned.endswith("/pom.xml"):
+            if not (repo_root / cleaned).is_file():
+                errors.append(f"threat model references missing file: {cleaned}")
+        elif SYMBOL_RE.match(cleaned) and cleaned not in stems:
+            errors.append(f"threat model references missing control/test symbol: {cleaned}")
 
 
 def validate_repo(repo_root: pathlib.Path) -> ThreatModelValidationResult:
@@ -48,6 +80,10 @@ def validate_repo(repo_root: pathlib.Path) -> ThreatModelValidationResult:
                 present_categories += 1
             else:
                 errors.append(f"threat model missing STRIDE category: {category}")
+        for boundary in REQUIRED_BOUNDARIES:
+            if boundary not in doc_text:
+                errors.append(f"threat model missing trust boundary: {boundary}")
+        _validate_threat_references(repo_root, doc_text, errors)
 
     verified_modules = 0
     for module in REQUIRED_MODULES:
@@ -66,6 +102,12 @@ def validate_repo(repo_root: pathlib.Path) -> ThreatModelValidationResult:
             errors.append(f"{module} missing JaCoCo gate check execution")
         if cov_m and float(cov_m.group(1)) >= 0.86 and has_check:
             verified_modules += 1
+
+    workflow = repo_root / ".github/workflows/opf-devsecops-v4.yml"
+    if workflow.is_file():
+        wf_text = workflow.read_text(encoding="utf-8")
+        if not re.search(r"mvn\b[^\n]*\bverify\b", wf_text):
+            errors.append("workflow must run mvn verify to enforce JaCoCo coverage gate")
 
     return ThreatModelValidationResult(
         valid=len(errors) == 0,
