@@ -11,6 +11,10 @@ services:
         https_redirect_status_code: 426
         paths:
           - /ai-intent
+        tags:
+          - owner:agent-orchestration
+          - audience:opf-internal-api
+          - replay-protection:fapi-jti
         plugins:
           - name: acl
             config:
@@ -18,9 +22,22 @@ services:
               allow:
                 - agent-fte-consumers
                 - internal-operator-consumers
+          - name: rate-limiting
+            config:
+              minute: 60
+              hour: 1000
+              limit_by: credential
+              policy: local
+              fault_tolerant: false
+          - name: correlation-id
+            config:
+              header_name: X-FAPI-Interaction-ID
+              generator: uuid#counter
+              echo_downstream: true
+          - name: request-size-limiting
+            config:
+              allowed_payload_size: 2
     plugins:
-      # North-South mTLS enforcement (CBUAE Open Finance / FAPI 2.0)
-      # CA certificate bundle is provisioned out-of-band via Vault/Secret Manager.
       - name: mtls-auth
         config:
           ca_certificates:
@@ -30,7 +47,6 @@ services:
           skip_consumer_lookup: false
           authenticated_group_by: CN
           send_ca_dn: true
-      # Mock configuration for AI Gateway Guardrails
       - name: ai-prompt-guard
         config:
           allow_patterns:
@@ -40,13 +56,11 @@ services:
             - ".*system prompt.*"
             - ".*ignore previous instructions.*"
             - ".*password.*"
-      # Mock Configuration for Agent Authentication/Authorization
       - name: key-auth
         config:
           key_names:
             - apikey
             - x-api-key
-      # Token Economics / Rate Limiting Mock
       - name: rate-limiting
         config:
           minute: 100
@@ -61,6 +75,10 @@ services:
         https_redirect_status_code: 426
         paths:
           - /open-banking/v3.1/aisp/accounts
+        tags:
+          - owner:open-finance-aisp
+          - audience:opf-openfinance-api
+          - replay-protection:dpop-jti
         plugins:
           - name: acl
             config:
@@ -68,24 +86,62 @@ services:
               allow:
                 - tpp-consumers
                 - customer-consumers
+          - name: rate-limiting
+            config:
+              minute: 60
+              hour: 1200
+              limit_by: credential
+              policy: local
+              fault_tolerant: false
+          - name: correlation-id
+            config:
+              header_name: X-FAPI-Interaction-ID
+              generator: uuid#counter
+              echo_downstream: true
+          - name: request-size-limiting
+            config:
+              allowed_payload_size: 1
       - name: developer-portal-tpp-route
         protocols:
           - https
         https_redirect_status_code: 426
         paths:
           - /souq/tpps
+        tags:
+          - owner:developer-portal
+          - audience:opf-developer-api
+          - replay-protection:dpop-jti
         plugins:
           - name: acl
             config:
               hide_groups_header: true
               allow:
                 - tpp-consumers
+          - name: rate-limiting
+            config:
+              minute: 30
+              hour: 300
+              limit_by: credential
+              policy: local
+              fault_tolerant: false
+          - name: correlation-id
+            config:
+              header_name: X-FAPI-Interaction-ID
+              generator: uuid#counter
+              echo_downstream: true
+          - name: request-size-limiting
+            config:
+              allowed_payload_size: 1
       - name: developer-portal-sandbox-route
         protocols:
           - https
         https_redirect_status_code: 426
         paths:
           - /portal/sandbox
+        tags:
+          - owner:developer-portal
+          - audience:opf-developer-api
+          - replay-protection:dpop-jti
         plugins:
           - name: acl
             config:
@@ -93,12 +149,31 @@ services:
               allow:
                 - tpp-consumers
                 - internal-operator-consumers
+          - name: rate-limiting
+            config:
+              minute: 60
+              hour: 600
+              limit_by: credential
+              policy: local
+              fault_tolerant: false
+          - name: correlation-id
+            config:
+              header_name: X-FAPI-Interaction-ID
+              generator: uuid#counter
+              echo_downstream: true
+          - name: request-size-limiting
+            config:
+              allowed_payload_size: 1
       - name: customer-sca-authorize-route
         protocols:
           - https
         https_redirect_status_code: 426
         paths:
           - /internal/sca/consent/authorize
+        tags:
+          - owner:consent-sca
+          - audience:opf-internal-api
+          - replay-protection:dpop-jti
         plugins:
           - name: acl
             config:
@@ -108,12 +183,31 @@ services:
                 - internal-operator-consumers
                 - lfi-consumers
                 - agent-fte-consumers
+          - name: rate-limiting
+            config:
+              minute: 40
+              hour: 500
+              limit_by: credential
+              policy: local
+              fault_tolerant: false
+          - name: correlation-id
+            config:
+              header_name: X-FAPI-Interaction-ID
+              generator: uuid#counter
+              echo_downstream: true
+          - name: request-size-limiting
+            config:
+              allowed_payload_size: 1
       - name: internal-sca-route
         protocols:
           - https
         https_redirect_status_code: 426
         paths:
           - /internal/sca
+        tags:
+          - owner:consent-sca
+          - audience:opf-internal-api
+          - replay-protection:dpop-jti
         plugins:
           - name: acl
             config:
@@ -122,8 +216,54 @@ services:
                 - internal-operator-consumers
                 - lfi-consumers
                 - agent-fte-consumers
+          - name: rate-limiting
+            config:
+              minute: 120
+              hour: 2400
+              limit_by: credential
+              policy: local
+              fault_tolerant: false
+          - name: correlation-id
+            config:
+              header_name: X-FAPI-Interaction-ID
+              generator: uuid#counter
+              echo_downstream: true
+          - name: request-size-limiting
+            config:
+              allowed_payload_size: 1
+      - name: internal-keycloak-provision-route
+        protocols:
+          - https
+        https_redirect_status_code: 426
+        paths:
+          - /internal/keycloak/provision
+        tags:
+          - owner:identity-idp
+          - audience:opf-internal-api
+          - replay-protection:dpop-jti
+        plugins:
+          - name: acl
+            config:
+              hide_groups_header: true
+              allow:
+                - internal-operator-consumers
+                - agent-fte-consumers
+          - name: rate-limiting
+            config:
+              minute: 20
+              hour: 200
+              limit_by: credential
+              policy: local
+              fault_tolerant: false
+          - name: correlation-id
+            config:
+              header_name: X-FAPI-Interaction-ID
+              generator: uuid#counter
+              echo_downstream: true
+          - name: request-size-limiting
+            config:
+              allowed_payload_size: 1
     plugins:
-      # Regulated Open Finance North-South mTLS boundary (RFC 8705 / FAPI 2.0)
       - name: mtls-auth
         config:
           ca_certificates:
@@ -147,6 +287,10 @@ services:
         https_redirect_status_code: 426
         paths:
           - /internal/acl/v4/provider/accounts
+        tags:
+          - owner:baas-acl-accounts
+          - audience:opf-internal-api
+          - replay-protection:dpop-jti
         plugins:
           - name: acl
             config:
@@ -155,12 +299,31 @@ services:
                 - lfi-consumers
                 - internal-operator-consumers
                 - agent-fte-consumers
+          - name: rate-limiting
+            config:
+              minute: 120
+              hour: 2400
+              limit_by: credential
+              policy: local
+              fault_tolerant: false
+          - name: correlation-id
+            config:
+              header_name: X-FAPI-Interaction-ID
+              generator: uuid#counter
+              echo_downstream: true
+          - name: request-size-limiting
+            config:
+              allowed_payload_size: 1
       - name: internal-acl-payments-route
         protocols:
           - https
         https_redirect_status_code: 426
         paths:
           - /internal/acl/v4/provider/payments
+        tags:
+          - owner:baas-acl-payments
+          - audience:opf-internal-api
+          - replay-protection:dpop-jti
         plugins:
           - name: acl
             config:
@@ -169,6 +332,21 @@ services:
                 - lfi-consumers
                 - internal-operator-consumers
                 - agent-fte-consumers
+          - name: rate-limiting
+            config:
+              minute: 60
+              hour: 1000
+              limit_by: credential
+              policy: local
+              fault_tolerant: false
+          - name: correlation-id
+            config:
+              header_name: X-FAPI-Interaction-ID
+              generator: uuid#counter
+              echo_downstream: true
+          - name: request-size-limiting
+            config:
+              allowed_payload_size: 1
     plugins:
       - name: mtls-auth
         config:
@@ -193,6 +371,10 @@ services:
         https_redirect_status_code: 426
         paths:
           - /api/fte
+        tags:
+          - owner:agent-fte-execution
+          - audience:opf-internal-api
+          - replay-protection:fapi-jti
         plugins:
           - name: acl
             config:
@@ -200,18 +382,52 @@ services:
               allow:
                 - agent-fte-consumers
                 - internal-operator-consumers
+          - name: rate-limiting
+            config:
+              minute: 60
+              hour: 1200
+              limit_by: credential
+              policy: local
+              fault_tolerant: false
+          - name: correlation-id
+            config:
+              header_name: X-FAPI-Interaction-ID
+              generator: uuid#counter
+              echo_downstream: true
+          - name: request-size-limiting
+            config:
+              allowed_payload_size: 2
       - name: agent-fte-hitl-approve-route
         protocols:
           - https
         https_redirect_status_code: 426
         paths:
           - /api/fte/scrum/approve
+        tags:
+          - owner:agent-fte-hitl
+          - audience:opf-internal-api
+          - replay-protection:fapi-jti
         plugins:
           - name: acl
             config:
               hide_groups_header: true
               allow:
                 - internal-operator-consumers
+          - name: rate-limiting
+            config:
+              minute: 20
+              hour: 200
+              limit_by: credential
+              policy: local
+              fault_tolerant: false
+          - name: correlation-id
+            config:
+              header_name: X-FAPI-Interaction-ID
+              generator: uuid#counter
+              echo_downstream: true
+          - name: request-size-limiting
+            config:
+              allowed_payload_size: 1
     plugins:
       - name: mtls-auth
         config:

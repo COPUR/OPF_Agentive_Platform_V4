@@ -11,7 +11,7 @@ We use ArgoCD for continuous delivery to AWS EKS clusters.
 - **Phase 3:** Full cutover for Open Finance APIs. BaaS provider monolith read endpoints are deprecated.
 
 ## 3. Infrastructure as Code & Components
-All AWS ROSA (Red Hat OpenShift on AWS) configurations, MSK (Kafka) clusters, and MongoDB/PostgreSQL instances are provisioned via Terraform modules checked into the `infrastructure/` monorepo.
+All Amazon EKS (`opf-eks-cluster`) configurations, MSK/KRaft Kafka clusters, and MongoDB/PostgreSQL instances are provisioned via Terraform modules checked into the `infrastructure/` monorepo.
 - **Frontend surfaces**: The current `frontend-x-bank-souq` React/Vite portal and the `presentation-layer` Next.js shells can be deployed as separate containers once route ownership is finalized.
 - **MSK Kafka Broker**: A dedicated topic `cbuae.openfinance.events` is pre-provisioned via IaC for the autonomous webhook ingestion feature.
 
