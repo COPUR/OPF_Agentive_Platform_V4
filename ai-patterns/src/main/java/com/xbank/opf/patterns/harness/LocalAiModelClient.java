@@ -11,6 +11,8 @@ public class LocalAiModelClient implements AiModelClient {
 
     @Override
     public AiMessage executeInference(String systemPrompt, List<AiMessage> history, String newPrompt) {
-        return new AiMessage("assistant", "LOCAL_AI_RESPONSE:" + newPrompt);
+        String responseContent = "LOCAL_AI_RESPONSE:" + newPrompt;
+        ModelTokenUsage measured = ModelTokenUsage.estimatedFromTexts(systemPrompt, history, newPrompt, responseContent);
+        return new AiMessage("assistant", responseContent, measured);
     }
 }

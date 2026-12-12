@@ -1,5 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import HITLDashboard from "../src/app/page.js";
@@ -276,5 +278,16 @@ describe("Internal HITL Dashboard client and components", () => {
     assert.match(panelHtml, /Review OAuth PAR/);
     assert.match(panelHtml, /animate-bounce/);
     assert.match(panelHtml, /disabled=""/);
+  });
+
+  it("reads WebSocket base from NEXT_PUBLIC_AGENT_WS_URL and provides .env.example without hardcoded hosts", () => {
+    const appRoot = path.resolve(process.cwd());
+    const envExamplePath = path.join(appRoot, ".env.example");
+    assert.equal(fs.existsSync(envExamplePath), true, ".env.example must exist");
+    const envExample = fs.readFileSync(envExamplePath, "utf8");
+    assert.match(envExample, /^NEXT_PUBLIC_AGENT_WS_URL=/m);
+    const pageSrc = fs.readFileSync(path.join(appRoot, "src/app/page.tsx"), "utf8");
+    assert.doesNotMatch(pageSrc, /localhost/);
+    assert.match(pageSrc, /process\.env\.NEXT_PUBLIC_AGENT_WS_URL/);
   });
 });
