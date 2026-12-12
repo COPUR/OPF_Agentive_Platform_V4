@@ -57,15 +57,41 @@ def _validate_workflow_java_lts(repo_root: pathlib.Path) -> list[str]:
     return errs
 
 
-def _validate_jackson3_sources(repo_root: pathlib.Path, module: str) -> list[str]:
+FORBIDDEN_SOURCE_IDIOMS: tuple[tuple[str, re.Pattern[str], str], ...] = (
+    (
+        "com.fasterxml.jackson.databind",
+        re.compile(r"\bcom\.fasterxml\.jackson\.databind\b"),
+        "migrate to tools.jackson.databind",
+    ),
+    (
+        "org.springframework.retry",
+        re.compile(r"\borg\.springframework\.retry\b"),
+        "Spring Kafka 4 removed spring-retry; use org.springframework.kafka.annotation.BackOff",
+    ),
+    ("javax.servlet", re.compile(r"\bjavax\.servlet\b"), "migrate to jakarta.servlet"),
+    ("javax.persistence", re.compile(r"\bjavax\.persistence\b"), "migrate to jakarta.persistence"),
+    ("javax.validation", re.compile(r"\bjavax\.validation\b"), "migrate to jakarta.validation"),
+    ("@MockBean", re.compile(r"@MockBean\b"), "Boot 4 removed @MockBean; use @MockitoBean"),
+    ("@SpyBean", re.compile(r"@SpyBean\b"), "Boot 4 removed @SpyBean; use @MockitoSpyBean"),
+    (
+        "WebSecurityConfigurerAdapter",
+        re.compile(r"\bWebSecurityConfigurerAdapter\b"),
+        "Spring Security 7 uses SecurityFilterChain beans",
+    ),
+)
+
+
+def _validate_boot4_sources(repo_root: pathlib.Path, module: str) -> list[str]:
     src_dir = repo_root / module / "src"
     if not src_dir.is_dir():
         return []
     errs: list[str] = []
     for java_path in sorted(src_dir.rglob("*.java")):
-        if "com.fasterxml.jackson.databind" in java_path.read_text(encoding="utf-8"):
-            rel = java_path.relative_to(repo_root)
-            errs.append(f"{rel}: forbidden legacy com.fasterxml.jackson.databind reference (migrate to tools.jackson.databind)")
+        content = java_path.read_text(encoding="utf-8")
+        rel = java_path.relative_to(repo_root)
+        for token, pattern, hint in FORBIDDEN_SOURCE_IDIOMS:
+            if pattern.search(content):
+                errs.append(f"{rel}: forbidden legacy {token} idiom ({hint})")
     return errs
 
 
@@ -81,7 +107,7 @@ def validate_repo(repo_root: pathlib.Path, check_classfiles: bool = False) -> Ja
             errors.append(f"{module}: missing pom.xml")
             continue
         pom_text = pom_path.read_text(encoding="utf-8")
-        errors.extend(_validate_jackson3_sources(repo_root, module))
+        errors.extend(_validate_boot4_sources(repo_root, module))
 
         if module in SPRING_BOOT_MODULES:
             boot_m = (
