@@ -1,0 +1,250 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: party-data-service-pdb
+  namespace: opf-sandbox
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: party-data-service
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: mediator-layer-pdb
+  namespace: opf-sandbox
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: mediator-layer
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: anti-corruption-layer-pdb
+  namespace: opf-sandbox
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: anti-corruption-layer
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: ai-patterns-pdb
+  namespace: opf-sandbox
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: ai-patterns
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: party-data-service-hpa
+  namespace: opf-sandbox
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: party-data-service
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: mediator-layer-hpa
+  namespace: opf-sandbox
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: mediator-layer
+  minReplicas: 2
+  maxReplicas: 8
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: anti-corruption-layer-hpa
+  namespace: opf-sandbox
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: anti-corruption-layer
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: ai-patterns-hpa
+  namespace: opf-sandbox
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: ai-patterns
+  minReplicas: 2
+  maxReplicas: 4
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 75
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: opf-sandbox
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: party-data-service-netpol
+  namespace: opf-sandbox
+spec:
+  podSelector:
+    matchLabels:
+      app: party-data-service
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: kong-gateway
+      ports:
+        - protocol: TCP
+          port: 8082
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: mongodb
+      ports:
+        - protocol: TCP
+          port: 27017
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mediator-layer-netpol
+  namespace: opf-sandbox
+spec:
+  podSelector:
+    matchLabels:
+      app: mediator-layer
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: kong-gateway
+      ports:
+        - protocol: TCP
+          port: 8083
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: temporal-server
+      ports:
+        - protocol: TCP
+          port: 7233
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: anti-corruption-layer-netpol
+  namespace: opf-sandbox
+spec:
+  podSelector:
+    matchLabels:
+      app: anti-corruption-layer
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: mediator-layer
+      ports:
+        - protocol: TCP
+          port: 8084
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: kafka
+      ports:
+        - protocol: TCP
+          port: 9092
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ai-patterns-netpol
+  namespace: opf-sandbox
+spec:
+  podSelector:
+    matchLabels:
+      app: ai-patterns
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: kong-gateway
+      ports:
+        - protocol: TCP
+          port: 8085
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: postgres-vector
+      ports:
+        - protocol: TCP
+          port: 5432
