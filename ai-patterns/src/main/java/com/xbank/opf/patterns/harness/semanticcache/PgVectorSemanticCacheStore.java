@@ -14,6 +14,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.StringJoiner;
@@ -30,7 +31,7 @@ public class PgVectorSemanticCacheStore implements SemanticCacheStorePort {
 
     private static final String FIND_NEAREST_SQL = """
             SELECT key_hash, route, privacy_scope, privacy_partition, normalized_intent,
-                   role, content, created_at, expires_at, trace_id,
+                   role, content, embedding::text AS embedding_text, created_at, expires_at, trace_id,
                    1.0 - (embedding <=> CAST(? AS vector)) AS cosine_similarity
             FROM semantic_cache_entries
             WHERE route = ?
@@ -66,7 +67,7 @@ public class PgVectorSemanticCacheStore implements SemanticCacheStorePort {
         this(dataSource, DEFAULT_DIMENSIONS);
     }
 
-    @Autowired(required = false)
+    @Autowired
     public PgVectorSemanticCacheStore(
             DataSource dataSource,
             @Value("${opf.semantic-cache.vector-dimensions:64}") int dimensions
@@ -97,6 +98,10 @@ public class PgVectorSemanticCacheStore implements SemanticCacheStorePort {
                         trace_id VARCHAR(128) NOT NULL
                     )
                     """.formatted(dimensions));
+            statement.execute("""
+                    CREATE INDEX IF NOT EXISTS semantic_cache_scope_idx
+                        ON semantic_cache_entries (route, privacy_scope, privacy_partition, expires_at)
+                    """);
         } catch (SQLException ex) {
             throw new IllegalStateException("Failed to initialize pgvector semantic cache schema", ex);
         }
@@ -128,11 +133,12 @@ public class PgVectorSemanticCacheStore implements SemanticCacheStorePort {
                 );
                 Instant createdAt = toInstant(rs.getTimestamp("created_at"));
                 Instant expiresAt = toInstant(rs.getTimestamp("expires_at"));
+                double[] storedEmbedding = parseVectorLiteral(rs.getString("embedding_text"), embedding);
                 SemanticCacheEntry entry = new SemanticCacheEntry(
                         storedKey,
                         rs.getString("role"),
                         rs.getString("content"),
-                        embedding,
+                        storedEmbedding,
                         createdAt,
                         expiresAt,
                         rs.getString("trace_id")
@@ -181,6 +187,22 @@ public class PgVectorSemanticCacheStore implements SemanticCacheStorePort {
             joiner.add(Double.toString(value));
         }
         return joiner.toString();
+    }
+
+    private static double[] parseVectorLiteral(String literal, double[] fallback) {
+        if (literal == null || literal.isBlank()) {
+            return Arrays.copyOf(fallback, fallback.length);
+        }
+        String trimmed = literal.trim();
+        if (trimmed.startsWith("[") && trimmed.endsWith("]")) {
+            trimmed = trimmed.substring(1, trimmed.length() - 1);
+        }
+        String[] parts = trimmed.split(",");
+        double[] parsed = new double[parts.length];
+        for (int i = 0; i < parts.length; i++) {
+            parsed[i] = Double.parseDouble(parts[i].trim());
+        }
+        return parsed;
     }
 
     private static Instant toInstant(Timestamp timestamp) {

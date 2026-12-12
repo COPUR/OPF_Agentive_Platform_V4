@@ -85,6 +85,26 @@ describe("Nebras MCP Tool Contracts", () => {
     );
     await assert.rejects(
       () =>
+        handleToolCall("nebras_execute_salary_batch", {
+          corporateAccountId: "",
+          totalEmployees: 5,
+          totalAmount: 1000,
+          consentToken: "tok-1",
+        }),
+      /corporateAccountId/,
+    );
+    await assert.rejects(
+      () =>
+        handleToolCall("nebras_execute_salary_batch", {
+          corporateAccountId: "CORP-1",
+          totalEmployees: 2.5,
+          totalAmount: 1000,
+          consentToken: "tok-1",
+        }),
+      /integer/,
+    );
+    await assert.rejects(
+      () =>
         handleToolCall("nebras_execute_car_lease", {
           leaseContractId: "LEASE-1",
           customerAccountId: "CUST-1",
@@ -92,6 +112,26 @@ describe("Nebras MCP Tool Contracts", () => {
           consentToken: "",
         }),
       /consentToken/,
+    );
+
+    const server = createNebrasServer();
+    const client = new Client({ name: "contract-neg-client", version: "1.0.0" });
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+    await Promise.all([
+      server.connect(serverTransport),
+      client.connect(clientTransport),
+    ]);
+    closers.push(async () => {
+      await client.close();
+      await server.close();
+    });
+    await assert.rejects(
+      () =>
+        client.callTool({
+          name: "nebras_initiate_consent",
+          arguments: { scope: "" },
+        }),
+      /scope/,
     );
   });
 });

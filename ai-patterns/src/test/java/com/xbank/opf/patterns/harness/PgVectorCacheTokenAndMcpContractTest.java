@@ -1,6 +1,7 @@
 package com.xbank.opf.patterns.harness;
 
 import com.xbank.opf.patterns.fte.AgentFteRole;
+import com.xbank.opf.patterns.fte.FteHarnessCoordinator;
 import com.xbank.opf.patterns.fte.FteOnboardingService;
 import com.xbank.opf.patterns.fte.config.FteProperties;
 import com.xbank.opf.patterns.fte.economics.FteCostOptimizer;
@@ -22,6 +23,7 @@ import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.Statement;
 import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Instant;
@@ -83,10 +85,11 @@ class PgVectorCacheTokenAndMcpContractTest {
         when(rs.getTimestamp("created_at")).thenReturn(Timestamp.from(now));
         when(rs.getTimestamp("expires_at")).thenReturn(Timestamp.from(now.plusSeconds(600)));
         when(rs.getString("trace_id")).thenReturn("trace-pg-1");
+        when(rs.getString("embedding_text")).thenReturn(null);
         when(rs.getDouble("cosine_similarity")).thenReturn(0.99d);
 
         PgVectorSemanticCacheStore store = new PgVectorSemanticCacheStore(dataSource, 64);
-        java.sql.Statement ddlStmt = mock(java.sql.Statement.class);
+        Statement ddlStmt = mock(Statement.class);
         when(connection.createStatement()).thenReturn(ddlStmt);
         store.ensureSchema();
         verify(ddlStmt).execute(contains("CREATE EXTENSION IF NOT EXISTS vector"));
@@ -195,9 +198,44 @@ class PgVectorCacheTokenAndMcpContractTest {
         fteData.setEconomicsProfile(new FteEconomicsProfile(new BigDecimal("100.00")));
         when(memoryBank.getFteData(roleSession)).thenReturn(fteData);
 
-        FteCostOptimizer optimizer = new FteCostOptimizer(memoryBank, new FteProperties());
+        FteProperties fteProperties = new FteProperties();
+        fteProperties.getEconomics().setCostLow(new BigDecimal("0.05"));
+        fteProperties.getEconomics().setCostMedium(new BigDecimal("0.50"));
+        fteProperties.getEconomics().setCostHigh(new BigDecimal("2.00"));
+        FteCostOptimizer optimizer = new FteCostOptimizer(memoryBank, fteProperties);
+        io.temporal.client.WorkflowClient wfClient = mock(io.temporal.client.WorkflowClient.class);
+        FteHarnessCoordinator coordinator = new FteHarnessCoordinator(harness, optimizer, fteProperties, memoryBank, wfClient);
+
+        when(memoryBank.getFteData(FteOnboardingService.getSessionIdForRole(AgentFteRole.AUTONOMOUS_INGESTION)))
+                .thenReturn(fteData);
+        when(modelClient.executeInference(
+                org.mockito.ArgumentMatchers.anyString(),
+                org.mockito.ArgumentMatchers.anyList(),
+                org.mockito.ArgumentMatchers.eq("Summarize CBUAE consent cap")
+        )).thenReturn(new AiMessage("assistant", "Consent cap policy summary", new ModelTokenUsage(100, 40, 140, "MODEL_RESPONSE")));
+        when(modelClient.executeInference(
+                org.mockito.ArgumentMatchers.anyString(),
+                org.mockito.ArgumentMatchers.anyList(),
+                org.mockito.ArgumentMatchers.eq("Generate Temporal disaster recovery Kafka broker failover runbook")
+        )).thenReturn(new AiMessage("assistant", "Revocation policy summary", new ModelTokenUsage(50, 20, 70, "MODEL_RESPONSE")));
+
+        String r1 = coordinator.dispatchTask(AgentFteRole.AUTONOMOUS_INGESTION, "Summarize CBUAE consent cap");
+        assertEquals("Consent cap policy summary", r1);
+        assertEquals(100L, fteData.getEconomicsProfile().getObservedPromptTokens());
+        assertEquals(40L, fteData.getEconomicsProfile().getObservedCompletionTokens());
+
+        String r2 = coordinator.dispatchTask(AgentFteRole.AUTONOMOUS_INGESTION, "Summarize CBUAE consent cap");
+        assertEquals("Consent cap policy summary", r2);
+        assertEquals(100L, fteData.getEconomicsProfile().getObservedPromptTokens());
+        assertEquals(40L, fteData.getEconomicsProfile().getObservedCompletionTokens());
+
+        String r3 = coordinator.dispatchTask(AgentFteRole.AUTONOMOUS_INGESTION, "Generate Temporal disaster recovery Kafka broker failover runbook");
+        assertEquals("Revocation policy summary", r3);
+        assertEquals(150L, fteData.getEconomicsProfile().getObservedPromptTokens());
+        assertEquals(60L, fteData.getEconomicsProfile().getObservedCompletionTokens());
+
         optimizer.recordObservedTokenUsage(AgentFteRole.CODE_AUDIT_TELEMETRY, firstUsage);
-        assertEquals(128L, fteData.getEconomicsProfile().getObservedPromptTokens());
-        assertEquals(64L, fteData.getEconomicsProfile().getObservedCompletionTokens());
+        assertEquals(278L, fteData.getEconomicsProfile().getObservedPromptTokens());
+        assertEquals(124L, fteData.getEconomicsProfile().getObservedCompletionTokens());
     }
 }

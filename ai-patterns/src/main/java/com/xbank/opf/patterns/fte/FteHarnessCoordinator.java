@@ -52,7 +52,7 @@ public class FteHarnessCoordinator {
 
         System.out.println("Dispatching task to FTE: " + role.name() + " [Session: " + sessionId + "]");
         String response = harness.executeWithMemory(sessionId, systemPrompt, taskPrompt);
-        ModelTokenUsage observedUsage = harness.getSessionTokenUsage(sessionId);
+        ModelTokenUsage observedUsage = harness.consumeLastInvocationTokenUsage();
         if (observedUsage != null && observedUsage.totalTokens() > 0) {
             costOptimizer.recordObservedTokenUsage(role, observedUsage);
         }
