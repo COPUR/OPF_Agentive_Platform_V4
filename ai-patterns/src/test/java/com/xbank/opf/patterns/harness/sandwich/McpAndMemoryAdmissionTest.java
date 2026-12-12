@@ -18,13 +18,16 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 class McpAndMemoryAdmissionTest {
 
@@ -135,6 +138,76 @@ class McpAndMemoryAdmissionTest {
         assertFalse(outcome.executed());
         assertFalse(invoked.get());
         assertTrue(outcome.decision().evidenceCodes().contains("SCHEMA_INVALID"));
+    }
+
+    @Test
+    void mcpGateHandlesJackson3MalformedAndNullInputsWithoutSwallowingRuntimeErrors() {
+        McpToolExecutionAdmissionGate defaultGate = new McpToolExecutionAdmissionGate(
+                new ProbabilisticToDeterministicSandwich(),
+                new StructuredOpenFinanceSanitizer()
+        );
+        for (String badJson : List.of("{not-valid-json", "[1,2,3]", "{\"leaseContractId\":null}")) {
+            McpToolAdmissionOutcome badOutcome = defaultGate.evaluateAndExecute(
+                    new McpToolExecutionRequest(
+                            "nebras_execute_car_lease",
+                            badJson,
+                            List.of("leaseContractId"),
+                            true,
+                            0.99,
+                            true,
+                            "temporal-verified-agent",
+                            "trace-opf-18-3-bad",
+                            new PiiTokenVault()
+                    ),
+                    ignored -> "SHOULD_NOT_RUN"
+            );
+            assertEquals(SandwichDecisionStatus.HITL_REQUIRED, badOutcome.decision().status());
+            assertFalse(badOutcome.executed());
+            assertTrue(badOutcome.decision().evidenceCodes().contains("SCHEMA_INVALID"));
+        }
+
+        McpToolAdmissionOutcome numericOutcome = defaultGate.evaluateAndExecute(
+                new McpToolExecutionRequest(
+                        "nebras_execute_car_lease",
+                        "{\"leaseId\":101}",
+                        List.of("leaseId"),
+                        true,
+                        0.99,
+                        true,
+                        "temporal-verified-agent",
+                        "trace-opf-18-3-num",
+                        new PiiTokenVault()
+                ),
+                args -> "OK:" + args
+        );
+        assertEquals(SandwichDecisionStatus.ACCEPTED, numericOutcome.decision().status());
+        assertTrue(numericOutcome.executed());
+
+        ObjectMapper failingMapper = mock(ObjectMapper.class);
+        when(failingMapper.readTree(anyString())).thenThrow(new IllegalStateException("unexpected runtime fault"));
+        McpToolExecutionAdmissionGate failingGate = new McpToolExecutionAdmissionGate(
+                new ProbabilisticToDeterministicSandwich(),
+                new StructuredOpenFinanceSanitizer(),
+                clock,
+                failingMapper
+        );
+        assertThrows(
+                IllegalStateException.class,
+                () -> failingGate.evaluateAndExecute(
+                        new McpToolExecutionRequest(
+                                "nebras_execute_car_lease",
+                                "{\"leaseId\":101}",
+                                List.of("leaseId"),
+                                true,
+                                0.99,
+                                false,
+                                "temporal-verified-agent",
+                                "trace-opf-18-3-err",
+                                new PiiTokenVault()
+                        ),
+                        ignored -> "SHOULD_NOT_RUN"
+                )
+        );
     }
 
     @Test

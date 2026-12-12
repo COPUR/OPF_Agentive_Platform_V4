@@ -1,5 +1,6 @@
 package com.xbank.opf.patterns.harness.sandwich;
 
+import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import com.xbank.opf.patterns.harness.StructuredOpenFinanceSanitizer;
@@ -133,7 +134,7 @@ public class McpToolExecutionAdmissionGate {
                 }
             }
             return true;
-        } catch (Exception ex) {
+        } catch (JacksonException ex) {
             return false;
         }
     }
