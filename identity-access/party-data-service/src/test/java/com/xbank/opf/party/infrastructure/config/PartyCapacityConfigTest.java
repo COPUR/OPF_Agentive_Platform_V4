@@ -4,7 +4,7 @@ import com.mongodb.MongoClientSettings;
 import com.xbank.opf.party.infrastructure.adapter.in.web.KubernetesHealthProbesController;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.config.YamlPropertiesFactoryBean;
-import org.springframework.boot.autoconfigure.mongo.MongoClientSettingsBuilderCustomizer;
+import org.springframework.boot.mongodb.autoconfigure.MongoClientSettingsBuilderCustomizer;
 import org.springframework.core.io.ClassPathResource;
 
 import java.util.Properties;

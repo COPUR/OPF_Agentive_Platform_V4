@@ -1,7 +1,7 @@
 package com.xbank.opf.patterns.fte.web;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.xbank.opf.patterns.fte.identity.domain.FteIdentityFamily;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -153,8 +153,8 @@ public class FteIdentitySeparationFilter extends OncePerRequestFilter {
             Optional<FteIdentityFamily> family = Optional.empty();
             for (String claimName : IDENTITY_CLAIM_NAMES) {
                 JsonNode node = payload.get(claimName);
-                if (node != null && node.isTextual()) {
-                    family = FteIdentityFamily.parse(node.asText());
+                if (node != null && node.isString()) {
+                    family = FteIdentityFamily.parse(node.asString());
                     if (family.isPresent()) {
                         break;
                     }
@@ -170,14 +170,14 @@ public class FteIdentitySeparationFilter extends OncePerRequestFilter {
         if (audNode == null || audNode.isNull()) {
             return Set.of();
         }
-        if (audNode.isTextual() && !audNode.asText().isBlank()) {
-            return Set.of(audNode.asText().trim());
+        if (audNode.isString() && !audNode.asString().isBlank()) {
+            return Set.of(audNode.asString().trim());
         }
         if (audNode.isArray()) {
             Set<String> result = new LinkedHashSet<>();
             for (JsonNode item : audNode) {
-                if (item.isTextual() && !item.asText().isBlank()) {
-                    result.add(item.asText().trim());
+                if (item.isString() && !item.asString().isBlank()) {
+                    result.add(item.asString().trim());
                 }
             }
             return Set.copyOf(result);

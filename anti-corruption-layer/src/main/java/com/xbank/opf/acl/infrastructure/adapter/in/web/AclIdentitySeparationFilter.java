@@ -1,7 +1,7 @@
 package com.xbank.opf.acl.infrastructure.adapter.in.web;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.xbank.opf.acl.domain.model.AclIdentityFamily;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -137,8 +137,8 @@ public class AclIdentitySeparationFilter extends OncePerRequestFilter {
             Optional<AclIdentityFamily> family = Optional.empty();
             for (String claimName : IDENTITY_CLAIM_NAMES) {
                 JsonNode node = payload.get(claimName);
-                if (node != null && node.isTextual()) {
-                    family = AclIdentityFamily.parse(node.asText());
+                if (node != null && node.isString()) {
+                    family = AclIdentityFamily.parse(node.asString());
                     if (family.isPresent()) {
                         break;
                     }
@@ -154,14 +154,14 @@ public class AclIdentitySeparationFilter extends OncePerRequestFilter {
         if (audNode == null || audNode.isNull()) {
             return Set.of();
         }
-        if (audNode.isTextual() && !audNode.asText().isBlank()) {
-            return Set.of(audNode.asText().trim());
+        if (audNode.isString() && !audNode.asString().isBlank()) {
+            return Set.of(audNode.asString().trim());
         }
         if (audNode.isArray()) {
             Set<String> result = new LinkedHashSet<>();
             for (JsonNode item : audNode) {
-                if (item.isTextual() && !item.asText().isBlank()) {
-                    result.add(item.asText().trim());
+                if (item.isString() && !item.asString().isBlank()) {
+                    result.add(item.asString().trim());
                 }
             }
             return Set.copyOf(result);
