@@ -1,14 +1,60 @@
+spring:
+  application:
+    name: ai-patterns
+  threads:
+    virtual:
+      enabled: true
+  lifecycle:
+    timeout-per-shutdown-phase: ${SHUTDOWN_TIMEOUT:30s}
+  kafka:
+    listener:
+      concurrency: ${KAFKA_LISTENER_CONCURRENCY:3}
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://localhost:27017/opf_agent_fte}
+
+server:
+  port: ${SERVER_PORT:8084}
+  shutdown: graceful
+  tomcat:
+    threads:
+      max: ${TOMCAT_MAX_THREADS:64}
+      min-spare: ${TOMCAT_MIN_SPARE:8}
+    accept-count: ${TOMCAT_ACCEPT_COUNT:50}
+    max-connections: ${TOMCAT_MAX_CONNECTIONS:2048}
+    connection-timeout: ${SERVER_CONNECTION_TIMEOUT:10s}
+
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+
+logging:
+  level:
+    root: ${LOG_LEVEL:INFO}
+  pattern:
+    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %-5level [%X{traceId:-},%X{spanId:-}] %logger{36} - %msg%n"
+
 opf:
   fte:
+    capacity:
+      websocket-max-concurrent-tasks: ${WS_MAX_CONCURRENT_TASKS:16}
+      temporal-max-concurrent-activities: ${TEMPORAL_MAX_CONCURRENT_ACTIVITIES:10}
     economics:
-      initial-budget: 100.00
-      cost-low: 0.05
-      cost-medium: 0.50
-      cost-high: 2.00
+      initial-budget: ${FTE_INITIAL_BUDGET:100.00}
+      cost-low: ${FTE_COST_LOW:0.05}
+      cost-medium: ${FTE_COST_MEDIUM:0.50}
+      cost-high: ${FTE_COST_HIGH:2.00}
     kafka:
-      execute-topic: fte.task.execute
-      result-topic: fte.task.result
-      group-id: agent-fte-group
+      execute-topic: ${FTE_KAFKA_EXECUTE_TOPIC:fte.task.execute}
+      result-topic: ${FTE_KAFKA_RESULT_TOPIC:fte.task.result}
+      group-id: ${FTE_KAFKA_GROUP_ID:agent-fte-group}
     prompts:
       AUTONOMOUS_INGESTION: "You are Agent 1: Autonomous Ingestion. Your role is to parse Jira and Confluence inputs into structured schemas."
       TOPOLOGY_SYNTHESIS: "You are Agent 2: Low-Level Topology Synthesis. Your role is to query CMDB APIs and map logical components."

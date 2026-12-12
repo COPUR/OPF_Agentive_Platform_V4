@@ -1,0 +1,28 @@
+package com.xbank.opf.acl.infrastructure.config;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.config.YamlPropertiesFactoryBean;
+import org.springframework.core.io.ClassPathResource;
+
+import java.util.Properties;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+
+class AclCapacityConfigTest {
+
+    @Test
+    void loadsTwelveFactorGracefulShutdownAndAclBulkheadBounds() {
+        YamlPropertiesFactoryBean yaml = new YamlPropertiesFactoryBean();
+        yaml.setResources(new ClassPathResource("application.yml"));
+        Properties props = yaml.getObject();
+        assertNotNull(props);
+
+        assertEquals("anti-corruption-layer", props.getProperty("spring.application.name"));
+        assertEquals("true", props.getProperty("spring.threads.virtual.enabled"));
+        assertEquals("graceful", props.getProperty("server.shutdown"));
+        assertEquals("${ACL_PROVIDER_TIMEOUT:2s}", props.getProperty("opf.acl.resilience.provider-timeout"));
+        assertEquals("${ACL_BULKHEAD_MAX_CALLS:32}", props.getProperty("opf.acl.capacity.bulkhead-max-concurrent-calls"));
+        assertEquals("true", props.getProperty("management.endpoint.health.probes.enabled"));
+    }
+}

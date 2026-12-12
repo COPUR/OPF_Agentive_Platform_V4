@@ -9,6 +9,8 @@ import com.xbank.opf.patterns.harness.MemoryBank;
 import com.xbank.opf.patterns.harness.ModelAgnosticHarness;
 import io.temporal.client.WorkflowClient;
 import io.temporal.client.WorkflowOptions;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.Map;
@@ -16,6 +18,8 @@ import java.util.UUID;
 
 @Service
 public class FteHarnessCoordinator {
+
+    private static final Logger log = LoggerFactory.getLogger(FteHarnessCoordinator.class);
 
     private final ModelAgnosticHarness harness;
     private final FteCostOptimizer costOptimizer;
@@ -45,11 +49,11 @@ public class FteHarnessCoordinator {
             // Ensure the FTE has enough budget to execute the task before proceeding
             costOptimizer.authorizeAndConsume(role, taskPrompt);
         } catch (com.xbank.opf.patterns.fte.economics.InsufficientFteBudgetException e) {
-            System.err.println("Budget exceeded for " + role + ": " + e.getMessage());
+            log.warn("Budget exceeded role={} message={}", role, e.getMessage());
             return "SYSTEM_ALERT: My AI token budget has been exhausted (" + e.getCurrentBudget() + " remaining, need " + e.getRequiredCost() + "). Please request a budget expansion from the HITL administrator to continue this task.";
         }
 
-        System.out.println("Dispatching task to FTE: " + role.name() + " [Session: " + sessionId + "]");
+        log.info("Dispatching task to FTE role={} sessionId={}", role.name(), sessionId);
         String response = harness.executeWithMemory(sessionId, systemPrompt, taskPrompt);
         
         evaluateSkillEvolution(role, sessionId, taskPrompt);
@@ -67,7 +71,8 @@ public class FteHarnessCoordinator {
                 String skillName = primarySkill.getKey();
                 int currentLevel = primarySkill.getValue();
                 
-                System.out.println("Agent " + role.name() + " completed a HIGH complexity task. Autonomously proposing skill upgrade for " + skillName + " to level " + (currentLevel + 1));
+                log.info("Agent role={} completed HIGH complexity task; proposing skill upgrade skill={} targetLevel={}",
+                        role.name(), skillName, currentLevel + 1);
                 
                 String workflowId = "skill-evolution-" + role.name().toLowerCase() + "-" + UUID.randomUUID().toString();
                 SkillEvolutionWorkflow workflow = workflowClient.newWorkflowStub(

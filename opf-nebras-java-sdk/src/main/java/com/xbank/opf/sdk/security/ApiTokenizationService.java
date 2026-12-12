@@ -1,14 +1,17 @@
 package com.xbank.opf.sdk.security;
 
 import java.util.UUID;
+import java.util.logging.Logger;
 
 public class ApiTokenizationService {
+
+    private static final Logger LOGGER = Logger.getLogger(ApiTokenizationService.class.getName());
 
     /**
      * Exchanges a successfully authorized Consent ID for an opaque API Access Token.
      */
     public String exchangeConsentForToken(String consentId) {
-        System.out.println("Exchanging authorized Consent ID " + consentId + " for secure API Token...");
+        LOGGER.info(() -> "Exchanging authorized Consent ID " + consentId + " for secure API Token...");
         // Mock OAuth2 Token generation
         return "opf_token_" + UUID.randomUUID().toString().replace("-", "");
     }
@@ -17,7 +20,7 @@ public class ApiTokenizationService {
      * Refreshes an expired API token securely.
      */
     public String refreshToken(String refreshToken) {
-        System.out.println("Refreshing API Token...");
+        LOGGER.info("Refreshing API Token...");
         return "opf_token_" + UUID.randomUUID().toString().replace("-", "");
     }
 }

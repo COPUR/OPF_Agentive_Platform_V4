@@ -3,6 +3,8 @@ package com.xbank.opf.patterns.fte;
 import com.xbank.opf.patterns.fte.config.FteProperties;
 import com.xbank.opf.patterns.harness.AgentFteData;
 import com.xbank.opf.patterns.harness.MemoryBank;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
@@ -11,6 +13,8 @@ import java.math.BigDecimal;
 
 @Component
 public class FteOnboardingService implements ApplicationRunner {
+
+    private static final Logger log = LoggerFactory.getLogger(FteOnboardingService.class);
 
     private final MemoryBank memoryBank;
     private final FteProperties properties;
@@ -44,7 +48,8 @@ public class FteOnboardingService implements ApplicationRunner {
             newData.getEconomicsProfile().setCurrentBudget(initialBudget);
 
             memoryBank.updateFteData(sessionId, newData);
-            System.out.println("Onboarded FTE: " + definition.displayName() + " [" + sessionId + "] with " + initialBudget + " AI Credits");
+            log.info("Onboarded FTE displayName={} sessionId={} initialBudget={}",
+                    definition.displayName(), sessionId, initialBudget);
         }
     }
 
