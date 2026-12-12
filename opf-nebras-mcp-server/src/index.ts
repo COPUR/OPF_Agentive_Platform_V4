@@ -86,14 +86,33 @@ export const NEBRAS_TOOLS = [
 
 export type ToolArgs = Record<string, unknown> | undefined;
 
+function requireNonEmptyString(args: ToolArgs, field: string): string {
+  const value = args?.[field];
+  if (typeof value !== "string" || value.trim().length === 0) {
+    throw new Error(`Invalid contract: '${field}' must be a non-empty string`);
+  }
+  return value.trim();
+}
+
+function requirePositiveNumber(args: ToolArgs, field: string, integerOnly = false): number {
+  const value = args?.[field];
+  if (typeof value !== "number" || !Number.isFinite(value) || value <= 0) {
+    throw new Error(`Invalid contract: '${field}' must be a positive finite number`);
+  }
+  if (integerOnly && !Number.isInteger(value)) {
+    throw new Error(`Invalid contract: '${field}' must be an integer`);
+  }
+  return value;
+}
+
 /**
  * Dispatches an MCP tool call for the Nebras Open Finance server.
  */
 export async function handleToolCall(name: string, args: ToolArgs) {
   if (name === "nebras_initiate_consent") {
-    const scope = String(args?.scope);
+    const scope = requireNonEmptyString(args, "scope");
     const consentId = crypto.randomUUID();
-    const url = `https://auth.opf.xbank.com/consent?id=${consentId}&scope=${scope}`;
+    const url = `https://auth.opf.xbank.com/consent?id=${consentId}&scope=${encodeURIComponent(scope)}`;
     return {
       content: [
         {
@@ -105,12 +124,16 @@ export async function handleToolCall(name: string, args: ToolArgs) {
   }
 
   if (name === "nebras_execute_salary_batch") {
+    const corporateAccountId = requireNonEmptyString(args, "corporateAccountId");
+    requirePositiveNumber(args, "totalEmployees", true);
+    const totalAmount = requirePositiveNumber(args, "totalAmount");
+    requireNonEmptyString(args, "consentToken");
     const intentId = "INTENT_" + crypto.randomUUID().substring(0, 8);
     const payload = JSON.stringify({
       intent: "DOMESTIC_PAYMENT",
       type: "SALARY_BATCH",
-      sourceAccount: args?.corporateAccountId,
-      amount: args?.totalAmount,
+      sourceAccount: corporateAccountId,
+      amount: totalAmount,
     });
     return {
       content: [
@@ -123,6 +146,10 @@ export async function handleToolCall(name: string, args: ToolArgs) {
   }
 
   if (name === "nebras_execute_car_lease") {
+    requireNonEmptyString(args, "leaseContractId");
+    requireNonEmptyString(args, "customerAccountId");
+    requirePositiveNumber(args, "monthlyInstallment");
+    requireNonEmptyString(args, "consentToken");
     const intentId = "INTENT_" + crypto.randomUUID().substring(0, 8);
     return {
       content: [
