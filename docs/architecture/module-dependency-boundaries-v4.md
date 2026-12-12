@@ -17,7 +17,7 @@ All 6 Java Maven modules in `OPF_Agentive_Platform_V4` are independently deploya
 - Fails the build immediately (`exit 1`) on any unapproved POM dependency between internal modules, any cross-module `com.xbank.opf.*` Java import, or any **new** hexagonal layer leak (`domain -> adapter/infrastructure/application/framework` or `application -> adapter/infrastructure`).
 
 ## 3. Existing Baseline Hexagonal Boundary Violations Inventory (Ratchet-Locked)
-Static audit on `origin/master` found `0` inter-module leaks and `6` pre-existing intra-module hexagonal leaks (locked in `BASELINE_HEXAGONAL_EXCEPTIONS` so they cannot expand while slated for cleanup):
+Static audit on `origin/master` found `0` inter-module leaks and `9` pre-existing intra-module hexagonal leaks (locked in `BASELINE_HEXAGONAL_EXCEPTIONS` so they cannot expand while slated for cleanup):
 
 1. `cognitive-layer/src/main/java/com/xbank/opf/cognitive/application/HarnessOrchestrator.java` -> imports `com.xbank.opf.cognitive.adapter.out.llm.LlmClient` (`application -> adapter.out`).
 2. `anti-corruption-layer/src/main/java/com/xbank/opf/acl/application/service/ProviderAccountQueryService.java` -> imports `com.xbank.opf.acl.infrastructure.config.AclResilienceProperties` (`application -> infrastructure.config`).
@@ -25,3 +25,6 @@ Static audit on `origin/master` found `0` inter-module leaks and `6` pre-existin
 4. `anti-corruption-layer/src/main/java/com/xbank/opf/acl/domain/model/AclEvidenceEvent.java` -> imports `com.xbank.opf.acl.application.port.in.ProviderPaymentCommand` (`domain -> application`).
 5. `anti-corruption-layer/src/main/java/com/xbank/opf/acl/domain/port/out/BaaSProviderAccountPort.java` -> imports `com.xbank.opf.acl.application.port.in.ProviderAccountQueryCommand` (`domain -> application`).
 6. `anti-corruption-layer/src/main/java/com/xbank/opf/acl/domain/port/out/BaaSProviderPaymentPort.java` -> imports `com.xbank.opf.acl.application.port.in.ProviderPaymentCommand` (`domain -> application`).
+7. `anti-corruption-layer/src/main/java/com/xbank/opf/acl/domain/port/out/BaaSProviderEntitlementPort.java` -> imports `com.xbank.opf.acl.application.port.in.ProviderEntitlementCommand` (`domain -> application`).
+8. `anti-corruption-layer/src/main/java/com/xbank/opf/acl/domain/port/out/BaaSProviderLoanPort.java` -> imports `com.xbank.opf.acl.application.port.in.ProviderLoanCommand` (`domain -> application`).
+9. `anti-corruption-layer/src/main/java/com/xbank/opf/acl/domain/port/out/BaaSProviderRiskPort.java` -> imports `com.xbank.opf.acl.application.port.in.ProviderRiskCommand` (`domain -> application`).

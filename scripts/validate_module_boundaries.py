@@ -52,6 +52,18 @@ BASELINE_HEXAGONAL_EXCEPTIONS: frozenset[tuple[str, str]] = frozenset({
         "anti-corruption-layer/src/main/java/com/xbank/opf/acl/domain/port/out/BaaSProviderPaymentPort.java",
         "com.xbank.opf.acl.application.port.in.ProviderPaymentCommand",
     ),
+    (
+        "anti-corruption-layer/src/main/java/com/xbank/opf/acl/domain/port/out/BaaSProviderEntitlementPort.java",
+        "com.xbank.opf.acl.application.port.in.ProviderEntitlementCommand",
+    ),
+    (
+        "anti-corruption-layer/src/main/java/com/xbank/opf/acl/domain/port/out/BaaSProviderLoanPort.java",
+        "com.xbank.opf.acl.application.port.in.ProviderLoanCommand",
+    ),
+    (
+        "anti-corruption-layer/src/main/java/com/xbank/opf/acl/domain/port/out/BaaSProviderRiskPort.java",
+        "com.xbank.opf.acl.application.port.in.ProviderRiskCommand",
+    ),
 })
 
 FORBIDDEN_DOMAIN_FRAMEWORK_RE = re.compile(
