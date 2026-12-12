@@ -5,6 +5,7 @@ import com.xbank.opf.patterns.fte.FteOnboardingService;
 import com.xbank.opf.patterns.fte.config.FteProperties;
 import com.xbank.opf.patterns.harness.AgentFteData;
 import com.xbank.opf.patterns.harness.MemoryBank;
+import com.xbank.opf.patterns.harness.ModelTokenUsage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -65,6 +66,36 @@ public class FteCostOptimizer {
                     inferredComplexity,
                     requiredCost,
                     economy.getCurrentBudget()
+            );
+        } finally {
+            roleLock.unlock();
+        }
+    }
+
+    public void recordObservedTokenUsage(AgentFteRole role, ModelTokenUsage usage) {
+        if (role == null) {
+            throw new IllegalArgumentException("AgentFteRole is required");
+        }
+        if (usage == null) {
+            throw new IllegalArgumentException("ModelTokenUsage is required");
+        }
+        ReentrantLock roleLock = roleLocks.computeIfAbsent(role, ignored -> new ReentrantLock());
+        roleLock.lock();
+        try {
+            String sessionId = FteOnboardingService.getSessionIdForRole(role);
+            AgentFteData fteData = memoryBank.getFteData(sessionId);
+            if (fteData == null) {
+                throw new IllegalStateException("Agent FTE profile not found in memory bank for role: " + role);
+            }
+            fteData.getEconomicsProfile().recordTokens(usage.promptTokens(), usage.completionTokens());
+            memoryBank.updateFteData(sessionId, fteData);
+            log.info(
+                    "fte_tokens_recorded role={} promptTokens={} completionTokens={} totalObservedPrompt={} totalObservedCompletion={}",
+                    role,
+                    usage.promptTokens(),
+                    usage.completionTokens(),
+                    fteData.getEconomicsProfile().getObservedPromptTokens(),
+                    fteData.getEconomicsProfile().getObservedCompletionTokens()
             );
         } finally {
             roleLock.unlock();
