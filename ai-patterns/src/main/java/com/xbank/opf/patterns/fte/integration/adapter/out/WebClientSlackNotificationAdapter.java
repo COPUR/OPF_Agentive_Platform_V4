@@ -1,10 +1,10 @@
 package com.xbank.opf.patterns.fte.integration.adapter.out;
 
+import com.xbank.opf.patterns.fte.config.AiPatternsModuleProperties;
 import com.xbank.opf.patterns.fte.identity.domain.AgentIdentityProfile;
 import com.xbank.opf.patterns.fte.integration.port.out.SlackNotificationPort;
 import com.xbank.opf.patterns.fte.integration.port.out.SlackNotificationResult;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 
@@ -21,9 +21,21 @@ public class WebClientSlackNotificationAdapter implements SlackNotificationPort 
     @Autowired
     public WebClientSlackNotificationAdapter(
             WebClient.Builder webClientBuilder,
-            @Value("${opf.integrations.slack.url:https://slack.com/api}") String baseUrl,
-            @Value("${opf.integrations.slack.token:}") String bearerToken,
-            @Value("${opf.integrations.slack.dry-run:true}") boolean dryRun
+            AiPatternsModuleProperties properties
+    ) {
+        this(
+                webClientBuilder,
+                properties.getIntegrations().getSlack().getUrl(),
+                properties.getIntegrations().getSlack().getToken(),
+                properties.getIntegrations().getSlack().isDryRun()
+        );
+    }
+
+    public WebClientSlackNotificationAdapter(
+            WebClient.Builder webClientBuilder,
+            String baseUrl,
+            String bearerToken,
+            boolean dryRun
     ) {
         this.webClient = webClientBuilder.baseUrl(baseUrl).build();
         this.bearerToken = bearerToken;

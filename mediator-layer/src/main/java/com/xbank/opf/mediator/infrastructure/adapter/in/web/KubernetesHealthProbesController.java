@@ -1,7 +1,8 @@
 package com.xbank.opf.mediator.infrastructure.adapter.in.web;
 
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.core.env.Environment;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -13,7 +14,12 @@ public class KubernetesHealthProbesController {
 
     private final String serviceName;
 
-    public KubernetesHealthProbesController(@Value("${spring.application.name:mediator-layer}") String serviceName) {
+    @Autowired
+    public KubernetesHealthProbesController(Environment environment) {
+        this(environment.getProperty("spring.application.name", "mediator-layer"));
+    }
+
+    public KubernetesHealthProbesController(String serviceName) {
         this.serviceName = serviceName;
     }
 

@@ -1,9 +1,10 @@
 package com.xbank.opf.cognitive.adapter.out.temporal;
 
 import com.xbank.opf.cognitive.domain.port.out.OpenFinanceWorkflowPort;
+import com.xbank.opf.cognitive.infrastructure.config.CognitiveModuleProperties;
 import io.temporal.client.WorkflowClient;
 import io.temporal.client.WorkflowOptions;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
@@ -16,9 +17,17 @@ public class TemporalOpenFinanceWorkflowAdapter implements OpenFinanceWorkflowPo
     private final WorkflowClient workflowClient;
     private final String taskQueue;
 
+    @Autowired
     public TemporalOpenFinanceWorkflowAdapter(
             WorkflowClient workflowClient,
-            @Value("${opf.temporal.task-queues.open-finance:OPEN_FINANCE_QUEUE}") String taskQueue
+            CognitiveModuleProperties properties
+    ) {
+        this(workflowClient, properties.getTemporal().getTaskQueues().getOpenFinance());
+    }
+
+    public TemporalOpenFinanceWorkflowAdapter(
+            WorkflowClient workflowClient,
+            String taskQueue
     ) {
         this.workflowClient = workflowClient;
         this.taskQueue = taskQueue;

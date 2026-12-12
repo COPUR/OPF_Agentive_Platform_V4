@@ -1,7 +1,7 @@
 package com.xbank.opf.patterns.harness.semanticcache;
 
+import com.xbank.opf.patterns.fte.config.AiPatternsModuleProperties;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Repository;
@@ -70,7 +70,14 @@ public class PgVectorSemanticCacheStore implements SemanticCacheStorePort {
     @Autowired
     public PgVectorSemanticCacheStore(
             DataSource dataSource,
-            @Value("${opf.semantic-cache.vector-dimensions:64}") int dimensions
+            AiPatternsModuleProperties properties
+    ) {
+        this(dataSource, properties.getSemanticCache().getVectorDimensions());
+    }
+
+    public PgVectorSemanticCacheStore(
+            DataSource dataSource,
+            int dimensions
     ) {
         this.dataSource = Objects.requireNonNull(dataSource, "DataSource is required");
         if (dimensions <= 0) {
