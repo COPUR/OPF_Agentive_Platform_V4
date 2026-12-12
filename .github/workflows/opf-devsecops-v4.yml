@@ -76,8 +76,9 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y ripgrep graphviz
       - name: Change evidence unit tests and Python script coverage gate (>= 85%)
         run: |
-          python3 -m unittest scripts/test_verify_change_evidence.py scripts/test_portal_lockfile_sync.py scripts/test_compose_mongodb_lts.py scripts/test_check_python_coverage.py
-          python3 scripts/check_python_coverage.py --min-pct 85 --target scripts/verify_change_evidence.py --target scripts/test_portal_lockfile_sync.py --target scripts/test_compose_mongodb_lts.py
+          python3 -m unittest scripts/test_verify_change_evidence.py scripts/test_portal_lockfile_sync.py scripts/test_compose_mongodb_lts.py scripts/test_check_python_coverage.py scripts/test_validate_infra_eks_kraft.py
+          python3 scripts/check_python_coverage.py --min-pct 85 --target scripts/verify_change_evidence.py --target scripts/test_portal_lockfile_sync.py --target scripts/test_compose_mongodb_lts.py --target scripts/validate_infra_eks_kraft.py
+          python3 scripts/validate_infra_eks_kraft.py --repo-root .
       - name: Verify change evidence
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
