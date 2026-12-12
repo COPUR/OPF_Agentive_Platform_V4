@@ -75,13 +75,13 @@ resource "aws_wafv2_web_acl" "opf_waf" {
 }
 
 # ---------------------------------------------------------
-# Backend: Red Hat OpenShift on AWS (ROSA) Cluster Setup
+# Backend: Amazon EKS Cluster Setup (OPF Kubernetes Workloads)
 # ---------------------------------------------------------
-# NOTE: In a real environment, ROSA clusters are provisioned via the 'rosa' CLI or AWS ROSA TF module.
-# Here we define the structural architecture of the node groups to enforce Hexagonal / Decoupled Agentive workloads.
+# Provisioned via AWS EKS with isolated core-banking and spot cognitive node pools
+# compatible with Istio service mesh and OpenShift/Kubernetes deployment manifests.
 
-resource "aws_eks_cluster" "rosa_cluster" {
-  name     = "opf-rosa-cluster"
+resource "aws_eks_cluster" "eks_cluster" {
+  name     = "opf-eks-cluster"
   role_arn = aws_iam_role.cluster_role.arn
 
   vpc_config {
@@ -92,7 +92,7 @@ resource "aws_eks_cluster" "rosa_cluster" {
 # Node Group 1: Core Transactional Microservices (Hexagonal Architecture)
 # These nodes are optimized for synchronous banking APIs.
 resource "aws_eks_node_group" "core_microservices" {
-  cluster_name    = aws_eks_cluster.rosa_cluster.name
+  cluster_name    = aws_eks_cluster.eks_cluster.name
   node_group_name = "core-banking-services"
   node_role_arn   = aws_iam_role.node_role.arn
   subnet_ids      = [aws_subnet.private_a.id, aws_subnet.private_b.id]
@@ -112,7 +112,7 @@ resource "aws_eks_node_group" "core_microservices" {
 # Node Group 2: Decoupled Agentive Workloads (Memory-Intensive)
 # Isolated node pool for Temporal workers, preventing them from starving the core APIs.
 resource "aws_eks_node_group" "agentive_workloads" {
-  cluster_name    = aws_eks_cluster.rosa_cluster.name
+  cluster_name    = aws_eks_cluster.eks_cluster.name
   node_group_name = "agentive-cognitive-nodes"
   node_role_arn   = aws_iam_role.node_role.arn
   subnet_ids      = [aws_subnet.private_a.id, aws_subnet.private_b.id]
@@ -131,9 +131,9 @@ resource "aws_eks_node_group" "agentive_workloads" {
   }
 }
 
-# IAM Role stub
+# IAM Roles
 resource "aws_iam_role" "cluster_role" {
-  name = "rosa-cluster-role"
+  name = "opf-eks-cluster-role"
   assume_role_policy = jsonencode({
     Version = "2012-10-17",
     Statement = [{ Action = "sts:AssumeRole", Principal = { Service = "eks.amazonaws.com" }, Effect = "Allow" }]
@@ -141,7 +141,7 @@ resource "aws_iam_role" "cluster_role" {
 }
 
 resource "aws_iam_role" "node_role" {
-  name = "rosa-node-role"
+  name = "opf-eks-node-role"
   assume_role_policy = jsonencode({
     Version = "2012-10-17",
     Statement = [{ Action = "sts:AssumeRole", Principal = { Service = "ec2.amazonaws.com" }, Effect = "Allow" }]
