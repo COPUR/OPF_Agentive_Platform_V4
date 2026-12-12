@@ -29,7 +29,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "26"
+          java-version: "25"
           cache: maven
       - name: Run Maven verification and JaCoCo coverage gate
         run: mvn -q -f "${{ matrix.module }}/pom.xml" verify
@@ -76,12 +76,12 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y ripgrep graphviz
       - name: Change evidence unit tests and Python script coverage gate (>= 85%)
         run: |
-          python3 -m unittest scripts/test_verify_change_evidence.py scripts/test_portal_lockfile_sync.py scripts/test_compose_mongodb_lts.py scripts/test_check_python_coverage.py scripts/test_validate_openapi.py scripts/test_validate_kong_routes.py scripts/test_validate_k8s_resilience.py scripts/test_validate_infra_eks_kraft.py scripts/test_validate_sandbox_secrets.py scripts/test_validate_module_boundaries.py scripts/test_validate_java26_boot4.py
-          python3 scripts/check_python_coverage.py --min-pct 85 --target scripts/verify_change_evidence.py --target scripts/test_portal_lockfile_sync.py --target scripts/test_compose_mongodb_lts.py --target scripts/validate_openapi.py --target scripts/validate_kong_routes.py --target scripts/validate_k8s_resilience.py --target scripts/validate_infra_eks_kraft.py --target scripts/validate_sandbox_secrets.py --target scripts/validate_module_boundaries.py --target scripts/validate_java26_boot4.py
+          python3 -m unittest scripts/test_verify_change_evidence.py scripts/test_portal_lockfile_sync.py scripts/test_compose_mongodb_lts.py scripts/test_check_python_coverage.py scripts/test_validate_openapi.py scripts/test_validate_kong_routes.py scripts/test_validate_k8s_resilience.py scripts/test_validate_infra_eks_kraft.py scripts/test_validate_sandbox_secrets.py scripts/test_validate_module_boundaries.py scripts/test_validate_java_lts_boot4.py
+          python3 scripts/check_python_coverage.py --min-pct 85 --target scripts/verify_change_evidence.py --target scripts/test_portal_lockfile_sync.py --target scripts/test_compose_mongodb_lts.py --target scripts/validate_openapi.py --target scripts/validate_kong_routes.py --target scripts/validate_k8s_resilience.py --target scripts/validate_infra_eks_kraft.py --target scripts/validate_sandbox_secrets.py --target scripts/validate_module_boundaries.py --target scripts/validate_java_lts_boot4.py
           python3 scripts/validate_infra_eks_kraft.py --repo-root .
           python3 scripts/validate_sandbox_secrets.py --repo-root .
           python3 scripts/validate_module_boundaries.py --repo-root .
-          python3 scripts/validate_java26_boot4.py --repo-root .
+          python3 scripts/validate_java_lts_boot4.py --repo-root .
       - name: CAB/ARB evidence pack automation and script coverage gate (>= 85%)
         run: |
           python3 -m unittest scripts/test_generate_cab_arb_pack.py -v

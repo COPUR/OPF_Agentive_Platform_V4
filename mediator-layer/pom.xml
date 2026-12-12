@@ -15,7 +15,7 @@
     </parent>
 
     <properties>
-        <java.version>26</java.version>
+        <java.version>25</java.version>
         <byte-buddy.version>1.18.15</byte-buddy.version>
         <jacoco.version>0.8.15</jacoco.version>
         <coverage.minimum>0.86</coverage.minimum>

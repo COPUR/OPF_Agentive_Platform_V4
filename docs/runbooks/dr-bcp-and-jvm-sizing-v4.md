@@ -14,8 +14,8 @@
 2. Restore PostgreSQL PITR / MongoDB oplog before reopening `kong-gateway` ingress; run synthetic FAPI2 consent/account read check.
 3. For `.dlt` replay, verify dead-letter digest root cause in Temporal UI / audit log and re-drive only after schema validation passes.
 
-## 2. Runtime Sizing, Virtual Threads & GC Guidance (Java 26 Default Runtime & Kong)
-> **Note on GC Flags:** CI and target Java 26 containers remove `-XX:+ZGenerational` because Generational ZGC is default under `-XX:+UseZGC` (JDK 21 LTS containers must add `-XX:+ZGenerational` explicitly). Every JVM container must configure heap dump capture on OOM.
+## 2. Runtime Sizing, Virtual Threads & GC Guidance (Java 25 LTS Default Runtime & Kong)
+> **Note on GC Flags:** CI and target Java 25 LTS containers remove `-XX:+ZGenerational` because Generational ZGC is default under `-XX:+UseZGC` (JDK 21 LTS containers must add `-XX:+ZGenerational` explicitly). Every JVM container must configure heap dump capture on OOM.
 
 | Service | Container Limits (CPU / Mem) | JVM / Runtime Flags | Concurrency / Thread Bounds |
 |---|---|---|---|
