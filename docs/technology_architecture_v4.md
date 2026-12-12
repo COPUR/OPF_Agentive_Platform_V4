@@ -4,10 +4,11 @@
 
 This document outlines the concrete technology stack powering the Agentive Open Finance Platform, designed for extreme scalability, data sovereignty, and zero-trust security.
 
-## 1. Deployment Platform & Infrastructure (ROSA IaC)
-- **Orchestration**: Red Hat OpenShift on AWS (ROSA). We use explicit Terraform (`main.tf`) Node Pools:
+## 1. Deployment Platform & Infrastructure (Amazon EKS IaC & KRaft Kafka)
+- **Orchestration**: Amazon EKS (`aws_eks_cluster.eks_cluster` / `opf-eks-cluster` in `infrastructure/terraform/main.tf`). We use explicit Terraform Node Pools:
   - **Core Microservices**: `m6g.xlarge` instances dedicated solely to the synchronous, Hexagonal transactional APIs.
   - **Agentive Spot Pool**: `r6g.2xlarge` Spot Instances to optimize heavy memory workloads (embedding generation, cognitive processing) without starving the core transactional APIs.
+- **Messaging (Zookeeper-less KRaft)**: Both local compose (`infrastructure/sandbox/docker-compose.yml`) and Kubernetes manifests (`infrastructure/openshift/03-temporal-kafka.yaml`) run Apache Kafka in native KRaft mode (`broker,controller`, `KAFKA_NODE_ID=1`, `KAFKA_CONTROLLER_QUORUM_VOTERS`), removing the legacy Zookeeper dependency.
 - **Service Mesh**: Istio. All pods are injected with Envoy proxy sidecars for mTLS.
 - **Strict Sandboxing**: Autonomous agents executing code are isolated in strict sandboxed environments (**WASM** or **gVisor**) to mitigate cyber risks.
 

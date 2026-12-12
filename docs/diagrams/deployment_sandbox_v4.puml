@@ -16,7 +16,7 @@ node "Docker Compose Sandbox\ninfrastructure/sandbox/docker-compose.yml" as Comp
     database "mongodb\n:27017" as MongoLocal
     database "postgres-vector\npgvector :5432" as PgLocal
     database "redis-cache\n:6379" as RedisLocal
-    queue "kafka + zookeeper\n:9092" as KafkaLocal
+    queue "kafka (KRaft)\n:9092" as KafkaLocal
     component "temporal\n:7233" as TemporalLocal
     component "temporal-ui\n:8080" as TemporalUi
 }
