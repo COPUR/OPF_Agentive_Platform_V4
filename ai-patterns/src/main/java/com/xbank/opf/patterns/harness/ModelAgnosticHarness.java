@@ -10,6 +10,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
 import java.util.Locale;
 
 @Service
@@ -20,6 +22,8 @@ public class ModelAgnosticHarness {
     private final AiDataSanitizer dataSanitizer;
     private final ProbabilisticToDeterministicSandwich sandwichAnalyzer;
     private final SemanticCacheGate semanticCacheGate;
+    private final ConcurrentMap<String, ModelTokenUsage> sessionTokenUsages = new ConcurrentHashMap<>();
+    private final ThreadLocal<ModelTokenUsage> lastInvocationTokenUsage = new ThreadLocal<>();
 
     public ModelAgnosticHarness(AiModelClient modelClient, MemoryBank memoryBank) {
         this(modelClient, memoryBank, new AiDataSanitizer(), new ProbabilisticToDeterministicSandwich(), SemanticCacheGate.disabled());
@@ -66,6 +70,7 @@ public class ModelAgnosticHarness {
 
         SemanticCacheDecision cacheDecision = semanticCacheGate.lookup(sessionId, systemPrompt, sanitizedPrompt);
         if (cacheDecision.hit()) {
+            lastInvocationTokenUsage.set(ModelTokenUsage.zero());
             AiMessage cachedResponse = cacheDecision.response().orElseThrow();
             memoryBank.saveMessage(sessionId, new AiMessage("user", sanitizedPrompt));
             memoryBank.saveMessage(sessionId, cachedResponse);
@@ -73,6 +78,11 @@ public class ModelAgnosticHarness {
         }
 
         AiMessage aiResponse = modelClient.executeInference(systemPrompt, history, sanitizedPrompt);
+        ModelTokenUsage observedUsage = aiResponse.getTokenUsage() != null
+                ? aiResponse.getTokenUsage()
+                : ModelTokenUsage.estimatedFromTexts(systemPrompt, history, sanitizedPrompt, aiResponse.getContent());
+        sessionTokenUsages.merge(sessionId, observedUsage, ModelTokenUsage::add);
+        lastInvocationTokenUsage.set(observedUsage);
         AiMessage sanitizedResponse = new AiMessage(
                 aiResponse.getRole(),
                 dataSanitizer.sanitize(aiResponse.getContent())
@@ -147,5 +157,15 @@ public class ModelAgnosticHarness {
                 || normalized.contains("approve")
                 || normalized.contains("write")
                 || normalized.contains("publish");
+    }
+
+    public ModelTokenUsage getSessionTokenUsage(String sessionId) {
+        return sessionTokenUsages.getOrDefault(sessionId, ModelTokenUsage.zero());
+    }
+
+    public ModelTokenUsage consumeLastInvocationTokenUsage() {
+        ModelTokenUsage usage = lastInvocationTokenUsage.get();
+        lastInvocationTokenUsage.remove();
+        return usage == null ? ModelTokenUsage.zero() : usage;
     }
 }
