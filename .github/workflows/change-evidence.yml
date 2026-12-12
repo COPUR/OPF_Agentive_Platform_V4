@@ -11,12 +11,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
 
       - name: Run verifier unit tests
         run: python3 -m unittest scripts/test_verify_change_evidence.py
+
+      - name: Run Compose MongoDB LTS tests
+        run: python3 -m unittest scripts/test_compose_mongodb_lts.py
 
       - name: Verify source changes include tests and docs
         run: |

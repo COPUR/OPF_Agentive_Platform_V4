@@ -4,14 +4,14 @@
 
 ## Baseline Hygiene & Toolchain (`Done` for ADM Review)
 - [x] Append comprehensive compile/runtime artifact guardrails to `.gitignore` and add `opf-nebras-mcp-server/.gitignore`.
-- [x] Validate all 6 Java modules (`mvn verify`) on Java 26 JVM runtime (`21` bytecode target for Spring Boot 3.2.x ASM compatibility) with ByteBuddy `1.17.5` and JaCoCo `0.8.15` (86% gate active on `cognitive-layer`, `anti-corruption-layer`, `opf-nebras-java-sdk`).
+- [x] Validate all 6 Java modules (`mvn verify`) on Java 25 LTS JVM runtime emitting native `--release 25` classfiles (major `69`) under Spring Boot `4.1.3` (Spring Framework `7.0.11`, Spring Kafka `4.1.3`, Jackson `3.1.8`) with ByteBuddy `1.18.17` and JaCoCo `0.8.16` (86% gate active across modules; `opf-nebras-java-sdk` JUnit `6.0.3`).
 - [x] Create TOGAF 10 ADM Cycle review (`docs/togaf_adm_cycle_review_v4.md`), [`BACKLOG.md`](BACKLOG.md), [`TODO.md`](TODO.md), and `docs/diagrams/togaf_adm_cycle_v4.puml` (SVG + PNG).
 
 ## Wave 1 — P0 Regulated Production Blockers (`#1`–`#3`)
 - [x] Add server-side DPoP proof validation (`DpopProofValidator` + `DpopProofValidatorTest` in `identity-access/party-data-service`) (`#1`).
-- [ ] Add mTLS enforcement at Kong/mesh and CAAP/FAPI2 executable CI tests (`#1`).
+- [x] Add mTLS enforcement at Kong/mesh and CAAP/FAPI2 executable CI tests (`#1`).
 - [x] Replace placeholder principal resolution in `FetchAccountsService` with hexagonal `PrincipalResolverPort` + `JwtPrincipalResolverAdapter` (`#1`).
-- [ ] Extend TPP, LFI, customer, operator, and Agent-FTE identity separation across remaining gateways and services (`#1`).
+- [x] Extend TPP, LFI, customer, operator, and Agent-FTE identity separation across remaining gateways and services (`#1`).
 - [x] Replace regex-only sanitization with structured JSON field classification (`StructuredOpenFinanceSanitizer`) + irreversible token mapping (`PiiTokenVault`) + security regression corpus (`AiSecurityRegressionCorpusTest`) (`#2`).
 - [ ] Extend `ProbabilisticToDeterministicSandwich` into MCP tool execution, schema validation, and memory-write admission (`#2`).
 - [x] Add typed MongoDB documents & indexes (`PartyProfileDocument`, `ConsentDocument`, `TppApplicationDocument`) and conditional MongoDB adapters for consent and TPP repositories (`#3`).
@@ -29,6 +29,6 @@
 - [ ] Extend DDD/hexagonal BaaS ACL slices to loan, entitlement, and risk APIs (`#9`).
 - [ ] Connect Jira HITL ledger, Slack notifications, and Confluence evidence publication adapters (`#11`).
 
-## Wave 3 — P2 Quality Scale-Out & Native Java 26 Bytecode (`#12`)
+## Wave 3 — P2 Quality Scale-Out & Native Java 25 LTS Bytecode (`#12`)
 - [ ] Extend 86% JaCoCo coverage gate to `ai-patterns` and `identity-access` (`mediator-layer` gated at 98.45%), and add formal threat models (`#12`).
-- [ ] Upgrade Spring Boot `3.2.x` -> `4.1.x` (Spring Framework 7) for native `--release 26` classfiles (`OPF4-US-014`).
+- [x] Upgrade Spring Boot `3.2.x` -> `4.1.x` (Spring Framework 7) and align native `--release 25` LTS bytecode (`OPF4-US-014` / `OPF-18.9`).

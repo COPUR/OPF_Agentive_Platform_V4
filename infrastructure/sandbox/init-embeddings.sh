@@ -9,7 +9,7 @@ sleep 10
 
 echo "Initializing pgvector and semantic cache tables..."
 
-export PGPASSWORD=opfpassword
+export PGPASSWORD="${PGPASSWORD:-${POSTGRES_PASSWORD:?set PGPASSWORD or POSTGRES_PASSWORD}}"
 
 # Get the postgres pod name
 PG_POD=$(oc get pod -n opf-sandbox -l app=postgres-vector -o jsonpath="{.items[0].metadata.name}")

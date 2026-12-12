@@ -1,17 +1,16 @@
 package com.xbank.opf.patterns.harness;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.fasterxml.jackson.databind.node.TextNode;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.StringNode;
 import com.xbank.opf.patterns.harness.PiiTokenVault.PiiCategory;
 import org.springframework.stereotype.Service;
 
 import java.util.Collections;
 import java.util.EnumSet;
-import java.util.Iterator;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
@@ -91,7 +90,7 @@ public class StructuredOpenFinanceSanitizer {
                 JsonNode sanitizedNode = sanitizeNode(null, root, vault, detected, tokenizedCount);
                 String serialized = objectMapper.writeValueAsString(sanitizedNode);
                 return new SanitizationResult(serialized, tokenizedCount[0], Collections.unmodifiableSet(detected));
-            } catch (JsonProcessingException ignored) {
+            } catch (JacksonException ignored) {
                 // Fall through to free-text tokenization if payload is malformed JSON
             }
         }
@@ -125,9 +124,7 @@ public class StructuredOpenFinanceSanitizer {
         }
         if (node.isObject()) {
             ObjectNode result = objectMapper.createObjectNode();
-            Iterator<Map.Entry<String, JsonNode>> fields = node.fields();
-            while (fields.hasNext()) {
-                Map.Entry<String, JsonNode> entry = fields.next();
+            for (Map.Entry<String, JsonNode> entry : node.properties()) {
                 result.set(entry.getKey(), sanitizeNode(entry.getKey(), entry.getValue(), vault, detected, tokenizedCount));
             }
             return result;
@@ -142,19 +139,19 @@ public class StructuredOpenFinanceSanitizer {
 
         PiiCategory fieldCategory = classifyField(fieldName);
         if (fieldCategory != null) {
-            String rawValue = node.asText();
+            String rawValue = node.asString();
             if (!rawValue.isBlank()) {
                 String token = vault.tokenize(fieldCategory, rawValue);
                 detected.add(fieldCategory);
                 tokenizedCount[0]++;
-                return TextNode.valueOf(token);
+                return StringNode.valueOf(token);
             }
             return node;
         }
 
-        if (node.isTextual()) {
-            String sanitizedText = sanitizeFreeText(node.asText(), vault, detected, tokenizedCount);
-            return TextNode.valueOf(sanitizedText);
+        if (node.isString()) {
+            String sanitizedText = sanitizeFreeText(node.asString(), vault, detected, tokenizedCount);
+            return StringNode.valueOf(sanitizedText);
         }
         return node;
     }

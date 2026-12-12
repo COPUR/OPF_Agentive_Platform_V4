@@ -1,0 +1,231 @@
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: default
+  namespace: opf-sandbox
+spec:
+  mtls:
+    mode: STRICT
+---
+apiVersion: networking.istio.io/v1beta1
+kind: DestinationRule
+metadata:
+  name: opf-mesh-strict-mtls
+  namespace: opf-sandbox
+spec:
+  host: "*.opf-sandbox.svc.cluster.local"
+  trafficPolicy:
+    tls:
+      mode: ISTIO_MUTUAL
+---
+apiVersion: security.istio.io/v1
+kind: RequestAuthentication
+metadata:
+  name: opf-jwt-identity-issuer
+  namespace: opf-sandbox
+spec:
+  jwtRules:
+  - issuer: "https://idp.example.xbank.test/realms/opf-v4"
+    jwksUri: "https://idp.example.xbank.test/realms/opf-v4/protocol/openid-connect/certs"
+    forwardOriginalToken: true
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: opf-party-data-east-west-mtls
+  namespace: opf-sandbox
+spec:
+  selector:
+    matchLabels:
+      app: party-data-service
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        principals:
+        - "cluster.local/ns/opf-sandbox/sa/kong-gateway"
+        - "cluster.local/ns/opf-sandbox/sa/cognitive-layer"
+        - "cluster.local/ns/opf-sandbox/sa/mediator-layer"
+    to:
+    - operation:
+        paths:
+        - "/open-banking/v3.1/*"
+    when:
+    - key: request.auth.claims[opf_identity_type]
+      values: ["TPP", "CUSTOMER"]
+  - from:
+    - source:
+        principals:
+        - "cluster.local/ns/opf-sandbox/sa/kong-gateway"
+    to:
+    - operation:
+        paths:
+        - "/souq/tpps/*"
+        - "/portal/sandbox/*"
+    when:
+    - key: request.auth.claims[opf_identity_type]
+      values: ["TPP", "INTERNAL_OPERATOR"]
+  - from:
+    - source:
+        principals:
+        - "cluster.local/ns/opf-sandbox/sa/kong-gateway"
+        - "cluster.local/ns/opf-sandbox/sa/cognitive-layer"
+        - "cluster.local/ns/opf-sandbox/sa/mediator-layer"
+    to:
+    - operation:
+        methods: ["POST"]
+        paths:
+        - "/internal/sca/consent/*/authorize"
+    when:
+    - key: request.auth.claims[opf_identity_type]
+      values: ["CUSTOMER", "INTERNAL_OPERATOR", "LFI", "AGENT_FTE"]
+  - from:
+    - source:
+        principals:
+        - "cluster.local/ns/opf-sandbox/sa/kong-gateway"
+        - "cluster.local/ns/opf-sandbox/sa/cognitive-layer"
+        - "cluster.local/ns/opf-sandbox/sa/mediator-layer"
+    to:
+    - operation:
+        paths:
+        - "/internal/sca/*"
+        - "/internal/keycloak/provision"
+    when:
+    - key: request.auth.claims[opf_identity_type]
+      values: ["INTERNAL_OPERATOR", "LFI", "AGENT_FTE"]
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: opf-cognitive-layer-identity-policy
+  namespace: opf-sandbox
+spec:
+  selector:
+    matchLabels:
+      app: cognitive-layer
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        principals:
+        - "cluster.local/ns/opf-sandbox/sa/kong-gateway"
+    to:
+    - operation:
+        paths:
+        - "/open-banking/v3.1/*"
+    when:
+    - key: request.auth.claims[opf_identity_type]
+      values: ["TPP", "CUSTOMER"]
+  - from:
+    - source:
+        principals:
+        - "cluster.local/ns/opf-sandbox/sa/kong-gateway"
+    to:
+    - operation:
+        paths:
+        - "/souq/tpps/*"
+    when:
+    - key: request.auth.claims[opf_identity_type]
+      values: ["TPP"]
+  - from:
+    - source:
+        principals:
+        - "cluster.local/ns/opf-sandbox/sa/kong-gateway"
+        - "cluster.local/ns/opf-sandbox/sa/mediator-layer"
+        - "cluster.local/ns/opf-sandbox/sa/ai-patterns"
+    to:
+    - operation:
+        paths:
+        - "/ai-intent/*"
+    when:
+    - key: request.auth.claims[opf_identity_type]
+      values: ["AGENT_FTE", "INTERNAL_OPERATOR"]
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: opf-acl-identity-policy
+  namespace: opf-sandbox
+spec:
+  selector:
+    matchLabels:
+      app: anti-corruption-layer
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        principals:
+        - "cluster.local/ns/opf-sandbox/sa/cognitive-layer"
+        - "cluster.local/ns/opf-sandbox/sa/mediator-layer"
+        - "cluster.local/ns/opf-sandbox/sa/party-data-service"
+    to:
+    - operation:
+        paths:
+        - "/internal/acl/v4/*"
+    when:
+    - key: request.auth.claims[opf_identity_type]
+      values: ["LFI", "INTERNAL_OPERATOR", "AGENT_FTE"]
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: opf-ai-patterns-identity-policy
+  namespace: opf-sandbox
+spec:
+  selector:
+    matchLabels:
+      app: ai-patterns
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        principals:
+        - "cluster.local/ns/opf-sandbox/sa/kong-gateway"
+    to:
+    - operation:
+        methods: ["POST"]
+        paths:
+        - "/api/fte/scrum/*/approve"
+    when:
+    - key: request.auth.claims[opf_identity_type]
+      values: ["INTERNAL_OPERATOR"]
+  - from:
+    - source:
+        principals:
+        - "cluster.local/ns/opf-sandbox/sa/kong-gateway"
+        - "cluster.local/ns/opf-sandbox/sa/cognitive-layer"
+        - "cluster.local/ns/opf-sandbox/sa/mediator-layer"
+    to:
+    - operation:
+        paths:
+        - "/api/fte/*/execute"
+        - "/api/fte/scrum/start"
+        - "/ws/agent-fte"
+    when:
+    - key: request.auth.claims[opf_identity_type]
+      values: ["INTERNAL_OPERATOR", "AGENT_FTE"]
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: opf-mediator-layer-identity-policy
+  namespace: opf-sandbox
+spec:
+  selector:
+    matchLabels:
+      app: mediator-layer
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        principals:
+        - "cluster.local/ns/opf-sandbox/sa/cognitive-layer"
+        - "cluster.local/ns/opf-sandbox/sa/party-data-service"
+        - "cluster.local/ns/opf-sandbox/sa/ai-patterns"
+    to:
+    - operation:
+        paths:
+        - "/internal/mediator/*"
+    when:
+    - key: request.auth.claims[opf_identity_type]
+      values: ["LFI", "INTERNAL_OPERATOR", "AGENT_FTE"]

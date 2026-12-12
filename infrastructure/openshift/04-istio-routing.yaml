@@ -1,4 +1,4 @@
-apiVersion: networking.istio.io/v1alpha3
+apiVersion: networking.istio.io/v1beta1
 kind: Gateway
 metadata:
   name: opf-gateway
@@ -9,19 +9,32 @@ spec:
   servers:
   - port:
       number: 80
-      name: http
+      name: http-redirect
       protocol: HTTP
+    tls:
+      httpsRedirect: true
     hosts:
-    - "*"
+    - "api.opf.xbank.internal"
+  - port:
+      number: 443
+      name: https-mtls
+      protocol: HTTPS
+    tls:
+      mode: MUTUAL
+      minProtocolVersion: TLSV1_2
+      maxProtocolVersion: TLSV1_3
+      credentialName: opf-gateway-mtls-credential
+    hosts:
+    - "api.opf.xbank.internal"
 ---
-apiVersion: networking.istio.io/v1alpha3
+apiVersion: networking.istio.io/v1beta1
 kind: VirtualService
 metadata:
   name: keycloak-route
   namespace: opf-sandbox
 spec:
   hosts:
-  - "*"
+  - "api.opf.xbank.internal"
   gateways:
   - opf-gateway
   http:

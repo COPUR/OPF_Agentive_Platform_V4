@@ -20,7 +20,10 @@ spec:
         - name: POSTGRES_USER
           value: opfuser
         - name: POSTGRES_PASSWORD
-          value: opfpassword
+          valueFrom:
+            secretKeyRef:
+              name: opf-sandbox-secrets
+              key: POSTGRES_PASSWORD
         - name: POSTGRES_DB
           value: semantic_cache
         ports:
@@ -58,9 +61,15 @@ spec:
         args: ["start-dev"]
         env:
         - name: KEYCLOAK_ADMIN
-          value: admin
+          valueFrom:
+            secretKeyRef:
+              name: opf-sandbox-secrets
+              key: KEYCLOAK_ADMIN
         - name: KEYCLOAK_ADMIN_PASSWORD
-          value: admin
+          valueFrom:
+            secretKeyRef:
+              name: opf-sandbox-secrets
+              key: KEYCLOAK_ADMIN_PASSWORD
         ports:
         - containerPort: 8080
 ---

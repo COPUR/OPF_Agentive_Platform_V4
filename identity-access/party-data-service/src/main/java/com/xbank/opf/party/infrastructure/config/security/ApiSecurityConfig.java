@@ -1,9 +1,10 @@
 package com.xbank.opf.party.infrastructure.config.security;
 
+import com.xbank.opf.party.infrastructure.config.PartyModuleProperties;
+import java.util.LinkedHashSet;
 import java.util.Set;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
-import org.springframework.boot.autoconfigure.security.oauth2.resource.OAuth2ResourceServerProperties;
-import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.security.oauth2.server.resource.autoconfigure.OAuth2ResourceServerProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -22,37 +23,72 @@ import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 @EnableMethodSecurity
-@EnableConfigurationProperties(ApiSecurityConfig.SecurityPropertiesBinding.class)
+@EnableConfigurationProperties(PartyModuleProperties.class)
 public class ApiSecurityConfig {
+    @Bean
+    OpenFinanceSecurityProperties openFinanceSecurityProperties(PartyModuleProperties moduleProperties) {
+        return moduleProperties.getSecurity();
+    }
+
     @Bean
     SecurityFilterChain apiSecurityFilterChain(
             HttpSecurity http,
-            SecurityPropertiesBinding properties,
-            OpenFinanceJwtAuthenticationConverter jwtAuthenticationConverter
+            OpenFinanceSecurityProperties properties,
+            OpenFinanceJwtAuthenticationConverter jwtAuthenticationConverter,
+            MtlsCertificateBindingValidator mtlsValidator
     ) throws Exception {
+        Set<String> consentAuthorizeIdentityTypes = new LinkedHashSet<>(properties.getInternalIdentityTypes());
+        consentAuthorizeIdentityTypes.addAll(properties.getCustomerIdentityTypes());
+
+        JwtClaimAuthorizationManager consentAuthorizeManager = new JwtClaimAuthorizationManager(
+                properties,
+                properties.getInternalAudience(),
+                consentAuthorizeIdentityTypes,
+                Set.of("SCOPE_internal:consent.manage"),
+                java.time.Clock.systemUTC(),
+                mtlsValidator
+        );
         JwtClaimAuthorizationManager consentManager = new JwtClaimAuthorizationManager(
                 properties,
                 properties.getInternalAudience(),
                 properties.getInternalIdentityTypes(),
-                Set.of("SCOPE_internal:consent.manage")
+                Set.of("SCOPE_internal:consent.manage"),
+                java.time.Clock.systemUTC(),
+                mtlsValidator
         );
         JwtClaimAuthorizationManager tppProvisioningManager = new JwtClaimAuthorizationManager(
                 properties,
                 properties.getInternalAudience(),
                 properties.getInternalIdentityTypes(),
-                Set.of("SCOPE_internal:tpp.provision")
+                Set.of("SCOPE_internal:tpp.provision"),
+                java.time.Clock.systemUTC(),
+                mtlsValidator
         );
         JwtClaimAuthorizationManager developerPortalManager = new JwtClaimAuthorizationManager(
                 properties,
                 properties.getDeveloperAudience(),
                 properties.getTppIdentityTypes(),
-                Set.of("SCOPE_portal:tpp.apply")
+                Set.of("SCOPE_portal:tpp.apply"),
+                java.time.Clock.systemUTC(),
+                mtlsValidator
+        );
+        Set<String> sandboxIdentityTypes = new LinkedHashSet<>(properties.getTppIdentityTypes());
+        sandboxIdentityTypes.add("INTERNAL_OPERATOR");
+        JwtClaimAuthorizationManager developerSandboxManager = new JwtClaimAuthorizationManager(
+                properties,
+                properties.getDeveloperAudience(),
+                sandboxIdentityTypes,
+                Set.of("SCOPE_portal:tpp.apply"),
+                java.time.Clock.systemUTC(),
+                mtlsValidator
         );
         JwtClaimAuthorizationManager openFinanceAispManager = new JwtClaimAuthorizationManager(
                 properties,
                 properties.getOpenFinanceAudience(),
                 properties.getTppIdentityTypes(),
-                Set.of("SCOPE_openfinance:accounts.read")
+                Set.of("SCOPE_openfinance:accounts.read"),
+                java.time.Clock.systemUTC(),
+                mtlsValidator
         );
 
         return http
@@ -62,7 +98,10 @@ public class ApiSecurityConfig {
                         .requestMatchers("/actuator/health", "/actuator/health/**", "/error").permitAll()
                         .requestMatchers(HttpMethod.POST, "/internal/keycloak/provision")
                         .access(tppProvisioningManager)
+                        .requestMatchers(HttpMethod.POST, "/internal/sca/consent/*/authorize")
+                        .access(consentAuthorizeManager)
                         .requestMatchers("/internal/sca/**").access(consentManager)
+                        .requestMatchers("/portal/sandbox/**").access(developerSandboxManager)
                         .requestMatchers(HttpMethod.POST, "/souq/tpps/**").access(developerPortalManager)
                         .requestMatchers(HttpMethod.GET, "/open-banking/v3.1/aisp/accounts")
                         .access(openFinanceAispManager)
@@ -76,14 +115,19 @@ public class ApiSecurityConfig {
     }
 
     @Bean
-    OpenFinanceJwtAuthenticationConverter jwtAuthenticationConverter(SecurityPropertiesBinding properties) {
+    OpenFinanceJwtAuthenticationConverter jwtAuthenticationConverter(OpenFinanceSecurityProperties properties) {
         return new OpenFinanceJwtAuthenticationConverter(properties);
+    }
+
+    @Bean
+    MtlsCertificateBindingValidator mtlsCertificateBindingValidator(OpenFinanceSecurityProperties properties) {
+        return new MtlsCertificateBindingValidator(properties.getAllowedMeshSpiffePrincipals());
     }
 
     @Bean
     @ConditionalOnMissingBean(JwtDecoder.class)
     JwtDecoder jwtDecoder(
-            SecurityPropertiesBinding properties,
+            OpenFinanceSecurityProperties properties,
             OAuth2ResourceServerProperties resourceServerProperties
     ) {
         String jwkSetUri = resourceServerProperties.getJwt().getJwkSetUri();
@@ -108,7 +152,6 @@ public class ApiSecurityConfig {
         };
     }
 
-    @ConfigurationProperties(prefix = "opf.security")
     static class SecurityPropertiesBinding extends OpenFinanceSecurityProperties {
     }
 }

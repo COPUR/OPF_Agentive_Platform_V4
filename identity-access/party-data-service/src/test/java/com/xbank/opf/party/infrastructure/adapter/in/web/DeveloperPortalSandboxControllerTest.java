@@ -1,10 +1,14 @@
 package com.xbank.opf.party.infrastructure.adapter.in.web;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.xbank.opf.party.infrastructure.config.security.Fapi2JarmAndJweService;
+import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
@@ -27,7 +31,37 @@ class DeveloperPortalSandboxControllerTest {
         assertEquals(HttpStatus.BAD_REQUEST, bad.getStatusCode());
         ProblemDetail pd = assertInstanceOf(ProblemDetail.class, bad.getBody());
         assertEquals("Invalid Sandbox Request", pd.getTitle());
+        assertEquals("OPF-PORTAL-400", pd.getProperties().get("errorCode"));
+        assertNotNull(pd.getProperties().get("correlationId"));
         assertTrue(controller.sandboxStatus().containsKey("fapiProfile"));
         assertEquals("3.1.0", controller.sandboxOpenApiMeta().get("openapi"));
+    }
+
+    @Test
+    void publishesDeveloperCatalogueWithQuotasLifecycleAndSafeErrorEnvelope() {
+        Map<String, Object> catalogue = controller.developerCatalogue();
+        assertEquals("3.1.0", catalogue.get("openapi"));
+        assertNotNull(catalogue.get("onboardingStates"));
+        assertNotNull(catalogue.get("deprecationPolicy"));
+
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> products = (List<Map<String, Object>>) catalogue.get("products");
+        assertTrue(products.size() >= 3);
+        assertTrue(products.stream().allMatch(p ->
+                p.containsKey("routeName")
+                        && p.containsKey("audience")
+                        && p.containsKey("quotaPerMinute")
+                        && p.containsKey("lifecycle")));
+
+        OpfErrorEnvelope safeInternal = OpfErrorEnvelope.sanitizeUnexpected(
+                "corr-123",
+                new RuntimeException("java.lang.NullPointerException: db password=secret at SQL linha 12"),
+                Instant.parse("2026-12-12T00:00:00Z")
+        );
+        assertEquals(500, safeInternal.status());
+        assertEquals("OPF-GATEWAY-500", safeInternal.errorCode());
+        assertEquals("corr-123", safeInternal.correlationId());
+        assertFalse(safeInternal.detail().contains("secret"));
+        assertFalse(safeInternal.detail().contains("NullPointerException"));
     }
 }

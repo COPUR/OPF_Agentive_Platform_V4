@@ -3,6 +3,7 @@ package com.xbank.opf.patterns.fte;
 import com.xbank.opf.patterns.fte.config.FteProperties;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.support.Acknowledgment;
 import org.springframework.stereotype.Component;
 
 import java.util.Map;
@@ -21,8 +22,12 @@ public class AgentFteKafkaListener {
         this.properties = properties;
     }
 
-    @KafkaListener(topics = "${opf.fte.kafka.execute-topic:fte.task.execute}", groupId = "${opf.fte.kafka.group-id:agent-fte-group}")
     public void consumeTask(Map<String, String> payload) {
+        consumeTask(payload, null);
+    }
+
+    @KafkaListener(topics = "${opf.fte.kafka.execute-topic:fte.task.execute}", groupId = "${opf.fte.kafka.group-id:agent-fte-group}")
+    public void consumeTask(Map<String, String> payload, Acknowledgment acknowledgment) {
         String roleStr = payload.get("role");
         String prompt = payload.get("prompt");
         String correlationId = payload.getOrDefault("correlationId", UUID.randomUUID().toString());
@@ -50,6 +55,9 @@ public class AgentFteKafkaListener {
                     "status", "FAILURE",
                     "error", e.getMessage()
             ));
+        }
+        if (acknowledgment != null) {
+            acknowledgment.acknowledge();
         }
     }
 }

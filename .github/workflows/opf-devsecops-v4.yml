@@ -25,14 +25,20 @@ jobs:
           - identity-access/party-data-service
           - opf-nebras-java-sdk
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
         with:
           distribution: temurin
-          java-version: "17"
-          cache: maven
-      - name: Run Maven tests
-        run: mvn -q -f "${{ matrix.module }}/pom.xml" test
+          java-version: "25"
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ runner.os }}-${{ matrix.module }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            maven-${{ runner.os }}-${{ matrix.module }}-
+            maven-${{ runner.os }}-
+      - name: Run Maven verification and JaCoCo coverage gate
+        run: mvn -B -ntp -q -f "${{ matrix.module }}/pom.xml" verify
 
   frontend-and-mcp:
     name: Frontend/MCP Build - ${{ matrix.workspace }}
@@ -46,8 +52,8 @@ jobs:
           - presentation-layer/developer-portal
           - presentation-layer/internal-hitl-dashboard
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: "22"
       - name: Install dependencies
@@ -61,18 +67,39 @@ jobs:
       - name: Build
         working-directory: ${{ matrix.workspace }}
         run: npm run build --if-present
+      - name: Unit tests with coverage gate (lines and functions >= 85%)
+        working-directory: ${{ matrix.workspace }}
+        run: npm run test:coverage
 
   architecture-and-docs:
     name: Architecture, Contract, Traceability, Docs
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
       - name: Install documentation tools
         run: sudo apt-get update && sudo apt-get install -y ripgrep graphviz
-      - name: Change evidence unit tests
-        run: python3 -m unittest scripts/test_verify_change_evidence.py
+      - name: Change evidence unit tests and Python script coverage gate (>= 85%)
+        run: |
+          python3 -m unittest scripts/test_verify_change_evidence.py scripts/test_portal_lockfile_sync.py scripts/test_compose_mongodb_lts.py scripts/test_check_python_coverage.py scripts/test_validate_openapi.py scripts/test_validate_kong_routes.py scripts/test_validate_k8s_resilience.py scripts/test_validate_infra_eks_kraft.py scripts/test_validate_sandbox_secrets.py scripts/test_validate_module_boundaries.py scripts/test_validate_java_lts_boot4.py scripts/test_validate_service_capacity_12factor.py scripts/test_validate_ci_build_hardening.py
+          python3 scripts/check_python_coverage.py --min-pct 85 --target scripts/verify_change_evidence.py --target scripts/test_portal_lockfile_sync.py --target scripts/test_compose_mongodb_lts.py --target scripts/validate_openapi.py --target scripts/validate_kong_routes.py --target scripts/validate_k8s_resilience.py --target scripts/validate_infra_eks_kraft.py --target scripts/validate_sandbox_secrets.py --target scripts/validate_module_boundaries.py --target scripts/validate_java_lts_boot4.py --target scripts/validate_service_capacity_12factor.py --target scripts/validate_ci_build_hardening.py
+          python3 scripts/validate_infra_eks_kraft.py --repo-root .
+          python3 scripts/validate_sandbox_secrets.py --repo-root .
+          python3 scripts/validate_module_boundaries.py --repo-root .
+          python3 scripts/validate_java_lts_boot4.py --repo-root .
+          python3 scripts/validate_service_capacity_12factor.py --repo-root .
+          python3 scripts/validate_ci_build_hardening.py --repo-root .
+      - name: CAB/ARB evidence pack automation and script coverage gate (>= 85%)
+        run: |
+          python3 -m unittest scripts/test_generate_cab_arb_pack.py -v
+          python3 scripts/check_python_coverage.py --min-pct 85 --target scripts/generate_cab_arb_pack.py
+          python3 scripts/generate_cab_arb_pack.py --repo-root . --verify-only
+      - name: Threat model and JaCoCo gate validation (coverage >= 85%)
+        run: |
+          python3 -m unittest scripts/test_validate_threat_model.py -v
+          python3 scripts/check_python_coverage.py --min-pct 85 --target scripts/validate_threat_model.py
+          python3 scripts/validate_threat_model.py --repo-root .
       - name: Verify change evidence
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
@@ -83,11 +110,13 @@ jobs:
       - name: Hexagonal domain boundary smoke check
         run: |
           ! rg -n "org\\.springframework|jakarta\\.persistence|javax\\.persistence|io\\.temporal|org\\.apache\\.kafka|reactor\\." --glob "**/src/main/java/**/domain/**"
-      - name: OpenAPI version smoke check
+      - name: Kong gateway route and quota validation
+        run: python3 scripts/validate_kong_routes.py --config infrastructure/sandbox/kong/kong.yml
+      - name: Kubernetes/OpenShift resilience validation
+        run: python3 scripts/validate_k8s_resilience.py --repo-root .
+      - name: OpenAPI contract validation
         run: |
-          test -f docs/api/opf-agentive-platform-v4-api-contract-v0.1.0-openapi-3.1.yaml
-          rg -n "^openapi: 3\\.1\\.0" docs/api/opf-agentive-platform-v4-api-contract-v0.1.0-openapi-3.1.yaml
-          rg -n "version: 0\\.1\\.0" docs/api/opf-agentive-platform-v4-api-contract-v0.1.0-openapi-3.1.yaml
+          python3 scripts/validate_openapi.py --spec docs/api/opf-agentive-platform-v4-api-contract-v0.1.0-openapi-3.1.yaml
       - name: Render PlantUML
         run: |
           curl -fsSL -o plantuml.jar https://github.com/plantuml/plantuml/releases/latest/download/plantuml.jar
@@ -121,14 +150,20 @@ jobs:
   security-and-iac:
     name: Security, Dependency, IaC, Container Scan
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      security-events: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
       - name: Secret scan
-        uses: gitleaks/gitleaks-action@v2
+        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Trivy filesystem and IaC scan
-        uses: aquasecurity/trivy-action@0.24.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: fs
           scan-ref: .
@@ -147,7 +182,7 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     environment: opf-sandbox
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Prepare CAB evidence manifest
         run: |
           mkdir -p build/evidence

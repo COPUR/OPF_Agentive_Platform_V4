@@ -5,28 +5,34 @@ interface SidebarProps {
 
 export function Sidebar({ currentView, setView }: SidebarProps) {
   return (
-    <div className="sidebar">
-      <div className="logo">NEBRAS API SOUQ</div>
-      <div className="nav-links">
-        <div 
+    <aside className="sidebar" aria-label="Dashboard Navigation">
+      <div className="logo">NEBRAS OPEN FINANCE</div>
+      <nav className="nav-links" aria-label="Primary sections">
+        <button
+          type="button"
           className={`nav-item ${currentView === 'dashboard' ? 'active' : ''}`}
+          aria-current={currentView === 'dashboard' ? 'page' : undefined}
           onClick={() => setView('dashboard')}
         >
           Dashboard
-        </div>
-        <div 
+        </button>
+        <button
+          type="button"
           className={`nav-item ${currentView === 'catalog' ? 'active' : ''}`}
+          aria-current={currentView === 'catalog' ? 'page' : undefined}
           onClick={() => setView('catalog')}
         >
           API Catalog
-        </div>
-        <div 
+        </button>
+        <button
+          type="button"
           className={`nav-item ${currentView === 'onboarding' ? 'active' : ''}`}
+          aria-current={currentView === 'onboarding' ? 'page' : undefined}
           onClick={() => setView('onboarding')}
         >
           TPP Admission
-        </div>
-      </div>
-    </div>
+        </button>
+      </nav>
+    </aside>
   );
 }
