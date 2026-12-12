@@ -26,6 +26,9 @@
     "typescript": "^5"
   },
   "overrides": {
+    "browserslist": "4.29.6",
+    "js-yaml": "4.3.3",
+    "minimatch": "11.0.8",
     "nanoid": "3.3.18",
     "postcss": "8.5.18",
     "sharp": "0.35.5",
