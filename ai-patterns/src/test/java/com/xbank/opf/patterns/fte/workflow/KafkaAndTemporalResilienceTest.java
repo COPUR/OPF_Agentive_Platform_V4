@@ -15,9 +15,11 @@ import io.temporal.client.WorkflowOptions;
 import io.temporal.testing.TestWorkflowEnvironment;
 import io.temporal.worker.Worker;
 import org.junit.jupiter.api.Test;
+import org.springframework.kafka.annotation.RetryableTopic;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.support.Acknowledgment;
 
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -25,6 +27,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -175,5 +178,17 @@ class KafkaAndTemporalResilienceTest {
         compensationImpl.compensateWorkflowStep("jira-approval", "JIRA-42");
         assertEquals(1, compensationImpl.getCompensatedKeys().size());
         assertTrue(compensationImpl.getCompensatedKeys().contains("jira-approval:JIRA-42"));
+    }
+
+    @Test
+    void ingestionRetryableTopicUsesSpringKafka4BackOffConfig() throws NoSuchMethodException {
+        Method method = AgentIngestionKafkaListener.class.getMethod(
+                "consumeOpenFinanceEventWithAck", String.class, Acknowledgment.class);
+        RetryableTopic retryable = method.getAnnotation(RetryableTopic.class);
+        assertNotNull(retryable);
+        assertEquals("3", retryable.attempts());
+        assertEquals("false", retryable.autoCreateTopics());
+        assertEquals(1000L, retryable.backOff().delay());
+        assertEquals(2.0d, retryable.backOff().multiplier());
     }
 }
