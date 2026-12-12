@@ -76,8 +76,13 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y ripgrep graphviz
       - name: Change evidence unit tests and Python script coverage gate (>= 85%)
         run: |
-          python3 -m unittest scripts/test_verify_change_evidence.py scripts/test_portal_lockfile_sync.py scripts/test_compose_mongodb_lts.py scripts/test_check_python_coverage.py scripts/test_validate_openapi.py
-          python3 scripts/check_python_coverage.py --min-pct 85 --target scripts/verify_change_evidence.py --target scripts/test_portal_lockfile_sync.py --target scripts/test_compose_mongodb_lts.py --target scripts/validate_openapi.py
+          python3 -m unittest scripts/test_verify_change_evidence.py scripts/test_portal_lockfile_sync.py scripts/test_compose_mongodb_lts.py scripts/test_check_python_coverage.py scripts/test_validate_openapi.py scripts/test_validate_kong_routes.py scripts/test_validate_k8s_resilience.py
+          python3 scripts/check_python_coverage.py --min-pct 85 --target scripts/verify_change_evidence.py --target scripts/test_portal_lockfile_sync.py --target scripts/test_compose_mongodb_lts.py --target scripts/validate_openapi.py --target scripts/validate_kong_routes.py --target scripts/validate_k8s_resilience.py
+      - name: CAB/ARB evidence pack automation and script coverage gate (>= 85%)
+        run: |
+          python3 -m unittest scripts/test_generate_cab_arb_pack.py -v
+          python3 scripts/check_python_coverage.py --min-pct 85 --target scripts/generate_cab_arb_pack.py
+          python3 scripts/generate_cab_arb_pack.py --repo-root . --verify-only
       - name: Threat model and JaCoCo gate validation (coverage >= 85%)
         run: |
           python3 -m unittest scripts/test_validate_threat_model.py -v
@@ -93,6 +98,10 @@ jobs:
       - name: Hexagonal domain boundary smoke check
         run: |
           ! rg -n "org\\.springframework|jakarta\\.persistence|javax\\.persistence|io\\.temporal|org\\.apache\\.kafka|reactor\\." --glob "**/src/main/java/**/domain/**"
+      - name: Kong gateway route and quota validation
+        run: python3 scripts/validate_kong_routes.py --config infrastructure/sandbox/kong/kong.yml
+      - name: Kubernetes/OpenShift resilience validation
+        run: python3 scripts/validate_k8s_resilience.py --repo-root .
       - name: OpenAPI contract validation
         run: |
           python3 scripts/validate_openapi.py --spec docs/api/opf-agentive-platform-v4-api-contract-v0.1.0-openapi-3.1.yaml
