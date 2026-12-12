@@ -4,7 +4,7 @@
 
 ## Baseline Hygiene & Toolchain (`Done` for ADM Review)
 - [x] Append comprehensive compile/runtime artifact guardrails to `.gitignore` and add `opf-nebras-mcp-server/.gitignore`.
-- [x] Validate all 6 Java modules (`mvn verify`) on Java 26 JVM runtime emitting native `--release 26` classfiles under Spring Boot `4.1.2` (Spring Framework `7.0.10`) with ByteBuddy `1.18.15` and JaCoCo `0.8.15` (86% gate active across modules).
+- [x] Validate all 6 Java modules (`mvn verify`) on Java 25 LTS JVM runtime emitting native `--release 25` classfiles (major `69`) under Spring Boot `4.1.2` (Spring Framework `7.0.10`) with ByteBuddy `1.18.15` and JaCoCo `0.8.15` (86% gate active across modules).
 - [x] Create TOGAF 10 ADM Cycle review (`docs/togaf_adm_cycle_review_v4.md`), [`BACKLOG.md`](BACKLOG.md), [`TODO.md`](TODO.md), and `docs/diagrams/togaf_adm_cycle_v4.puml` (SVG + PNG).
 
 ## Wave 1 — P0 Regulated Production Blockers (`#1`–`#3`)
@@ -29,6 +29,6 @@
 - [ ] Extend DDD/hexagonal BaaS ACL slices to loan, entitlement, and risk APIs (`#9`).
 - [ ] Connect Jira HITL ledger, Slack notifications, and Confluence evidence publication adapters (`#11`).
 
-## Wave 3 — P2 Quality Scale-Out & Native Java 26 Bytecode (`#12`)
+## Wave 3 — P2 Quality Scale-Out & Native Java 25 LTS Bytecode (`#12`)
 - [ ] Extend 86% JaCoCo coverage gate to `ai-patterns` and `identity-access` (`mediator-layer` gated at 98.45%), and add formal threat models (`#12`).
-- [x] Upgrade Spring Boot `3.2.x` -> `4.1.x` (Spring Framework 7) for native `--release 26` classfiles (`OPF4-US-014`).
+- [x] Upgrade Spring Boot `3.2.x` -> `4.1.x` (Spring Framework 7) and align native `--release 25` LTS bytecode (`OPF4-US-014` / `OPF-18.9`).
