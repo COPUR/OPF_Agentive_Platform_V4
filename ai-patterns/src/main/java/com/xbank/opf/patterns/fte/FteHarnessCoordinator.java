@@ -7,6 +7,7 @@ import com.xbank.opf.patterns.fte.economics.FteTaskComplexity;
 import com.xbank.opf.patterns.harness.AgentFteData;
 import com.xbank.opf.patterns.harness.MemoryBank;
 import com.xbank.opf.patterns.harness.ModelAgnosticHarness;
+import com.xbank.opf.patterns.harness.ModelTokenUsage;
 import io.temporal.client.WorkflowClient;
 import io.temporal.client.WorkflowOptions;
 import org.springframework.stereotype.Service;
@@ -51,7 +52,11 @@ public class FteHarnessCoordinator {
 
         System.out.println("Dispatching task to FTE: " + role.name() + " [Session: " + sessionId + "]");
         String response = harness.executeWithMemory(sessionId, systemPrompt, taskPrompt);
-        
+        ModelTokenUsage observedUsage = harness.getSessionTokenUsage(sessionId);
+        if (observedUsage != null && observedUsage.totalTokens() > 0) {
+            costOptimizer.recordObservedTokenUsage(role, observedUsage);
+        }
+
         evaluateSkillEvolution(role, sessionId, taskPrompt);
         
         return response;
