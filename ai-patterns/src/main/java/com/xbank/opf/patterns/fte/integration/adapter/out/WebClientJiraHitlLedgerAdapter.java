@@ -1,10 +1,10 @@
 package com.xbank.opf.patterns.fte.integration.adapter.out;
 
+import com.xbank.opf.patterns.fte.config.AiPatternsModuleProperties;
 import com.xbank.opf.patterns.fte.identity.domain.AgentIdentityProfile;
 import com.xbank.opf.patterns.fte.integration.port.out.JiraHitlLedgerPort;
 import com.xbank.opf.patterns.fte.integration.port.out.JiraHitlLedgerResult;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 
@@ -21,9 +21,21 @@ public class WebClientJiraHitlLedgerAdapter implements JiraHitlLedgerPort {
     @Autowired
     public WebClientJiraHitlLedgerAdapter(
             WebClient.Builder webClientBuilder,
-            @Value("${opf.integrations.jira.url:https://xbank.atlassian.net/rest/api/3}") String baseUrl,
-            @Value("${opf.integrations.jira.token:}") String bearerToken,
-            @Value("${opf.integrations.jira.dry-run:true}") boolean dryRun
+            AiPatternsModuleProperties properties
+    ) {
+        this(
+                webClientBuilder,
+                properties.getIntegrations().getJira().getUrl(),
+                properties.getIntegrations().getJira().getToken(),
+                properties.getIntegrations().getJira().isDryRun()
+        );
+    }
+
+    public WebClientJiraHitlLedgerAdapter(
+            WebClient.Builder webClientBuilder,
+            String baseUrl,
+            String bearerToken,
+            boolean dryRun
     ) {
         this.webClient = webClientBuilder.baseUrl(baseUrl).build();
         this.bearerToken = bearerToken;

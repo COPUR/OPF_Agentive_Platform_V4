@@ -61,6 +61,47 @@ class ValidateServiceCapacity12FactorTest(unittest.TestCase):
             self.assertIn("missing KubernetesHealthProbesController or spring-boot-starter-actuator", joined)
             self.assertIn("raw console output/stacktrace forbidden", joined)
 
+    def test_rejects_deprecated_boot4_spring_data_mongodb_uri(self):
+        self.assertIn("spring.mongodb.uri", validate_service_capacity_12factor.SERVICE_REQUIRED_KEYS["ai-patterns"])
+        self.assertIn(
+            "spring.mongodb.uri",
+            validate_service_capacity_12factor.SERVICE_REQUIRED_KEYS["identity-access/party-data-service"],
+        )
+        self.assertNotIn(
+            "spring.data.mongodb.uri",
+            validate_service_capacity_12factor.SERVICE_REQUIRED_KEYS["ai-patterns"],
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            for service, req_keys in validate_service_capacity_12factor.SERVICE_REQUIRED_KEYS.items():
+                yml = root / service / "src/main/resources/application.yml"
+                yml.parent.mkdir(parents=True, exist_ok=True)
+                lines = []
+                for key in req_keys:
+                    if key == "server.shutdown":
+                        lines.append("server.shutdown: graceful")
+                    elif key == "server.port":
+                        lines.append("server.port: ${PORT:8080}")
+                    elif key.rsplit(".", 1)[-1] in ("uri", "url", "target"):
+                        lines.append(f"{key}: ${{ENDPOINT_URL:http://localhost:8080}}")
+                    else:
+                        lines.append(f"{key}: test-value")
+                yml.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+            legacy_yml = root / "ai-patterns/src/main/resources/application.yml"
+            legacy_yml.write_text(
+                legacy_yml.read_text(encoding="utf-8").replace(
+                    "spring.mongodb.uri",
+                    "spring.data.mongodb.uri",
+                ),
+                encoding="utf-8",
+            )
+            bad = validate_service_capacity_12factor.validate_repo(root)
+            self.assertFalse(bad.valid)
+            joined = "\n".join(bad.errors)
+            self.assertIn("deprecated Boot 4 key spring.data.mongodb.uri", joined)
+
+
 
 if __name__ == "__main__":
     unittest.main()

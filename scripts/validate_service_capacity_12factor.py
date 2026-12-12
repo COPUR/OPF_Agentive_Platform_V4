@@ -14,7 +14,7 @@ SERVICE_REQUIRED_KEYS: dict[str, tuple[str, ...]] = {
         "spring.threads.virtual.enabled",
         "spring.lifecycle.timeout-per-shutdown-phase",
         "spring.kafka.listener.concurrency",
-        "spring.data.mongodb.uri",
+        "spring.mongodb.uri",
         "server.port",
         "server.shutdown",
         "server.tomcat.threads.max",
@@ -89,7 +89,7 @@ SERVICE_REQUIRED_KEYS: dict[str, tuple[str, ...]] = {
         "spring.application.name",
         "spring.threads.virtual.enabled",
         "spring.lifecycle.timeout-per-shutdown-phase",
-        "spring.data.mongodb.uri",
+        "spring.mongodb.uri",
         "server.port",
         "server.shutdown",
         "server.tomcat.threads.max",
@@ -113,6 +113,9 @@ ALL_JAVA_MODULES: tuple[str, ...] = (
 CONSOLE_OUTPUT_RE = re.compile(r"System\.(out|err)\.print|\.printStackTrace\s*\(")
 YAML_FORBIDDEN_FILE_LOG_RE = re.compile(r"^\s*file:\s*$|^\s*logging\.file\.(name|path):", re.MULTILINE)
 UNBOUNDED_URI_KEYS = ("uri", "url", "target")
+DEPRECATED_BOOT4_KEYS: dict[str, str] = {
+    "spring.data.mongodb.uri": "spring.mongodb.uri",
+}
 
 
 @dataclasses.dataclass(frozen=True)
@@ -173,6 +176,12 @@ def validate_repo(repo_root: pathlib.Path) -> CapacityValidationResult:
         has_probe_controller = any((repo_root / service / "src/main/java").rglob("KubernetesHealthProbesController.java"))
         if pom_path.exists() and not has_probe_controller and "spring-boot-starter-actuator" not in pom_path.read_text(encoding="utf-8"):
             errors.append(f"{service}: missing KubernetesHealthProbesController or spring-boot-starter-actuator for health probe endpoints")
+
+        for deprecated_key, replacement in DEPRECATED_BOOT4_KEYS.items():
+            if deprecated_key in flat:
+                errors.append(
+                    f"{service}/src/main/resources/application.yml: deprecated Boot 4 key {deprecated_key} (use {replacement})"
+                )
 
         for key, value in flat.items():
             leaf = key.rsplit(".", 1)[-1]

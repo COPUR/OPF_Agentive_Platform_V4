@@ -22,9 +22,8 @@ spring:
       concurrency: ${KAFKA_LISTENER_CONCURRENCY:3}
     template:
       observation-enabled: true
-  data:
-    mongodb:
-      uri: ${MONGODB_URI:mongodb://localhost:27017/opf_agent_fte}
+  mongodb:
+    uri: ${MONGODB_URI:mongodb://localhost:27017/opf_agent_fte}
 
 server:
   port: ${SERVER_PORT:8084}

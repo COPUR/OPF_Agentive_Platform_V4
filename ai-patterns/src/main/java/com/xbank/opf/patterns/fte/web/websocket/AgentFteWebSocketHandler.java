@@ -3,11 +3,11 @@ package com.xbank.opf.patterns.fte.web.websocket;
 import tools.jackson.databind.ObjectMapper;
 import com.xbank.opf.patterns.fte.AgentFteRole;
 import com.xbank.opf.patterns.fte.FteHarnessCoordinator;
+import com.xbank.opf.patterns.fte.config.AiPatternsModuleProperties;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.DisposableBean;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.TextMessage;
@@ -43,7 +43,14 @@ public class AgentFteWebSocketHandler extends TextWebSocketHandler implements Di
     @Autowired
     public AgentFteWebSocketHandler(
             FteHarnessCoordinator coordinator,
-            @Value("${opf.fte.capacity.websocket-max-concurrent-tasks:16}") int maxConcurrentTasks
+            AiPatternsModuleProperties properties
+    ) {
+        this(coordinator, properties.getFte().getCapacity().getWebsocketMaxConcurrentTasks());
+    }
+
+    public AgentFteWebSocketHandler(
+            FteHarnessCoordinator coordinator,
+            int maxConcurrentTasks
     ) {
         if (maxConcurrentTasks < 1) {
             throw new IllegalArgumentException("maxConcurrentTasks must be >= 1");

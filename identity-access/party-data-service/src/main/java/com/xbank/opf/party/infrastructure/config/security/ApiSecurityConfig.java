@@ -1,10 +1,10 @@
 package com.xbank.opf.party.infrastructure.config.security;
 
+import com.xbank.opf.party.infrastructure.config.PartyModuleProperties;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.security.oauth2.server.resource.autoconfigure.OAuth2ResourceServerProperties;
-import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -23,12 +23,17 @@ import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 @EnableMethodSecurity
-@EnableConfigurationProperties(ApiSecurityConfig.SecurityPropertiesBinding.class)
+@EnableConfigurationProperties(PartyModuleProperties.class)
 public class ApiSecurityConfig {
+    @Bean
+    OpenFinanceSecurityProperties openFinanceSecurityProperties(PartyModuleProperties moduleProperties) {
+        return moduleProperties.getSecurity();
+    }
+
     @Bean
     SecurityFilterChain apiSecurityFilterChain(
             HttpSecurity http,
-            SecurityPropertiesBinding properties,
+            OpenFinanceSecurityProperties properties,
             OpenFinanceJwtAuthenticationConverter jwtAuthenticationConverter,
             MtlsCertificateBindingValidator mtlsValidator
     ) throws Exception {
@@ -110,19 +115,19 @@ public class ApiSecurityConfig {
     }
 
     @Bean
-    OpenFinanceJwtAuthenticationConverter jwtAuthenticationConverter(SecurityPropertiesBinding properties) {
+    OpenFinanceJwtAuthenticationConverter jwtAuthenticationConverter(OpenFinanceSecurityProperties properties) {
         return new OpenFinanceJwtAuthenticationConverter(properties);
     }
 
     @Bean
-    MtlsCertificateBindingValidator mtlsCertificateBindingValidator(SecurityPropertiesBinding properties) {
+    MtlsCertificateBindingValidator mtlsCertificateBindingValidator(OpenFinanceSecurityProperties properties) {
         return new MtlsCertificateBindingValidator(properties.getAllowedMeshSpiffePrincipals());
     }
 
     @Bean
     @ConditionalOnMissingBean(JwtDecoder.class)
     JwtDecoder jwtDecoder(
-            SecurityPropertiesBinding properties,
+            OpenFinanceSecurityProperties properties,
             OAuth2ResourceServerProperties resourceServerProperties
     ) {
         String jwkSetUri = resourceServerProperties.getJwt().getJwkSetUri();
@@ -147,7 +152,6 @@ public class ApiSecurityConfig {
         };
     }
 
-    @ConfigurationProperties(prefix = "opf.security")
     static class SecurityPropertiesBinding extends OpenFinanceSecurityProperties {
     }
 }

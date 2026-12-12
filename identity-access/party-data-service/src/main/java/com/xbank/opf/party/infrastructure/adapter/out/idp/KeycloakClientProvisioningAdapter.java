@@ -3,6 +3,7 @@ package com.xbank.opf.party.infrastructure.adapter.out.idp;
 import com.xbank.opf.party.domain.port.out.IdpClient;
 import com.xbank.opf.party.domain.port.out.IdpClientProvisioningPort;
 import com.xbank.opf.party.domain.port.out.TppClientProvisioningRequest;
+import com.xbank.opf.party.infrastructure.config.PartyModuleProperties;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -11,7 +12,6 @@ import java.time.Clock;
 import java.util.List;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpHeaders;
@@ -28,22 +28,35 @@ public class KeycloakClientProvisioningAdapter implements IdpClientProvisioningP
     private final String realm;
     private final Clock clock;
 
+    @Autowired
     public KeycloakClientProvisioningAdapter(
             RestClient.Builder restClientBuilder,
-            @Value("${opf.keycloak.admin-base-url}") String adminBaseUrl,
-            @Value("${opf.keycloak.realm:opf}") String realm,
-            @Value("${opf.keycloak.admin-token:}") String adminToken
+            PartyModuleProperties properties
+    ) {
+        this(
+                restClientBuilder,
+                properties.getKeycloak().getAdminBaseUrl(),
+                properties.getKeycloak().getRealm(),
+                properties.getKeycloak().getAdminToken(),
+                properties.getKeycloak().getAdminTokenFile()
+        );
+    }
+
+    public KeycloakClientProvisioningAdapter(
+            RestClient.Builder restClientBuilder,
+            String adminBaseUrl,
+            String realm,
+            String adminToken
     ) {
         this(restClientBuilder, adminBaseUrl, realm, adminToken, "");
     }
 
-    @Autowired
     public KeycloakClientProvisioningAdapter(
             RestClient.Builder restClientBuilder,
-            @Value("${opf.keycloak.admin-base-url}") String adminBaseUrl,
-            @Value("${opf.keycloak.realm:opf}") String realm,
-            @Value("${opf.keycloak.admin-token:}") String adminToken,
-            @Value("${opf.keycloak.admin-token-file:}") String adminTokenFile
+            String adminBaseUrl,
+            String realm,
+            String adminToken,
+            String adminTokenFile
     ) {
         this(
                 restClientBuilder

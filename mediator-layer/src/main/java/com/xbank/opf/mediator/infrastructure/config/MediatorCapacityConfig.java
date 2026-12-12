@@ -1,6 +1,5 @@
 package com.xbank.opf.mediator.infrastructure.config;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -11,9 +10,11 @@ import java.util.concurrent.Executors;
 public class MediatorCapacityConfig {
 
     @Bean(name = "mediatorOutboxExecutor", destroyMethod = "shutdown")
-    public ExecutorService mediatorOutboxExecutor(
-            @Value("${opf.mediator.capacity.outbox-workers:8}") int outboxWorkers
-    ) {
+    public ExecutorService mediatorOutboxExecutor(MediatorModuleProperties properties) {
+        return mediatorOutboxExecutor(properties.getCapacity().getOutboxWorkers());
+    }
+
+    public ExecutorService mediatorOutboxExecutor(int outboxWorkers) {
         if (outboxWorkers < 1) {
             throw new IllegalArgumentException("opf.mediator.capacity.outbox-workers must be >= 1");
         }
