@@ -83,6 +83,29 @@ public record AclEvidenceEvent(
         return fromPaymentCommand(AclEvidenceOutcome.TECHNICAL_UNAVAILABLE, command, "BAAS_PROVIDER", reasonCode, message);
     }
 
+    public static AclEvidenceEvent sliceEvent(
+            AclEvidenceOutcome outcome,
+            String resourceId,
+            String consentId,
+            String tppId,
+            AclTraceContext traceContext,
+            String source,
+            String reasonCode,
+            String message
+    ) {
+        return new AclEvidenceEvent(
+                outcome,
+                resourceId,
+                consentId,
+                tppId,
+                traceContext,
+                source,
+                reasonCode,
+                message,
+                Instant.now()
+        );
+    }
+
     private static AclEvidenceEvent fromPaymentCommand(
             AclEvidenceOutcome outcome,
             ProviderPaymentCommand command,
