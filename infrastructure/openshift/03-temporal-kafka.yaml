@@ -24,7 +24,10 @@ spec:
         - name: POSTGRES_USER
           value: opfuser
         - name: POSTGRES_PWD
-          value: opfpassword
+          valueFrom:
+            secretKeyRef:
+              name: opf-sandbox-secrets
+              key: POSTGRES_PASSWORD
         - name: POSTGRES_SEEDS
           value: postgres-vector
         ports:
