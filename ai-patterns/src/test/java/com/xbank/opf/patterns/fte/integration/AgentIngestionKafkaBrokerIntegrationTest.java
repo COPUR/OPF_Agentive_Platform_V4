@@ -158,15 +158,20 @@ class AgentIngestionKafkaBrokerIntegrationTest {
 
         @Override
         public String dispatchTask(AgentFteRole role, String taskPrompt) {
+            Behavior currentBehavior = this.behavior;
+            CountDownLatch currentLatch = this.latch;
             recordedPrompts.add(taskPrompt);
-            latch.countDown();
-            if (behavior == Behavior.TRANSIENT_FAILURE) {
-                throw new IllegalStateException("Transient downstream timeout");
+            try {
+                if (currentBehavior == Behavior.TRANSIENT_FAILURE) {
+                    throw new IllegalStateException("Transient downstream timeout");
+                }
+                if (currentBehavior == Behavior.POISON_PILL) {
+                    throw new IllegalArgumentException("Poison pill excluded from retries");
+                }
+                return "OK";
+            } finally {
+                currentLatch.countDown();
             }
-            if (behavior == Behavior.POISON_PILL) {
-                throw new IllegalArgumentException("Poison pill excluded from retries");
-            }
-            return "OK";
         }
     }
 
