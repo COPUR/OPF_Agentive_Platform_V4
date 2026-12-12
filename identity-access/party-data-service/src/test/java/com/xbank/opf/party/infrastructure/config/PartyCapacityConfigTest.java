@@ -1,13 +1,16 @@
 package com.xbank.opf.party.infrastructure.config;
 
+import com.mongodb.MongoClientSettings;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.config.YamlPropertiesFactoryBean;
+import org.springframework.boot.autoconfigure.mongo.MongoClientSettingsBuilderCustomizer;
 import org.springframework.core.io.ClassPathResource;
 
 import java.util.Properties;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PartyCapacityConfigTest {
@@ -25,5 +28,12 @@ class PartyCapacityConfigTest {
         assertTrue(props.getProperty("spring.data.mongodb.uri", "").contains("${MONGODB_URI:"));
         assertEquals("${MONGO_MAX_POOL_SIZE:40}", props.getProperty("opf.party.capacity.mongo-max-pool-size"));
         assertEquals("true", props.getProperty("management.endpoint.health.probes.enabled"));
+
+        PartyCapacityConfig config = new PartyCapacityConfig();
+        MongoClientSettingsBuilderCustomizer customizer = config.partyMongoCapacityCustomizer(25);
+        MongoClientSettings.Builder builder = MongoClientSettings.builder();
+        customizer.customize(builder);
+        assertEquals(25, builder.build().getConnectionPoolSettings().getMaxSize());
+        assertThrows(IllegalArgumentException.class, () -> config.partyMongoCapacityCustomizer(0));
     }
 }

@@ -169,6 +169,10 @@ def validate_repo(repo_root: pathlib.Path) -> CapacityValidationResult:
         if YAML_FORBIDDEN_FILE_LOG_RE.search(raw_yaml) or "logging.file.name" in flat or "logging.file.path" in flat:
             errors.append(f"{service}/src/main/resources/application.yml: forbidden local log file config (12-factor stdout only)")
 
+        pom_path = repo_root / service / "pom.xml"
+        if pom_path.exists() and "spring-boot-starter-actuator" not in pom_path.read_text(encoding="utf-8"):
+            errors.append(f"{service}/pom.xml: missing spring-boot-starter-actuator for health probe endpoints")
+
         for key, value in flat.items():
             leaf = key.rsplit(".", 1)[-1]
             if leaf in UNBOUNDED_URI_KEYS and "${" not in value:

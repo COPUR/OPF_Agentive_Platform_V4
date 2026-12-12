@@ -3,6 +3,7 @@ package com.xbank.opf.patterns.fte.web.websocket;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xbank.opf.patterns.fte.AgentFteRole;
 import com.xbank.opf.patterns.fte.FteHarnessCoordinator;
+import com.xbank.opf.patterns.fte.config.FteCapacityConfig;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
 import org.springframework.web.socket.CloseStatus;
@@ -18,9 +19,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AgentFteWebSocketHandlerBackpressureTest {
@@ -112,5 +115,11 @@ class AgentFteWebSocketHandlerBackpressureTest {
         handler.afterConnectionClosed(s2, CloseStatus.NORMAL);
         handler.afterConnectionClosed(s3, CloseStatus.NORMAL);
         assertEquals(0, handler.activeSessionCount());
+        handler.destroy();
+
+        FteCapacityConfig fteCapacityConfig = new FteCapacityConfig();
+        Semaphore activityBulkhead = fteCapacityConfig.fteTemporalActivityBulkhead(10);
+        assertEquals(10, activityBulkhead.availablePermits());
+        assertThrows(IllegalArgumentException.class, () -> fteCapacityConfig.fteTemporalActivityBulkhead(0));
     }
 }
