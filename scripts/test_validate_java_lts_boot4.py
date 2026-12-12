@@ -93,6 +93,44 @@ class ValidateJavaLtsBoot4Test(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate_java_lts_boot4.read_classfile_major(root / "ai-patterns" / "pom.xml")
 
+    def test_rejects_legacy_jackson2_databind_imports_while_allowing_annotations(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            self._write_workflow(root, java_version="25", distribution="temurin")
+            for mod in validate_java_lts_boot4.ALL_JAVA_MODULES:
+                (root / mod / "src" / "main" / "java" / "com" / "xbank").mkdir(parents=True)
+                pom_xml = (
+                    "<project><parent><artifactId>spring-boot-starter-parent</artifactId>"
+                    "<version>4.1.2</version></parent>"
+                    "<properties><java.version>25</java.version></properties></project>"
+                    if mod in validate_java_lts_boot4.SPRING_BOOT_MODULES
+                    else "<project><properties><maven.compiler.release>25</maven.compiler.release></properties></project>"
+                )
+                (root / mod / "pom.xml").write_text(pom_xml, encoding="utf-8")
+
+            clean_java = root / "ai-patterns" / "src" / "main" / "java" / "com" / "xbank" / "CleanDto.java"
+            clean_java.write_text(
+                "package com.xbank;\n"
+                "import com.fasterxml.jackson.annotation.JsonProperty;\n"
+                "import tools.jackson.databind.ObjectMapper;\n"
+                "class CleanDto { ObjectMapper m; }\n",
+                encoding="utf-8",
+            )
+            ok = validate_java_lts_boot4.validate_repo(root, check_classfiles=False)
+            self.assertTrue(ok.valid, msg=str(ok.errors))
+
+            legacy_java = root / "ai-patterns" / "src" / "test" / "java" / "com" / "xbank" / "LegacyTest.java"
+            legacy_java.parent.mkdir(parents=True, exist_ok=True)
+            legacy_java.write_text(
+                "package com.xbank;\n"
+                "import com.fasterxml.jackson.databind.ObjectMapper;\n"
+                "class LegacyTest {}\n",
+                encoding="utf-8",
+            )
+            bad = validate_java_lts_boot4.validate_repo(root, check_classfiles=False)
+            self.assertFalse(bad.valid)
+            self.assertIn("com.fasterxml.jackson.databind", "\n".join(bad.errors))
+
 
 if __name__ == "__main__":
     unittest.main()

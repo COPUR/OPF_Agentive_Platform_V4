@@ -57,6 +57,18 @@ def _validate_workflow_java_lts(repo_root: pathlib.Path) -> list[str]:
     return errs
 
 
+def _validate_jackson3_sources(repo_root: pathlib.Path, module: str) -> list[str]:
+    src_dir = repo_root / module / "src"
+    if not src_dir.is_dir():
+        return []
+    errs: list[str] = []
+    for java_path in sorted(src_dir.rglob("*.java")):
+        if "com.fasterxml.jackson.databind" in java_path.read_text(encoding="utf-8"):
+            rel = java_path.relative_to(repo_root)
+            errs.append(f"{rel}: forbidden legacy com.fasterxml.jackson.databind reference (migrate to tools.jackson.databind)")
+    return errs
+
+
 def validate_repo(repo_root: pathlib.Path, check_classfiles: bool = False) -> JavaLtsBoot4Result:
     errors: list[str] = _validate_workflow_java_lts(repo_root)
     boot_ok = 0
@@ -69,6 +81,7 @@ def validate_repo(repo_root: pathlib.Path, check_classfiles: bool = False) -> Ja
             errors.append(f"{module}: missing pom.xml")
             continue
         pom_text = pom_path.read_text(encoding="utf-8")
+        errors.extend(_validate_jackson3_sources(repo_root, module))
 
         if module in SPRING_BOOT_MODULES:
             boot_m = (
