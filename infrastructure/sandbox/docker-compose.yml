@@ -5,8 +5,8 @@ services:
   postgres-vector:
     image: ankane/pgvector:v0.5.1
     environment:
-      POSTGRES_USER: opfuser
-      POSTGRES_PASSWORD: opfpassword
+      POSTGRES_USER: ${POSTGRES_USER:-opfuser}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
       POSTGRES_DB: semantic_cache
     ports:
       - "5432:5432"
@@ -52,8 +52,8 @@ services:
     environment:
       - DB=postgresql
       - DB_PORT=5432
-      - POSTGRES_USER=opfuser
-      - POSTGRES_PWD=opfpassword
+      - POSTGRES_USER=${POSTGRES_USER:-opfuser}
+      - POSTGRES_PWD=${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
       - POSTGRES_SEEDS=postgres-vector
     ports:
       - "7233:7233"
@@ -79,8 +79,8 @@ services:
   mongodb:
     image: mongo:8.0.38
     environment:
-      MONGO_INITDB_ROOT_USERNAME: root
-      MONGO_INITDB_ROOT_PASSWORD: password
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:-root}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:?set MONGO_INITDB_ROOT_PASSWORD}
       MONGO_INITDB_DATABASE: partydata
     ports:
       - "27017:27017"
@@ -91,8 +91,8 @@ services:
     image: quay.io/keycloak/keycloak:23.0.7
     command: start-dev
     environment:
-      KEYCLOAK_ADMIN: admin
-      KEYCLOAK_ADMIN_PASSWORD: admin
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN:-keycloak-operator}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?set KEYCLOAK_ADMIN_PASSWORD}
     ports:
       - "8081:8080"
     networks:
