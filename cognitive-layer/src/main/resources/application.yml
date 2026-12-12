@@ -1,0 +1,43 @@
+spring:
+  application:
+    name: cognitive-layer
+  threads:
+    virtual:
+      enabled: true
+  lifecycle:
+    timeout-per-shutdown-phase: ${SHUTDOWN_TIMEOUT:30s}
+
+server:
+  port: ${SERVER_PORT:8085}
+  shutdown: graceful
+  tomcat:
+    threads:
+      max: ${TOMCAT_MAX_THREADS:128}
+      min-spare: ${TOMCAT_MIN_SPARE:16}
+    accept-count: ${TOMCAT_ACCEPT_COUNT:100}
+    max-connections: ${TOMCAT_MAX_CONNECTIONS:4096}
+    connection-timeout: ${SERVER_CONNECTION_TIMEOUT:5s}
+
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+
+logging:
+  level:
+    root: ${LOG_LEVEL:INFO}
+  pattern:
+    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %-5level [%X{traceId:-},%X{spanId:-}] %logger{36} - %msg%n"
+
+opf:
+  temporal:
+    target: ${TEMPORAL_TARGET:127.0.0.1:7233}
+  cognitive:
+    capacity:
+      max-workflow-threads: ${MAX_WORKFLOW_THREADS:200}
