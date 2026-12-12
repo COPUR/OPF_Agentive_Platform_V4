@@ -9,6 +9,7 @@ import java.util.Set;
 import java.util.function.Supplier;
 import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.authorization.AuthorizationManager;
+import org.springframework.security.authorization.AuthorizationResult;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -73,8 +74,8 @@ final class JwtClaimAuthorizationManager implements AuthorizationManager<Request
     }
 
     @Override
-    public AuthorizationDecision check(
-            Supplier<Authentication> authenticationSupplier,
+    public AuthorizationResult authorize(
+            Supplier<? extends Authentication> authenticationSupplier,
             RequestAuthorizationContext context
     ) {
         Authentication authentication = authenticationSupplier.get();

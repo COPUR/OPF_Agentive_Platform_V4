@@ -1,6 +1,6 @@
 package com.xbank.opf.patterns.fte.web;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.xbank.opf.patterns.fte.AgentFteController;
 import com.xbank.opf.patterns.fte.AgentFteRole;
 import com.xbank.opf.patterns.fte.FteHarnessCoordinator;
