@@ -25,3 +25,7 @@
 - `com.fasterxml.jackson.databind` (`com.fasterxml.jackson.annotation` allowed)
 - `@MockBean`, `@SpyBean`
 - `WebSecurityConfigurerAdapter`
+
+## Modular Starter Guard & `OPF-18.4` Completion (`OPF-52`)
+
+`FORBIDDEN_CLASSIC_STARTERS` in [`scripts/validate_java_lts_boot4.py`](../../scripts/validate_java_lts_boot4.py) additionally rejects classic Boot-3 POM starters (`spring-boot-starter-web`, `spring-boot-starter-oauth2-resource-server`, `spring-boot-starter-oauth2-client`, `spring-boot-starter-oauth2-authorization-server`, `spring-boot-starter-aop`) after migrating all 5 Spring Boot modules (`ai-patterns`, `cognitive-layer`, `mediator-layer`, `anti-corruption-layer`, `identity-access/party-data-service`) to Boot 4 modular starters (`spring-boot-starter-webmvc`, `spring-boot-starter-security-oauth2-resource-server`, `spring-boot-starter-webmvc-test`).
