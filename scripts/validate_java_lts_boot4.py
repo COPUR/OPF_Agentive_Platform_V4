@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate Spring Boot 4.1.x and latest Java LTS (currently 25, --release 25, major 69)."""
+"""Validate Spring Boot >= 4.1.3 and latest Java LTS (currently 25, --release 25, major 69)."""
 
 from __future__ import annotations
 
@@ -16,8 +16,16 @@ SPRING_BOOT_MODULES = (
     "identity-access/party-data-service",
 )
 ALL_JAVA_MODULES = SPRING_BOOT_MODULES + ("opf-nebras-java-sdk",)
+MIN_SPRING_BOOT_VERSION = (4, 1, 3)
 LATEST_JAVA_LTS = "25"
 LATEST_JAVA_LTS_CLASS_MAJOR = 69
+
+
+def _parse_version_tuple(raw_version: str) -> tuple[int, ...]:
+    parts = re.match(r"^\s*(\d+)\.(\d+)(?:\.(\d+))?", raw_version)
+    if not parts:
+        return ()
+    return tuple(int(p) for p in parts.groups(default="0"))
 
 
 @dataclasses.dataclass(frozen=True)
@@ -139,10 +147,14 @@ def validate_repo(repo_root: pathlib.Path, check_classfiles: bool = False) -> Ja
             )
             if not boot_m:
                 errors.append(f"{module}: missing Spring Boot version")
-            elif not boot_m.group(1).strip().startswith("4.1."):
-                errors.append(f"{module}: expected Spring Boot 4.1.x, found {boot_m.group(1).strip()}")
             else:
-                boot_ok += 1
+                ver_str = boot_m.group(1).strip()
+                ver_tuple = _parse_version_tuple(ver_str)
+                if not ver_tuple or ver_tuple[0] != 4 or ver_tuple < MIN_SPRING_BOOT_VERSION:
+                    min_str = ".".join(str(x) for x in MIN_SPRING_BOOT_VERSION)
+                    errors.append(f"{module}: expected Spring Boot >= {min_str} (4.x), found {ver_str}")
+                else:
+                    boot_ok += 1
 
         release_m = re.search(
             r"<(?:java\.version|maven\.compiler\.release)>([^<]+)</(?:java\.version|maven\.compiler\.release)>",

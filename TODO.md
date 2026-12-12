@@ -4,7 +4,7 @@
 
 ## Baseline Hygiene & Toolchain (`Done` for ADM Review)
 - [x] Append comprehensive compile/runtime artifact guardrails to `.gitignore` and add `opf-nebras-mcp-server/.gitignore`.
-- [x] Validate all 6 Java modules (`mvn verify`) on Java 25 LTS JVM runtime emitting native `--release 25` classfiles (major `69`) under Spring Boot `4.1.2` (Spring Framework `7.0.10`) with ByteBuddy `1.18.15` and JaCoCo `0.8.15` (86% gate active across modules).
+- [x] Validate all 6 Java modules (`mvn verify`) on Java 25 LTS JVM runtime emitting native `--release 25` classfiles (major `69`) under Spring Boot `4.1.3` (Spring Framework `7.0.11`, Spring Kafka `4.1.3`, Jackson `3.1.8`) with ByteBuddy `1.18.17` and JaCoCo `0.8.16` (86% gate active across modules; `opf-nebras-java-sdk` JUnit `6.0.3`).
 - [x] Create TOGAF 10 ADM Cycle review (`docs/togaf_adm_cycle_review_v4.md`), [`BACKLOG.md`](BACKLOG.md), [`TODO.md`](TODO.md), and `docs/diagrams/togaf_adm_cycle_v4.puml` (SVG + PNG).
 
 ## Wave 1 — P0 Regulated Production Blockers (`#1`–`#3`)
