@@ -131,6 +131,36 @@ class ValidateJavaLtsBoot4Test(unittest.TestCase):
             self.assertFalse(bad.valid)
             self.assertIn("com.fasterxml.jackson.databind", "\n".join(bad.errors))
 
+    def test_rejects_legacy_boot3_and_javaee_source_idioms(self):
+        legacy_cases = (
+            ("org.springframework.retry", "import org.springframework.retry.annotation.Backoff;\nclass A {}\n"),
+            ("javax.servlet", "import javax.servlet.Filter;\nclass B {}\n"),
+            ("javax.persistence", "import javax.persistence.Entity;\nclass C {}\n"),
+            ("javax.validation", "import javax.validation.constraints.NotNull;\nclass D {}\n"),
+            ("@MockBean", "class E { @MockBean String dep; }\n"),
+            ("@SpyBean", "class F { @SpyBean String dep; }\n"),
+            ("WebSecurityConfigurerAdapter", "class G extends WebSecurityConfigurerAdapter {}\n"),
+        )
+        for token, source in legacy_cases:
+            with self.subTest(token=token), tempfile.TemporaryDirectory() as tmp:
+                root = pathlib.Path(tmp)
+                self._write_workflow(root, java_version="25", distribution="temurin")
+                for mod in validate_java_lts_boot4.ALL_JAVA_MODULES:
+                    (root / mod / "src" / "main" / "java" / "com" / "xbank").mkdir(parents=True)
+                    pom_xml = (
+                        "<project><parent><artifactId>spring-boot-starter-parent</artifactId>"
+                        "<version>4.1.2</version></parent>"
+                        "<properties><java.version>25</java.version></properties></project>"
+                        if mod in validate_java_lts_boot4.SPRING_BOOT_MODULES
+                        else "<project><properties><maven.compiler.release>25</maven.compiler.release></properties></project>"
+                    )
+                    (root / mod / "pom.xml").write_text(pom_xml, encoding="utf-8")
+                bad_file = root / "ai-patterns" / "src" / "main" / "java" / "com" / "xbank" / "LegacyIdiom.java"
+                bad_file.write_text("package com.xbank;\n" + source, encoding="utf-8")
+                res = validate_java_lts_boot4.validate_repo(root, check_classfiles=False)
+                self.assertFalse(res.valid, msg=f"expected failure for {token}")
+                self.assertIn(token, "\n".join(res.errors))
+
 
 if __name__ == "__main__":
     unittest.main()
