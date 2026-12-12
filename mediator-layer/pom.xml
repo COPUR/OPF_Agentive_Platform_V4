@@ -83,6 +83,38 @@
     <build>
         <plugins>
             <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-enforcer-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>enforce-java25-and-banned-deps</id>
+                        <goals>
+                            <goal>enforce</goal>
+                        </goals>
+                        <configuration>
+                            <rules>
+                                <requireJavaVersion>
+                                    <version>[25,)</version>
+                                </requireJavaVersion>
+                                <bannedDependencies>
+                                    <excludes>
+                                        <exclude>javax.servlet:*</exclude>
+                                        <exclude>javax.persistence:*</exclude>
+                                        <exclude>javax.validation:*</exclude>
+                                        <exclude>org.springframework.retry:*</exclude>
+                                        <exclude>org.springframework.boot:spring-boot-starter-web</exclude>
+                                        <exclude>org.springframework.boot:spring-boot-starter-oauth2-resource-server</exclude>
+                                        <exclude>org.springframework.boot:spring-boot-starter-oauth2-client</exclude>
+                                        <exclude>org.springframework.boot:spring-boot-starter-oauth2-authorization-server</exclude>
+                                        <exclude>org.springframework.boot:spring-boot-starter-aop</exclude>
+                                    </excludes>
+                                </bannedDependencies>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
             </plugin>
