@@ -4,6 +4,7 @@ import com.xbank.opf.patterns.harness.AiMessage;
 import com.xbank.opf.patterns.harness.MemoryBank;
 import com.xbank.opf.patterns.harness.PiiTokenVault;
 import com.xbank.opf.patterns.harness.StructuredOpenFinanceSanitizer;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
@@ -88,6 +89,40 @@ class McpAndMemoryAdmissionTest {
                         true,
                         "temporal-verified-agent",
                         "trace-opf-8-002",
+                        new PiiTokenVault()
+                ),
+                ignored -> {
+                    invoked.set(true);
+                    return "SHOULD_NOT_RUN";
+                }
+        );
+
+        assertEquals(SandwichDecisionStatus.HITL_REQUIRED, outcome.decision().status());
+        assertFalse(outcome.executed());
+        assertFalse(invoked.get());
+        assertTrue(outcome.decision().evidenceCodes().contains("SCHEMA_INVALID"));
+    }
+
+    @Test
+    void mcpGateRejectsBlankRequiredStringFieldUsingJackson3ObjectMapper() {
+        McpToolExecutionAdmissionGate gate = new McpToolExecutionAdmissionGate(
+                new ProbabilisticToDeterministicSandwich(),
+                new StructuredOpenFinanceSanitizer(),
+                clock,
+                new ObjectMapper()
+        );
+        AtomicBoolean invoked = new AtomicBoolean(false);
+
+        McpToolAdmissionOutcome outcome = gate.evaluateAndExecute(
+                new McpToolExecutionRequest(
+                        "nebras_execute_car_lease",
+                        "{\"leaseContractId\":\"   \"}",
+                        List.of("leaseContractId"),
+                        true,
+                        0.99,
+                        true,
+                        "temporal-verified-agent",
+                        "trace-opf-8-blank",
                         new PiiTokenVault()
                 ),
                 ignored -> {

@@ -1,7 +1,7 @@
 package com.xbank.opf.patterns.harness.sandwich;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.xbank.opf.patterns.harness.StructuredOpenFinanceSanitizer;
 import com.xbank.opf.patterns.harness.StructuredOpenFinanceSanitizer.SanitizationResult;
 import com.xbank.opf.patterns.harness.semanticcache.SemanticCachePolicy;
@@ -128,7 +128,7 @@ public class McpToolExecutionAdmissionGate {
                 if (node == null || node.isNull()) {
                     return false;
                 }
-                if (node.isTextual() && node.asText().isBlank()) {
+                if (node.isString() && node.asString().isBlank()) {
                     return false;
                 }
             }
