@@ -1,6 +1,6 @@
 package com.xbank.opf.acl.infrastructure.adapter.in.web;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.xbank.opf.acl.application.port.in.ProviderAccountQueryResult;
 import com.xbank.opf.acl.application.service.ProviderPaymentService;
 import com.xbank.opf.acl.domain.model.AclEvidenceEvent;
