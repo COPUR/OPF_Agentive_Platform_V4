@@ -1,5 +1,6 @@
 package com.xbank.opf.patterns.fte.workflow;
 
+import com.xbank.opf.patterns.fte.AgentFteKafkaListener;
 import com.xbank.opf.patterns.fte.AgentFteRole;
 import com.xbank.opf.patterns.fte.FteHarnessCoordinator;
 import com.xbank.opf.patterns.fte.config.FteProperties;
@@ -137,8 +138,42 @@ class KafkaAndTemporalResilienceTest {
                 () -> failingListener.consumeOpenFinanceEventWithAck("bad-payload", () -> failedAcked.set(true))
         );
         assertFalse(failedAcked.get());
-        verify(kafkaTemplate).send(eq("cbuae.openfinance.events.dlt"), any(Map.class));
-        failingListener.handleDeadLetter("bad-payload", "poison pill");
-        verify(kafkaTemplate, org.mockito.Mockito.times(2)).send(eq("cbuae.openfinance.events.dlt"), any(Map.class));
+        verify(kafkaTemplate, never()).send(eq("cbuae.openfinance.events.dlt"), any());
+
+        AtomicBoolean dltAcked = new AtomicBoolean(false);
+        failingListener.handleDeadLetter("bad-payload", "poison pill", () -> dltAcked.set(true));
+        assertTrue(dltAcked.get());
+        verify(kafkaTemplate, org.mockito.Mockito.times(1)).send(eq("cbuae.openfinance.events.dlt"), any(Map.class));
+    }
+
+    @Test
+    void fteListenerAndCompensationImplementationCommitAndDeduplicateIdempotently() {
+        FteHarnessCoordinator coordinator = new FteHarnessCoordinator(
+                mock(ModelAgnosticHarness.class),
+                mock(FteCostOptimizer.class),
+                new FteProperties(),
+                mock(MemoryBank.class),
+                mock(WorkflowClient.class)
+        ) {
+            @Override
+            public String dispatchTask(AgentFteRole role, String prompt) {
+                return "fte-ok";
+            }
+        };
+        @SuppressWarnings("unchecked")
+        KafkaTemplate<String, Object> kafkaTemplate = mock(KafkaTemplate.class);
+        AgentFteKafkaListener fteListener = new AgentFteKafkaListener(coordinator, kafkaTemplate, new FteProperties());
+        AtomicBoolean fteAcked = new AtomicBoolean(false);
+        fteListener.consumeTask(
+                Map.of("role", "AUTONOMOUS_INGESTION", "prompt", "validate contract", "correlationId", "corr-ack"),
+                () -> fteAcked.set(true)
+        );
+        assertTrue(fteAcked.get());
+
+        SdlcCompensationActivitiesImpl compensationImpl = new SdlcCompensationActivitiesImpl();
+        compensationImpl.compensateWorkflowStep("jira-approval", "JIRA-42");
+        compensationImpl.compensateWorkflowStep("jira-approval", "JIRA-42");
+        assertEquals(1, compensationImpl.getCompensatedKeys().size());
+        assertTrue(compensationImpl.getCompensatedKeys().contains("jira-approval:JIRA-42"));
     }
 }

@@ -75,28 +75,32 @@ public class AgentIngestionKafkaListener {
     @RetryableTopic(
             attempts = "3",
             autoCreateTopics = "false",
+            dltTopicSuffix = ".dlt",
             backoff = @Backoff(delay = 1000, multiplier = 2.0),
             exclude = {IllegalArgumentException.class}
     )
     @KafkaListener(topics = "${opf.events.topic.ingestion:cbuae.openfinance.events}", groupId = "agent-fte-ingestion-group")
     public void consumeOpenFinanceEventWithAck(String eventPayload, Acknowledgment acknowledgment) {
-        try {
-            processEvent(eventPayload);
-            if (acknowledgment != null) {
-                acknowledgment.acknowledge();
-            }
-        } catch (RuntimeException ex) {
-            publishDeadLetter(eventPayload, ex.getMessage());
-            throw ex;
+        processEvent(eventPayload);
+        if (acknowledgment != null) {
+            acknowledgment.acknowledge();
         }
+    }
+
+    public void handleDeadLetter(String eventPayload, String reason) {
+        handleDeadLetter(eventPayload, reason, null);
     }
 
     @DltHandler
     public void handleDeadLetter(
             String eventPayload,
-            @Header(name = KafkaHeaders.EXCEPTION_MESSAGE, required = false) String reason
+            @Header(name = KafkaHeaders.EXCEPTION_MESSAGE, required = false) String reason,
+            Acknowledgment acknowledgment
     ) {
         publishDeadLetter(eventPayload, reason == null ? "dlt-routed" : reason);
+        if (acknowledgment != null) {
+            acknowledgment.acknowledge();
+        }
     }
 
     private void processEvent(String eventPayload) {
