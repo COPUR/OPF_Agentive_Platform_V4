@@ -80,6 +80,28 @@ FORBIDDEN_SOURCE_IDIOMS: tuple[tuple[str, re.Pattern[str], str], ...] = (
     ),
 )
 
+FORBIDDEN_CLASSIC_STARTERS: tuple[tuple[str, str], ...] = (
+    ("spring-boot-starter-web", "migrate to spring-boot-starter-webmvc"),
+    (
+        "spring-boot-starter-oauth2-resource-server",
+        "migrate to spring-boot-starter-security-oauth2-resource-server",
+    ),
+    ("spring-boot-starter-oauth2-client", "migrate to spring-boot-starter-security-oauth2-client"),
+    (
+        "spring-boot-starter-oauth2-authorization-server",
+        "migrate to spring-boot-starter-security-oauth2-authorization-server",
+    ),
+    ("spring-boot-starter-aop", "migrate to spring-boot-starter-aspectj"),
+)
+
+
+def _validate_boot4_starters(module: str, pom_text: str) -> list[str]:
+    errs: list[str] = []
+    for artifact_id, hint in FORBIDDEN_CLASSIC_STARTERS:
+        if re.search(rf"<artifactId>\s*{re.escape(artifact_id)}\s*</artifactId>", pom_text):
+            errs.append(f"{module}/pom.xml: deprecated classic starter {artifact_id} ({hint})")
+    return errs
+
 
 def _validate_boot4_sources(repo_root: pathlib.Path, module: str) -> list[str]:
     src_dir = repo_root / module / "src"
@@ -107,6 +129,7 @@ def validate_repo(repo_root: pathlib.Path, check_classfiles: bool = False) -> Ja
             errors.append(f"{module}: missing pom.xml")
             continue
         pom_text = pom_path.read_text(encoding="utf-8")
+        errors.extend(_validate_boot4_starters(module, pom_text))
         errors.extend(_validate_boot4_sources(repo_root, module))
 
         if module in SPRING_BOOT_MODULES:

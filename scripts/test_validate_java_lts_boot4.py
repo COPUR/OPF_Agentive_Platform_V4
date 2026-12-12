@@ -161,6 +161,44 @@ class ValidateJavaLtsBoot4Test(unittest.TestCase):
                 self.assertFalse(res.valid, msg=f"expected failure for {token}")
                 self.assertIn(token, "\n".join(res.errors))
 
+    def test_rejects_classic_boot3_starters_while_allowing_modular_starters(self):
+        classic_starters = (
+            "spring-boot-starter-web",
+            "spring-boot-starter-oauth2-resource-server",
+            "spring-boot-starter-oauth2-client",
+            "spring-boot-starter-oauth2-authorization-server",
+            "spring-boot-starter-aop",
+        )
+        for starter in classic_starters:
+            with self.subTest(starter=starter), tempfile.TemporaryDirectory() as tmp:
+                root = pathlib.Path(tmp)
+                self._write_workflow(root, java_version="25", distribution="temurin")
+                for mod in validate_java_lts_boot4.ALL_JAVA_MODULES:
+                    (root / mod / "src" / "main" / "java" / "com" / "xbank").mkdir(parents=True)
+                    deps = (
+                        f"<dependencies><dependency><groupId>org.springframework.boot</groupId>"
+                        f"<artifactId>{starter}</artifactId></dependency></dependencies>"
+                        if mod == "ai-patterns"
+                        else (
+                            "<dependencies>"
+                            "<dependency><artifactId>spring-boot-starter-webmvc</artifactId></dependency>"
+                            "<dependency><artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId></dependency>"
+                            "<dependency><artifactId>spring-boot-starter-webmvc-test</artifactId></dependency>"
+                            "</dependencies>"
+                        )
+                    )
+                    pom_xml = (
+                        f"<project><parent><artifactId>spring-boot-starter-parent</artifactId>"
+                        f"<version>4.1.2</version></parent>"
+                        f"<properties><java.version>25</java.version></properties>{deps}</project>"
+                        if mod in validate_java_lts_boot4.SPRING_BOOT_MODULES
+                        else "<project><properties><maven.compiler.release>25</maven.compiler.release></properties></project>"
+                    )
+                    (root / mod / "pom.xml").write_text(pom_xml, encoding="utf-8")
+                res = validate_java_lts_boot4.validate_repo(root, check_classfiles=False)
+                self.assertFalse(res.valid, msg=f"expected failure for classic starter {starter}")
+                self.assertIn(starter, "\n".join(res.errors))
+
 
 if __name__ == "__main__":
     unittest.main()
