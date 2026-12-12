@@ -58,7 +58,7 @@ class ValidateServiceCapacity12FactorTest(unittest.TestCase):
             self.assertIn("server.shutdown must be 'graceful'", joined)
             self.assertIn("server.port must use env placeholder", joined)
             self.assertIn("forbidden local log file config", joined)
-            self.assertIn("missing spring-boot-starter-actuator", joined)
+            self.assertIn("missing KubernetesHealthProbesController or spring-boot-starter-actuator", joined)
             self.assertIn("raw console output/stacktrace forbidden", joined)
 
 

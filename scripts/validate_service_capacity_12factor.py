@@ -170,8 +170,9 @@ def validate_repo(repo_root: pathlib.Path) -> CapacityValidationResult:
             errors.append(f"{service}/src/main/resources/application.yml: forbidden local log file config (12-factor stdout only)")
 
         pom_path = repo_root / service / "pom.xml"
-        if pom_path.exists() and "spring-boot-starter-actuator" not in pom_path.read_text(encoding="utf-8"):
-            errors.append(f"{service}/pom.xml: missing spring-boot-starter-actuator for health probe endpoints")
+        has_probe_controller = any((repo_root / service / "src/main/java").rglob("KubernetesHealthProbesController.java"))
+        if pom_path.exists() and not has_probe_controller and "spring-boot-starter-actuator" not in pom_path.read_text(encoding="utf-8"):
+            errors.append(f"{service}: missing KubernetesHealthProbesController or spring-boot-starter-actuator for health probe endpoints")
 
         for key, value in flat.items():
             leaf = key.rsplit(".", 1)[-1]

@@ -1,5 +1,6 @@
 package com.xbank.opf.cognitive;
 
+import com.xbank.opf.cognitive.adapter.in.web.KubernetesHealthProbesController;
 import com.xbank.opf.cognitive.infrastructure.config.CognitiveCapacityConfig;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.config.YamlPropertiesFactoryBean;
@@ -35,5 +36,10 @@ class CognitiveCapacityConfigTest {
         assertNotNull(executor);
         executor.shutdown();
         assertThrows(IllegalArgumentException.class, () -> config.cognitiveWorkflowExecutor(0));
+
+        KubernetesHealthProbesController probes = new KubernetesHealthProbesController("cognitive-layer");
+        assertEquals("UP", probes.health().get("status"));
+        assertEquals("liveness", probes.liveness().get("probe"));
+        assertEquals("readiness", probes.readiness().get("probe"));
     }
 }

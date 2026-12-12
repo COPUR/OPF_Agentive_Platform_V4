@@ -4,7 +4,7 @@ This document records the production runtime hardening baseline for [GitHub Issu
 
 ## 1. Microservice T-Shirt Classification & Bounded Capacity Matrix
 
-Target cluster container limits (`CPU / Mem Limit`) and `JAVA_TOOL_OPTIONS` (`GC Profile`) below align deployment runbooks (`OPF-11`, `OPF-20`, `OPF-21`); on JDK 21 use `-XX:+UseZGC -XX:+ZGenerational`, whereas JDK 26 (`OPF-18`) uses `-XX:+UseZGC` directly. All 5 Spring Boot `pom.xml` files declare `spring-boot-starter-actuator` and bind runtime `opf.*.capacity.*` Spring beans (`PartyCapacityConfig`, `AclCapacityConfig`, `MediatorCapacityConfig`, `CognitiveCapacityConfig`, `FteCapacityConfig`).
+Target cluster container limits (`CPU / Mem Limit`) and `JAVA_TOOL_OPTIONS` (`GC Profile`) below align deployment runbooks (`OPF-11`, `OPF-20`, `OPF-21`); on JDK 21 use `-XX:+UseZGC -XX:+ZGenerational`, whereas JDK 26 (`OPF-18`) uses `-XX:+UseZGC` directly. All 5 Spring Boot services expose `/actuator/health`, `/actuator/health/liveness`, and `/actuator/health/readiness` via `KubernetesHealthProbesController` (`@ConditionalOnProperty("management.endpoint.health.probes.enabled")`, avoiding `spring-boot-starter-actuator:3.2.3` `CVE-2026-22733` until `OPF-18` upgrades to Boot `4.1.2`) and bind runtime `opf.*.capacity.*` Spring beans (`PartyCapacityConfig`, `AclCapacityConfig`, `MediatorCapacityConfig`, `CognitiveCapacityConfig`, `FteCapacityConfig`).
 
 | Microservice | Class | CPU / Mem Limit | GC Profile | Servlet / Accept Queue | Domain / Dependency Concurrency Bounds |
 |---|---|---|---|---|---|

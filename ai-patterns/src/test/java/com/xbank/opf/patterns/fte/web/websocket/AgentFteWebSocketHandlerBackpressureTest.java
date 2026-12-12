@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xbank.opf.patterns.fte.AgentFteRole;
 import com.xbank.opf.patterns.fte.FteHarnessCoordinator;
 import com.xbank.opf.patterns.fte.config.FteCapacityConfig;
+import com.xbank.opf.patterns.fte.web.KubernetesHealthProbesController;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
 import org.springframework.web.socket.CloseStatus;
@@ -121,5 +122,10 @@ class AgentFteWebSocketHandlerBackpressureTest {
         Semaphore activityBulkhead = fteCapacityConfig.fteTemporalActivityBulkhead(10);
         assertEquals(10, activityBulkhead.availablePermits());
         assertThrows(IllegalArgumentException.class, () -> fteCapacityConfig.fteTemporalActivityBulkhead(0));
+
+        KubernetesHealthProbesController probes = new KubernetesHealthProbesController("ai-patterns");
+        assertEquals("UP", probes.health().get("status"));
+        assertEquals("liveness", probes.liveness().get("probe"));
+        assertEquals("readiness", probes.readiness().get("probe"));
     }
 }

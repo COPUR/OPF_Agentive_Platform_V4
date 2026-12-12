@@ -1,5 +1,6 @@
 package com.xbank.opf.mediator;
 
+import com.xbank.opf.mediator.infrastructure.adapter.in.web.KubernetesHealthProbesController;
 import com.xbank.opf.mediator.infrastructure.config.MediatorCapacityConfig;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.config.YamlPropertiesFactoryBean;
@@ -34,5 +35,10 @@ class MediatorCapacityConfigTest {
         assertNotNull(executor);
         executor.shutdown();
         assertThrows(IllegalArgumentException.class, () -> config.mediatorOutboxExecutor(0));
+
+        KubernetesHealthProbesController probes = new KubernetesHealthProbesController("mediator-layer");
+        assertEquals("UP", probes.health().get("status"));
+        assertEquals("liveness", probes.liveness().get("probe"));
+        assertEquals("readiness", probes.readiness().get("probe"));
     }
 }

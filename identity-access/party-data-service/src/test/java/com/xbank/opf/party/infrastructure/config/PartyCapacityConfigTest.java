@@ -1,6 +1,7 @@
 package com.xbank.opf.party.infrastructure.config;
 
 import com.mongodb.MongoClientSettings;
+import com.xbank.opf.party.infrastructure.adapter.in.web.KubernetesHealthProbesController;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.config.YamlPropertiesFactoryBean;
 import org.springframework.boot.autoconfigure.mongo.MongoClientSettingsBuilderCustomizer;
@@ -35,5 +36,10 @@ class PartyCapacityConfigTest {
         customizer.customize(builder);
         assertEquals(25, builder.build().getConnectionPoolSettings().getMaxSize());
         assertThrows(IllegalArgumentException.class, () -> config.partyMongoCapacityCustomizer(0));
+
+        KubernetesHealthProbesController probes = new KubernetesHealthProbesController("party-data-service");
+        assertEquals("UP", probes.health().get("status"));
+        assertEquals("liveness", probes.liveness().get("probe"));
+        assertEquals("readiness", probes.readiness().get("probe"));
     }
 }

@@ -1,5 +1,6 @@
 package com.xbank.opf.acl.infrastructure.config;
 
+import com.xbank.opf.acl.infrastructure.adapter.in.web.KubernetesHealthProbesController;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.config.YamlPropertiesFactoryBean;
 import org.springframework.core.io.ClassPathResource;
@@ -31,5 +32,10 @@ class AclCapacityConfigTest {
         Semaphore bulkhead = config.aclProviderBulkhead(32);
         assertEquals(32, bulkhead.availablePermits());
         assertThrows(IllegalArgumentException.class, () -> config.aclProviderBulkhead(0));
+
+        KubernetesHealthProbesController probes = new KubernetesHealthProbesController("anti-corruption-layer");
+        assertEquals("UP", probes.health().get("status"));
+        assertEquals("liveness", probes.liveness().get("probe"));
+        assertEquals("readiness", probes.readiness().get("probe"));
     }
 }
