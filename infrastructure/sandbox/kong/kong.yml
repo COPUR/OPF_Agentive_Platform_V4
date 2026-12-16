@@ -101,6 +101,37 @@ services:
           - name: request-size-limiting
             config:
               allowed_payload_size: 1
+      - name: open-finance-vrp-route
+        protocols:
+          - https
+        https_redirect_status_code: 426
+        paths:
+          - /open-banking/v3.1/vrp
+        tags:
+          - owner:open-finance-vrp
+          - audience:opf-open-finance-api
+          - replay-protection:dpop-jti
+        plugins:
+          - name: acl
+            config:
+              hide_groups_header: true
+              allow:
+                - tpp-consumers
+          - name: rate-limiting
+            config:
+              minute: 60
+              hour: 1200
+              limit_by: credential
+              policy: local
+              fault_tolerant: false
+          - name: correlation-id
+            config:
+              header_name: X-FAPI-Interaction-ID
+              generator: uuid#counter
+              echo_downstream: true
+          - name: request-size-limiting
+            config:
+              allowed_payload_size: 1
       - name: developer-portal-tpp-route
         protocols:
           - https

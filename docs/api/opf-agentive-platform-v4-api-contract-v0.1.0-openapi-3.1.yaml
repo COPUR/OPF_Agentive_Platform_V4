@@ -399,6 +399,219 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /open-banking/v3.1/vrp/mandates:
+    post:
+      summary: Register server-enforced VRP billing mandate caps and allow-listed creditors (OF-J2)
+      operationId: registerVrpMandate
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: x-fapi-interaction-id
+          in: header
+          required: false
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VrpMandateRequest'
+      responses:
+        '201':
+          description: VRP mandate created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VrpMandateResponse'
+        '409':
+          description: Consent not authorised, revoked, or mandate already exists.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    get:
+      summary: Retrieve server-owned VRP mandate caps and remaining period limit
+      operationId: getVrpMandate
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: VRP mandate state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VrpMandateResponse'
+  /open-banking/v3.1/vrp/payments:
+    post:
+      summary: Submit an idempotent VRP bill or subscription payment (OF-J2)
+      operationId: submitVrpBillPayment
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: x-fapi-interaction-id
+          in: header
+          required: false
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VrpBillPaymentRequest'
+      responses:
+        '201':
+          description: Allow-listed bill payment settled within server VRP caps.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VrpPaymentResponse'
+        '202':
+          description: New creditor payment awaiting internal operator HITL approval.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VrpPaymentResponse'
+        '409':
+          description: Consent revoked/unauthorised or idempotency payload mismatch.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Server per-payment or periodic VRP cap exceeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    get:
+      summary: List bounded VRP bill payments for an authorised consent
+      operationId: listVrpPayments
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Bounded VRP payment list.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VrpPaymentListResponse'
+  /open-banking/v3.1/vrp/payments/{paymentId}/refund:
+    post:
+      summary: Refund a settled VRP payment in-family and restore period headroom
+      operationId: refundVrpPayment
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: paymentId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: VRP payment refunded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VrpPaymentResponse'
+  /open-banking/v3.1/vrp/payments/{paymentId}/dispute:
+    post:
+      summary: Record an in-family dispute for a settled VRP payment
+      operationId: disputeVrpPayment
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: paymentId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VrpDisputeRequest'
+      responses:
+        '200':
+          description: VRP payment disputed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VrpPaymentResponse'
+  /internal/sca/vrp/payments/{paymentId}/hitl-approve:
+    post:
+      summary: Approve a VRP payment to a new creditor awaiting HITL review
+      operationId: approveVrpNewCreditorHitl
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: paymentId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VrpHitlApproveRequest'
+      responses:
+        '200':
+          description: New creditor payment approved by HITL operator and settled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VrpPaymentResponse'
 components:
   securitySchemes:
     BearerAuth:
@@ -739,3 +952,128 @@ components:
           properties:
             TotalPages:
               type: integer
+    VrpMandateRequest:
+      type: object
+      required:
+        - maxSinglePaymentAmount
+        - periodicLimitAmount
+        - currency
+      properties:
+        maxSinglePaymentAmount:
+          type: number
+        periodicLimitAmount:
+          type: number
+        currency:
+          type: string
+        creditorAllowList:
+          type: array
+          items:
+            type: string
+    VrpMandateResponse:
+      type: object
+      required:
+        - consentId
+        - maxSinglePaymentAmount
+        - periodicLimitAmount
+        - spentInPeriod
+        - remainingPeriodicLimit
+        - currency
+      properties:
+        consentId:
+          type: string
+        maxSinglePaymentAmount:
+          type: number
+        periodicLimitAmount:
+          type: number
+        spentInPeriod:
+          type: number
+        remainingPeriodicLimit:
+          type: number
+        currency:
+          type: string
+        creditorAllowList:
+          type: array
+          items:
+            type: string
+        version:
+          type: integer
+    VrpBillPaymentRequest:
+      type: object
+      required:
+        - creditorId
+        - billReference
+        - amount
+        - currency
+      properties:
+        creditorId:
+          type: string
+        billReference:
+          type: string
+        amount:
+          type: number
+        currency:
+          type: string
+    VrpDisputeRequest:
+      type: object
+      required:
+        - reason
+      properties:
+        reason:
+          type: string
+    VrpHitlApproveRequest:
+      type: object
+      properties:
+        operatorId:
+          type: string
+    VrpPaymentResponse:
+      type: object
+      required:
+        - paymentId
+        - consentId
+        - creditorId
+        - amount
+        - currency
+        - status
+      properties:
+        paymentId:
+          type: string
+        consentId:
+          type: string
+        idempotencyKey:
+          type: string
+        creditorId:
+          type: string
+        billReference:
+          type: string
+        amount:
+          type: number
+        currency:
+          type: string
+        status:
+          type: string
+        hitlRequired:
+          type: boolean
+        hitlApprovedBy:
+          type: string
+        disputeReason:
+          type: string
+        version:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    VrpPaymentListResponse:
+      type: object
+      required:
+        - items
+        - count
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/VrpPaymentResponse'
+        count:
+          type: integer
