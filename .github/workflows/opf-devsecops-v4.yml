@@ -40,6 +40,41 @@ jobs:
       - name: Run Maven verification and JaCoCo coverage gate
         run: mvn -B -ntp -q -f "${{ matrix.module }}/pom.xml" verify
 
+      - name: Print JaCoCo coverage metrics
+        if: always()
+        env:
+          MODULE_DIR: ${{ matrix.module }}
+        run: |
+          python3 - <<'PY'
+          import os, pathlib, xml.etree.ElementTree as ET
+          jacoco = pathlib.Path(os.environ["MODULE_DIR"]) / "target/site/jacoco/jacoco.xml"
+          if not jacoco.is_file():
+              raise SystemExit(f"Missing JaCoCo XML: {jacoco}")
+          root = ET.parse(jacoco).getroot()
+          parts = []
+          for c in root.findall("counter"):
+              cov = int(c.attrib["covered"])
+              mis = int(c.attrib["missed"])
+              tot = cov + mis
+              pct = (100.0 * cov / tot) if tot else 0.0
+              parts.append(f"{c.attrib['type']}={cov}/{tot} ({pct:.2f}%)")
+          print(f"[jacoco] {os.environ['MODULE_DIR']}: " + ", ".join(parts))
+          PY
+
+      - name: Run cumulative MVP-3 journeys (@mvp|@mvp2|@mvp3)
+        if: matrix.module == 'identity-access/party-data-service'
+        run: mvn -B -ntp -f identity-access/party-data-service/pom.xml test -Dgroups="mvp|mvp2|mvp3" -Djacoco.skip=true -Dsurefire.reportsDirectory=target/cumulative-surefire-reports
+
+      - name: Verify cumulative MVP-3 manifest and JaCoCo line gate
+        if: matrix.module == 'identity-access/party-data-service'
+        run: |
+          python3 scripts/verify_cumulative_manifest.py \
+            --manifest regression/MVP-3.manifest \
+            --surefire-dir identity-access/party-data-service/target/surefire-reports \
+            --cumulative-surefire-dir identity-access/party-data-service/target/cumulative-surefire-reports \
+            --jacoco-xml identity-access/party-data-service/target/site/jacoco/jacoco.xml \
+            --repo-root .
+
   frontend-and-mcp:
     name: Frontend/MCP Build - ${{ matrix.workspace }}
     runs-on: ubuntu-latest
@@ -82,8 +117,9 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y ripgrep graphviz
       - name: Change evidence unit tests and Python script coverage gate (>= 85%)
         run: |
-          python3 -m unittest scripts/test_verify_change_evidence.py scripts/test_portal_lockfile_sync.py scripts/test_compose_mongodb_lts.py scripts/test_check_python_coverage.py scripts/test_validate_openapi.py scripts/test_validate_kong_routes.py scripts/test_validate_k8s_resilience.py scripts/test_validate_infra_eks_kraft.py scripts/test_validate_sandbox_secrets.py scripts/test_validate_module_boundaries.py scripts/test_validate_java_lts_boot4.py scripts/test_validate_service_capacity_12factor.py scripts/test_validate_ci_build_hardening.py scripts/test_validate_sb4_closeout.py
-          python3 scripts/check_python_coverage.py --min-pct 85 --target scripts/verify_change_evidence.py --target scripts/test_portal_lockfile_sync.py --target scripts/test_compose_mongodb_lts.py --target scripts/validate_openapi.py --target scripts/validate_kong_routes.py --target scripts/validate_k8s_resilience.py --target scripts/validate_infra_eks_kraft.py --target scripts/validate_sandbox_secrets.py --target scripts/validate_module_boundaries.py --target scripts/validate_java_lts_boot4.py --target scripts/validate_service_capacity_12factor.py --target scripts/validate_ci_build_hardening.py --target scripts/validate_sb4_closeout.py
+          python3 -m unittest scripts/test_verify_change_evidence.py scripts/test_verify_cumulative_manifest.py scripts/test_portal_lockfile_sync.py scripts/test_compose_mongodb_lts.py scripts/test_check_python_coverage.py scripts/test_validate_openapi.py scripts/test_validate_kong_routes.py scripts/test_validate_k8s_resilience.py scripts/test_validate_infra_eks_kraft.py scripts/test_validate_sandbox_secrets.py scripts/test_validate_module_boundaries.py scripts/test_validate_java_lts_boot4.py scripts/test_validate_service_capacity_12factor.py scripts/test_validate_ci_build_hardening.py scripts/test_validate_sb4_closeout.py
+          python3 scripts/check_python_coverage.py --min-pct 85 --target scripts/verify_change_evidence.py --target scripts/verify_cumulative_manifest.py --target scripts/test_portal_lockfile_sync.py --target scripts/test_compose_mongodb_lts.py --target scripts/validate_openapi.py --target scripts/validate_kong_routes.py --target scripts/validate_k8s_resilience.py --target scripts/validate_infra_eks_kraft.py --target scripts/validate_sandbox_secrets.py --target scripts/validate_module_boundaries.py --target scripts/validate_java_lts_boot4.py --target scripts/validate_service_capacity_12factor.py --target scripts/validate_ci_build_hardening.py --target scripts/validate_sb4_closeout.py
+          python3 scripts/verify_cumulative_manifest.py --manifest regression/MVP-3.manifest --repo-root . --source-only
           python3 scripts/validate_infra_eks_kraft.py --repo-root .
           python3 scripts/validate_sandbox_secrets.py --repo-root .
           python3 scripts/validate_module_boundaries.py --repo-root .

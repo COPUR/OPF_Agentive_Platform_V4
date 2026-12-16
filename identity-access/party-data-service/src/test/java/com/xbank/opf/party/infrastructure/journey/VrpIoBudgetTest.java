@@ -14,6 +14,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Tags;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -21,6 +23,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * Layer 1 static and I/O budget guard for VRP OF-J2 operations (scale-testing-strategy).
  */
+@Tags({@Tag("mvp"), @Tag("mvp3"), @Tag("OF-J2")})
 class VrpIoBudgetTest {
 
     @Test

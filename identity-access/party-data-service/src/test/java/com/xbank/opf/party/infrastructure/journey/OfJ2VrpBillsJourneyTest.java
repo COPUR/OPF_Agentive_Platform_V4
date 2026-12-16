@@ -8,6 +8,8 @@ import com.xbank.opf.party.infrastructure.adapter.out.persistence.InMemoryConsen
 import com.xbank.opf.party.infrastructure.adapter.out.persistence.InMemoryVrpRepositoryAdapter;
 import com.xbank.opf.party.infrastructure.config.security.ApiSecurityConfig;
 import com.xbank.opf.party.infrastructure.config.security.MtlsCertificateBindingValidator;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Tags;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -44,6 +46,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * periodic limits, HITL gate for new creditors, idempotency, refunds restoring headroom,
  * disputes, and instant consent revocation across the Spring Security FAPI/JWT/mTLS chain.
  */
+@Tags({@Tag("mvp"), @Tag("mvp2"), @Tag("mvp3"), @Tag("OF-J2")})
 @WebMvcTest(controllers = {
         ConsentController.class,
         VrpBillingController.class

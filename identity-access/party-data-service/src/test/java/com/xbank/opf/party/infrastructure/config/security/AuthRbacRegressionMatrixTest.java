@@ -72,6 +72,8 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Tags;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -84,6 +86,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * OPF-53 (OPF-18.5): Executable Spring Security 7 auth, RBAC, and RFC 8705 mTLS regression matrix.
  */
+@Tags({@Tag("mvp"), @Tag("mvp2"), @Tag("mvp3")})
 @WebMvcTest(controllers = {
         ConsentController.class,
         TppProvisioningController.class,

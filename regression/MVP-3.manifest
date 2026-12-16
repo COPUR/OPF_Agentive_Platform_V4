@@ -1,0 +1,57 @@
+# OPF Cumulative Regression Manifest — MVP-3 (V4)
+# Family: OPF (Open Finance)
+# Cards: OPF-45, OPF-33
+# Scope: Cumulative MVP-1 (OF-J1) + MVP-2 (OF-J2-REVOKE) + MVP-3 (OF-J2 VRP bills, caps, HITL, refunds, disputes)
+# Cumulative Rule: zero earlier tests deleted, skipped, @Disabled, @Ignore'd, or weakened.
+
+version: MVP-3
+family: OPF
+card: OPF-45
+epic: OPF-33
+cumulative_tags: @mvp or @mvp2 or @mvp3
+jacoco_minimum_pct: 86.00
+
+[junit_unit_integration_contract_tests]
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.OfJ1AgentOnboardingJourneyTest#executesFullOfJ1OnboardingConsentAisViewAndInstantRevocationThroughAuthChain() | @mvp,@mvp-v0.1,@OF-J1 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.OfJ2RevokeJourneyTest#revokingAuthorisedAisConsentImmediatelyBlocksSubsequentReads() | @mvp,@mvp2,@OF-J2-REVOKE | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.OfJ2RevokeJourneyTest#unusableConsentsPendingAndExpiredAndScopeOverreachAreRefused() | @mvp,@mvp2,@OF-J2-REVOKE | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.OfJ2RevokeJourneyTest#mismatchedMtlsCertificateThumbprintIsRefused() | @mvp,@mvp2,@OF-J2-REVOKE | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.OfJ2VrpBillsJourneyTest#executesFullOfJ2VrpBillsCapsHitlRefundDisputeAndRevocationJourney() | @mvp,@mvp2,@mvp3,@OF-J2 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.AispIoBudgetTest#aispQueriesRemainBoundedByConfiguredMaxPageSizeAndLatencyBudget() | @mvp,@mvp2 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.AispIoBudgetTest#aispApplicationAndControllerHaveNoUnboundedFilesystemScans() | @mvp,@mvp2 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.VrpIoBudgetTest#vrpPaymentQueriesRemainBoundedByConfiguredMaxPageSizeAndLatencyBudget() | @mvp,@mvp3,@OF-J2 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.VrpIoBudgetTest#vrpApplicationAndControllerHaveNoUnboundedFilesystemScans() | @mvp,@mvp3,@OF-J2 | PASS
+identity-access/party-data-service | com.xbank.opf.party.application.service.VrpBillingServiceTest#enforcesKillSwitchAndInvalidMandateInputs() | @mvp,@mvp3,@OF-J2 | PASS
+identity-access/party-data-service | com.xbank.opf.party.application.service.VrpBillingServiceTest#handlesIdempotencyConflictsCurrencyMismatchAndDuplicateMandates() | @mvp,@mvp3,@OF-J2 | PASS
+identity-access/party-data-service | com.xbank.opf.party.application.service.VrpBillingServiceTest#preventsRefundOrDisputeBeforeHitlAndEnforcesOwnershipAndOptimisticCas() | @mvp,@mvp3,@OF-J2 | PASS
+identity-access/party-data-service | com.xbank.opf.party.application.service.VrpBillingServiceTest#rejectsConcurrentCasConflictBeforeSettlingPayment() | @mvp,@mvp3,@OF-J2 | PASS
+identity-access/party-data-service | com.xbank.opf.party.application.service.VrpBillingServiceTest#revokingConsentBlocksSubsequentReads() | @mvp,@mvp3,@OF-J2 | PASS
+identity-access/party-data-service | com.xbank.opf.party.application.service.AispDataServiceTest#enforcesPageSizeLimitAndRejectsBlankHeadersOrUnknownAccount() | @mvp,@mvp2 | PASS
+identity-access/party-data-service | com.xbank.opf.party.application.service.ConsentManagementServiceTest#createsConsentAwaitingAuthorisationWithDefaultScopes() | @mvp | PASS
+identity-access/party-data-service | com.xbank.opf.party.application.service.ConsentManagementServiceTest#authorisesConsentAndValidatesRequestedScopeSubset() | @mvp | PASS
+identity-access/party-data-service | com.xbank.opf.party.application.service.ConsentManagementServiceTest#rejectsScopeOutsideAuthorisedConsent() | @mvp,@mvp2 | PASS
+identity-access/party-data-service | com.xbank.opf.party.application.service.ConsentManagementServiceTest#expiresConsentAndRequiresReauthentication() | @mvp,@mvp2 | PASS
+identity-access/party-data-service | com.xbank.opf.party.application.service.ConsentManagementServiceTest#revokesConsentAsTerminalState() | @mvp,@mvp2 | PASS
+identity-access/party-data-service | com.xbank.opf.party.application.service.TppProvisioningServiceTest#provisionsLowRiskTppAndCapturesEvidenceAndAuditTrail() | @mvp | PASS
+identity-access/party-data-service | com.xbank.opf.party.application.service.TppProvisioningServiceTest#holdsHighRiskTppForReviewWithoutProvisioningCredentials() | @mvp | PASS
+identity-access/party-data-service | com.xbank.opf.party.application.service.TppProvisioningServiceTest#provisionsHighRiskTppWhenReviewerApproves() | @mvp | PASS
+identity-access/party-data-service | com.xbank.opf.party.application.service.TppProvisioningServiceTest#recordsReviewerRejectionWithoutProvisioningCredentials() | @mvp | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.config.security.AuthRbacRegressionMatrixTest#enforcesRfc8705MtlsCertificateBindingThroughMockMvcSecurityFilterChain() | @mvp,@mvp2,@mvp3 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.config.security.AuthRbacRegressionMatrixTest#coversAuthorizationManagerFallbackClaimsAndJwtDecoderFactories() | @mvp,@mvp2,@mvp3 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.config.security.AuthRbacRegressionMatrixTest#coversMtlsDpopAndFapi2NegativeEdgeCases() | @mvp,@mvp2,@mvp3 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.config.security.ApiSecurityConfigTest#rejectsInternalConsentCreationWithoutJwt() | @mvp | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.config.security.ApiSecurityConfigTest#rejectsTppIdentityOnInternalConsentApi() | @mvp | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.config.security.ApiSecurityConfigTest#allowsInternalOperatorWithConsentScopeAndBoundClient() | @mvp | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.config.security.ApiSecurityConfigTest#rejectsTppProvisioningWhenInternalScopeIsMissing() | @mvp | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.config.security.ApiSecurityConfigTest#allowsTppProvisioningWithProvisioningScopeAndLfiIdentity() | @mvp | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.config.security.ApiSecurityConfigTest#allowsCustomerIdentityOnConsentAuthorizeButRejectsOnCreationAndProvisioning() | @mvp | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.config.security.ApiSecurityConfigTest#enforcesIdentitySeparationOnDeveloperPortalSandbox() | @mvp | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.config.security.DpopProofValidatorTest#validatesValidRsaDpopProofWithAccessTokenHashAndJktBinding() | @mvp,@mvp2 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.config.security.DpopProofValidatorTest#rejectsReplayedJtiWithinWindowAndAllowsFreshProofAfterExpiry() | @mvp,@mvp2 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.config.security.MtlsCertificateBindingValidatorTest#validatesKongClientCertThumbprintHeaderMatchingCnfClaim() | @mvp,@mvp2 | PASS
+
+[frontend_and_node_suites]
+frontend-x-bank-souq | frontend-x-bank-souq/src/__tests__/dashboardClient.test.mjs | @mvp,@mvp2 | PASS
+frontend-x-bank-souq | frontend-x-bank-souq/src/__tests__/pkceAuth.test.mjs | @mvp | PASS
+frontend-x-bank-souq | frontend-x-bank-souq/src/__tests__/tppOnboarding.test.mjs | @mvp | PASS
+frontend-x-bank-souq | frontend-x-bank-souq/src/__tests__/vrpBilling.test.mjs | @mvp,@mvp3 | PASS
