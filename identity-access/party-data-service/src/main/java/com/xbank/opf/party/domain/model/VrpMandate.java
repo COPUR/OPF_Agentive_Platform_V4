@@ -32,12 +32,14 @@ public record VrpMandate(
             throw new IllegalArgumentException("periodicLimitAmount must be >= maxSinglePaymentAmount");
         }
         currency = normalizeCurrency(currency);
-        creditorAllowList = creditorAllowList == null
-                ? Set.of()
-                : Collections.unmodifiableSet(
-                        creditorAllowList.stream()
-                                .map(VrpMandate::normalizeCreditor)
-                                .collect(Collectors.toCollection(TreeSet::new)));
+        if (creditorAllowList == null) {
+            creditorAllowList = Set.of();
+        } else {
+            TreeSet<String> normalizedCreditors = creditorAllowList.stream()
+                    .map(VrpMandate::normalizeCreditor)
+                    .collect(Collectors.toCollection(TreeSet::new));
+            creditorAllowList = Collections.unmodifiableSet(normalizedCreditors);
+        }
         spentInPeriod = spentInPeriod == null
                 ? BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP)
                 : normalizeNonNegativeAmount(spentInPeriod, "spentInPeriod");
