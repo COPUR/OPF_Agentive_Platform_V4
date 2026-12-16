@@ -257,6 +257,12 @@ paths:
         - TPP
       x-client-binding: required
       parameters:
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Authorised AIS consent identifier for OF-J1.
         - name: DPoP
           in: header
           required: false
@@ -281,6 +287,118 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AispAccountsResponse'
+        '403':
+          description: Consent scope insufficient for requested AIS resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Consent is awaiting authorisation, expired, or revoked.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /open-banking/v3.1/aisp/accounts/{accountId}/balances:
+    get:
+      tags:
+        - Open Finance AISP
+      summary: Get balances for an authorised account
+      operationId: getAispAccountBalances
+      security:
+        - OpenFinanceBearerAuth: []
+      x-required-audience: opf-open-finance-api
+      x-required-scopes:
+        - openfinance:accounts.read
+      x-allowed-identity-types:
+        - TPP
+      x-client-binding: required
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: x-fapi-interaction-id
+          in: header
+          required: false
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Balances response envelope.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AispBalancesResponse'
+        '403':
+          description: Consent scope insufficient for balances read.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Consent not authorised or revoked.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /open-banking/v3.1/aisp/accounts/{accountId}/transactions:
+    get:
+      tags:
+        - Open Finance AISP
+      summary: Get bounded transactions for an authorised account
+      operationId: getAispAccountTransactions
+      security:
+        - OpenFinanceBearerAuth: []
+      x-required-audience: opf-open-finance-api
+      x-required-scopes:
+        - openfinance:accounts.read
+      x-allowed-identity-types:
+        - TPP
+      x-client-binding: required
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: x-fapi-interaction-id
+          in: header
+          required: false
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Transactions response envelope.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AispTransactionsResponse'
+        '403':
+          description: Consent scope insufficient for transactions read.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Consent not authorised or revoked.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
 components:
   securitySchemes:
     BearerAuth:
@@ -569,3 +687,55 @@ components:
           type: string
         message:
           type: string
+    AispBalancesResponse:
+      type: object
+      required:
+        - Data
+        - Links
+        - Meta
+      properties:
+        Data:
+          type: object
+          required:
+            - Balance
+          properties:
+            Balance:
+              type: array
+              items:
+                type: object
+        Links:
+          type: object
+          properties:
+            Self:
+              type: string
+        Meta:
+          type: object
+          properties:
+            TotalPages:
+              type: integer
+    AispTransactionsResponse:
+      type: object
+      required:
+        - Data
+        - Links
+        - Meta
+      properties:
+        Data:
+          type: object
+          required:
+            - Transaction
+          properties:
+            Transaction:
+              type: array
+              items:
+                type: object
+        Links:
+          type: object
+          properties:
+            Self:
+              type: string
+        Meta:
+          type: object
+          properties:
+            TotalPages:
+              type: integer

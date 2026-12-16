@@ -103,7 +103,10 @@ public class ApiSecurityConfig {
                         .requestMatchers("/internal/sca/**").access(consentManager)
                         .requestMatchers("/portal/sandbox/**").access(developerSandboxManager)
                         .requestMatchers(HttpMethod.POST, "/souq/tpps/**").access(developerPortalManager)
-                        .requestMatchers(HttpMethod.GET, "/open-banking/v3.1/aisp/accounts")
+                        .requestMatchers(HttpMethod.GET,
+                                "/open-banking/v3.1/aisp/accounts",
+                                "/open-banking/v3.1/aisp/accounts/*/balances",
+                                "/open-banking/v3.1/aisp/accounts/*/transactions")
                         .access(openFinanceAispManager)
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt
