@@ -82,6 +82,17 @@ The Nebras platform requires rigorous background checks for Third Party Provider
 
 ![Developer Portal Architecture](docs/diagrams/rendered/Developer_Portal_Architecture_v4.svg)
 
+### Open Finance Agent Journeys (`OPF-33` / `OF-J1`)
+- **`OF-J1` Agent Onboarding & AIS Data View + Instant Revocation**: End-to-end executable journey (`OfJ1AgentOnboardingJourneyTest` in `identity-access/party-data-service` + `DashboardClient` in `frontend-x-bank-souq`) wired through the OAuth2/JWT + RFC 8705 mTLS security chain (`ApiSecurityConfig`):
+  1. TPP onboarding & Keycloak credential provisioning (`POST /internal/keycloak/provision`) + developer sandbox PKCE simulation (`POST /portal/sandbox/tokens/simulate`).
+  2. AIS consent creation (`POST /internal/sca/consent`) failing closed (`409 CONSENT_STATE_CONFLICT`) before customer authorization.
+  3. Customer LFI authorization (`POST /internal/sca/consent/{consentId}/authorize`), unlocking scope-enforced bounded reads (`GET /open-banking/v3.1/aisp/accounts`, `.../balances`, `.../transactions`; OpenAPI 3.1 contract in [`docs/api/opf-agentive-platform-v4-api-contract-v0.1.0-openapi-3.1.yaml`](docs/api/opf-agentive-platform-v4-api-contract-v0.1.0-openapi-3.1.yaml)).
+  4. Instant revocation (`DELETE /internal/sca/consent/{consentId}`) immediately rejecting subsequent AIS reads with `409 CONSENT_STATE_CONFLICT`.
+- **Scale & Volume Controls (`scale-testing-strategy` Layers 1–3)**:
+  - Layer 1: Bounded AISP page size via env (`OPF_AISP_MAX_PAGE_SIZE`, default `50`) checked in `AispIoBudgetTest`.
+  - Layer 2: `OF-J1..J5` nightly conformance/load baseline tracked in Kaneo `OPF-37`.
+  - Layer 3: Configurable page cap (`OPF_AISP_MAX_PAGE_SIZE`) + stateless Helm rolling deployment rollback.
+
 ## Chapter 7: The AI Agent Interface (MCP Server)
 The platform natively exposes its Agentive workflows to external AI agents through the **Model Context Protocol (MCP)**. This interface is model agnostic: MCP clients can be backed by local SLMs, private hosted models, foundational LLMs, deterministic test clients, or HITL fallback. The MCP server is the tool boundary; `FteHarnessCoordinator`, model routing, MemoryBank, budget gates, DLP, traceability, and Jira approval own the trust boundary.
 

@@ -46,6 +46,60 @@ export interface DashboardPaymentOutcome {
   interactionId?: string;
 }
 
+export interface OfJ1ProvisionRequest {
+  tppName: string;
+  requestedScopes: string;
+  riskScore: number;
+  reviewer: string;
+  reviewerDecision: string;
+  evidence: Array<{ evidenceType: string; reference: string }>;
+}
+
+export interface OfJ1ProvisionResponse {
+  applicationId: string;
+  clientId: string | null;
+  admissionStatus: string;
+}
+
+export interface OfJ1ConsentResponse {
+  consentId: string;
+  scope: string;
+  status: string;
+  requiresReauthentication: boolean;
+}
+
+export interface AispAccountsEnvelope {
+  Data: {
+    Account: Array<{
+      AccountId: string;
+      Currency: string;
+      AccountType: string;
+      Nickname: string;
+    }>;
+  };
+}
+
+export interface AispBalancesEnvelope {
+  Data: {
+    Balance: Array<{
+      AccountId: string;
+      Type: string;
+      Amount: { Amount: string; Currency: string };
+    }>;
+  };
+}
+
+export interface AispTransactionsEnvelope {
+  Data: {
+    Transaction: Array<{
+      TransactionId: string;
+      AccountId: string;
+      Status: string;
+      Amount: { Amount: string; Currency: string };
+    }>;
+  };
+}
+
 export class DashboardApiError extends Error {
   readonly status: number;
   readonly code: string;
@@ -103,6 +157,63 @@ export class DashboardClient {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ reason }),
       }
+    );
+  }
+
+  async provisionTpp(payload: OfJ1ProvisionRequest): Promise<OfJ1ProvisionResponse> {
+    return this.request<OfJ1ProvisionResponse>('/internal/keycloak/provision', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+  }
+
+  async createAisConsent(scope = 'accounts balances transactions', ttlMinutes = 15): Promise<OfJ1ConsentResponse> {
+    return this.request<OfJ1ConsentResponse>('/internal/sca/consent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ scope, ttlMinutes }),
+    });
+  }
+
+  async authorizeAisConsent(consentId: string): Promise<OfJ1ConsentResponse> {
+    return this.request<OfJ1ConsentResponse>(
+      `/internal/sca/consent/${encodeURIComponent(consentId)}/authorize`,
+      { method: 'POST' }
+    );
+  }
+
+  async getAispAccounts(consentId: string): Promise<AispAccountsEnvelope> {
+    return this.request<AispAccountsEnvelope>('/open-banking/v3.1/aisp/accounts', {
+      method: 'GET',
+      headers: { 'X-Consent-ID': consentId },
+    });
+  }
+
+  async getAispBalances(consentId: string, accountId: string): Promise<AispBalancesEnvelope> {
+    return this.request<AispBalancesEnvelope>(
+      `/open-banking/v3.1/aisp/accounts/${encodeURIComponent(accountId)}/balances`,
+      {
+        method: 'GET',
+        headers: { 'X-Consent-ID': consentId },
+      }
+    );
+  }
+
+  async getAispTransactions(consentId: string, accountId: string): Promise<AispTransactionsEnvelope> {
+    return this.request<AispTransactionsEnvelope>(
+      `/open-banking/v3.1/aisp/accounts/${encodeURIComponent(accountId)}/transactions`,
+      {
+        method: 'GET',
+        headers: { 'X-Consent-ID': consentId },
+      }
+    );
+  }
+
+  async revokeAisConsent(consentId: string): Promise<OfJ1ConsentResponse> {
+    return this.request<OfJ1ConsentResponse>(
+      `/internal/sca/consent/${encodeURIComponent(consentId)}`,
+      { method: 'DELETE' }
     );
   }
 

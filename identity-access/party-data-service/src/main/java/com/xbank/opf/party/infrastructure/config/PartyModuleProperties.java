@@ -3,6 +3,7 @@ package com.xbank.opf.party.infrastructure.config;
 import com.xbank.opf.party.infrastructure.config.security.OpenFinanceSecurityProperties;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.AssertTrue;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -37,6 +38,10 @@ public class PartyModuleProperties {
     @Valid
     private final Keycloak keycloak = new Keycloak();
 
+    @NotNull
+    @Valid
+    private final Aisp aisp = new Aisp();
+
     public OpenFinanceSecurityProperties getSecurity() {
         return security;
     }
@@ -55,6 +60,10 @@ public class PartyModuleProperties {
 
     public Keycloak getKeycloak() {
         return keycloak;
+    }
+
+    public Aisp getAisp() {
+        return aisp;
     }
 
     @AssertTrue(message = "opf.keycloak.admin-base-url must not be blank when opf.idp.provider=keycloak")
@@ -153,6 +162,20 @@ public class PartyModuleProperties {
 
         public void setAdminTokenFile(String adminTokenFile) {
             this.adminTokenFile = adminTokenFile;
+        }
+    }
+
+    public static class Aisp {
+        @Min(1)
+        @Max(200)
+        private int maxPageSize = 50;
+
+        public int getMaxPageSize() {
+            return maxPageSize;
+        }
+
+        public void setMaxPageSize(int maxPageSize) {
+            this.maxPageSize = maxPageSize;
         }
     }
 }

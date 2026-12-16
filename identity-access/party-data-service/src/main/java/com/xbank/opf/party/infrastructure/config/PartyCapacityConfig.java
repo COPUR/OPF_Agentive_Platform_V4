@@ -1,6 +1,9 @@
 package com.xbank.opf.party.infrastructure.config;
 
+import com.xbank.opf.party.application.port.in.ManageConsentUseCase;
+import com.xbank.opf.party.application.service.AispDataService;
 import com.xbank.opf.party.application.service.ConsentManagementService;
+import com.xbank.opf.party.domain.port.out.AispDataPort;
 import com.xbank.opf.party.domain.port.out.ConsentRepositoryPort;
 import org.springframework.boot.mongodb.autoconfigure.MongoClientSettingsBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
@@ -27,5 +30,14 @@ public class PartyCapacityConfig {
             PartyModuleProperties properties
     ) {
         return new ConsentManagementService(repository, properties.getConsent().getDefaultTtlMinutes());
+    }
+
+    @Bean
+    public AispDataService aispDataService(
+            ManageConsentUseCase manageConsentUseCase,
+            AispDataPort aispDataPort,
+            PartyModuleProperties properties
+    ) {
+        return new AispDataService(manageConsentUseCase, aispDataPort, properties.getAisp().getMaxPageSize());
     }
 }
