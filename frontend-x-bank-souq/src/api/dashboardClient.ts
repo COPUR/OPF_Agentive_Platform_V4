@@ -100,6 +100,53 @@ export interface AispTransactionsEnvelope {
   };
 }
 
+export interface VrpMandateRequest {
+  maxSinglePaymentAmount: number;
+  periodicLimitAmount: number;
+  currency: string;
+  creditorAllowList: string[];
+}
+
+export interface VrpMandateResponse {
+  consentId: string;
+  maxSinglePaymentAmount: number;
+  periodicLimitAmount: number;
+  spentInPeriod: number;
+  remainingPeriodicLimit: number;
+  currency: string;
+  creditorAllowList: string[];
+  version: number;
+}
+
+export interface VrpBillPaymentRequest {
+  creditorId: string;
+  billReference: string;
+  amount: number;
+  currency: string;
+}
+
+export interface VrpBillPaymentResponse {
+  paymentId: string;
+  consentId: string;
+  idempotencyKey: string;
+  creditorId: string;
+  billReference: string;
+  amount: number;
+  currency: string;
+  status: string;
+  hitlRequired: boolean;
+  hitlApprovedBy?: string | null;
+  disputeReason?: string | null;
+  version: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface VrpPaymentListResponse {
+  items: VrpBillPaymentResponse[];
+  count: number;
+}
+
 export class DashboardApiError extends Error {
   readonly status: number;
   readonly code: string;
@@ -214,6 +261,86 @@ export class DashboardClient {
     return this.request<OfJ1ConsentResponse>(
       `/internal/sca/consent/${encodeURIComponent(consentId)}`,
       { method: 'DELETE' }
+    );
+  }
+
+  async registerVrpMandate(consentId: string, payload: VrpMandateRequest): Promise<VrpMandateResponse> {
+    return this.request<VrpMandateResponse>('/open-banking/v3.1/vrp/mandates', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Consent-ID': consentId,
+      },
+      body: JSON.stringify(payload),
+    });
+  }
+
+  async getVrpMandate(consentId: string): Promise<VrpMandateResponse> {
+    return this.request<VrpMandateResponse>('/open-banking/v3.1/vrp/mandates', {
+      method: 'GET',
+      headers: { 'X-Consent-ID': consentId },
+    });
+  }
+
+  async submitVrpPayment(
+    consentId: string,
+    payload: VrpBillPaymentRequest,
+    idempotencyKey = interactionHeader()
+  ): Promise<VrpBillPaymentResponse> {
+    return this.request<VrpBillPaymentResponse>('/open-banking/v3.1/vrp/payments', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Consent-ID': consentId,
+        'Idempotency-Key': idempotencyKey,
+      },
+      body: JSON.stringify(payload),
+    });
+  }
+
+  async listVrpPayments(consentId: string): Promise<VrpPaymentListResponse> {
+    return this.request<VrpPaymentListResponse>('/open-banking/v3.1/vrp/payments', {
+      method: 'GET',
+      headers: { 'X-Consent-ID': consentId },
+    });
+  }
+
+  async approveVrpHitl(paymentId: string, operatorId: string): Promise<VrpBillPaymentResponse> {
+    return this.request<VrpBillPaymentResponse>(
+      `/internal/sca/vrp/payments/${encodeURIComponent(paymentId)}/hitl-approve`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ operatorId }),
+      }
+    );
+  }
+
+  async refundVrpPayment(consentId: string, paymentId: string): Promise<VrpBillPaymentResponse> {
+    return this.request<VrpBillPaymentResponse>(
+      `/open-banking/v3.1/vrp/payments/${encodeURIComponent(paymentId)}/refund`,
+      {
+        method: 'POST',
+        headers: { 'X-Consent-ID': consentId },
+      }
+    );
+  }
+
+  async disputeVrpPayment(
+    consentId: string,
+    paymentId: string,
+    reason: string
+  ): Promise<VrpBillPaymentResponse> {
+    return this.request<VrpBillPaymentResponse>(
+      `/open-banking/v3.1/vrp/payments/${encodeURIComponent(paymentId)}/dispute`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Consent-ID': consentId,
+        },
+        body: JSON.stringify({ reason }),
+      }
     );
   }
 

@@ -32,6 +32,14 @@ export function Sidebar({ currentView, setView }: SidebarProps) {
         >
           TPP Admission
         </button>
+        <button
+          type="button"
+          className={`nav-item ${currentView === 'vrp' ? 'active' : ''}`}
+          aria-current={currentView === 'vrp' ? 'page' : undefined}
+          onClick={() => setView('vrp')}
+        >
+          VRP Bills
+        </button>
       </nav>
     </aside>
   );

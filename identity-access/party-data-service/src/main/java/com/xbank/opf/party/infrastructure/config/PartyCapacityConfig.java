@@ -3,8 +3,10 @@ package com.xbank.opf.party.infrastructure.config;
 import com.xbank.opf.party.application.port.in.ManageConsentUseCase;
 import com.xbank.opf.party.application.service.AispDataService;
 import com.xbank.opf.party.application.service.ConsentManagementService;
+import com.xbank.opf.party.application.service.VrpBillingService;
 import com.xbank.opf.party.domain.port.out.AispDataPort;
 import com.xbank.opf.party.domain.port.out.ConsentRepositoryPort;
+import com.xbank.opf.party.domain.port.out.VrpRepositoryPort;
 import org.springframework.boot.mongodb.autoconfigure.MongoClientSettingsBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -39,5 +41,19 @@ public class PartyCapacityConfig {
             PartyModuleProperties properties
     ) {
         return new AispDataService(manageConsentUseCase, aispDataPort, properties.getAisp().getMaxPageSize());
+    }
+
+    @Bean
+    public VrpBillingService vrpBillingService(
+            ManageConsentUseCase manageConsentUseCase,
+            VrpRepositoryPort vrpRepositoryPort,
+            PartyModuleProperties properties
+    ) {
+        return new VrpBillingService(
+                manageConsentUseCase,
+                vrpRepositoryPort,
+                properties.getVrp().getMaxPageSize(),
+                properties.getVrp().isEnabled()
+        );
     }
 }

@@ -42,6 +42,10 @@ public class PartyModuleProperties {
     @Valid
     private final Aisp aisp = new Aisp();
 
+    @NotNull
+    @Valid
+    private final Vrp vrp = new Vrp();
+
     public OpenFinanceSecurityProperties getSecurity() {
         return security;
     }
@@ -64,6 +68,10 @@ public class PartyModuleProperties {
 
     public Aisp getAisp() {
         return aisp;
+    }
+
+    public Vrp getVrp() {
+        return vrp;
     }
 
     @AssertTrue(message = "opf.keycloak.admin-base-url must not be blank when opf.idp.provider=keycloak")
@@ -169,6 +177,30 @@ public class PartyModuleProperties {
         @Min(1)
         @Max(200)
         private int maxPageSize = 50;
+
+        public int getMaxPageSize() {
+            return maxPageSize;
+        }
+
+        public void setMaxPageSize(int maxPageSize) {
+            this.maxPageSize = maxPageSize;
+        }
+    }
+
+    public static class Vrp {
+        private boolean enabled = true;
+
+        @Min(1)
+        @Max(200)
+        private int maxPageSize = 50;
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
 
         public int getMaxPageSize() {
             return maxPageSize;

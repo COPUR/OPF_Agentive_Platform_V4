@@ -90,6 +90,14 @@ public class ApiSecurityConfig {
                 java.time.Clock.systemUTC(),
                 mtlsValidator
         );
+        JwtClaimAuthorizationManager openFinanceVrpManager = new JwtClaimAuthorizationManager(
+                properties,
+                properties.getOpenFinanceAudience(),
+                properties.getTppIdentityTypes(),
+                Set.of("SCOPE_openfinance:payments"),
+                java.time.Clock.systemUTC(),
+                mtlsValidator
+        );
 
         return http
                 .csrf(AbstractHttpConfigurer::disable)
@@ -108,6 +116,8 @@ public class ApiSecurityConfig {
                                 "/open-banking/v3.1/aisp/accounts/*/balances",
                                 "/open-banking/v3.1/aisp/accounts/*/transactions")
                         .access(openFinanceAispManager)
+                        .requestMatchers("/open-banking/v3.1/vrp/**").access(openFinanceVrpManager)
+                        .requestMatchers("/internal/sca/vrp/**").access(consentManager)
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt
                         .jwtAuthenticationConverter(jwtAuthenticationConverter)))
