@@ -118,7 +118,7 @@ class OfJ2RevokeJourneyTest {
                 .andExpect(jsonPath("$.Data.Account[0].AccountId").isNotEmpty());
 
         mockMvc.perform(delete("/internal/sca/consent/{consentId}", consentId)
-                        .header("Authorization", "Bearer " + customerToken)
+                        .header("Authorization", "Bearer " + operatorToken)
                         .header(MtlsCertificateBindingValidator.CLIENT_CERT_THUMBPRINT_HEADER, thumbprint))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("Revoked"))
