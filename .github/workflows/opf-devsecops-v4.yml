@@ -60,18 +60,23 @@ jobs:
           print(f"[jacoco] {os.environ['MODULE_DIR']}: " + ", ".join(parts))
           PY
 
-      - name: Run cumulative MVP-3 journeys (@mvp|@mvp2|@mvp3)
-        if: matrix.module == 'identity-access/party-data-service'
-        run: mvn -B -ntp -f identity-access/party-data-service/pom.xml test -Dgroups="mvp|mvp2|mvp3" -Djacoco.skip=true -Dsurefire.reportsDirectory=target/cumulative-surefire-reports
-
-      - name: Verify cumulative MVP-3 manifest and JaCoCo line gate
+      - name: Verify full manifest and JaCoCo line gate
         if: matrix.module == 'identity-access/party-data-service'
         run: |
           python3 scripts/verify_cumulative_manifest.py \
             --manifest regression/MVP-3.manifest \
             --surefire-dir identity-access/party-data-service/target/surefire-reports \
-            --cumulative-surefire-dir identity-access/party-data-service/target/cumulative-surefire-reports \
             --jacoco-xml identity-access/party-data-service/target/site/jacoco/jacoco.xml \
+            --repo-root .
+
+      - name: Run cumulative MVP-3 journeys (@mvp|@mvp2|@mvp3)
+        if: matrix.module == 'identity-access/party-data-service'
+        run: |
+          rm -rf identity-access/party-data-service/target/surefire-reports
+          mvn -B -ntp -f identity-access/party-data-service/pom.xml test -Dgroups="mvp|mvp2|mvp3" -Djacoco.skip=true
+          python3 scripts/verify_cumulative_manifest.py \
+            --manifest regression/MVP-3.manifest \
+            --cumulative-surefire-dir identity-access/party-data-service/target/surefire-reports \
             --repo-root .
 
   frontend-and-mcp:
