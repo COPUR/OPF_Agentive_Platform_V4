@@ -1,33 +1,25 @@
 import { useState } from 'react';
-import { DashboardClient } from '../api/dashboardClient';
-import { getRuntimeConfig } from '../config/env';
+import { executeOfJ1Onboarding } from '../api/tppOnboardingWorkflow';
 
-export function TppOnboarding() {
+interface TppOnboardingProps {
+  apiBaseUrl: string;
+  accessToken: string;
+}
+
+export function TppOnboarding({ apiBaseUrl, accessToken }: TppOnboardingProps) {
   const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [clientId, setClientId] = useState('nebras-tpp-84920');
+  const [clientId, setClientId] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
 
   const handleOnboard = async () => {
     setErrorMsg('');
     setStep(2);
-    const config = getRuntimeConfig();
-    const token = typeof sessionStorage !== 'undefined' ? sessionStorage.getItem('opf_access_token') || '' : '';
-    if (!config.apiBaseUrl || !token) {
-      setClientId('nebras-tpp-dryrun-01');
-      setStep(3);
-      return;
-    }
     try {
-      const client = new DashboardClient(config.apiBaseUrl, token);
-      const res = await client.provisionTpp({
+      const res = await executeOfJ1Onboarding(apiBaseUrl, accessToken, {
         tppName: 'AlTareq Agent TPP',
-        requestedScopes: 'accounts balances transactions',
-        riskScore: 0.12,
-        reviewer: 'compliance-officer',
-        reviewerDecision: 'APPROVED',
-        evidence: [{ evidenceType: 'CBUAE_LICENSE', reference: 'LIC-2026-01' }],
+        licenseReference: 'LIC-2026-01',
       });
-      setClientId(res.clientId || res.applicationId);
+      setClientId(res.clientId || '');
       setStep(3);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Provisioning failed');

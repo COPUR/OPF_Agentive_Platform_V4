@@ -46,6 +46,12 @@ class AispIoBudgetTest {
         assertThat(balances.size()).isLessThanOrEqualTo(props.getAisp().getMaxPageSize());
         assertThat(txs.size()).isLessThanOrEqualTo(props.getAisp().getMaxPageSize());
         assertThat(elapsedMs).isLessThanOrEqualTo(250L);
+
+        // Verify strict truncation below fixture size when bounded limit=1
+        AispDataService singleRowService = new AispDataService(consentService, new InMemoryAispDataAdapter(), 1);
+        assertThat(singleRowService.getAccounts(consent.consentId())).hasSize(1);
+        assertThat(singleRowService.getBalances(consent.consentId(), "OPF-ACC-001")).hasSize(1);
+        assertThat(singleRowService.getTransactions(consent.consentId(), "OPF-ACC-001")).hasSize(1);
     }
 
     @Test

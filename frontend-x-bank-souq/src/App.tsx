@@ -79,7 +79,12 @@ function App() {
           />
         )}
         {currentView === 'catalog' && <ApiCatalog />}
-        {currentView === 'onboarding' && <TppOnboarding />}
+        {currentView === 'onboarding' && (
+          <TppOnboarding
+            apiBaseUrl={config.apiBaseUrl}
+            accessToken={session.accessToken}
+          />
+        )}
       </main>
     </div>
   );
