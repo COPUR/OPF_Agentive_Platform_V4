@@ -390,6 +390,52 @@ export interface WebhookDeliveryListResponse {
   count: number;
 }
 
+export interface TrustFrameworkParticipantResponse {
+  participantId: string;
+  organisationName: string;
+  jurisdiction: string;
+  directoryId: string;
+  roles: string[];
+  status: string;
+  jwksUri: string;
+  registeredAt: string;
+  updatedAt: string;
+}
+
+export interface TrustFrameworkDirectoryListResponse {
+  items: TrustFrameworkParticipantResponse[];
+  count: number;
+}
+
+export interface DcrRegisterPayload {
+  softwareStatement: string;
+  clientName: string;
+  requestedRoles: string[];
+  requestedScopes: string[];
+  redirectUris: string[];
+}
+
+export interface DcrClientResponse {
+  clientId: string;
+  participantId: string;
+  ssaId: string;
+  softwareId: string;
+  clientName: string;
+  grantedRoles: string[];
+  grantedScopes: string[];
+  redirectUris: string[];
+  jwkThumbprint: string;
+  status: string;
+  createdAt: string;
+}
+
+export interface DcrAuthorizeCheckResponse {
+  clientId: string;
+  requiredRole: string;
+  requiredScope: string;
+  authorized: boolean;
+}
+
 export class DashboardApiError extends Error {
   readonly status: number;
   readonly code: string;
@@ -825,6 +871,43 @@ export class DashboardClient {
       `/internal/sca/webhooks/deliveries/${encodeURIComponent(deliveryId)}/retry`,
       {
         method: 'POST',
+      }
+    );
+  }
+
+  async listTrustFrameworkDirectory(): Promise<TrustFrameworkDirectoryListResponse> {
+    return this.request<TrustFrameworkDirectoryListResponse>('/souq/trust-framework/directory', {
+      method: 'GET',
+    });
+  }
+
+  async registerDcrClient(
+    payload: DcrRegisterPayload,
+    idempotencyKey = interactionHeader()
+  ): Promise<DcrClientResponse> {
+    return this.request<DcrClientResponse>('/souq/trust-framework/dcr/register', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Idempotency-Key': idempotencyKey,
+      },
+      body: JSON.stringify(payload),
+    });
+  }
+
+  async checkDcrRoleAccess(
+    clientId: string,
+    requiredRole: string,
+    requiredScope: string
+  ): Promise<DcrAuthorizeCheckResponse> {
+    return this.request<DcrAuthorizeCheckResponse>(
+      `/souq/trust-framework/dcr/${encodeURIComponent(clientId)}/authorize-check`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ requiredRole, requiredScope }),
       }
     );
   }

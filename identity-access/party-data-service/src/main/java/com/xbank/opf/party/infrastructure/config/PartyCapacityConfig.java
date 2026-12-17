@@ -6,6 +6,7 @@ import com.xbank.opf.party.application.service.BulkPayrollService;
 import com.xbank.opf.party.application.service.ConsentManagementService;
 import com.xbank.opf.party.application.service.FxRemittanceService;
 import com.xbank.opf.party.application.service.InsuranceOrchestrationService;
+import com.xbank.opf.party.application.service.TrustFrameworkDcrService;
 import com.xbank.opf.party.application.service.VrpBillingService;
 import com.xbank.opf.party.application.service.WebhookNotificationService;
 import com.xbank.opf.party.domain.port.out.AispDataPort;
@@ -15,6 +16,8 @@ import com.xbank.opf.party.domain.port.out.ConsentRepositoryPort;
 import com.xbank.opf.party.domain.port.out.FxRepositoryPort;
 import com.xbank.opf.party.domain.port.out.InsurancePayloadCipherPort;
 import com.xbank.opf.party.domain.port.out.InsuranceRepositoryPort;
+import com.xbank.opf.party.domain.port.out.SoftwareStatementVerifierPort;
+import com.xbank.opf.party.domain.port.out.TrustFrameworkRepositoryPort;
 import com.xbank.opf.party.domain.port.out.VrpRepositoryPort;
 import com.xbank.opf.party.domain.port.out.WebhookRepositoryPort;
 import com.xbank.opf.party.domain.port.out.WebhookSignerPort;
@@ -133,6 +136,20 @@ public class PartyCapacityConfig {
                 properties.getWebhooks().getMaxItems(),
                 properties.getWebhooks().getMaxRetryAttempts(),
                 properties.getWebhooks().isEnabled()
+        );
+    }
+
+    @Bean
+    public TrustFrameworkDcrService trustFrameworkDcrService(
+            TrustFrameworkRepositoryPort trustFrameworkRepositoryPort,
+            SoftwareStatementVerifierPort softwareStatementVerifierPort,
+            PartyModuleProperties properties
+    ) {
+        return new TrustFrameworkDcrService(
+                trustFrameworkRepositoryPort,
+                softwareStatementVerifierPort,
+                properties.getDcr().getMaxItems(),
+                properties.getDcr().isEnabled()
         );
     }
 }
