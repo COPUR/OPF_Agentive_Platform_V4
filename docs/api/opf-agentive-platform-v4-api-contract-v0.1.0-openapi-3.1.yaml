@@ -1075,6 +1075,122 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AlTareqConformanceProfileResponse'
+  /open-banking/v3.1/webhooks/subscriptions:
+    post:
+      summary: Register a signed HTTPS webhook subscription for TPP event notifications
+      operationId: registerWebhookSubscription
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebhookSubscriptionPayload'
+      responses:
+        '201':
+          description: Signed webhook subscription active.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookSubscriptionResponse'
+    get:
+      summary: List webhook subscriptions bounded by OPF_WEBHOOK_MAX_ITEMS for a consent
+      operationId: listWebhookSubscriptions
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Bounded list of webhook subscriptions.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookSubscriptionListResponse'
+  /open-banking/v3.1/webhooks/deliveries:
+    get:
+      summary: List signed webhook deliveries, retries, and DLQ state bounded by cap
+      operationId: listWebhookDeliveries
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Bounded list of signed webhook deliveries.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookDeliveryListResponse'
+  /internal/sca/webhooks/dispatch:
+    post:
+      summary: Dispatch a CloudEvents-compliant signed webhook notification with retry scheduling
+      operationId: dispatchWebhookEvent
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebhookDispatchPayload'
+      responses:
+        '201':
+          description: Webhook delivered cleanly.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookDeliveryResponse'
+        '202':
+          description: Webhook delivery failed and scheduled for exponential retry.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookDeliveryResponse'
+  /internal/sca/webhooks/deliveries/{deliveryId}/retry:
+    post:
+      summary: Execute exponential retry or transition exhausted delivery to DEAD_LETTER (CAS guarded)
+      operationId: retryWebhookDelivery
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: deliveryId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Updated retry or DEAD_LETTER status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookDeliveryResponse'
 components:
   securitySchemes:
     BearerAuth:
@@ -2073,3 +2189,135 @@ components:
         timestamp:
           type: string
           format: date-time
+    WebhookSubscriptionPayload:
+      type: object
+      required:
+        - callbackUrl
+        - eventTypes
+        - signingKeyAlias
+      properties:
+        callbackUrl:
+          type: string
+        eventTypes:
+          type: array
+          items:
+            type: string
+        signingKeyAlias:
+          type: string
+    WebhookSubscriptionResponse:
+      type: object
+      required:
+        - subscriptionId
+        - consentId
+        - callbackUrl
+        - eventTypes
+        - signingKeyAlias
+        - status
+      properties:
+        subscriptionId:
+          type: string
+        consentId:
+          type: string
+        idempotencyKey:
+          type: string
+        callbackUrl:
+          type: string
+        eventTypes:
+          type: array
+          items:
+            type: string
+        signingKeyAlias:
+          type: string
+        status:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    WebhookSubscriptionListResponse:
+      type: object
+      required:
+        - items
+        - count
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/WebhookSubscriptionResponse'
+        count:
+          type: integer
+    WebhookDispatchPayload:
+      type: object
+      required:
+        - subscriptionId
+        - ceId
+        - ceType
+        - payloadJson
+      properties:
+        subscriptionId:
+          type: string
+        ceId:
+          type: string
+        ceType:
+          type: string
+        mandateId:
+          type: string
+        payloadJson:
+          type: string
+    WebhookDeliveryResponse:
+      type: object
+      required:
+        - deliveryId
+        - subscriptionId
+        - ceId
+        - ceType
+        - hmacSignature
+        - status
+        - attemptCount
+      properties:
+        deliveryId:
+          type: string
+        subscriptionId:
+          type: string
+        consentId:
+          type: string
+        ceId:
+          type: string
+        ceType:
+          type: string
+        traceparent:
+          type: string
+        mandateId:
+          type: string
+        hmacSignature:
+          type: string
+        status:
+          type: string
+        attemptCount:
+          type: integer
+        lastHttpStatus:
+          type: integer
+        lastError:
+          type: string
+        nextRetryAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    WebhookDeliveryListResponse:
+      type: object
+      required:
+        - items
+        - count
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/WebhookDeliveryResponse'
+        count:
+          type: integer

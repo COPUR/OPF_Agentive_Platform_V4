@@ -57,3 +57,7 @@ opf:
     max-items: ${OPF_FX_MAX_ITEMS:50}
     hitl-threshold-amount: ${OPF_FX_HITL_THRESHOLD_AMOUNT:50000.00}
     max-single-amount: ${OPF_FX_MAX_SINGLE_AMOUNT:250000.00}
+  webhooks:
+    enabled: ${OPF_WEBHOOK_ENABLED:true}
+    max-items: ${OPF_WEBHOOK_MAX_ITEMS:50}
+    max-retry-attempts: ${OPF_WEBHOOK_MAX_RETRY_ATTEMPTS:3}

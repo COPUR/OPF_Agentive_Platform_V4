@@ -344,6 +344,52 @@ export interface FxRemittanceListResponse {
   count: number;
 }
 
+export interface WebhookSubscriptionPayload {
+  callbackUrl: string;
+  eventTypes: string[];
+  signingKeyAlias: string;
+}
+
+export interface WebhookSubscriptionResponse {
+  subscriptionId: string;
+  consentId: string;
+  idempotencyKey: string;
+  callbackUrl: string;
+  eventTypes: string[];
+  signingKeyAlias: string;
+  status: string;
+  createdAt: string;
+}
+
+export interface WebhookSubscriptionListResponse {
+  items: WebhookSubscriptionResponse[];
+  count: number;
+}
+
+export interface WebhookDeliveryResponse {
+  deliveryId: string;
+  subscriptionId: string;
+  consentId: string;
+  ceId: string;
+  ceType: string;
+  traceparent: string;
+  mandateId?: string | null;
+  hmacSignature: string;
+  status: string;
+  attemptCount: number;
+  lastHttpStatus: number;
+  lastError?: string | null;
+  nextRetryAt?: string | null;
+  version: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface WebhookDeliveryListResponse {
+  items: WebhookDeliveryResponse[];
+  count: number;
+}
+
 export class DashboardApiError extends Error {
   readonly status: number;
   readonly code: string;
@@ -738,6 +784,45 @@ export class DashboardClient {
   async approveFxRemittanceHitl(remittanceId: string): Promise<FxRemittanceResponse> {
     return this.request<FxRemittanceResponse>(
       `/internal/sca/fx/remittances/${encodeURIComponent(remittanceId)}/hitl-approve`,
+      {
+        method: 'POST',
+      }
+    );
+  }
+
+  async registerWebhookSubscription(
+    consentId: string,
+    payload: WebhookSubscriptionPayload,
+    idempotencyKey = interactionHeader()
+  ): Promise<WebhookSubscriptionResponse> {
+    return this.request<WebhookSubscriptionResponse>('/open-banking/v3.1/webhooks/subscriptions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Consent-ID': consentId,
+        'Idempotency-Key': idempotencyKey,
+      },
+      body: JSON.stringify(payload),
+    });
+  }
+
+  async listWebhookSubscriptions(consentId: string): Promise<WebhookSubscriptionListResponse> {
+    return this.request<WebhookSubscriptionListResponse>('/open-banking/v3.1/webhooks/subscriptions', {
+      method: 'GET',
+      headers: { 'X-Consent-ID': consentId },
+    });
+  }
+
+  async listWebhookDeliveries(consentId: string): Promise<WebhookDeliveryListResponse> {
+    return this.request<WebhookDeliveryListResponse>('/open-banking/v3.1/webhooks/deliveries', {
+      method: 'GET',
+      headers: { 'X-Consent-ID': consentId },
+    });
+  }
+
+  async retryWebhookDelivery(deliveryId: string): Promise<WebhookDeliveryResponse> {
+    return this.request<WebhookDeliveryResponse>(
+      `/internal/sca/webhooks/deliveries/${encodeURIComponent(deliveryId)}/retry`,
       {
         method: 'POST',
       }

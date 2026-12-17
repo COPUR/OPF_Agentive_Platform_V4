@@ -7,6 +7,7 @@ import com.xbank.opf.party.application.service.ConsentManagementService;
 import com.xbank.opf.party.application.service.FxRemittanceService;
 import com.xbank.opf.party.application.service.InsuranceOrchestrationService;
 import com.xbank.opf.party.application.service.VrpBillingService;
+import com.xbank.opf.party.application.service.WebhookNotificationService;
 import com.xbank.opf.party.domain.port.out.AispDataPort;
 import com.xbank.opf.party.domain.port.out.BulkBatchRepositoryPort;
 import com.xbank.opf.party.domain.port.out.ConfirmationOfPayeePort;
@@ -15,6 +16,9 @@ import com.xbank.opf.party.domain.port.out.FxRepositoryPort;
 import com.xbank.opf.party.domain.port.out.InsurancePayloadCipherPort;
 import com.xbank.opf.party.domain.port.out.InsuranceRepositoryPort;
 import com.xbank.opf.party.domain.port.out.VrpRepositoryPort;
+import com.xbank.opf.party.domain.port.out.WebhookRepositoryPort;
+import com.xbank.opf.party.domain.port.out.WebhookSignerPort;
+import com.xbank.opf.party.domain.port.out.WebhookTransportPort;
 import org.springframework.boot.mongodb.autoconfigure.MongoClientSettingsBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -110,6 +114,25 @@ public class PartyCapacityConfig {
                 properties.getFx().getMaxSingleAmount(),
                 properties.getFx().getMaxItems(),
                 properties.getFx().isEnabled()
+        );
+    }
+
+    @Bean
+    public WebhookNotificationService webhookNotificationService(
+            ManageConsentUseCase manageConsentUseCase,
+            WebhookRepositoryPort webhookRepositoryPort,
+            WebhookSignerPort webhookSignerPort,
+            WebhookTransportPort webhookTransportPort,
+            PartyModuleProperties properties
+    ) {
+        return new WebhookNotificationService(
+                manageConsentUseCase,
+                webhookRepositoryPort,
+                webhookSignerPort,
+                webhookTransportPort,
+                properties.getWebhooks().getMaxItems(),
+                properties.getWebhooks().getMaxRetryAttempts(),
+                properties.getWebhooks().isEnabled()
         );
     }
 }

@@ -59,6 +59,10 @@ public class PartyModuleProperties {
     @Valid
     private final Fx fx = new Fx();
 
+    @NotNull
+    @Valid
+    private final Webhooks webhooks = new Webhooks();
+
     public OpenFinanceSecurityProperties getSecurity() {
         return security;
     }
@@ -97,6 +101,10 @@ public class PartyModuleProperties {
 
     public Fx getFx() {
         return fx;
+    }
+
+    public Webhooks getWebhooks() {
+        return webhooks;
     }
 
     @AssertTrue(message = "opf.keycloak.admin-base-url must not be blank when opf.idp.provider=keycloak")
@@ -327,6 +335,42 @@ public class PartyModuleProperties {
 
         public void setMaxSingleAmount(BigDecimal maxSingleAmount) {
             this.maxSingleAmount = maxSingleAmount;
+        }
+    }
+
+    public static class Webhooks {
+        private boolean enabled = true;
+
+        @Min(1)
+        @Max(500)
+        private int maxItems = 50;
+
+        @Min(1)
+        @Max(10)
+        private int maxRetryAttempts = 3;
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+
+        public int getMaxItems() {
+            return maxItems;
+        }
+
+        public void setMaxItems(int maxItems) {
+            this.maxItems = maxItems;
+        }
+
+        public int getMaxRetryAttempts() {
+            return maxRetryAttempts;
+        }
+
+        public void setMaxRetryAttempts(int maxRetryAttempts) {
+            this.maxRetryAttempts = maxRetryAttempts;
         }
     }
 }
