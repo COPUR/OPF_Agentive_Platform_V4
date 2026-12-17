@@ -3,6 +3,7 @@ package com.xbank.opf.party.infrastructure.config;
 import com.xbank.opf.party.application.port.in.ManageConsentUseCase;
 import com.xbank.opf.party.application.service.AispDataService;
 import com.xbank.opf.party.application.service.BulkPayrollService;
+import com.xbank.opf.party.application.service.ConformanceReleaseService;
 import com.xbank.opf.party.application.service.ConsentManagementService;
 import com.xbank.opf.party.application.service.DashboardTelemetryService;
 import com.xbank.opf.party.application.service.FxRemittanceService;
@@ -13,6 +14,7 @@ import com.xbank.opf.party.application.service.WebhookNotificationService;
 import com.xbank.opf.party.domain.port.out.AispDataPort;
 import com.xbank.opf.party.domain.port.out.BulkBatchRepositoryPort;
 import com.xbank.opf.party.domain.port.out.ConfirmationOfPayeePort;
+import com.xbank.opf.party.domain.port.out.ConformanceRepositoryPort;
 import com.xbank.opf.party.domain.port.out.ConsentRepositoryPort;
 import com.xbank.opf.party.domain.port.out.DashboardTelemetryPort;
 import com.xbank.opf.party.domain.port.out.FxRepositoryPort;
@@ -164,6 +166,18 @@ public class PartyCapacityConfig {
                 dashboardTelemetryPort,
                 properties.getDashboard().getMaxItems(),
                 properties.getDashboard().isEnabled()
+        );
+    }
+
+    @Bean
+    public ConformanceReleaseService conformanceReleaseService(
+            ConformanceRepositoryPort conformanceRepositoryPort,
+            PartyModuleProperties properties
+    ) {
+        return new ConformanceReleaseService(
+                conformanceRepositoryPort,
+                properties.getConformance().getMaxItems(),
+                properties.getConformance().isEnabled()
         );
     }
 }

@@ -1377,6 +1377,50 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DashboardTestHealthSnapshot'
+  /portal/sandbox/conformance/run:
+    post:
+      tags:
+        - Developer Portal
+      summary: Execute spec-driven Al Tareq conformance & buddy-testing suite for release R2, v2.1, or v2.2
+      operationId: runConformanceRelease
+      security:
+        - BearerAuth: []
+          MTLS: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConformanceRunRequest'
+      responses:
+        '201':
+          description: Release conformance verification passed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConformanceRunResponse'
+  /portal/sandbox/conformance/runs:
+    get:
+      tags:
+        - Developer Portal
+      summary: List bounded Al Tareq release conformance verification runs
+      operationId: listConformanceRuns
+      security:
+        - BearerAuth: []
+          MTLS: []
+      responses:
+        '200':
+          description: Bounded conformance runs list.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConformanceRunListResponse'
 components:
   securitySchemes:
     BearerAuth:
@@ -2802,3 +2846,66 @@ components:
             recordedAt:
               type: string
               format: date-time
+    ConformanceRunRequest:
+      type: object
+      required:
+        - specRelease
+        - mode
+        - tppOrganisationId
+      properties:
+        specRelease:
+          type: string
+          enum: [R2, v2.1, v2.2]
+        mode:
+          type: string
+          enum: [CONTRACT_ONLY, CONTRACT_AND_BUDDY]
+        tppOrganisationId:
+          type: string
+    ConformanceRunResponse:
+      type: object
+      required:
+        - runId
+        - specRelease
+        - mode
+        - tppOrganisationId
+        - status
+        - contractPathsVerified
+        - verifiedJourneys
+        - securityProfiles
+        - executedAt
+      properties:
+        runId:
+          type: string
+        specRelease:
+          type: string
+        mode:
+          type: string
+        tppOrganisationId:
+          type: string
+        status:
+          type: string
+        contractPathsVerified:
+          type: integer
+        verifiedJourneys:
+          type: array
+          items:
+            type: string
+        securityProfiles:
+          type: array
+          items:
+            type: string
+        executedAt:
+          type: string
+          format: date-time
+    ConformanceRunListResponse:
+      type: object
+      required:
+        - items
+        - count
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConformanceRunResponse'
+        count:
+          type: integer
