@@ -63,5 +63,9 @@ class DeveloperPortalSandboxControllerTest {
         assertEquals("corr-123", safeInternal.correlationId());
         assertFalse(safeInternal.detail().contains("secret"));
         assertFalse(safeInternal.detail().contains("NullPointerException"));
+
+        Map<String, Object> conformance = controller.alTareqConformanceProfile();
+        assertEquals("FAPI-2.0-Security-Profile", conformance.get("fapiProfile"));
+        assertEquals(List.of("OF-J1", "OF-J2", "OF-J3", "OF-J4", "OF-J5"), conformance.get("journeys"));
     }
 }

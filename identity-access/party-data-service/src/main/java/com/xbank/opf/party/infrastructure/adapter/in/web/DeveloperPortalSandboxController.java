@@ -108,4 +108,16 @@ public class DeveloperPortalSandboxController {
                 )
         );
     }
+
+    @GetMapping("/conformance")
+    public Map<String, Object> alTareqConformanceProfile() {
+        return Map.of(
+                "harness", "AlTareqConformanceHarness",
+                "fapiProfile", "FAPI-2.0-Security-Profile",
+                "specReleases", List.of("R2", "v2.1", "v2.2"),
+                "journeys", List.of("OF-J1", "OF-J2", "OF-J3", "OF-J4", "OF-J5"),
+                "conformanceSuites", List.of("OF-J1", "OF-J2-REVOKE", "OF-J2", "OF-J3", "OF-J4", "OF-J5"),
+                "manifest", "regression/MVP-3.manifest",
+                "timestamp", Instant.now().toString());
+    }
 }

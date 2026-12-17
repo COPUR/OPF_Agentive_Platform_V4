@@ -32,6 +32,7 @@ identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.
 identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.FxIoBudgetTest#fxServiceAndControllerHaveNoUnboundedFilesystemScans() | @mvp,@mvp3,@OF-J5 | PASS
 identity-access/party-data-service | com.xbank.opf.party.application.service.FxRemittanceServiceTest#enforcesKillSwitchAmountCapIdempotencyConflictsAndCrossConsentIsolation() | @mvp,@mvp3,@OF-J5 | PASS
 identity-access/party-data-service | com.xbank.opf.party.application.service.FxRemittanceServiceTest#enforcesExpiredQuoteStateConflictHitlCasAndReapprovalGuards() | @mvp,@mvp3,@OF-J5 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.conformance.OfJ1ToJ5AlTareqConformanceSuiteTest#executesAllOfJ1ToJ5ConformanceJourneysAndSandboxProfileInCi() | @mvp,@mvp2,@mvp3,@conformance,@OPF-37 | PASS
 identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.AispIoBudgetTest#aispQueriesRemainBoundedByConfiguredMaxPageSizeAndLatencyBudget() | @mvp,@mvp2 | PASS
 identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.AispIoBudgetTest#aispApplicationAndControllerHaveNoUnboundedFilesystemScans() | @mvp,@mvp2 | PASS
 identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.VrpIoBudgetTest#vrpPaymentQueriesRemainBoundedByConfiguredMaxPageSizeAndLatencyBudget() | @mvp,@mvp3,@OF-J2 | PASS
