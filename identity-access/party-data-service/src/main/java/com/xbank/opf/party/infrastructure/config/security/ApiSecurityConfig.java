@@ -106,6 +106,14 @@ public class ApiSecurityConfig {
                 java.time.Clock.systemUTC(),
                 mtlsValidator
         );
+        JwtClaimAuthorizationManager openFinanceFxManager = new JwtClaimAuthorizationManager(
+                properties,
+                properties.getOpenFinanceAudience(),
+                properties.getTppIdentityTypes(),
+                Set.of("SCOPE_openfinance:fx"),
+                java.time.Clock.systemUTC(),
+                mtlsValidator
+        );
         Set<String> humanQuoteIdentityTypes = new LinkedHashSet<>(properties.getCustomerIdentityTypes());
         humanQuoteIdentityTypes.add("INTERNAL_OPERATOR");
         JwtClaimAuthorizationManager humanQuoteAcceptManager = new JwtClaimAuthorizationManager(
@@ -128,6 +136,8 @@ public class ApiSecurityConfig {
                         .access(consentAuthorizeManager)
                         .requestMatchers(HttpMethod.POST, "/internal/sca/insurance/quotes/*/accept")
                         .access(humanQuoteAcceptManager)
+                        .requestMatchers(HttpMethod.POST, "/internal/sca/fx/remittances/*/hitl-approve")
+                        .access(humanQuoteAcceptManager)
                         .requestMatchers("/internal/sca/**").access(consentManager)
                         .requestMatchers("/portal/sandbox/**").access(developerSandboxManager)
                         .requestMatchers(HttpMethod.POST, "/souq/tpps/**").access(developerPortalManager)
@@ -141,6 +151,7 @@ public class ApiSecurityConfig {
                         .requestMatchers("/open-banking/v3.1/bulk/**").access(openFinanceVrpManager)
                         .requestMatchers("/internal/sca/bulk/**").access(consentManager)
                         .requestMatchers("/open-banking/v3.1/insurance/**").access(openFinanceInsuranceManager)
+                        .requestMatchers("/open-banking/v3.1/fx/**").access(openFinanceFxManager)
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt
                         .jwtAuthenticationConverter(jwtAuthenticationConverter)))

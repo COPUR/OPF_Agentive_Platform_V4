@@ -52,3 +52,8 @@ opf:
   insurance:
     enabled: ${OPF_INSURANCE_ENABLED:true}
     max-items: ${OPF_INSURANCE_MAX_ITEMS:50}
+  fx:
+    enabled: ${OPF_FX_ENABLED:true}
+    max-items: ${OPF_FX_MAX_ITEMS:50}
+    hitl-threshold-amount: ${OPF_FX_HITL_THRESHOLD_AMOUNT:50000.00}
+    max-single-amount: ${OPF_FX_MAX_SINGLE_AMOUNT:250000.00}

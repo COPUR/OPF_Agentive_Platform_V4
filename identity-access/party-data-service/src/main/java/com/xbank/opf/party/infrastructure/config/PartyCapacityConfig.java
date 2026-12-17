@@ -4,12 +4,14 @@ import com.xbank.opf.party.application.port.in.ManageConsentUseCase;
 import com.xbank.opf.party.application.service.AispDataService;
 import com.xbank.opf.party.application.service.BulkPayrollService;
 import com.xbank.opf.party.application.service.ConsentManagementService;
+import com.xbank.opf.party.application.service.FxRemittanceService;
 import com.xbank.opf.party.application.service.InsuranceOrchestrationService;
 import com.xbank.opf.party.application.service.VrpBillingService;
 import com.xbank.opf.party.domain.port.out.AispDataPort;
 import com.xbank.opf.party.domain.port.out.BulkBatchRepositoryPort;
 import com.xbank.opf.party.domain.port.out.ConfirmationOfPayeePort;
 import com.xbank.opf.party.domain.port.out.ConsentRepositoryPort;
+import com.xbank.opf.party.domain.port.out.FxRepositoryPort;
 import com.xbank.opf.party.domain.port.out.InsurancePayloadCipherPort;
 import com.xbank.opf.party.domain.port.out.InsuranceRepositoryPort;
 import com.xbank.opf.party.domain.port.out.VrpRepositoryPort;
@@ -92,6 +94,22 @@ public class PartyCapacityConfig {
                 insurancePayloadCipherPort,
                 properties.getInsurance().getMaxItems(),
                 properties.getInsurance().isEnabled()
+        );
+    }
+
+    @Bean
+    public FxRemittanceService fxRemittanceService(
+            ManageConsentUseCase manageConsentUseCase,
+            FxRepositoryPort fxRepositoryPort,
+            PartyModuleProperties properties
+    ) {
+        return new FxRemittanceService(
+                manageConsentUseCase,
+                fxRepositoryPort,
+                properties.getFx().getHitlThresholdAmount(),
+                properties.getFx().getMaxSingleAmount(),
+                properties.getFx().getMaxItems(),
+                properties.getFx().isEnabled()
         );
     }
 }
