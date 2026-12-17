@@ -98,6 +98,24 @@ public class ApiSecurityConfig {
                 java.time.Clock.systemUTC(),
                 mtlsValidator
         );
+        JwtClaimAuthorizationManager openFinanceInsuranceManager = new JwtClaimAuthorizationManager(
+                properties,
+                properties.getOpenFinanceAudience(),
+                properties.getTppIdentityTypes(),
+                Set.of("SCOPE_openfinance:insurance"),
+                java.time.Clock.systemUTC(),
+                mtlsValidator
+        );
+        Set<String> humanQuoteIdentityTypes = new LinkedHashSet<>(properties.getCustomerIdentityTypes());
+        humanQuoteIdentityTypes.add("INTERNAL_OPERATOR");
+        JwtClaimAuthorizationManager humanQuoteAcceptManager = new JwtClaimAuthorizationManager(
+                properties,
+                properties.getInternalAudience(),
+                humanQuoteIdentityTypes,
+                Set.of("SCOPE_internal:consent.manage"),
+                java.time.Clock.systemUTC(),
+                mtlsValidator
+        );
 
         return http
                 .csrf(AbstractHttpConfigurer::disable)
@@ -108,6 +126,8 @@ public class ApiSecurityConfig {
                         .access(tppProvisioningManager)
                         .requestMatchers(HttpMethod.POST, "/internal/sca/consent/*/authorize")
                         .access(consentAuthorizeManager)
+                        .requestMatchers(HttpMethod.POST, "/internal/sca/insurance/quotes/*/accept")
+                        .access(humanQuoteAcceptManager)
                         .requestMatchers("/internal/sca/**").access(consentManager)
                         .requestMatchers("/portal/sandbox/**").access(developerSandboxManager)
                         .requestMatchers(HttpMethod.POST, "/souq/tpps/**").access(developerPortalManager)
@@ -120,6 +140,7 @@ public class ApiSecurityConfig {
                         .requestMatchers("/internal/sca/vrp/**").access(consentManager)
                         .requestMatchers("/open-banking/v3.1/bulk/**").access(openFinanceVrpManager)
                         .requestMatchers("/internal/sca/bulk/**").access(consentManager)
+                        .requestMatchers("/open-banking/v3.1/insurance/**").access(openFinanceInsuranceManager)
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt
                         .jwtAuthenticationConverter(jwtAuthenticationConverter)))

@@ -48,6 +48,14 @@ export function Sidebar({ currentView, setView }: SidebarProps) {
         >
           Bulk Payroll
         </button>
+        <button
+          type="button"
+          className={`nav-item ${currentView === 'insurance' ? 'active' : ''}`}
+          aria-current={currentView === 'insurance' ? 'page' : undefined}
+          onClick={() => setView('insurance')}
+        >
+          Insurance
+        </button>
       </nav>
     </aside>
   );

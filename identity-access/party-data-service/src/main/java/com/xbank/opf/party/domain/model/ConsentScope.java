@@ -14,7 +14,8 @@ public record ConsentScope(Set<String> values) {
             "transactions",
             "party",
             "beneficiaries",
-            "payments"
+            "payments",
+            "insurance"
     );
 
     public ConsentScope {

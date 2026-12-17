@@ -5,6 +5,7 @@ import { ApiCatalog } from './components/ApiCatalog';
 import { TppOnboarding } from './components/TppOnboarding';
 import { VrpBilling } from './components/VrpBilling';
 import { BulkPayroll } from './components/BulkPayroll';
+import { InsuranceHub } from './components/InsuranceHub';
 import { getRuntimeConfig } from './config/env';
 import { completePkceCallback, startPkceLogin, type AuthSession } from './auth/pkceAuth';
 
@@ -95,6 +96,12 @@ function App() {
         )}
         {currentView === 'bulk' && (
           <BulkPayroll
+            apiBaseUrl={config.apiBaseUrl}
+            accessToken={session.accessToken}
+          />
+        )}
+        {currentView === 'insurance' && (
+          <InsuranceHub
             apiBaseUrl={config.apiBaseUrl}
             accessToken={session.accessToken}
           />
