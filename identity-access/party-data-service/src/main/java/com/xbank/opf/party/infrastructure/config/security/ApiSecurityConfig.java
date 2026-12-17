@@ -118,6 +118,8 @@ public class ApiSecurityConfig {
                         .access(openFinanceAispManager)
                         .requestMatchers("/open-banking/v3.1/vrp/**").access(openFinanceVrpManager)
                         .requestMatchers("/internal/sca/vrp/**").access(consentManager)
+                        .requestMatchers("/open-banking/v3.1/bulk/**").access(openFinanceVrpManager)
+                        .requestMatchers("/internal/sca/bulk/**").access(consentManager)
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt
                         .jwtAuthenticationConverter(jwtAuthenticationConverter)))

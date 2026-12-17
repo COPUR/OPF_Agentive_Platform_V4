@@ -46,6 +46,10 @@ public class PartyModuleProperties {
     @Valid
     private final Vrp vrp = new Vrp();
 
+    @NotNull
+    @Valid
+    private final Bulk bulk = new Bulk();
+
     public OpenFinanceSecurityProperties getSecurity() {
         return security;
     }
@@ -72,6 +76,10 @@ public class PartyModuleProperties {
 
     public Vrp getVrp() {
         return vrp;
+    }
+
+    public Bulk getBulk() {
+        return bulk;
     }
 
     @AssertTrue(message = "opf.keycloak.admin-base-url must not be blank when opf.idp.provider=keycloak")
@@ -208,6 +216,30 @@ public class PartyModuleProperties {
 
         public void setMaxPageSize(int maxPageSize) {
             this.maxPageSize = maxPageSize;
+        }
+    }
+
+    public static class Bulk {
+        private boolean enabled = true;
+
+        @Min(1)
+        @Max(500)
+        private int maxItems = 50;
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+
+        public int getMaxItems() {
+            return maxItems;
+        }
+
+        public void setMaxItems(int maxItems) {
+            this.maxItems = maxItems;
         }
     }
 }

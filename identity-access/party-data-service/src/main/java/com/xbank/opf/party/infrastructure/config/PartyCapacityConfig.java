@@ -2,9 +2,12 @@ package com.xbank.opf.party.infrastructure.config;
 
 import com.xbank.opf.party.application.port.in.ManageConsentUseCase;
 import com.xbank.opf.party.application.service.AispDataService;
+import com.xbank.opf.party.application.service.BulkPayrollService;
 import com.xbank.opf.party.application.service.ConsentManagementService;
 import com.xbank.opf.party.application.service.VrpBillingService;
 import com.xbank.opf.party.domain.port.out.AispDataPort;
+import com.xbank.opf.party.domain.port.out.BulkBatchRepositoryPort;
+import com.xbank.opf.party.domain.port.out.ConfirmationOfPayeePort;
 import com.xbank.opf.party.domain.port.out.ConsentRepositoryPort;
 import com.xbank.opf.party.domain.port.out.VrpRepositoryPort;
 import org.springframework.boot.mongodb.autoconfigure.MongoClientSettingsBuilderCustomizer;
@@ -54,6 +57,22 @@ public class PartyCapacityConfig {
                 vrpRepositoryPort,
                 properties.getVrp().getMaxPageSize(),
                 properties.getVrp().isEnabled()
+        );
+    }
+
+    @Bean
+    public BulkPayrollService bulkPayrollService(
+            ManageConsentUseCase manageConsentUseCase,
+            BulkBatchRepositoryPort bulkBatchRepositoryPort,
+            ConfirmationOfPayeePort confirmationOfPayeePort,
+            PartyModuleProperties properties
+    ) {
+        return new BulkPayrollService(
+                manageConsentUseCase,
+                bulkBatchRepositoryPort,
+                confirmationOfPayeePort,
+                properties.getBulk().getMaxItems(),
+                properties.getBulk().isEnabled()
         );
     }
 }
