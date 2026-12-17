@@ -40,7 +40,7 @@ class PortalLockfileSyncTest(unittest.TestCase):
         self._assert_min_package_version((*PORTALS, "opf-nebras-mcp-server"), "cross-spawn", (7, 1, 2))
 
     def test_minimatch_lock_entries_are_patched(self):
-        self._assert_min_package_version(PORTALS, "minimatch", (11, 0, 8))
+        self._assert_min_package_version(PORTALS, "minimatch", (11, 0, 13))
 
     def test_high_severity_portal_js_deps_are_patched(self):
         self._assert_min_package_version(PORTALS, "js-yaml", (4, 3, 2))
