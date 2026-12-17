@@ -903,6 +903,164 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/InsuranceQuoteRequestResponse'
+  /open-banking/v3.1/fx/onboarding:
+    post:
+      summary: Onboard an FX corridor beneficiary for cross-border remittance (Nebras v2.2)
+      operationId: onboardFxBeneficiary
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FxOnboardingPayload'
+      responses:
+        '201':
+          description: Beneficiary corridor profile onboarded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FxOnboardingResponse'
+  /open-banking/v3.1/fx/quotes:
+    post:
+      summary: Request an idempotent Nebras v2.2 guaranteed FX quote
+      operationId: requestFxQuote
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FxQuotePayload'
+      responses:
+        '201':
+          description: Active Nebras v2.2 FX quote issued.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FxQuoteResponse'
+  /open-banking/v3.1/fx/remittances:
+    post:
+      summary: Execute FX remittance with server HITL hold above configured threshold
+      operationId: executeFxRemittance
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FxExecuteRemittancePayload'
+      responses:
+        '201':
+          description: Sub-threshold FX remittance settled immediately.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FxRemittanceResponse'
+        '202':
+          description: Above-threshold FX remittance held awaiting human operator HITL approval.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FxRemittanceResponse'
+    get:
+      summary: List FX remittances bounded by OPF_FX_MAX_ITEMS for a consent
+      operationId: listFxRemittances
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Bounded list of FX remittances.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FxRemittanceListResponse'
+  /open-banking/v3.1/fx/remittances/{remittanceId}:
+    get:
+      summary: Retrieve FX remittance status and Nebras receipt reference
+      operationId: getFxRemittance
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: remittanceId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: FX remittance details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FxRemittanceResponse'
+  /internal/sca/fx/remittances/{remittanceId}/hitl-approve:
+    post:
+      summary: Human operator approval of an above-threshold FX remittance awaiting HITL
+      operationId: approveFxRemittanceHitl
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: remittanceId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Above-threshold FX remittance approved by verified human subject and settled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FxRemittanceResponse'
 components:
   securitySchemes:
     BearerAuth:
@@ -1696,5 +1854,177 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/InsuranceQuoteRequestResponse'
+        count:
+          type: integer
+    FxOnboardingPayload:
+      type: object
+      required:
+        - corridor
+        - beneficiaryName
+        - beneficiaryAccount
+        - kycTier
+      properties:
+        corridor:
+          type: string
+        beneficiaryName:
+          type: string
+        beneficiaryAccount:
+          type: string
+        kycTier:
+          type: string
+    FxOnboardingResponse:
+      type: object
+      required:
+        - onboardingId
+        - consentId
+        - corridor
+        - status
+      properties:
+        onboardingId:
+          type: string
+        consentId:
+          type: string
+        corridor:
+          type: string
+        beneficiaryName:
+          type: string
+        beneficiaryAccount:
+          type: string
+        kycTier:
+          type: string
+        status:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    FxQuotePayload:
+      type: object
+      required:
+        - corridor
+        - sourceCurrency
+        - targetCurrency
+        - sourceAmount
+      properties:
+        corridor:
+          type: string
+        sourceCurrency:
+          type: string
+        targetCurrency:
+          type: string
+        sourceAmount:
+          type: number
+    FxQuoteResponse:
+      type: object
+      required:
+        - quoteId
+        - consentId
+        - sourceAmount
+        - exchangeRate
+        - targetAmount
+        - nebrasSpecVersion
+        - status
+      properties:
+        quoteId:
+          type: string
+        consentId:
+          type: string
+        idempotencyKey:
+          type: string
+        corridor:
+          type: string
+        sourceCurrency:
+          type: string
+        targetCurrency:
+          type: string
+        sourceAmount:
+          type: number
+        exchangeRate:
+          type: number
+        targetAmount:
+          type: number
+        feeAmount:
+          type: number
+        nebrasSpecVersion:
+          type: string
+        status:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+    FxExecuteRemittancePayload:
+      type: object
+      required:
+        - onboardingId
+        - quoteId
+        - purposeCode
+      properties:
+        onboardingId:
+          type: string
+        quoteId:
+          type: string
+        purposeCode:
+          type: string
+    FxRemittanceResponse:
+      type: object
+      required:
+        - remittanceId
+        - consentId
+        - corridor
+        - sourceAmount
+        - targetAmount
+        - hitlRequired
+        - status
+      properties:
+        remittanceId:
+          type: string
+        consentId:
+          type: string
+        idempotencyKey:
+          type: string
+        onboardingId:
+          type: string
+        quoteId:
+          type: string
+        corridor:
+          type: string
+        sourceCurrency:
+          type: string
+        targetCurrency:
+          type: string
+        sourceAmount:
+          type: number
+        targetAmount:
+          type: number
+        purposeCode:
+          type: string
+        hitlRequired:
+          type: boolean
+        hitlApprovedBy:
+          type: string
+        nebrasReceiptId:
+          type: string
+        status:
+          type: string
+        version:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    FxRemittanceListResponse:
+      type: object
+      required:
+        - items
+        - count
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/FxRemittanceResponse'
         count:
           type: integer

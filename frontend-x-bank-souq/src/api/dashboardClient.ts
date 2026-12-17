@@ -270,6 +270,80 @@ export interface InsuranceQuoteRequestListResponse {
   count: number;
 }
 
+export interface FxOnboardingPayload {
+  corridor: string;
+  beneficiaryName: string;
+  beneficiaryAccount: string;
+  kycTier: string;
+}
+
+export interface FxOnboardingResponse {
+  onboardingId: string;
+  consentId: string;
+  corridor: string;
+  beneficiaryName: string;
+  beneficiaryAccount: string;
+  kycTier: string;
+  status: string;
+  createdAt: string;
+}
+
+export interface FxQuotePayload {
+  corridor: string;
+  sourceCurrency: string;
+  targetCurrency: string;
+  sourceAmount: number;
+}
+
+export interface FxQuoteResponse {
+  quoteId: string;
+  consentId: string;
+  idempotencyKey: string;
+  corridor: string;
+  sourceCurrency: string;
+  targetCurrency: string;
+  sourceAmount: number;
+  exchangeRate: number;
+  targetAmount: number;
+  feeAmount: number;
+  nebrasSpecVersion: string;
+  status: string;
+  expiresAt: string;
+  createdAt: string;
+}
+
+export interface FxExecuteRemittancePayload {
+  onboardingId: string;
+  quoteId: string;
+  purposeCode: string;
+}
+
+export interface FxRemittanceResponse {
+  remittanceId: string;
+  consentId: string;
+  idempotencyKey: string;
+  onboardingId: string;
+  quoteId: string;
+  corridor: string;
+  sourceCurrency: string;
+  targetCurrency: string;
+  sourceAmount: number;
+  targetAmount: number;
+  purposeCode: string;
+  hitlRequired: boolean;
+  hitlApprovedBy?: string | null;
+  nebrasReceiptId?: string | null;
+  status: string;
+  version: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface FxRemittanceListResponse {
+  items: FxRemittanceResponse[];
+  count: number;
+}
+
 export class DashboardApiError extends Error {
   readonly status: number;
   readonly code: string;
@@ -596,6 +670,78 @@ export class DashboardClient {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ eventId, quoteRequestId, issuedPolicyNumber }),
     });
+  }
+
+  async onboardFxBeneficiary(
+    consentId: string,
+    payload: FxOnboardingPayload
+  ): Promise<FxOnboardingResponse> {
+    return this.request<FxOnboardingResponse>('/open-banking/v3.1/fx/onboarding', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Consent-ID': consentId,
+      },
+      body: JSON.stringify(payload),
+    });
+  }
+
+  async requestFxQuote(
+    consentId: string,
+    payload: FxQuotePayload,
+    idempotencyKey = interactionHeader()
+  ): Promise<FxQuoteResponse> {
+    return this.request<FxQuoteResponse>('/open-banking/v3.1/fx/quotes', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Consent-ID': consentId,
+        'Idempotency-Key': idempotencyKey,
+      },
+      body: JSON.stringify(payload),
+    });
+  }
+
+  async executeFxRemittance(
+    consentId: string,
+    payload: FxExecuteRemittancePayload,
+    idempotencyKey = interactionHeader()
+  ): Promise<FxRemittanceResponse> {
+    return this.request<FxRemittanceResponse>('/open-banking/v3.1/fx/remittances', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Consent-ID': consentId,
+        'Idempotency-Key': idempotencyKey,
+      },
+      body: JSON.stringify(payload),
+    });
+  }
+
+  async getFxRemittance(consentId: string, remittanceId: string): Promise<FxRemittanceResponse> {
+    return this.request<FxRemittanceResponse>(
+      `/open-banking/v3.1/fx/remittances/${encodeURIComponent(remittanceId)}`,
+      {
+        method: 'GET',
+        headers: { 'X-Consent-ID': consentId },
+      }
+    );
+  }
+
+  async listFxRemittances(consentId: string): Promise<FxRemittanceListResponse> {
+    return this.request<FxRemittanceListResponse>('/open-banking/v3.1/fx/remittances', {
+      method: 'GET',
+      headers: { 'X-Consent-ID': consentId },
+    });
+  }
+
+  async approveFxRemittanceHitl(remittanceId: string): Promise<FxRemittanceResponse> {
+    return this.request<FxRemittanceResponse>(
+      `/internal/sca/fx/remittances/${encodeURIComponent(remittanceId)}/hitl-approve`,
+      {
+        method: 'POST',
+      }
+    );
   }
 
   private async request<T>(path: string, init: RequestInit): Promise<T> {

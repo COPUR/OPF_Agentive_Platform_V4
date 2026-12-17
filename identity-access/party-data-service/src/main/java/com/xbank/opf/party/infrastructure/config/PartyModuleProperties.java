@@ -8,6 +8,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
+import java.math.BigDecimal;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
@@ -54,6 +55,10 @@ public class PartyModuleProperties {
     @Valid
     private final Insurance insurance = new Insurance();
 
+    @NotNull
+    @Valid
+    private final Fx fx = new Fx();
+
     public OpenFinanceSecurityProperties getSecurity() {
         return security;
     }
@@ -88,6 +93,10 @@ public class PartyModuleProperties {
 
     public Insurance getInsurance() {
         return insurance;
+    }
+
+    public Fx getFx() {
+        return fx;
     }
 
     @AssertTrue(message = "opf.keycloak.admin-base-url must not be blank when opf.idp.provider=keycloak")
@@ -272,6 +281,52 @@ public class PartyModuleProperties {
 
         public void setMaxItems(int maxItems) {
             this.maxItems = maxItems;
+        }
+    }
+
+    public static class Fx {
+        private boolean enabled = true;
+
+        @Min(1)
+        @Max(500)
+        private int maxItems = 50;
+
+        @NotNull
+        private BigDecimal hitlThresholdAmount = new BigDecimal("50000.00");
+
+        @NotNull
+        private BigDecimal maxSingleAmount = new BigDecimal("250000.00");
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+
+        public int getMaxItems() {
+            return maxItems;
+        }
+
+        public void setMaxItems(int maxItems) {
+            this.maxItems = maxItems;
+        }
+
+        public BigDecimal getHitlThresholdAmount() {
+            return hitlThresholdAmount;
+        }
+
+        public void setHitlThresholdAmount(BigDecimal hitlThresholdAmount) {
+            this.hitlThresholdAmount = hitlThresholdAmount;
+        }
+
+        public BigDecimal getMaxSingleAmount() {
+            return maxSingleAmount;
+        }
+
+        public void setMaxSingleAmount(BigDecimal maxSingleAmount) {
+            this.maxSingleAmount = maxSingleAmount;
         }
     }
 }

@@ -56,6 +56,14 @@ export function Sidebar({ currentView, setView }: SidebarProps) {
         >
           Insurance
         </button>
+        <button
+          type="button"
+          className={`nav-item ${currentView === 'fx' ? 'active' : ''}`}
+          aria-current={currentView === 'fx' ? 'page' : undefined}
+          onClick={() => setView('fx')}
+        >
+          FX Remittance
+        </button>
       </nav>
     </aside>
   );

@@ -6,6 +6,7 @@ import { TppOnboarding } from './components/TppOnboarding';
 import { VrpBilling } from './components/VrpBilling';
 import { BulkPayroll } from './components/BulkPayroll';
 import { InsuranceHub } from './components/InsuranceHub';
+import { FxRemittanceHub } from './components/FxRemittanceHub';
 import { getRuntimeConfig } from './config/env';
 import { completePkceCallback, startPkceLogin, type AuthSession } from './auth/pkceAuth';
 
@@ -102,6 +103,12 @@ function App() {
         )}
         {currentView === 'insurance' && (
           <InsuranceHub
+            apiBaseUrl={config.apiBaseUrl}
+            accessToken={session.accessToken}
+          />
+        )}
+        {currentView === 'fx' && (
+          <FxRemittanceHub
             apiBaseUrl={config.apiBaseUrl}
             accessToken={session.accessToken}
           />
