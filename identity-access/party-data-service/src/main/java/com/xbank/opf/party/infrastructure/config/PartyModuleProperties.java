@@ -67,6 +67,10 @@ public class PartyModuleProperties {
     @Valid
     private final TrustFrameworkDcr dcr = new TrustFrameworkDcr();
 
+    @NotNull
+    @Valid
+    private final Dashboard dashboard = new Dashboard();
+
     public OpenFinanceSecurityProperties getSecurity() {
         return security;
     }
@@ -113,6 +117,10 @@ public class PartyModuleProperties {
 
     public TrustFrameworkDcr getDcr() {
         return dcr;
+    }
+
+    public Dashboard getDashboard() {
+        return dashboard;
     }
 
     @AssertTrue(message = "opf.keycloak.admin-base-url must not be blank when opf.idp.provider=keycloak")
@@ -383,6 +391,30 @@ public class PartyModuleProperties {
     }
 
     public static class TrustFrameworkDcr {
+        private boolean enabled = true;
+
+        @Min(1)
+        @Max(500)
+        private int maxItems = 50;
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+
+        public int getMaxItems() {
+            return maxItems;
+        }
+
+        public void setMaxItems(int maxItems) {
+            this.maxItems = maxItems;
+        }
+    }
+
+    public static class Dashboard {
         private boolean enabled = true;
 
         @Min(1)

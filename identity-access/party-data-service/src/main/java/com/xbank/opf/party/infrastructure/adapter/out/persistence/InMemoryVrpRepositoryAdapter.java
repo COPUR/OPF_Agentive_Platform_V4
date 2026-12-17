@@ -71,4 +71,11 @@ public class InMemoryVrpRepositoryAdapter implements VrpRepositoryPort {
                 .limit(Math.max(1, limit))
                 .toList();
     }
+
+    public List<VrpBillPayment> snapshotPayments(int limit) {
+        return payments.values().stream()
+                .sorted(Comparator.comparing(VrpBillPayment::createdAt).thenComparing(VrpBillPayment::paymentId))
+                .limit(Math.max(1, limit))
+                .toList();
+    }
 }

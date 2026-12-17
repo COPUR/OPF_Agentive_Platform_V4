@@ -83,4 +83,11 @@ public class InMemoryTrustFrameworkRepositoryAdapter implements TrustFrameworkRe
                 .limit(cap)
                 .toList();
     }
+
+    public List<DynamicClientRegistration> snapshotClients(int limit) {
+        return clients.values().stream()
+                .sorted(Comparator.comparing(DynamicClientRegistration::createdAt))
+                .limit(Math.max(1, limit))
+                .toList();
+    }
 }

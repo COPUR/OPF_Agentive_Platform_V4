@@ -1323,6 +1323,60 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DcrAuthorizeCheckResponse'
+  /portal/sandbox/dashboard/summary:
+    get:
+      tags:
+        - Developer Portal
+      summary: Read Open Finance operational KPIs, TPP funnel, disputes, and API conformance status
+      operationId: getDashboardSummary
+      security:
+        - BearerAuth: []
+          MTLS: []
+      responses:
+        '200':
+          description: Bounded operational KPI summary.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardTelemetrySummary'
+  /portal/sandbox/test-health:
+    get:
+      tags:
+        - Developer Portal
+      summary: Read P1-23 CI test health summary (coverage, suite counts, flaky tests)
+      operationId: getDashboardTestHealth
+      security:
+        - BearerAuth: []
+          MTLS: []
+      responses:
+        '200':
+          description: Latest P1-23 test health snapshot.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardTestHealthSnapshot'
+  /internal/sca/dashboard/test-health:
+    post:
+      tags:
+        - Developer Portal
+      summary: Publish P1-23 CI test health snapshot from CI summary gate
+      operationId: publishDashboardTestHealth
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TestHealthPublishRequest'
+      responses:
+        '200':
+          description: Persisted test health snapshot.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardTestHealthSnapshot'
 components:
   securitySchemes:
     BearerAuth:
@@ -2658,3 +2712,93 @@ components:
             $ref: '#/components/schemas/TrustFrameworkOutboxEventResponse'
         count:
           type: integer
+    DashboardTelemetrySummary:
+      type: object
+      required:
+        - totalConsents
+        - activeConsents
+        - revokedConsents
+        - revocationRatePct
+        - submittedApps
+        - provisionedApps
+        - rejectedApps
+        - activeDcrClients
+        - totalPayments
+        - acceptedPayments
+        - disputeCount
+        - conformanceStatus
+      properties:
+        totalConsents:
+          type: integer
+        activeConsents:
+          type: integer
+        revokedConsents:
+          type: integer
+        revocationRatePct:
+          type: number
+        submittedApps:
+          type: integer
+        provisionedApps:
+          type: integer
+        rejectedApps:
+          type: integer
+        activeDcrClients:
+          type: integer
+        totalPayments:
+          type: integer
+        acceptedPayments:
+          type: integer
+        disputeCount:
+          type: integer
+        avgLatencyMs:
+          type: number
+        p95LatencyMs:
+          type: number
+        conformanceStatus:
+          type: string
+        conformanceSpecReleases:
+          type: array
+          items:
+            type: string
+        conformanceJourneys:
+          type: array
+          items:
+            type: string
+        generatedAt:
+          type: string
+          format: date-time
+    TestHealthPublishRequest:
+      type: object
+      required:
+        - lastCiResult
+        - measuredCoveragePct
+        - unitTestsCount
+        - integrationTestsCount
+        - regressionTestsCount
+      properties:
+        lastCiResult:
+          type: string
+        measuredCoveragePct:
+          type: number
+        unitTestsCount:
+          type: integer
+        integrationTestsCount:
+          type: integer
+        regressionTestsCount:
+          type: integer
+        flakyTests:
+          type: array
+          items:
+            type: string
+        manifest:
+          type: string
+    DashboardTestHealthSnapshot:
+      allOf:
+        - $ref: '#/components/schemas/TestHealthPublishRequest'
+        - type: object
+          required:
+            - recordedAt
+          properties:
+            recordedAt:
+              type: string
+              format: date-time

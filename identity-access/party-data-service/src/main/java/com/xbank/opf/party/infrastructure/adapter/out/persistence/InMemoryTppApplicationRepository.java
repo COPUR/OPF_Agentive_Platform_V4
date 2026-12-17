@@ -2,6 +2,7 @@ package com.xbank.opf.party.infrastructure.adapter.out.persistence;
 
 import com.xbank.opf.party.domain.model.TppApplication;
 import com.xbank.opf.party.domain.port.out.TppApplicationRepositoryPort;
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
@@ -22,5 +23,9 @@ public class InMemoryTppApplicationRepository implements TppApplicationRepositor
     @Override
     public Optional<TppApplication> findById(String applicationId) {
         return Optional.ofNullable(applications.get(applicationId));
+    }
+
+    public List<TppApplication> snapshot(int limit) {
+        return applications.values().stream().limit(Math.max(1, limit)).toList();
     }
 }
