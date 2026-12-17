@@ -1,11 +1,13 @@
 package com.xbank.opf.party.application.service;
 
+import com.xbank.opf.party.domain.model.BulkBatchNotFoundException;
 import com.xbank.opf.party.domain.model.BulkBatchStatus;
 import com.xbank.opf.party.domain.model.BulkCopRejectedException;
 import com.xbank.opf.party.domain.model.BulkFeatureDisabledException;
 import com.xbank.opf.party.domain.model.BulkFileFormat;
 import com.xbank.opf.party.domain.model.BulkFileHashMismatchException;
 import com.xbank.opf.party.domain.model.BulkIdempotencyConflictException;
+import com.xbank.opf.party.domain.model.BulkItemReconciliationStatus;
 import com.xbank.opf.party.domain.model.BulkLimitExceededException;
 import com.xbank.opf.party.domain.model.BulkPaymentItem;
 import com.xbank.opf.party.domain.model.BulkPayrollBatch;
@@ -97,20 +99,78 @@ class BulkPayrollServiceTest {
                 .isInstanceOf(BulkStateConflictException.class);
         bulkService.approveBatch(prepared.batchId(), "checker-2");
 
-        // Optimistic CAS failure blocks settlement before state commit
-        BulkBatchRepositoryPort staleCasRepo = new InMemoryBulkBatchRepositoryAdapter() {
+        // Optimistic CAS failure blocks settlement before state commit across repository adapter & service
+        InMemoryBulkBatchRepositoryAdapter realRepo = new InMemoryBulkBatchRepositoryAdapter();
+        BulkBatchRepositoryPort concurrentBumpRepo = new BulkBatchRepositoryPort() {
+            @Override
+            public BulkPayrollBatch saveBatch(BulkPayrollBatch batch) {
+                return realRepo.saveBatch(batch);
+            }
+
             @Override
             public boolean compareAndSetBatch(BulkPayrollBatch updated, long expectedVersion) {
-                return false;
+                realRepo.findBatchById(updated.batchId()).ifPresent(current ->
+                        realRepo.saveBatch(new BulkPayrollBatch(
+                                current.batchId(), current.consentId(), current.idempotencyKey(),
+                                current.batchReference(), current.fileFormat(), current.declaredFileHash(),
+                                current.auditedFileHash(), current.items(), current.status(),
+                                current.approverIds(), current.totalAmount(), current.requestFingerprint(),
+                                current.version() + 99, current.createdAt(), current.updatedAt())));
+                return realRepo.compareAndSetBatch(updated, expectedVersion);
+            }
+
+            @Override
+            public java.util.Optional<BulkPayrollBatch> findBatchById(String batchId) {
+                return realRepo.findBatchById(batchId);
+            }
+
+            @Override
+            public java.util.Optional<BulkPayrollBatch> findBatchByIdempotencyKey(String consentId, String key) {
+                return realRepo.findBatchByIdempotencyKey(consentId, key);
+            }
+
+            @Override
+            public List<BulkPayrollBatch> findBatchesByConsent(String consentId, int limit) {
+                return realRepo.findBatchesByConsent(consentId, limit);
             }
         };
-        BulkPayrollService staleService = new BulkPayrollService(consentService, staleCasRepo, copAdapter, 10, true);
-        BulkPayrollBatch staleBatch = staleService.prepareBatch(
+        BulkPayrollService racingService = new BulkPayrollService(consentService, concurrentBumpRepo, copAdapter, 10, true);
+        BulkPayrollBatch racingBatch = racingService.prepareBatch(
                 authorizedConsentId, "k-stale", "PAY-STALE", BulkFileFormat.PAIN_001,
                 BulkPayrollBatch.computeCanonicalFileHash(BulkFileFormat.PAIN_001, "PAY-STALE", validItems),
                 validItems);
-        assertThatThrownBy(() -> staleService.runConfirmationOfPayee(authorizedConsentId, staleBatch.batchId()))
+        // Directly prepare an approved batch on realRepo, then race approveBatch and executeBatch via concurrentBumpRepo
+        realRepo.saveBatch(racingBatch.applyCopResults(
+                List.of(validItems.get(0).withCopAssessment(CopMatchResult.MATCH)), java.time.Instant.now()));
+        assertThatThrownBy(() -> racingService.approveBatch(racingBatch.batchId(), "race-op-1"))
                 .isInstanceOf(BulkStateConflictException.class);
+        BulkPayrollBatch currentApproved = realRepo.findBatchById(racingBatch.batchId()).orElseThrow()
+                .addApproval("op-a", java.time.Instant.now())
+                .addApproval("op-b", java.time.Instant.now());
+        realRepo.saveBatch(currentApproved);
+        assertThatThrownBy(() -> racingService.executeBatch(authorizedConsentId, racingBatch.batchId()))
+                .isInstanceOf(BulkStateConflictException.class);
+
+        // Happy-path executeBatch & reconciliation in service layer, plus cross-consent isolation check
+        BulkPayrollBatch settled = bulkService.executeBatch(authorizedConsentId, prepared.batchId());
+        assertThat(settled.status()).isEqualTo(BulkBatchStatus.EXECUTED);
+        String otherConsentId = consentService.authorizeConsent(
+                consentService.createConsent("payments", Duration.ofMinutes(15)).consentId()).consentId();
+        assertThatThrownBy(() -> bulkService.getReconciliation(otherConsentId, prepared.batchId()))
+                .isInstanceOf(BulkBatchNotFoundException.class);
+
+        // CLOSE_MATCH CoP result transitions item to COP_CLOSE_MATCH_REVIEW and batch to COP_VERIFIED
+        List<BulkPaymentItem> closeItems = List.of(
+                BulkPaymentItem.of("I-CLOSE", "Close Payee", "AE550000000000000000001", new BigDecimal("75.00"), "AED")
+        );
+        BulkPayrollBatch closeBatch = bulkService.prepareBatch(
+                authorizedConsentId, "k-close", "PAY-CLOSE", BulkFileFormat.CSV,
+                BulkPayrollBatch.computeCanonicalFileHash(BulkFileFormat.CSV, "PAY-CLOSE", closeItems),
+                closeItems);
+        BulkPayrollBatch closeChecked = bulkService.runConfirmationOfPayee(authorizedConsentId, closeBatch.batchId());
+        assertThat(closeChecked.status()).isEqualTo(BulkBatchStatus.COP_VERIFIED);
+        assertThat(closeChecked.items().get(0).reconciliationStatus())
+                .isEqualTo(BulkItemReconciliationStatus.COP_CLOSE_MATCH_REVIEW);
 
         // Blocked NO_MATCH batch cannot execute
         List<BulkPaymentItem> noMatchItems = List.of(

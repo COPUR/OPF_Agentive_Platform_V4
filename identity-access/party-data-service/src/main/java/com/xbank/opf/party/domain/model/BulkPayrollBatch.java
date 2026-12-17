@@ -32,20 +32,20 @@ public record BulkPayrollBatch(
         consentId = requireNonBlank(consentId, "consentId");
         idempotencyKey = requireNonBlank(idempotencyKey, "idempotencyKey");
         batchReference = requireNonBlank(batchReference, "batchReference");
-        Objects.requireNonNull(fileFormat, "fileFormat is required");
+        requirePresent(fileFormat, "fileFormat is required");
         declaredFileHash = requireNonBlank(declaredFileHash, "declaredFileHash").toLowerCase(Locale.ROOT);
         auditedFileHash = requireNonBlank(auditedFileHash, "auditedFileHash").toLowerCase(Locale.ROOT);
-        Objects.requireNonNull(items, "items are required");
+        requirePresent(items, "items are required");
         if (items.isEmpty()) {
             throw new IllegalArgumentException("items must not be empty");
         }
         items = List.copyOf(items);
-        Objects.requireNonNull(status, "status is required");
+        requirePresent(status, "status is required");
         approverIds = approverIds == null ? List.of() : List.copyOf(approverIds);
-        Objects.requireNonNull(totalAmount, "totalAmount is required");
+        requirePresent(totalAmount, "totalAmount is required");
         requestFingerprint = requireNonBlank(requestFingerprint, "requestFingerprint");
-        Objects.requireNonNull(createdAt, "createdAt is required");
-        Objects.requireNonNull(updatedAt, "updatedAt is required");
+        requirePresent(createdAt, "createdAt is required");
+        requirePresent(updatedAt, "updatedAt is required");
     }
 
     public static BulkPayrollBatch prepare(
@@ -91,9 +91,12 @@ public record BulkPayrollBatch(
             String batchReference,
             List<BulkPaymentItem> items
     ) {
-        Objects.requireNonNull(format, "fileFormat is required");
+        requirePresent(format, "fileFormat is required");
         String ref = requireNonBlank(batchReference, "batchReference");
-        Objects.requireNonNull(items, "items are required");
+        requirePresent(items, "items are required");
+        if (items.isEmpty()) {
+            throw new IllegalArgumentException("items must not be empty");
+        }
         StringBuilder canonical = new StringBuilder();
         canonical.append(format.name()).append('|').append(ref);
         for (BulkPaymentItem item : items) {
@@ -113,8 +116,9 @@ public record BulkPayrollBatch(
             String declaredFileHash,
             List<BulkPaymentItem> items
     ) {
+        String normalizedDeclared = requireNonBlank(declaredFileHash, "declaredFileHash").toLowerCase(Locale.ROOT);
         String canonical = computeCanonicalFileHash(fileFormat, batchReference, items);
-        return sha256Hex(declaredFileHash.trim().toLowerCase(Locale.ROOT) + "|" + canonical);
+        return sha256Hex(normalizedDeclared + "|" + canonical);
     }
 
     public BulkPayrollBatch applyCopResults(List<BulkPaymentItem> assessedItems, Instant now) {
@@ -230,5 +234,12 @@ public record BulkPayrollBatch(
             throw new IllegalArgumentException(field + " is required");
         }
         return value.trim();
+    }
+
+    private static <T> T requirePresent(T value, String message) {
+        if (value == null) {
+            throw new IllegalArgumentException(message);
+        }
+        return value;
     }
 }

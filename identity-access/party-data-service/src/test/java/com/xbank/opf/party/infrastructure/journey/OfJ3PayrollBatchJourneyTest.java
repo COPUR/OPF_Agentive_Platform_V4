@@ -130,7 +130,25 @@ class OfJ3PayrollBatchJourneyTest {
                         .header(MtlsCertificateBindingValidator.CLIENT_CERT_THUMBPRINT_HEADER, thumbprint))
                 .andExpect(status().isOk());
 
-        // 3. Guardrail: tampered file hash fails closed (422 BULK_FILE_HASH_MISMATCH)
+        // 3. Guardrail: null fileFormat / missing declaredFileHash fail cleanly with 400 (not 500 NPE)
+        mockMvc.perform(post("/open-banking/v3.1/bulk/batches")
+                        .header("Authorization", "Bearer " + tppPispToken)
+                        .header(MtlsCertificateBindingValidator.CLIENT_CERT_THUMBPRINT_HEADER, thumbprint)
+                        .header("X-Consent-ID", consentId)
+                        .header("Idempotency-Key", "j3-null-fields")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "batchReference": "PAYROLL-NULL-1",
+                                  "items": [
+                                    {"itemId":"EMP-1","creditorName":"Amina Al Mansoori","creditorIban":"AE070331234567890123456","amount":12000.00,"currency":"AED"}
+                                  ]
+                                }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("INVALID_BULK_REQUEST"));
+
+        // 3b. Guardrail: tampered file hash fails closed (422 BULK_FILE_HASH_MISMATCH)
         mockMvc.perform(post("/open-banking/v3.1/bulk/batches")
                         .header("Authorization", "Bearer " + tppPispToken)
                         .header(MtlsCertificateBindingValidator.CLIENT_CERT_THUMBPRINT_HEADER, thumbprint)
@@ -290,6 +308,14 @@ class OfJ3PayrollBatchJourneyTest {
                 .andExpect(jsonPath("$.auditedFileHash").value(validHash))
                 .andExpect(jsonPath("$.items[0].reconciliationStatus").value("SETTLED"))
                 .andExpect(jsonPath("$.items[1].reconciliationStatus").value("SETTLED"));
+
+        // List bounded batches happy path (200)
+        mockMvc.perform(get("/open-banking/v3.1/bulk/batches")
+                        .header("Authorization", "Bearer " + tppPispToken)
+                        .header(MtlsCertificateBindingValidator.CLIENT_CERT_THUMBPRINT_HEADER, thumbprint)
+                        .header("X-Consent-ID", consentId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.count").value(2));
 
         // 9. Instant revocation blocks subsequent bulk operations
         mockMvc.perform(delete("/internal/sca/consent/{consentId}", consentId)

@@ -17,7 +17,9 @@ public record BulkPaymentItem(
         itemId = requireNonBlank(itemId, "itemId");
         creditorName = requireNonBlank(creditorName, "creditorName");
         creditorIban = requireNonBlank(creditorIban, "creditorIban").replaceAll("\\s+", "").toUpperCase(Locale.ROOT);
-        Objects.requireNonNull(amount, "amount is required");
+        if (amount == null) {
+            throw new IllegalArgumentException("amount is required");
+        }
         if (amount.signum() <= 0) {
             throw new IllegalArgumentException("amount must be positive");
         }
