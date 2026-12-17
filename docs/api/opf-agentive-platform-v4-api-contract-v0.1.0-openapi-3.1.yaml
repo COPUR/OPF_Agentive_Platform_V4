@@ -612,6 +612,156 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/VrpPaymentResponse'
+  /open-banking/v3.1/bulk/batches:
+    post:
+      summary: Prepare and SHA-256 audit a corporate payroll or supplier bulk payment batch
+      operationId: prepareBulkPayrollBatch
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: X-FAPI-Interaction-ID
+          in: header
+          required: false
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PrepareBulkBatchRequest'
+      responses:
+        '201':
+          description: Bulk batch prepared and SHA-256 digest audited.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkBatchResponse'
+    get:
+      summary: List bulk batches bounded by configured max-items cap for a consent
+      operationId: listBulkPayrollBatches
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Bounded list of bulk payroll/supplier batches.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkBatchListResponse'
+  /open-banking/v3.1/bulk/batches/{batchId}/cop-check:
+    post:
+      summary: Execute Confirmation of Payee (CoP) verification across all bulk batch items
+      operationId: runBulkConfirmationOfPayee
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: batchId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Batch items annotated with MATCH, CLOSE_MATCH, or NO_MATCH.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkBatchResponse'
+  /internal/sca/bulk/batches/{batchId}/approvals:
+    post:
+      summary: Record distinct internal operator approval for dual-control bulk release
+      operationId: approveBulkPayrollBatch
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: batchId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Distinct internal operator approval recorded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkBatchResponse'
+  /open-banking/v3.1/bulk/batches/{batchId}/execute:
+    post:
+      summary: Execute a CoP-verified and dual-approved bulk payroll or supplier batch
+      operationId: executeBulkPayrollBatch
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: batchId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Bulk batch executed via CAS state transition and items settled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkBatchResponse'
+  /open-banking/v3.1/bulk/batches/{batchId}/reconciliation:
+    get:
+      summary: Retrieve per-item reconciliation statuses and audited SHA-256 digest for a batch
+      operationId: getBulkPayrollReconciliation
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: batchId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Bulk batch reconciliation view with SHA-256 file hash audit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkBatchResponse'
 components:
   securitySchemes:
     BearerAuth:
@@ -1075,5 +1225,129 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/VrpPaymentResponse'
+        count:
+          type: integer
+    BulkPaymentItemInput:
+      type: object
+      required:
+        - itemId
+        - creditorName
+        - creditorIban
+        - amount
+        - currency
+      properties:
+        itemId:
+          type: string
+        creditorName:
+          type: string
+        creditorIban:
+          type: string
+        amount:
+          type: number
+        currency:
+          type: string
+    PrepareBulkBatchRequest:
+      type: object
+      required:
+        - batchReference
+        - fileFormat
+        - declaredFileHash
+        - items
+      properties:
+        batchReference:
+          type: string
+        fileFormat:
+          type: string
+          enum:
+            - CSV
+            - JSON
+            - PAIN_001
+        declaredFileHash:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/BulkPaymentItemInput'
+    BulkPaymentItemResponse:
+      type: object
+      required:
+        - itemId
+        - creditorName
+        - creditorIban
+        - amount
+        - currency
+        - reconciliationStatus
+      properties:
+        itemId:
+          type: string
+        creditorName:
+          type: string
+        creditorIban:
+          type: string
+        amount:
+          type: number
+        currency:
+          type: string
+        copResult:
+          type: string
+        reconciliationStatus:
+          type: string
+    BulkBatchResponse:
+      type: object
+      required:
+        - batchId
+        - consentId
+        - batchReference
+        - fileFormat
+        - auditedFileHash
+        - status
+        - approverIds
+        - totalAmount
+        - items
+      properties:
+        batchId:
+          type: string
+        consentId:
+          type: string
+        idempotencyKey:
+          type: string
+        batchReference:
+          type: string
+        fileFormat:
+          type: string
+        declaredFileHash:
+          type: string
+        auditedFileHash:
+          type: string
+        status:
+          type: string
+        approverIds:
+          type: array
+          items:
+            type: string
+        totalAmount:
+          type: number
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/BulkPaymentItemResponse'
+        version:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    BulkBatchListResponse:
+      type: object
+      required:
+        - items
+        - count
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/BulkBatchResponse'
         count:
           type: integer

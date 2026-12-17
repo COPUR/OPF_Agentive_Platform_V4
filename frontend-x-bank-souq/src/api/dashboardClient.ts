@@ -147,6 +147,55 @@ export interface VrpPaymentListResponse {
   count: number;
 }
 
+export type BulkFileFormat = 'CSV' | 'JSON' | 'PAIN_001';
+
+export interface BulkPaymentItemInput {
+  itemId: string;
+  creditorName: string;
+  creditorIban: string;
+  amount: number;
+  currency: string;
+}
+
+export interface PrepareBulkBatchRequest {
+  batchReference: string;
+  fileFormat: BulkFileFormat;
+  declaredFileHash: string;
+  items: BulkPaymentItemInput[];
+}
+
+export interface BulkPaymentItemResponse {
+  itemId: string;
+  creditorName: string;
+  creditorIban: string;
+  amount: number;
+  currency: string;
+  copResult?: 'MATCH' | 'CLOSE_MATCH' | 'NO_MATCH' | null;
+  reconciliationStatus: string;
+}
+
+export interface BulkBatchResponse {
+  batchId: string;
+  consentId: string;
+  idempotencyKey: string;
+  batchReference: string;
+  fileFormat: BulkFileFormat;
+  declaredFileHash: string;
+  auditedFileHash: string;
+  status: string;
+  approverIds: string[];
+  totalAmount: number;
+  items: BulkPaymentItemResponse[];
+  version: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface BulkBatchListResponse {
+  items: BulkBatchResponse[];
+  count: number;
+}
+
 export class DashboardApiError extends Error {
   readonly status: number;
   readonly code: string;
@@ -342,6 +391,68 @@ export class DashboardClient {
         body: JSON.stringify({ reason }),
       }
     );
+  }
+
+  async prepareBulkBatch(
+    consentId: string,
+    payload: PrepareBulkBatchRequest,
+    idempotencyKey = interactionHeader()
+  ): Promise<BulkBatchResponse> {
+    return this.request<BulkBatchResponse>('/open-banking/v3.1/bulk/batches', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Consent-ID': consentId,
+        'Idempotency-Key': idempotencyKey,
+      },
+      body: JSON.stringify(payload),
+    });
+  }
+
+  async runBulkCopCheck(consentId: string, batchId: string): Promise<BulkBatchResponse> {
+    return this.request<BulkBatchResponse>(
+      `/open-banking/v3.1/bulk/batches/${encodeURIComponent(batchId)}/cop-check`,
+      {
+        method: 'POST',
+        headers: { 'X-Consent-ID': consentId },
+      }
+    );
+  }
+
+  async approveBulkBatch(batchId: string): Promise<BulkBatchResponse> {
+    return this.request<BulkBatchResponse>(
+      `/internal/sca/bulk/batches/${encodeURIComponent(batchId)}/approvals`,
+      {
+        method: 'POST',
+      }
+    );
+  }
+
+  async executeBulkBatch(consentId: string, batchId: string): Promise<BulkBatchResponse> {
+    return this.request<BulkBatchResponse>(
+      `/open-banking/v3.1/bulk/batches/${encodeURIComponent(batchId)}/execute`,
+      {
+        method: 'POST',
+        headers: { 'X-Consent-ID': consentId },
+      }
+    );
+  }
+
+  async getBulkReconciliation(consentId: string, batchId: string): Promise<BulkBatchResponse> {
+    return this.request<BulkBatchResponse>(
+      `/open-banking/v3.1/bulk/batches/${encodeURIComponent(batchId)}/reconciliation`,
+      {
+        method: 'GET',
+        headers: { 'X-Consent-ID': consentId },
+      }
+    );
+  }
+
+  async listBulkBatches(consentId: string): Promise<BulkBatchListResponse> {
+    return this.request<BulkBatchListResponse>('/open-banking/v3.1/bulk/batches', {
+      method: 'GET',
+      headers: { 'X-Consent-ID': consentId },
+    });
   }
 
   private async request<T>(path: string, init: RequestInit): Promise<T> {

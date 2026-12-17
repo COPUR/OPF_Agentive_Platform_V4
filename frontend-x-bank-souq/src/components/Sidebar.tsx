@@ -40,6 +40,14 @@ export function Sidebar({ currentView, setView }: SidebarProps) {
         >
           VRP Bills
         </button>
+        <button
+          type="button"
+          className={`nav-item ${currentView === 'bulk' ? 'active' : ''}`}
+          aria-current={currentView === 'bulk' ? 'page' : undefined}
+          onClick={() => setView('bulk')}
+        >
+          Bulk Payroll
+        </button>
       </nav>
     </aside>
   );

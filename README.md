@@ -128,6 +128,10 @@ The platform now treats Agent-FTE execution as an economic control loop, not fre
 
 ![Agent Economy Control Loop](docs/diagrams/rendered/Agent_Economy_Control_Loop_v4.svg)
 
+### OF-J3 Corporate Payroll & Supplier Batch (MVP-3 / OPF-33)
+Corporate payroll and supplier bulk batches (`OF-11`, `OF-14`, `OF-19`) expose `/open-banking/v3.1/bulk/**` and `/internal/sca/bulk/**` with server SHA-256 canonical file-hash auditing, Confirmation of Payee (`MATCH`/`CLOSE_MATCH`/`NO_MATCH` fail-closed blocking), dual distinct internal operator approval (`Authentication.getName()`), CAS batch execution, and item reconciliation.
+- **Scale & Safety Controls (Layers 1–3):** `OPF_BULK_MAX_ITEMS` (default `50`, enforced in [BulkIoBudgetTest](identity-access/party-data-service/src/test/java/com/xbank/opf/party/infrastructure/journey/BulkIoBudgetTest.java)), cumulative regression tracking in [MVP-3.manifest](regression/MVP-3.manifest), and kill switch `OPF_BULK_ENABLED` (`503 BULK_FEATURE_DISABLED` rollback).
+
 ---
 
 ## Chapter 9: The Master Documentation Codex

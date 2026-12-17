@@ -1,7 +1,7 @@
 # OPF Cumulative Regression Manifest — MVP-3 (V4)
 # Family: OPF (Open Finance)
 # Cards: OPF-45, OPF-33
-# Scope: Cumulative MVP-1 (OF-J1) + MVP-2 (OF-J2-REVOKE) + MVP-3 (OF-J2 VRP bills, caps, HITL, refunds, disputes)
+# Scope: Cumulative MVP-1 (OF-J1) + MVP-2 (OF-J2-REVOKE) + MVP-3 (OF-J2 VRP bills & OF-J3 corporate payroll/supplier bulk)
 # Cumulative Rule: zero earlier tests deleted, skipped, @Disabled, @Ignore'd, or weakened.
 
 version: MVP-3
@@ -17,6 +17,11 @@ identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.
 identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.OfJ2RevokeJourneyTest#unusableConsentsPendingAndExpiredAndScopeOverreachAreRefused() | @mvp,@mvp2,@OF-J2-REVOKE | PASS
 identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.OfJ2RevokeJourneyTest#mismatchedMtlsCertificateThumbprintIsRefused() | @mvp,@mvp2,@OF-J2-REVOKE | PASS
 identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.OfJ2VrpBillsJourneyTest#executesFullOfJ2VrpBillsCapsHitlRefundDisputeAndRevocationJourney() | @mvp,@mvp2,@mvp3,@OF-J2 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.OfJ3PayrollBatchJourneyTest#executesFullOfJ3PayrollBatchFileHashAuditCopDualApprovalExecuteAndReconcileJourney() | @mvp,@mvp2,@mvp3,@OF-J3 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.BulkIoBudgetTest#bulkQueriesRemainBoundedByConfiguredMaxItemsAndLatencyBudget() | @mvp,@mvp3,@OF-J3 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.BulkIoBudgetTest#bulkApplicationAndControllerHaveNoUnboundedFilesystemScans() | @mvp,@mvp3,@OF-J3 | PASS
+identity-access/party-data-service | com.xbank.opf.party.application.service.BulkPayrollServiceTest#enforcesKillSwitchBoundedBatchSizeAndHashAudit() | @mvp,@mvp3,@OF-J3 | PASS
+identity-access/party-data-service | com.xbank.opf.party.application.service.BulkPayrollServiceTest#rejectsIdempotencyConflictsCloseMatchAndNoMatchAndEnforcesCasBeforeExecution() | @mvp,@mvp3,@OF-J3 | PASS
 identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.AispIoBudgetTest#aispQueriesRemainBoundedByConfiguredMaxPageSizeAndLatencyBudget() | @mvp,@mvp2 | PASS
 identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.AispIoBudgetTest#aispApplicationAndControllerHaveNoUnboundedFilesystemScans() | @mvp,@mvp2 | PASS
 identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.VrpIoBudgetTest#vrpPaymentQueriesRemainBoundedByConfiguredMaxPageSizeAndLatencyBudget() | @mvp,@mvp3,@OF-J2 | PASS
@@ -55,3 +60,4 @@ frontend-x-bank-souq | frontend-x-bank-souq/src/__tests__/dashboardClient.test.m
 frontend-x-bank-souq | frontend-x-bank-souq/src/__tests__/pkceAuth.test.mjs | @mvp | PASS
 frontend-x-bank-souq | frontend-x-bank-souq/src/__tests__/tppOnboarding.test.mjs | @mvp | PASS
 frontend-x-bank-souq | frontend-x-bank-souq/src/__tests__/vrpBilling.test.mjs | @mvp,@mvp3 | PASS
+frontend-x-bank-souq | frontend-x-bank-souq/src/__tests__/bulkPayroll.test.mjs | @mvp,@mvp3 | PASS
