@@ -149,6 +149,7 @@ public class ApiSecurityConfig {
                         .requestMatchers("/internal/sca/**").access(consentManager)
                         .requestMatchers("/portal/sandbox/**").access(developerSandboxManager)
                         .requestMatchers(HttpMethod.POST, "/souq/tpps/**").access(developerPortalManager)
+                        .requestMatchers("/souq/trust-framework/**").access(developerPortalManager)
                         .requestMatchers(HttpMethod.GET,
                                 "/open-banking/v3.1/aisp/accounts",
                                 "/open-banking/v3.1/aisp/accounts/*/balances",

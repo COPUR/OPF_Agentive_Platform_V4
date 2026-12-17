@@ -1,7 +1,7 @@
 # OPF Cumulative Regression Manifest — MVP-3 (V4)
 # Family: OPF (Open Finance)
 # Cards: OPF-45, OPF-33
-# Scope: Cumulative MVP-1 (OF-J1) + MVP-2 (OF-J2-REVOKE) + MVP-3 (OF-J2 VRP bills, OF-J3 payroll bulk, OF-J4 insurance, OF-J5 FX remittance & OF-21 signed TPP webhooks)
+# Scope: Cumulative MVP-1 (OF-J1) + MVP-2 (OF-J2-REVOKE) + MVP-3 (OF-J2 VRP bills, OF-J3 payroll bulk, OF-J4 insurance, OF-J5 FX remittance, OF-21 signed TPP webhooks & OF-04 Trust Framework DCR)
 # Cumulative Rule: zero earlier tests deleted, skipped, @Disabled, @Ignore'd, or weakened.
 
 version: MVP-3
@@ -38,6 +38,10 @@ identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.
 identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.WebhookIoBudgetTest#webhookServiceAndControllerHaveNoUnboundedFilesystemScans() | @mvp,@mvp3,@OF-21 | PASS
 identity-access/party-data-service | com.xbank.opf.party.application.service.WebhookNotificationServiceTest#enforcesKillSwitchEventTypeCapIdempotencyAndUnsubscribedEventGuard() | @mvp,@mvp3,@OF-21 | PASS
 identity-access/party-data-service | com.xbank.opf.party.application.service.WebhookNotificationServiceTest#enforcesCasRetryTransitionsTerminalDlqAndEventIdIdempotency() | @mvp,@mvp3,@OF-21 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.Of04TrustFrameworkDcrJourneyTest#executesFullOf04TrustFrameworkDirectorySsaDcrRoleScopingAndNegativeGuards() | @mvp,@mvp2,@mvp3,@OF-04 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.TrustFrameworkIoBudgetTest#directoryAndOutboxQueriesRemainBoundedByConfiguredMaxItemsAndLatencyBudget() | @mvp,@mvp3,@OF-04 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.TrustFrameworkIoBudgetTest#trustFrameworkServiceAndControllerHaveNoUnboundedFilesystemScans() | @mvp,@mvp3,@OF-04 | PASS
+identity-access/party-data-service | com.xbank.opf.party.application.service.TrustFrameworkDcrServiceTest#enforcesKillSwitchBoundsNonHttpsRedirectsAndParticipantStateGuards() | @mvp,@mvp3,@OF-04 | PASS
 identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.AispIoBudgetTest#aispQueriesRemainBoundedByConfiguredMaxPageSizeAndLatencyBudget() | @mvp,@mvp2 | PASS
 identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.AispIoBudgetTest#aispApplicationAndControllerHaveNoUnboundedFilesystemScans() | @mvp,@mvp2 | PASS
 identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.VrpIoBudgetTest#vrpPaymentQueriesRemainBoundedByConfiguredMaxPageSizeAndLatencyBudget() | @mvp,@mvp3,@OF-J2 | PASS
@@ -80,3 +84,4 @@ frontend-x-bank-souq | frontend-x-bank-souq/src/__tests__/bulkPayroll.test.mjs |
 frontend-x-bank-souq | frontend-x-bank-souq/src/__tests__/insurance.test.mjs | @mvp,@mvp3 | PASS
 frontend-x-bank-souq | frontend-x-bank-souq/src/__tests__/fxRemittance.test.mjs | @mvp,@mvp3 | PASS
 frontend-x-bank-souq | frontend-x-bank-souq/src/__tests__/webhooks.test.mjs | @mvp,@mvp3,@OF-21 | PASS
+frontend-x-bank-souq | frontend-x-bank-souq/src/__tests__/trustFrameworkDcr.test.mjs | @mvp,@mvp3,@OF-04 | PASS

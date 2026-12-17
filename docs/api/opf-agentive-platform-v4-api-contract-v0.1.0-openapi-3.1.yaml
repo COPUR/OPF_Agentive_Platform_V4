@@ -1191,6 +1191,138 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WebhookDeliveryResponse'
+  /internal/sca/trust-framework/participants:
+    post:
+      tags:
+        - Trust Framework & DCR
+      summary: Register a Trust Framework directory participant with BDSP/BSIP/INSURANCE roles
+      operationId: registerTrustFrameworkParticipant
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrustFrameworkParticipantRequest'
+      responses:
+        '201':
+          description: Participant registered in Trust Framework directory.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrustFrameworkParticipantResponse'
+  /internal/sca/trust-framework/participants/{participantId}/revoke:
+    post:
+      tags:
+        - Trust Framework & DCR
+      summary: Revoke a Trust Framework participant and emit CloudEvents revocation outbox record
+      operationId: revokeTrustFrameworkParticipant
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: participantId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Participant revoked.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrustFrameworkParticipantResponse'
+  /internal/sca/trust-framework/outbox:
+    get:
+      tags:
+        - Trust Framework & DCR
+      summary: List bounded Trust Framework CloudEvents outbox records
+      operationId: listTrustFrameworkOutboxEvents
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      responses:
+        '200':
+          description: Outbox events list.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrustFrameworkOutboxListResponse'
+  /souq/trust-framework/directory:
+    get:
+      tags:
+        - Trust Framework & DCR
+      summary: List active Trust Framework directory participants bounded by OPF_DCR_MAX_ITEMS
+      operationId: listTrustFrameworkDirectory
+      security:
+        - BearerAuth: []
+          MTLS: []
+      responses:
+        '200':
+          description: Bounded Trust Framework participant directory.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrustFrameworkDirectoryListResponse'
+  /souq/trust-framework/dcr/register:
+    post:
+      tags:
+        - Trust Framework & DCR
+      summary: Register a role-scoped OAuth client via verified Software Statement Assertion (SSA)
+      operationId: registerDcrClient
+      security:
+        - BearerAuth: []
+          MTLS: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DcrRegisterRequest'
+      responses:
+        '201':
+          description: Role-scoped DCR client registered.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DcrClientResponse'
+  /souq/trust-framework/dcr/{clientId}/authorize-check:
+    post:
+      tags:
+        - Trust Framework & DCR
+      summary: Verify DCR client role and scope authorization (fail-closed 403 on cross-role escalation)
+      operationId: checkDcrRoleAccess
+      security:
+        - BearerAuth: []
+          MTLS: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DcrAuthorizeCheckRequest'
+      responses:
+        '200':
+          description: Authorization check passed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DcrAuthorizeCheckResponse'
 components:
   securitySchemes:
     BearerAuth:
@@ -2319,5 +2451,210 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/WebhookDeliveryResponse'
+        count:
+          type: integer
+    TrustFrameworkParticipantRequest:
+      type: object
+      required:
+        - organisationName
+        - jurisdiction
+        - directoryId
+        - roles
+        - jwksUri
+      properties:
+        organisationName:
+          type: string
+        jurisdiction:
+          type: string
+        directoryId:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+            enum: [BDSP, BSIP, INSURANCE]
+        jwksUri:
+          type: string
+          format: uri
+    TrustFrameworkParticipantResponse:
+      type: object
+      required:
+        - participantId
+        - organisationName
+        - jurisdiction
+        - directoryId
+        - roles
+        - status
+        - jwksUri
+      properties:
+        participantId:
+          type: string
+        organisationName:
+          type: string
+        jurisdiction:
+          type: string
+        directoryId:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          enum: [ACTIVE, SUSPENDED, REVOKED]
+        jwksUri:
+          type: string
+          format: uri
+        registeredAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    TrustFrameworkDirectoryListResponse:
+      type: object
+      required:
+        - items
+        - count
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrustFrameworkParticipantResponse'
+        count:
+          type: integer
+    DcrRegisterRequest:
+      type: object
+      required:
+        - softwareStatement
+        - clientName
+        - requestedRoles
+        - requestedScopes
+        - redirectUris
+      properties:
+        softwareStatement:
+          type: string
+        clientName:
+          type: string
+        requestedRoles:
+          type: array
+          items:
+            type: string
+            enum: [BDSP, BSIP, INSURANCE]
+        requestedScopes:
+          type: array
+          items:
+            type: string
+        redirectUris:
+          type: array
+          items:
+            type: string
+            format: uri
+    DcrClientResponse:
+      type: object
+      required:
+        - clientId
+        - participantId
+        - ssaId
+        - softwareId
+        - clientName
+        - grantedRoles
+        - grantedScopes
+        - redirectUris
+        - status
+      properties:
+        clientId:
+          type: string
+        participantId:
+          type: string
+        ssaId:
+          type: string
+        softwareId:
+          type: string
+        clientName:
+          type: string
+        grantedRoles:
+          type: array
+          items:
+            type: string
+        grantedScopes:
+          type: array
+          items:
+            type: string
+        redirectUris:
+          type: array
+          items:
+            type: string
+        jwkThumbprint:
+          type: string
+        status:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    DcrAuthorizeCheckRequest:
+      type: object
+      required:
+        - requiredRole
+        - requiredScope
+      properties:
+        requiredRole:
+          type: string
+          enum: [BDSP, BSIP, INSURANCE]
+        requiredScope:
+          type: string
+    DcrAuthorizeCheckResponse:
+      type: object
+      required:
+        - clientId
+        - requiredRole
+        - requiredScope
+        - authorized
+      properties:
+        clientId:
+          type: string
+        requiredRole:
+          type: string
+        requiredScope:
+          type: string
+        authorized:
+          type: boolean
+    TrustFrameworkOutboxEventResponse:
+      type: object
+      required:
+        - eventId
+        - ceId
+        - ceType
+        - participantId
+        - payloadJson
+        - occurredAt
+      properties:
+        eventId:
+          type: string
+        ceId:
+          type: string
+        ceType:
+          type: string
+        traceparent:
+          type: string
+        participantId:
+          type: string
+        clientId:
+          type: string
+        payloadJson:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+    TrustFrameworkOutboxListResponse:
+      type: object
+      required:
+        - items
+        - count
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrustFrameworkOutboxEventResponse'
         count:
           type: integer
