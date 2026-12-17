@@ -67,3 +67,6 @@ opf:
   dashboard:
     enabled: ${OPF_DASHBOARD_ENABLED:true}
     max-items: ${OPF_DASHBOARD_MAX_ITEMS:50}
+  conformance:
+    enabled: ${OPF_CONFORMANCE_ENABLED:true}
+    max-items: ${OPF_CONFORMANCE_MAX_ITEMS:50}

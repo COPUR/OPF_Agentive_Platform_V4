@@ -467,6 +467,29 @@ export interface DashboardTestHealthSnapshot {
   recordedAt: string;
 }
 
+export interface ConformanceRunPayload {
+  specRelease: string;
+  mode: string;
+  tppOrganisationId: string;
+}
+
+export interface ConformanceRunResponse {
+  runId: string;
+  specRelease: string;
+  mode: string;
+  tppOrganisationId: string;
+  status: string;
+  contractPathsVerified: number;
+  verifiedJourneys: string[];
+  securityProfiles: string[];
+  executedAt: string;
+}
+
+export interface ConformanceRunListResponse {
+  items: ConformanceRunResponse[];
+  count: number;
+}
+
 export class DashboardApiError extends Error {
   readonly status: number;
   readonly code: string;
@@ -951,6 +974,26 @@ export class DashboardClient {
 
   async getDashboardTestHealth(): Promise<DashboardTestHealthSnapshot> {
     return this.request<DashboardTestHealthSnapshot>('/portal/sandbox/test-health', {
+      method: 'GET',
+    });
+  }
+
+  async runConformanceRelease(
+    payload: ConformanceRunPayload,
+    idempotencyKey = interactionHeader()
+  ): Promise<ConformanceRunResponse> {
+    return this.request<ConformanceRunResponse>('/portal/sandbox/conformance/run', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Idempotency-Key': idempotencyKey,
+      },
+      body: JSON.stringify(payload),
+    });
+  }
+
+  async listConformanceRuns(): Promise<ConformanceRunListResponse> {
+    return this.request<ConformanceRunListResponse>('/portal/sandbox/conformance/runs', {
       method: 'GET',
     });
   }
