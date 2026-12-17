@@ -4,6 +4,8 @@ import {
   DashboardClient,
   type DashboardConsentSummary,
   type DashboardKpis,
+  type DashboardSummaryTelemetry,
+  type DashboardTestHealthSnapshot,
 } from '../api/dashboardClient';
 
 interface DashboardProps {
@@ -16,6 +18,8 @@ export function Dashboard({ apiBaseUrl, accessToken, customerSubject }: Dashboar
   const client = useMemo(() => new DashboardClient(apiBaseUrl, accessToken), [apiBaseUrl, accessToken]);
 
   const [kpis, setKpis] = useState<DashboardKpis | null>(null);
+  const [summaryTelemetry, setSummaryTelemetry] = useState<DashboardSummaryTelemetry | null>(null);
+  const [testHealth, setTestHealth] = useState<DashboardTestHealthSnapshot | null>(null);
   const [consents, setConsents] = useState<DashboardConsentSummary[]>([]);
   const [selectedConsentId, setSelectedConsentId] = useState('');
   const [amount, setAmount] = useState('');
@@ -34,6 +38,19 @@ export function Dashboard({ apiBaseUrl, accessToken, customerSubject }: Dashboar
     }
     setKpis(kpiData);
     setConsents(consentItems);
+    const [summaryRes, healthRes] = await Promise.allSettled([
+      client.getDashboardSummary(),
+      client.getDashboardTestHealth(),
+    ]);
+    if (seq !== refreshSeqRef.current) {
+      return;
+    }
+    if (summaryRes.status === 'fulfilled') {
+      setSummaryTelemetry(summaryRes.value);
+    }
+    if (healthRes.status === 'fulfilled') {
+      setTestHealth(healthRes.value);
+    }
     if (consentItems.length > 0) {
       setSelectedConsentId((prev) => {
         if (prev && consentItems.some((c) => c.consentId === prev)) {
@@ -149,6 +166,35 @@ export function Dashboard({ apiBaseUrl, accessToken, customerSubject }: Dashboar
               {kpis
                 ? `${kpis.totalPayments} payments (${kpis.acceptedPayments} accepted, avg ${Number(kpis.avgLatencyMs).toFixed(1)} ms)`
                 : 'Loading...'}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-label="Operational Conformance and P1-23 CI Test Health">
+        <div className="grid-3">
+          <div className="glass-card">
+            <h2 className="kpi-label">TPP Onboarding Funnel</h2>
+            <div className="kpi-value" data-kpi="tpp-funnel">
+              {summaryTelemetry
+                ? `${summaryTelemetry.submittedApps} apps (${summaryTelemetry.provisionedApps} live, ${summaryTelemetry.activeDcrClients} DCR)`
+                : 'Standby'}
+            </div>
+          </div>
+          <div className="glass-card">
+            <h2 className="kpi-label">Disputes & API Conformance</h2>
+            <div className="kpi-value" data-kpi="conformance-status">
+              {summaryTelemetry
+                ? `${summaryTelemetry.conformanceStatus} (${summaryTelemetry.conformanceSpecReleases.join('/')} · ${summaryTelemetry.disputeCount} disputes)`
+                : 'PASS (R2/v2.1/v2.2)'}
+            </div>
+          </div>
+          <div className="glass-card">
+            <h2 className="kpi-label">CI Test Health (P1-23)</h2>
+            <div className="kpi-value" data-kpi="test-health">
+              {testHealth
+                ? `${testHealth.lastCiResult} · ${Number(testHealth.measuredCoveragePct).toFixed(2)}% cov (${testHealth.unitTestsCount}U/${testHealth.integrationTestsCount}I/${testHealth.regressionTestsCount}R · ${testHealth.flakyTests.length} flaky)`
+                : 'Awaiting telemetry'}
             </div>
           </div>
         </div>

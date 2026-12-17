@@ -4,6 +4,7 @@ import com.xbank.opf.party.application.port.in.ManageConsentUseCase;
 import com.xbank.opf.party.application.service.AispDataService;
 import com.xbank.opf.party.application.service.BulkPayrollService;
 import com.xbank.opf.party.application.service.ConsentManagementService;
+import com.xbank.opf.party.application.service.DashboardTelemetryService;
 import com.xbank.opf.party.application.service.FxRemittanceService;
 import com.xbank.opf.party.application.service.InsuranceOrchestrationService;
 import com.xbank.opf.party.application.service.TrustFrameworkDcrService;
@@ -13,6 +14,7 @@ import com.xbank.opf.party.domain.port.out.AispDataPort;
 import com.xbank.opf.party.domain.port.out.BulkBatchRepositoryPort;
 import com.xbank.opf.party.domain.port.out.ConfirmationOfPayeePort;
 import com.xbank.opf.party.domain.port.out.ConsentRepositoryPort;
+import com.xbank.opf.party.domain.port.out.DashboardTelemetryPort;
 import com.xbank.opf.party.domain.port.out.FxRepositoryPort;
 import com.xbank.opf.party.domain.port.out.InsurancePayloadCipherPort;
 import com.xbank.opf.party.domain.port.out.InsuranceRepositoryPort;
@@ -150,6 +152,18 @@ public class PartyCapacityConfig {
                 softwareStatementVerifierPort,
                 properties.getDcr().getMaxItems(),
                 properties.getDcr().isEnabled()
+        );
+    }
+
+    @Bean
+    public DashboardTelemetryService dashboardTelemetryService(
+            DashboardTelemetryPort dashboardTelemetryPort,
+            PartyModuleProperties properties
+    ) {
+        return new DashboardTelemetryService(
+                dashboardTelemetryPort,
+                properties.getDashboard().getMaxItems(),
+                properties.getDashboard().isEnabled()
         );
     }
 }

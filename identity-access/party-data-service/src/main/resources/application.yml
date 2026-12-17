@@ -64,3 +64,6 @@ opf:
   dcr:
     enabled: ${OPF_DCR_ENABLED:true}
     max-items: ${OPF_DCR_MAX_ITEMS:50}
+  dashboard:
+    enabled: ${OPF_DASHBOARD_ENABLED:true}
+    max-items: ${OPF_DASHBOARD_MAX_ITEMS:50}

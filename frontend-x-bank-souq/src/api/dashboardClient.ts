@@ -436,6 +436,37 @@ export interface DcrAuthorizeCheckResponse {
   authorized: boolean;
 }
 
+export interface DashboardSummaryTelemetry {
+  totalConsents: number;
+  activeConsents: number;
+  revokedConsents: number;
+  revocationRatePct: number;
+  submittedApps: number;
+  provisionedApps: number;
+  rejectedApps: number;
+  activeDcrClients: number;
+  totalPayments: number;
+  acceptedPayments: number;
+  disputeCount: number;
+  avgLatencyMs: number;
+  p95LatencyMs: number;
+  conformanceStatus: string;
+  conformanceSpecReleases: string[];
+  conformanceJourneys: string[];
+  generatedAt: string;
+}
+
+export interface DashboardTestHealthSnapshot {
+  lastCiResult: string;
+  measuredCoveragePct: number;
+  unitTestsCount: number;
+  integrationTestsCount: number;
+  regressionTestsCount: number;
+  flakyTests: string[];
+  manifest: string;
+  recordedAt: string;
+}
+
 export class DashboardApiError extends Error {
   readonly status: number;
   readonly code: string;
@@ -910,6 +941,18 @@ export class DashboardClient {
         body: JSON.stringify({ requiredRole, requiredScope }),
       }
     );
+  }
+
+  async getDashboardSummary(): Promise<DashboardSummaryTelemetry> {
+    return this.request<DashboardSummaryTelemetry>('/portal/sandbox/dashboard/summary', {
+      method: 'GET',
+    });
+  }
+
+  async getDashboardTestHealth(): Promise<DashboardTestHealthSnapshot> {
+    return this.request<DashboardTestHealthSnapshot>('/portal/sandbox/test-health', {
+      method: 'GET',
+    });
   }
 
   private async request<T>(path: string, init: RequestInit): Promise<T> {
