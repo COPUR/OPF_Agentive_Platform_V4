@@ -4,11 +4,14 @@ import com.xbank.opf.party.application.port.in.ManageConsentUseCase;
 import com.xbank.opf.party.application.service.AispDataService;
 import com.xbank.opf.party.application.service.BulkPayrollService;
 import com.xbank.opf.party.application.service.ConsentManagementService;
+import com.xbank.opf.party.application.service.InsuranceOrchestrationService;
 import com.xbank.opf.party.application.service.VrpBillingService;
 import com.xbank.opf.party.domain.port.out.AispDataPort;
 import com.xbank.opf.party.domain.port.out.BulkBatchRepositoryPort;
 import com.xbank.opf.party.domain.port.out.ConfirmationOfPayeePort;
 import com.xbank.opf.party.domain.port.out.ConsentRepositoryPort;
+import com.xbank.opf.party.domain.port.out.InsurancePayloadCipherPort;
+import com.xbank.opf.party.domain.port.out.InsuranceRepositoryPort;
 import com.xbank.opf.party.domain.port.out.VrpRepositoryPort;
 import org.springframework.boot.mongodb.autoconfigure.MongoClientSettingsBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
@@ -73,6 +76,22 @@ public class PartyCapacityConfig {
                 confirmationOfPayeePort,
                 properties.getBulk().getMaxItems(),
                 properties.getBulk().isEnabled()
+        );
+    }
+
+    @Bean
+    public InsuranceOrchestrationService insuranceOrchestrationService(
+            ManageConsentUseCase manageConsentUseCase,
+            InsuranceRepositoryPort insuranceRepositoryPort,
+            InsurancePayloadCipherPort insurancePayloadCipherPort,
+            PartyModuleProperties properties
+    ) {
+        return new InsuranceOrchestrationService(
+                manageConsentUseCase,
+                insuranceRepositoryPort,
+                insurancePayloadCipherPort,
+                properties.getInsurance().getMaxItems(),
+                properties.getInsurance().isEnabled()
         );
     }
 }

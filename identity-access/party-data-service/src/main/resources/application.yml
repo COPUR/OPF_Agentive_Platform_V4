@@ -49,3 +49,6 @@ opf:
   bulk:
     enabled: ${OPF_BULK_ENABLED:true}
     max-items: ${OPF_BULK_MAX_ITEMS:50}
+  insurance:
+    enabled: ${OPF_INSURANCE_ENABLED:true}
+    max-items: ${OPF_INSURANCE_MAX_ITEMS:50}

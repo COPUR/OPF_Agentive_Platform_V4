@@ -196,6 +196,80 @@ export interface BulkBatchListResponse {
   count: number;
 }
 
+export type InsuranceSector = 'MOTOR' | 'HEALTH' | 'TRAVEL' | 'LIFE' | 'PROPERTY' | 'MARINE' | 'SME';
+
+export interface InsurancePolicySummary {
+  policyId: string;
+  consentId: string;
+  holderId: string;
+  lfiId: string;
+  sector: InsuranceSector;
+  policyNumber: string;
+  status: string;
+  premiumDataJwe: string;
+  expiresAt: string;
+}
+
+export interface InsurancePolicyListResponse {
+  items: InsurancePolicySummary[];
+  count: number;
+}
+
+export interface InsuranceLfiQuote {
+  quoteId: string;
+  lfiId: string;
+  sector: InsuranceSector;
+  annualPremium: number;
+  currency: string;
+  coverageSummary: string;
+  premiumDataJwe: string;
+  validUntil: string;
+}
+
+export interface InsuranceWebhookEvent {
+  eventId: string;
+  ceId: string;
+  ceType: string;
+  traceparent: string;
+  hmacSignature: string;
+  deliveryStatus: string;
+  attemptCount: number;
+  emittedAt: string;
+}
+
+export interface InsuranceQuoteRequestPayload {
+  sector: InsuranceSector;
+  coverageDetails: string;
+  sumInsured: number;
+  currency: string;
+  lfiIds: string[];
+}
+
+export interface InsuranceQuoteRequestResponse {
+  quoteRequestId: string;
+  consentId: string;
+  idempotencyKey: string;
+  sector: InsuranceSector;
+  coverageDetails: string;
+  sumInsured: number;
+  currency: string;
+  quotes: InsuranceLfiQuote[];
+  bestQuoteId: string;
+  acceptedQuoteId?: string | null;
+  acceptedBy?: string | null;
+  issuedPolicyNumber?: string | null;
+  status: string;
+  webhookEvents: InsuranceWebhookEvent[];
+  version: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface InsuranceQuoteRequestListResponse {
+  items: InsuranceQuoteRequestResponse[];
+  count: number;
+}
+
 export class DashboardApiError extends Error {
   readonly status: number;
   readonly code: string;
@@ -452,6 +526,75 @@ export class DashboardClient {
     return this.request<BulkBatchListResponse>('/open-banking/v3.1/bulk/batches', {
       method: 'GET',
       headers: { 'X-Consent-ID': consentId },
+    });
+  }
+
+  async listInsurancePolicies(consentId: string): Promise<InsurancePolicyListResponse> {
+    return this.request<InsurancePolicyListResponse>('/open-banking/v3.1/insurance/policies', {
+      method: 'GET',
+      headers: { 'X-Consent-ID': consentId },
+    });
+  }
+
+  async requestInsuranceQuotes(
+    consentId: string,
+    payload: InsuranceQuoteRequestPayload,
+    idempotencyKey = interactionHeader()
+  ): Promise<InsuranceQuoteRequestResponse> {
+    return this.request<InsuranceQuoteRequestResponse>('/open-banking/v3.1/insurance/quotes', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Consent-ID': consentId,
+        'Idempotency-Key': idempotencyKey,
+      },
+      body: JSON.stringify(payload),
+    });
+  }
+
+  async getInsuranceQuoteRequest(
+    consentId: string,
+    quoteRequestId: string
+  ): Promise<InsuranceQuoteRequestResponse> {
+    return this.request<InsuranceQuoteRequestResponse>(
+      `/open-banking/v3.1/insurance/quotes/${encodeURIComponent(quoteRequestId)}`,
+      {
+        method: 'GET',
+        headers: { 'X-Consent-ID': consentId },
+      }
+    );
+  }
+
+  async listInsuranceQuoteRequests(consentId: string): Promise<InsuranceQuoteRequestListResponse> {
+    return this.request<InsuranceQuoteRequestListResponse>('/open-banking/v3.1/insurance/quotes', {
+      method: 'GET',
+      headers: { 'X-Consent-ID': consentId },
+    });
+  }
+
+  async acceptInsuranceQuote(
+    quoteRequestId: string,
+    quoteId: string
+  ): Promise<InsuranceQuoteRequestResponse> {
+    return this.request<InsuranceQuoteRequestResponse>(
+      `/internal/sca/insurance/quotes/${encodeURIComponent(quoteRequestId)}/accept`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ quoteId }),
+      }
+    );
+  }
+
+  async recordInsuranceIssuanceWebhook(
+    eventId: string,
+    quoteRequestId: string,
+    issuedPolicyNumber: string
+  ): Promise<InsuranceQuoteRequestResponse> {
+    return this.request<InsuranceQuoteRequestResponse>('/internal/sca/insurance/webhooks/issuance', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ eventId, quoteRequestId, issuedPolicyNumber }),
     });
   }
 

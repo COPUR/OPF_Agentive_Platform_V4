@@ -762,6 +762,147 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BulkBatchResponse'
+  /open-banking/v3.1/insurance/policies:
+    get:
+      summary: Read consented insurance policies with AES-256-GCM JWE premium protection
+      operationId: listConsentedInsurancePolicies
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Bounded list of consented insurance policies with JWE premium payloads.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InsurancePolicyListResponse'
+  /open-banking/v3.1/insurance/quotes:
+    post:
+      summary: Request and rank multi-LFI insurance quotes with JWE premium protection
+      operationId: requestInsuranceQuotes
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InsuranceQuoteRequestPayload'
+      responses:
+        '201':
+          description: Multi-LFI quote comparison ranked with bestQuoteId and JWE premiums.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InsuranceQuoteRequestResponse'
+    get:
+      summary: List bounded insurance quote requests for a consent
+      operationId: listInsuranceQuoteRequests
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Bounded list of insurance quote requests.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InsuranceQuoteRequestListResponse'
+  /open-banking/v3.1/insurance/quotes/{quoteRequestId}:
+    get:
+      summary: Retrieve insurance quote status, issued policy number, and signed webhook log
+      operationId: getInsuranceQuoteRequest
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: quoteRequestId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Quote request status and signed CloudEvents webhook trail.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InsuranceQuoteRequestResponse'
+  /internal/sca/insurance/quotes/{quoteRequestId}/accept:
+    post:
+      summary: Human-only quote acceptance binding authenticated CUSTOMER or INTERNAL_OPERATOR identity
+      operationId: acceptInsuranceQuoteAsHuman
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: quoteRequestId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AcceptQuotePayload'
+      responses:
+        '200':
+          description: Human quote acceptance persisted via CAS state transition.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InsuranceQuoteRequestResponse'
+  /internal/sca/insurance/webhooks/issuance:
+    post:
+      summary: Record insurer policy issuance CloudEvent and signed HMAC-SHA256 webhook delivery
+      operationId: recordInsuranceIssuanceWebhook
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IssuanceWebhookPayload'
+      responses:
+        '200':
+          description: Issuance state and signed webhook delivery recorded idempotently.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InsuranceQuoteRequestResponse'
 components:
   securitySchemes:
     BearerAuth:
@@ -1349,5 +1490,211 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/BulkBatchResponse'
+        count:
+          type: integer
+    InsurancePolicyResponse:
+      type: object
+      required:
+        - policyId
+        - consentId
+        - lfiId
+        - sector
+        - policyNumber
+        - status
+        - premiumDataJwe
+      properties:
+        policyId:
+          type: string
+        consentId:
+          type: string
+        holderId:
+          type: string
+        lfiId:
+          type: string
+        sector:
+          type: string
+        policyNumber:
+          type: string
+        status:
+          type: string
+        premiumDataJwe:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+    InsurancePolicyListResponse:
+      type: object
+      required:
+        - items
+        - count
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/InsurancePolicyResponse'
+        count:
+          type: integer
+    InsuranceQuoteRequestPayload:
+      type: object
+      required:
+        - sector
+        - coverageDetails
+        - sumInsured
+        - currency
+        - lfiIds
+      properties:
+        sector:
+          type: string
+          enum:
+            - MOTOR
+            - HEALTH
+            - TRAVEL
+            - LIFE
+            - PROPERTY
+            - MARINE
+            - SME
+        coverageDetails:
+          type: string
+        sumInsured:
+          type: number
+        currency:
+          type: string
+        lfiIds:
+          type: array
+          items:
+            type: string
+    AcceptQuotePayload:
+      type: object
+      required:
+        - quoteId
+      properties:
+        quoteId:
+          type: string
+    IssuanceWebhookPayload:
+      type: object
+      required:
+        - eventId
+        - quoteRequestId
+        - issuedPolicyNumber
+      properties:
+        eventId:
+          type: string
+        quoteRequestId:
+          type: string
+        issuedPolicyNumber:
+          type: string
+    InsuranceLfiQuoteResponse:
+      type: object
+      required:
+        - quoteId
+        - lfiId
+        - sector
+        - annualPremium
+        - currency
+        - premiumDataJwe
+      properties:
+        quoteId:
+          type: string
+        lfiId:
+          type: string
+        sector:
+          type: string
+        annualPremium:
+          type: number
+        currency:
+          type: string
+        coverageSummary:
+          type: string
+        premiumDataJwe:
+          type: string
+        validUntil:
+          type: string
+          format: date-time
+    InsuranceWebhookEventResponse:
+      type: object
+      required:
+        - eventId
+        - ceId
+        - ceType
+        - hmacSignature
+        - deliveryStatus
+      properties:
+        eventId:
+          type: string
+        ceId:
+          type: string
+        ceType:
+          type: string
+        traceparent:
+          type: string
+        hmacSignature:
+          type: string
+        deliveryStatus:
+          type: string
+        attemptCount:
+          type: integer
+        emittedAt:
+          type: string
+          format: date-time
+    InsuranceQuoteRequestResponse:
+      type: object
+      required:
+        - quoteRequestId
+        - consentId
+        - sector
+        - quotes
+        - bestQuoteId
+        - status
+      properties:
+        quoteRequestId:
+          type: string
+        consentId:
+          type: string
+        idempotencyKey:
+          type: string
+        sector:
+          type: string
+        coverageDetails:
+          type: string
+        sumInsured:
+          type: number
+        currency:
+          type: string
+        quotes:
+          type: array
+          items:
+            $ref: '#/components/schemas/InsuranceLfiQuoteResponse'
+        bestQuoteId:
+          type: string
+        acceptedQuoteId:
+          type: string
+        acceptedBy:
+          type: string
+        issuedPolicyNumber:
+          type: string
+        status:
+          type: string
+        webhookEvents:
+          type: array
+          items:
+            $ref: '#/components/schemas/InsuranceWebhookEventResponse'
+        version:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    InsuranceQuoteRequestListResponse:
+      type: object
+      required:
+        - items
+        - count
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/InsuranceQuoteRequestResponse'
         count:
           type: integer
