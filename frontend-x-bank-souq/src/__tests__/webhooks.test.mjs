@@ -72,13 +72,19 @@ test('DashboardClient and OF-21 webhook workflows cover subscription registratio
     }
     if (target.endsWith('/open-banking/v3.1/webhooks/subscriptions') && init.method === 'GET') {
       return new Response(
-        JSON.stringify({ consentId: 'c-wh-1', subscriptions: [{ subscriptionId: 'whsub-1' }] }),
+        JSON.stringify({
+          items: [{ subscriptionId: 'whsub-1', consentId: 'c-wh-1', status: 'ACTIVE' }],
+          count: 1,
+        }),
         { status: 200, headers: { 'Content-Type': 'application/json' } }
       );
     }
     if (target.endsWith('/open-banking/v3.1/webhooks/deliveries') && init.method === 'GET') {
       return new Response(
-        JSON.stringify({ consentId: 'c-wh-1', deliveries: [{ deliveryId: 'whdel-1', status: 'RETRYING' }] }),
+        JSON.stringify({
+          items: [{ deliveryId: 'whdel-1', subscriptionId: 'whsub-1', status: 'RETRY_SCHEDULED' }],
+          count: 1,
+        }),
         { status: 200, headers: { 'Content-Type': 'application/json' } }
       );
     }
@@ -107,10 +113,13 @@ test('DashboardClient and OF-21 webhook workflows cover subscription registratio
 
     const client = new DashboardClient('https://api.example', 'tok-wh');
     const subs = await client.listWebhookSubscriptions('c-wh-1');
-    assert.equal(subs.subscriptions.length, 1);
+    assert.equal(subs.count, 1);
+    assert.equal(subs.items.length, 1);
+    assert.equal(subs.items[0].subscriptionId, 'whsub-1');
 
     const deliveries = await client.listWebhookDeliveries('c-wh-1');
-    assert.equal(deliveries.deliveries[0].status, 'RETRYING');
+    assert.equal(deliveries.count, 1);
+    assert.equal(deliveries.items[0].status, 'RETRY_SCHEDULED');
 
     const retried = await executeOf21RetryDelivery('https://api.example', 'tok-wh', 'whdel-1');
     assert.equal(retried.status, 'DELIVERED');

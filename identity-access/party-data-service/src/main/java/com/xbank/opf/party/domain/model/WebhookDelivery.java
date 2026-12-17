@@ -97,6 +97,13 @@ public record WebhookDelivery(
         );
     }
 
+    public void ensureRetryable() {
+        if (status != WebhookDeliveryStatus.RETRY_SCHEDULED) {
+            throw new WebhookStateConflictException(
+                    "Webhook retry requires RETRY_SCHEDULED status (current=" + status + "): " + deliveryId);
+        }
+    }
+
     public WebhookDelivery applyRetryOutcome(
             boolean delivered,
             int httpStatus,
@@ -104,10 +111,7 @@ public record WebhookDelivery(
             int maxRetryAttempts,
             Instant now
     ) {
-        if (status != WebhookDeliveryStatus.RETRY_SCHEDULED) {
-            throw new WebhookStateConflictException(
-                    "Webhook retry requires RETRY_SCHEDULED status (current=" + status + "): " + deliveryId);
-        }
+        ensureRetryable();
         int nextAttempt = attemptCount + 1;
         WebhookDeliveryStatus nextStatus;
         Instant retryAt;

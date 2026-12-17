@@ -9,6 +9,7 @@ import com.xbank.opf.party.domain.model.WebhookNotFoundException;
 import com.xbank.opf.party.domain.model.WebhookStateConflictException;
 import com.xbank.opf.party.domain.model.WebhookSubscription;
 import com.xbank.opf.party.domain.port.out.WebhookRepositoryPort;
+import com.xbank.opf.party.domain.port.out.WebhookTransportPort;
 import com.xbank.opf.party.infrastructure.adapter.out.messaging.DryRunWebhookTransportAdapter;
 import com.xbank.opf.party.infrastructure.adapter.out.persistence.InMemoryConsentRepository;
 import com.xbank.opf.party.infrastructure.adapter.out.persistence.InMemoryWebhookRepositoryAdapter;
@@ -16,6 +17,7 @@ import com.xbank.opf.party.infrastructure.adapter.out.security.HmacWebhookSigner
 import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Tags;
@@ -163,13 +165,39 @@ class WebhookNotificationServiceTest {
         assertThatThrownBy(() -> racingService.retryDelivery(raceDelivery.deliveryId()))
                 .isInstanceOf(WebhookStateConflictException.class);
 
-        // Exhaust retries to DEAD_LETTER then verify terminal retry rejected
-        service.retryDelivery(d1.deliveryId());
-        WebhookDelivery dlq = service.retryDelivery(d1.deliveryId());
+        // Exhaust retries to DEAD_LETTER then verify terminal retry rejected before invoking transport
+        AtomicInteger transportCalls = new AtomicInteger();
+        WebhookTransportPort countingTransport = (callbackUrl, sig, ceId, ceType, tp, payload) -> {
+            transportCalls.incrementAndGet();
+            return transport.deliver(callbackUrl, sig, ceId, ceType, tp, payload);
+        };
+        WebhookNotificationService countingService = new WebhookNotificationService(
+                consentService, repo, signer, countingTransport, 10, 3, true);
+
+        countingService.retryDelivery(d1.deliveryId());
+        WebhookDelivery dlq = countingService.retryDelivery(d1.deliveryId());
         assertThat(dlq.status()).isEqualTo(WebhookDeliveryStatus.DEAD_LETTER);
-        assertThatThrownBy(() -> service.retryDelivery(d1.deliveryId()))
+        int callsAtDlq = transportCalls.get();
+        assertThat(callsAtDlq).isEqualTo(2);
+
+        assertThatThrownBy(() -> countingService.retryDelivery(d1.deliveryId()))
                 .isInstanceOf(WebhookStateConflictException.class);
-        assertThatThrownBy(() -> service.retryDelivery("deliv-missing"))
+        assertThat(transportCalls.get()).isEqualTo(callsAtDlq);
+
+        // Retrying an already-DELIVERED webhook also short-circuits before transport
+        WebhookSubscription okSub = countingService.registerSubscription(
+                authorizedConsentId, "k-ok-1", "https://tpp.example.com/hook",
+                List.of("ae.opf.consent.revoked.v1"), "hmac-1");
+        WebhookDelivery okDelivery = countingService.dispatchEvent(
+                okSub.subscriptionId(), "ce-ok-1", "ae.opf.consent.revoked.v1",
+                authorizedConsentId, null, "{\"ok\":true}");
+        assertThat(okDelivery.status()).isEqualTo(WebhookDeliveryStatus.DELIVERED);
+        int callsAfterOk = transportCalls.get();
+        assertThatThrownBy(() -> countingService.retryDelivery(okDelivery.deliveryId()))
+                .isInstanceOf(WebhookStateConflictException.class);
+        assertThat(transportCalls.get()).isEqualTo(callsAfterOk);
+
+        assertThatThrownBy(() -> countingService.retryDelivery("deliv-missing"))
                 .isInstanceOf(WebhookNotFoundException.class);
     }
 }

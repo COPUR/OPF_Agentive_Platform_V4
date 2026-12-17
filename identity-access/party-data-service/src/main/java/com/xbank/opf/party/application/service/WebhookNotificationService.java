@@ -187,6 +187,7 @@ public class WebhookNotificationService implements ManageWebhooksUseCase {
         WebhookDelivery current = repositoryPort.findDeliveryById(delivId)
                 .orElseThrow(() -> new WebhookNotFoundException("Webhook delivery not found: " + delivId));
         manageConsentUseCase.validateAuthorizedConsent(current.consentId(), REQUIRED_WEBHOOK_SCOPE);
+        current.ensureRetryable();
 
         WebhookSubscription subscription = repositoryPort.findSubscriptionById(current.subscriptionId())
                 .orElseThrow(() -> new WebhookNotFoundException(
