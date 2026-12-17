@@ -1061,6 +1061,20 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/FxRemittanceResponse'
+  /portal/sandbox/conformance:
+    get:
+      summary: Retrieve Al Tareq conformance & buddy-testing suite profile across OF-J1..J5
+      operationId: getAlTareqConformanceProfile
+      security:
+        - BearerAuth: []
+          MTLS: []
+      responses:
+        '200':
+          description: Supported Nebras specification releases and executable conformance journey profile.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AlTareqConformanceProfileResponse'
 components:
   securitySchemes:
     BearerAuth:
@@ -2028,3 +2042,34 @@ components:
             $ref: '#/components/schemas/FxRemittanceResponse'
         count:
           type: integer
+    AlTareqConformanceProfileResponse:
+      type: object
+      required:
+        - harness
+        - fapiProfile
+        - specReleases
+        - journeys
+        - conformanceSuites
+        - manifest
+      properties:
+        harness:
+          type: string
+        fapiProfile:
+          type: string
+        specReleases:
+          type: array
+          items:
+            type: string
+        journeys:
+          type: array
+          items:
+            type: string
+        conformanceSuites:
+          type: array
+          items:
+            type: string
+        manifest:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
