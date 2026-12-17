@@ -102,6 +102,11 @@ The Nebras platform requires rigorous background checks for Third Party Provider
 ## Chapter 7: The AI Agent Interface (MCP Server)
 The platform natively exposes its Agentive workflows to external AI agents through the **Model Context Protocol (MCP)**. This interface is model agnostic: MCP clients can be backed by local SLMs, private hosted models, foundational LLMs, deterministic test clients, or HITL fallback. The MCP server is the tool boundary; `FteHarnessCoordinator`, model routing, MemoryBank, budget gates, DLP, traceability, and Jira approval own the trust boundary.
 
+### Guarded MCP Action Tools & ASP Read-Only Catalog (`OPF-35`)
+- **OpenAPI-Driven Tool Generation**: [`opf-nebras-mcp-server/src/guarded-actions.ts`](opf-nebras-mcp-server/src/guarded-actions.ts) derives MCP tools (`opf_<operationId>`) directly from [`docs/api/opf-agentive-platform-v4-api-contract-v0.1.0-openapi-3.1.yaml`](docs/api/opf-agentive-platform-v4-api-contract-v0.1.0-openapi-3.1.yaml).
+- **Mandatory Guardrails on Mutating Action Tools**: Every `POST`/`PUT`/`PATCH`/`DELETE` action tool enforces non-empty `mandateId` and `idempotencyKey` (rejecting payload-mismatched replays), supports `dryRun` (default `true`, non-mutating preview), and emits CloudEvents outbox metadata (`ce_id`, `ce_type`, `ce_source`, `ce_specversion`, `traceparent`, `mandateid`).
+- **Api-Souq-Plus Read-Only Discovery (`PLT-81`)**: Exposes `opf_asp_list_tools` (`catalogMode: "read-only"`, `aspListedReadOnly: true`) so ASP MCP can discover and list OPF tools without write privilege escalation.
+
 ![MCP Nebras Sequence](docs/diagrams/rendered/MCP_Nebras_Sequence_v4.svg)
 
 ![MCP Nebras Agentive Platform Flow](docs/diagrams/rendered/MCP_Nebras_Agentive_Platform_Flow_v4.svg)
