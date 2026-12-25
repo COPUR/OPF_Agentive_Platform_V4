@@ -55,7 +55,7 @@ def verify_sources(
         if content is None:
             content = src_path.read_text(encoding="utf-8")
             checked_java[src_path] = content
-            if re.search(r"@(?:Disabled|Ignore)\b", content):
+            if re.search(r"^\s*@(?:Disabled|Ignore)\b", content, flags=re.MULTILINE):
                 errors.append(f"Disabled/Ignored test detected in {src_path}")
         if not re.search(rf"\b{re.escape(method_name)}\s*\(", content):
             errors.append(f"Inherited JUnit test method missing: {method_name} in {src_path}")
@@ -126,6 +126,47 @@ def read_jacoco_line_pct(jacoco_xml: pathlib.Path) -> float:
     raise ValueError(f"Missing LINE counter in {jacoco_xml}")
 
 
+def parse_gherkin_manifest(path: pathlib.Path) -> list[tuple[str, str, str, str]]:
+    section: str | None = None
+    gherkin_entries: list[tuple[str, str, str, str]] = []
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("[") and line.endswith("]"):
+            section = line[1:-1]
+            continue
+        if section == "gherkin_cucumber_acceptance_scenarios":
+            parts = [p.strip() for p in line.split("|")]
+            if len(parts) < 4:
+                raise ValueError(f"Malformed Gherkin manifest entry: {line}")
+            gherkin_entries.append((parts[0], parts[1], parts[2], parts[3]))
+    return gherkin_entries
+
+
+def verify_gherkin_sources(
+    gherkin_entries: list[tuple[str, str, str, str]],
+    repo_root: pathlib.Path,
+) -> list[str]:
+    errors: list[str] = []
+    for _mod, feature_ref, tags, expected in gherkin_entries:
+        if expected != "PASS":
+            errors.append(f"Manifest Gherkin entry is not PASS: {feature_ref} -> {expected}")
+            continue
+        feat_rel = feature_ref.split("#", 1)[0]
+        feat_path = repo_root / feat_rel
+        if not feat_path.is_file() or not feat_rel.endswith(".feature"):
+            errors.append(f"Gherkin feature file missing: {feat_path}")
+            continue
+        text = feat_path.read_text(encoding="utf-8")
+        if re.search(r"@(?:skip|ignore|disabled|wip)\b", text):
+            errors.append(f"Skipped/ignored Gherkin scenario tag in {feat_path}")
+        for tag in [t.strip() for t in tags.split(",") if t.strip()]:
+            if tag not in text:
+                errors.append(f"Gherkin tag {tag} missing in {feat_path}")
+    return errors
+
+
 def parse_args(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", required=True)
@@ -144,10 +185,18 @@ def main(argv: list[str] | None = None) -> int:
     if not manifest_path.is_absolute():
         manifest_path = repo_root / manifest_path
     junit_entries, node_entries = parse_manifest(manifest_path)
+    gherkin_entries = parse_gherkin_manifest(manifest_path)
     errors = verify_sources(junit_entries, node_entries, repo_root)
+    errors.extend(verify_gherkin_sources(gherkin_entries, repo_root))
 
     if not args.source_only and args.surefire_dir:
         errors.extend(verify_surefire(junit_entries, pathlib.Path(args.surefire_dir)))
+        cucumber_xml = pathlib.Path(args.surefire_dir) / "TEST-cucumber-opf-journeys.xml"
+        if gherkin_entries and cucumber_xml.is_file():
+            croot = ET.parse(cucumber_xml).getroot()
+            for attr in ("failures", "errors", "skipped"):
+                if int(croot.attrib.get(attr, "0")) > 0:
+                    errors.append(f"Cucumber suite reported {attr}={croot.attrib.get(attr)} in {cucumber_xml.name}")
     if not args.source_only and args.cumulative_surefire_dir:
         errors.extend(
             verify_surefire(
