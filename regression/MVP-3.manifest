@@ -102,6 +102,11 @@ frontend-x-bank-souq | frontend-x-bank-souq/src/__tests__/trustFrameworkDcr.test
 frontend-x-bank-souq | frontend-x-bank-souq/src/__tests__/dashboardHealth.test.mjs | @mvp,@mvp3,@OF-DASH-UI | PASS
 frontend-x-bank-souq | frontend-x-bank-souq/src/__tests__/conformanceHarness.test.mjs | @mvp,@mvp3,@OPF-31 | PASS
 
+[mediator_layer_locked_tests]
+mediator-layer | com.xbank.opf.mediator.infrastructure.config.GoldenPrinciplesAdditionsLockedTest#ruleDb14AndSec11ApplicabilityAdrAndRoleSplitAreRecorded() | @mvp4,@OPF-81 | PASS
+mediator-layer | com.xbank.opf.mediator.infrastructure.config.GoldenPrinciplesAdditionsLockedTest#ruleDb07AddendumPoolingAndTlsVerifyFullAreEnforced() | @mvp4,@OPF-81 | PASS
+mediator-layer | com.xbank.opf.mediator.infrastructure.config.GoldenPrinciplesAdditionsLockedTest#ruleSec10AuditAndExistingV4BlockersAreClosed() | @mvp4,@OPF-81 | PASS
+
 [gherkin_cucumber_acceptance_scenarios]
 identity-access/party-data-service | opf/25_opf_gherkin_acceptance_journeys.feature#OF-J1 | @OF-J1,@mvp | PASS
 identity-access/party-data-service | opf/25_opf_gherkin_acceptance_journeys.feature#OF-J2-REVOKE | @OF-J2-REVOKE,@mvp2 | PASS

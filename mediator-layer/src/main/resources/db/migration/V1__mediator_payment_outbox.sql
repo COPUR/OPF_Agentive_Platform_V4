@@ -9,7 +9,8 @@ CREATE TABLE IF NOT EXISTS mediator_payment_commands (
     epoch           BIGINT         NOT NULL,
     status          VARCHAR(32)    NOT NULL,
     created_at      TIMESTAMPTZ    NOT NULL,
-    updated_at      TIMESTAMPTZ    NOT NULL
+    updated_at      TIMESTAMPTZ    NOT NULL,
+    version         BIGINT         NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS mediator_outbox_events (

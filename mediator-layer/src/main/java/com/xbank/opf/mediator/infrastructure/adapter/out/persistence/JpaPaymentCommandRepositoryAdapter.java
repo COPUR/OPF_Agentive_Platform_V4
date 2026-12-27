@@ -19,7 +19,13 @@ public class JpaPaymentCommandRepositoryAdapter implements PaymentCommandReposit
 
     @Override
     public PaymentCommand save(PaymentCommand command) {
-        return repository.saveAndFlush(PaymentCommandJpaEntity.fromDomain(command)).toDomain();
+        PaymentCommandJpaEntity entity = repository.findById(command.commandId())
+                .map(existing -> {
+                    existing.updateFromDomain(command);
+                    return existing;
+                })
+                .orElseGet(() -> PaymentCommandJpaEntity.fromDomain(command));
+        return repository.saveAndFlush(entity).toDomain();
     }
 
     @Override
