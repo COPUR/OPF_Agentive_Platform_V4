@@ -13,7 +13,7 @@ permissions:
 jobs:
   java-tdd:
     name: Java TDD - ${{ matrix.module }}
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, copur-free]
     strategy:
       fail-fast: false
       matrix:
@@ -81,7 +81,7 @@ jobs:
 
   frontend-and-mcp:
     name: Frontend/MCP Build - ${{ matrix.workspace }}
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, copur-free]
     strategy:
       fail-fast: false
       matrix:
@@ -112,7 +112,7 @@ jobs:
 
   architecture-and-docs:
     name: Architecture, Contract, Traceability, Docs
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, copur-free]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -190,7 +190,7 @@ jobs:
 
   security-and-iac:
     name: Security, Dependency, IaC, Container Scan
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, copur-free]
     permissions:
       contents: read
       pull-requests: read
@@ -214,7 +214,7 @@ jobs:
 
   deployment-evidence:
     name: Deployment Evidence Gate
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, copur-free]
     needs:
       - java-tdd
       - frontend-and-mcp
