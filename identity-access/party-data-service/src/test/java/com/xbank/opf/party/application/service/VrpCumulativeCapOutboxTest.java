@@ -48,8 +48,8 @@ class VrpCumulativeCapOutboxTest {
     @Test
     void enforcesRollingCalendarPeriodCapAndEmitsTransactionalOutboxEvent() {
         InMemoryConsentRepository consentRepo = new InMemoryConsentRepository();
-        ConsentManagementService consentService = new ConsentManagementService(consentRepo);
-        var consent = consentService.createConsent(Set.of("payments"), 3600);
+        ConsentManagementService consentService = new ConsentManagementService(consentRepo, 3600L);
+        var consent = consentService.createConsent("payments", java.time.Duration.ofHours(1));
         consentService.authorizeConsent(consent.consentId());
 
         InMemoryVrpRepositoryAdapter vrpRepo = new InMemoryVrpRepositoryAdapter();

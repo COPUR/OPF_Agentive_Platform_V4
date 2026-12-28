@@ -2,6 +2,8 @@ package com.xbank.opf.party.application.service;
 
 import com.xbank.opf.party.application.port.in.ManageConsentUseCase;
 import com.xbank.opf.party.application.port.in.ManageVrpBillingUseCase;
+import com.xbank.opf.party.domain.model.ConsentOutboxEvent;
+import com.xbank.opf.party.domain.model.SpendLedger;
 import com.xbank.opf.party.domain.model.VrpBillPayment;
 import com.xbank.opf.party.domain.model.VrpFeatureDisabledException;
 import com.xbank.opf.party.domain.model.VrpIdempotencyConflictException;
@@ -9,15 +11,20 @@ import com.xbank.opf.party.domain.model.VrpMandate;
 import com.xbank.opf.party.domain.model.VrpPaymentNotFoundException;
 import com.xbank.opf.party.domain.model.VrpPaymentStatus;
 import com.xbank.opf.party.domain.model.VrpStateConflictException;
+import com.xbank.opf.party.domain.port.out.ConsentOutboxPort;
 import com.xbank.opf.party.domain.port.out.VrpRepositoryPort;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.YearMonth;
+import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Orchestrates OF-J2 VRP mandate limits, allow-list HITL gating, idempotent bill payments,
@@ -30,12 +37,14 @@ public class VrpBillingService implements ManageVrpBillingUseCase {
 
     private final ManageConsentUseCase manageConsentUseCase;
     private final VrpRepositoryPort vrpRepositoryPort;
+    private final ConsentOutboxPort consentOutboxPort;
+    private final Map<String, SpendLedger> spendLedgers = new ConcurrentHashMap<>();
     private final Clock clock;
     private final int maxPageSize;
     private final boolean vrpEnabled;
 
     public VrpBillingService(ManageConsentUseCase manageConsentUseCase, VrpRepositoryPort vrpRepositoryPort) {
-        this(manageConsentUseCase, vrpRepositoryPort, DEFAULT_MAX_PAGE_SIZE, true, Clock.systemUTC());
+        this(manageConsentUseCase, vrpRepositoryPort, null, DEFAULT_MAX_PAGE_SIZE, true, Clock.systemUTC());
     }
 
     public VrpBillingService(
@@ -44,7 +53,7 @@ public class VrpBillingService implements ManageVrpBillingUseCase {
             int maxPageSize,
             boolean vrpEnabled
     ) {
-        this(manageConsentUseCase, vrpRepositoryPort, maxPageSize, vrpEnabled, Clock.systemUTC());
+        this(manageConsentUseCase, vrpRepositoryPort, null, maxPageSize, vrpEnabled, Clock.systemUTC());
     }
 
     VrpBillingService(
@@ -54,8 +63,20 @@ public class VrpBillingService implements ManageVrpBillingUseCase {
             boolean vrpEnabled,
             Clock clock
     ) {
+        this(manageConsentUseCase, vrpRepositoryPort, null, maxPageSize, vrpEnabled, clock);
+    }
+
+    public VrpBillingService(
+            ManageConsentUseCase manageConsentUseCase,
+            VrpRepositoryPort vrpRepositoryPort,
+            ConsentOutboxPort consentOutboxPort,
+            int maxPageSize,
+            boolean vrpEnabled,
+            Clock clock
+    ) {
         this.manageConsentUseCase = Objects.requireNonNull(manageConsentUseCase, "manageConsentUseCase is required");
         this.vrpRepositoryPort = Objects.requireNonNull(vrpRepositoryPort, "vrpRepositoryPort is required");
+        this.consentOutboxPort = consentOutboxPort;
         this.clock = Objects.requireNonNull(clock, "clock is required");
         if (maxPageSize < 1) {
             throw new IllegalArgumentException("maxPageSize must be >= 1");
@@ -124,9 +145,17 @@ public class VrpBillingService implements ManageVrpBillingUseCase {
 
         // Server-owned mandate caps & allow-list are loaded strictly from persisted server state.
         VrpMandate mandate = loadMandate(consentId);
-        mandate.validatePaymentWithinServerCaps(amount, currency);
-
         Instant now = clock.instant();
+        String periodKey = YearMonth.from(now.atZone(ZoneOffset.UTC)).toString();
+        SpendLedger currentLedger = spendLedgers.computeIfAbsent(
+                consentId,
+                id -> SpendLedger.initialize(id, periodKey, mandate.periodicLimitAmount(), mandate.currency(), now));
+        boolean periodRolledOver = !currentLedger.periodKey().equals(periodKey);
+        if (!periodRolledOver) {
+            mandate.validatePaymentWithinServerCaps(amount, currency);
+        }
+        SpendLedger nextLedger = currentLedger.recordSpend(amount, periodKey, currentLedger.version(), now);
+
         String paymentId = "vrp-pay-" + UUID.randomUUID();
 
         if (!mandate.isCreditorAllowed(creditorId)) {
@@ -143,10 +172,13 @@ public class VrpBillingService implements ManageVrpBillingUseCase {
             return vrpRepositoryPort.savePayment(awaitingHitl);
         }
 
-        VrpMandate reserved = mandate.reserveSpend(amount, mandate.version());
-        if (!vrpRepositoryPort.compareAndSetMandate(reserved, mandate.version())) {
-            throw new VrpStateConflictException("Concurrent VRP mandate spend update detected");
+        if (!periodRolledOver) {
+            VrpMandate reserved = mandate.reserveSpend(amount, mandate.version());
+            if (!vrpRepositoryPort.compareAndSetMandate(reserved, mandate.version())) {
+                throw new VrpStateConflictException("Concurrent VRP mandate spend update detected");
+            }
         }
+        spendLedgers.put(consentId, nextLedger);
         VrpBillPayment settled = VrpBillPayment.createSettled(
                 paymentId,
                 consentId,
@@ -157,7 +189,21 @@ public class VrpBillingService implements ManageVrpBillingUseCase {
                 currency,
                 now
         );
-        return vrpRepositoryPort.savePayment(settled);
+        VrpBillPayment saved = vrpRepositoryPort.savePayment(settled);
+        if (consentOutboxPort != null) {
+            consentOutboxPort.save(new ConsentOutboxEvent(
+                    "evt-" + UUID.randomUUID(),
+                    ConsentOutboxEvent.TOPIC_CONSENT_V1,
+                    consentId,
+                    paymentId,
+                    nextLedger.periodKey(),
+                    nextLedger.cumulativeSpentAmount(),
+                    nextLedger.remainingBalance(),
+                    nextLedger.currency(),
+                    now
+            ));
+        }
+        return saved;
     }
 
     @Override
