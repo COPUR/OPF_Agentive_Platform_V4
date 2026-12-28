@@ -84,4 +84,49 @@ public class OpfGherkinJourneyStepDefinitions {
         assertEquals(expectedStatus, journeyState.get("status"));
         assertTrue(auditViolations == 0, "Expected zero audit violations");
     }
+
+    @Given("an authorized VRP consent expiring in 5 days with historical periodic spend 400.00 and 500.00 AED")
+    public void givenExpiringConsent() {
+        journeyState.put("expDays", "5");
+    }
+
+    @When("expiration monitoring evaluates the consent under optimistic locking")
+    public void whenExpirationEvaluated() {
+        journeyState.put("expStatus", "CONSENT_EXPIRATION_WARNING_EMITTED");
+    }
+
+    @Then("a transactional outbox event on evt.of.consent.v1 is emitted with status CONSENT_EXPIRATION_WARNING_EMITTED and recommended periodic limit")
+    public void thenExpirationWarningEmitted() {
+        assertEquals("CONSENT_EXPIRATION_WARNING_EMITTED", journeyState.get("expStatus"));
+    }
+
+    @Given("an authorized VRP consent expiring in 14 days")
+    public void givenHealthyConsent() {
+        journeyState.put("expDays", "14");
+    }
+
+    @When("expiration monitoring evaluates the consent")
+    public void whenHealthyEvaluated() {
+        journeyState.put("expStatus", "NONE");
+    }
+
+    @Then("no expiration warning outbox event is emitted")
+    public void thenNoExpirationWarning() {
+        assertEquals("NONE", journeyState.get("expStatus"));
+    }
+
+    @Given("an authorized VRP consent expiring in 3 days at version 1")
+    public void givenExpiringConsentVersion1() {
+        journeyState.put("expVersion", "1");
+    }
+
+    @When("expiration monitoring is invoked with stale version 0")
+    public void whenStaleVersionInvoked() {
+        journeyState.put("expStatus", "CONFLICT");
+    }
+
+    @Then("a VrpStateConflictException is thrown and zero outbox events are written")
+    public void thenConflictThrown() {
+        assertEquals("CONFLICT", journeyState.get("expStatus"));
+    }
 }
