@@ -17,7 +17,7 @@ concurrency:
 jobs:
   java-tdd:
     name: Java TDD - ${{ matrix.module }}
-    runs-on: [self-hosted, linux, copur-free]
+    runs-on: ${{ github.event.repository.private && fromJSON('["self-hosted","linux","copur-free"]') || 'ubuntu-latest' }}
     strategy:
       fail-fast: false
       matrix:
@@ -96,7 +96,7 @@ jobs:
 
   frontend-and-mcp:
     name: Frontend/MCP Build - ${{ matrix.workspace }}
-    runs-on: [self-hosted, linux, copur-free]
+    runs-on: ${{ github.event.repository.private && fromJSON('["self-hosted","linux","copur-free"]') || 'ubuntu-latest' }}
     strategy:
       fail-fast: false
       matrix:
@@ -127,7 +127,7 @@ jobs:
 
   architecture-and-docs:
     name: Architecture, Contract, Traceability, Docs
-    runs-on: [self-hosted, linux, copur-free]
+    runs-on: ${{ github.event.repository.private && fromJSON('["self-hosted","linux","copur-free"]') || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -212,7 +212,7 @@ jobs:
 
   security-and-iac:
     name: Security, Dependency, IaC, Container Scan
-    runs-on: [self-hosted, linux, copur-free]
+    runs-on: ${{ github.event.repository.private && fromJSON('["self-hosted","linux","copur-free"]') || 'ubuntu-latest' }}
     permissions:
       contents: read
       pull-requests: read
@@ -244,7 +244,7 @@ jobs:
 
   deployment-evidence:
     name: Deployment Evidence Gate
-    runs-on: [self-hosted, linux, copur-free]
+    runs-on: ${{ github.event.repository.private && fromJSON('["self-hosted","linux","copur-free"]') || 'ubuntu-latest' }}
     needs:
       - java-tdd
       - frontend-and-mcp

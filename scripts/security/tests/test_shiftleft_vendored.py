@@ -517,7 +517,10 @@ class VendoredShiftLeftContract(unittest.TestCase):
         self.assertIn("sha256sum -c -", install_sh)
 
         wf = (ROOT / ".github" / "workflows" / "shift-left-cve.yml").read_text(encoding="utf-8")
-        self.assertIn("runs-on: [self-hosted, linux, copur-free]", wf)
+        self.assertIn(
+            "runs-on: ${{ github.event.repository.private && fromJSON('[\"self-hosted\",\"linux\",\"copur-free\"]') || 'ubuntu-latest' }}",
+            wf,
+        )
         self.assertNotIn("runs-on: ubuntu-latest", wf)
         self.assertNotIn("@v4", wf)
         self.assertNotIn("github.run_id", wf)

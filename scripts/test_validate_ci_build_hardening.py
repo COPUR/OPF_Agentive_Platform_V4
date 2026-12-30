@@ -120,6 +120,18 @@ class ValidateCiBuildHardeningTest(unittest.TestCase):
             validate_ci_build_hardening._validate_workflows(root, bad_errors)
             self.assertTrue(any("not in free-only allowlist" in e for e in bad_errors))
 
+            (wf_dir / "opf-devsecops-v4.yml").write_text(
+                "jobs:\n  java-tdd:\n"
+                "    runs-on: ${{ github.event.repository.private && fromJSON('[\"self-hosted\",\"linux\",\"copur-free\"]') || 'ubuntu-latest' }}\n"
+                "    steps:\n"
+                "      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830\n"
+                "        with:\n          path: ~/.m2/repository\n          restore-keys: |\n            m2-\n",
+                encoding="utf-8",
+            )
+            vis_errors: list[str] = []
+            validate_ci_build_hardening._validate_workflows(root, vis_errors)
+            self.assertEqual(vis_errors, [])
+
 
 if __name__ == "__main__":
     unittest.main()
