@@ -41,6 +41,7 @@ jobs:
           restore-keys: |
             maven-${{ runner.os }}-${{ matrix.module }}-
             maven-${{ runner.os }}-
+          lookup-only: ${{ github.ref != 'refs/heads/master' }}
       - name: Ensure Maven is installed
         run: |
           if ! command -v mvn >/dev/null 2>&1; then
