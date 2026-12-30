@@ -29,3 +29,11 @@
 ## Modular Starter Guard & `OPF-18.4` Completion (`OPF-52`)
 
 `FORBIDDEN_CLASSIC_STARTERS` in [`scripts/validate_java_lts_boot4.py`](../../scripts/validate_java_lts_boot4.py) additionally rejects classic Boot-3 POM starters (`spring-boot-starter-web`, `spring-boot-starter-oauth2-resource-server`, `spring-boot-starter-oauth2-client`, `spring-boot-starter-oauth2-authorization-server`, `spring-boot-starter-aop`) after migrating all 5 Spring Boot modules (`ai-patterns`, `cognitive-layer`, `mediator-layer`, `anti-corruption-layer`, `identity-access/party-data-service`) to Boot 4 modular starters (`spring-boot-starter-webmvc`, `spring-boot-starter-security-oauth2-resource-server`, `spring-boot-starter-webmvc-test`).
+
+## Spring Boot `4.2.1` Upgrade Dry-Run Audit (`OPF-59` / `OPF-18.11`)
+
+- **Card / Task**: `OPF-59` (`OPF-18.11`, parent `OPF-18`)
+- **Target Version**: Spring Boot `4.2.1` (post-`4.2.1` GA) on Java 25 LTS (`--release 25`, classfile major `69`, `547` classfiles verified)
+- **Execution Mode**: Read-only `org.openrewrite.maven:rewrite-maven-plugin:6.46.1:dryRun` with `org.openrewrite.recipe:rewrite-spring:6.37.1` (`org.openrewrite.java.spring.boot4.UpgradeSpringBoot_4_0`). **Zero patches auto-applied.**
+- **4.2.x Release-Notes Audit**: Zero usages of deprecated `RestTemplate` / `TestRestTemplate`, `spring-boot-starter-pulsar`, or `spring-boot-starter-amqp` across all 6 modules.
+- **Verification**: All 6 modules pass `mvn -B clean verify` on Spring Boot `4.2.1` with auth+RBAC matrix (`OPF-18.5`), JPA Testcontainers (`OPF-18.6`), and Kafka retry/DLT (`OPF-18.7`) suites unchanged and green. Minimum version guard in [`scripts/validate_java_lts_boot4.py`](../../scripts/validate_java_lts_boot4.py) bumped to `MIN_SPRING_BOOT_VERSION = (4, 2, 1)`.

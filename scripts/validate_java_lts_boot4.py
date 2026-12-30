@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate Spring Boot >= 4.1.3 and latest Java LTS (currently 25, --release 25, major 69)."""
+"""Validate Spring Boot >= 4.2.1 and latest Java LTS (currently 25, --release 25, major 69)."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ SPRING_BOOT_MODULES = (
     "identity-access/party-data-service",
 )
 ALL_JAVA_MODULES = SPRING_BOOT_MODULES + ("opf-nebras-java-sdk",)
-MIN_SPRING_BOOT_VERSION = (4, 1, 3)
+MIN_SPRING_BOOT_VERSION = (4, 2, 1)
 LATEST_JAVA_LTS = "25"
 LATEST_JAVA_LTS_CLASS_MAJOR = 69
 
@@ -204,7 +204,7 @@ def validate_repo(repo_root: pathlib.Path, check_classfiles: bool = False) -> Ja
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Validate Spring Boot 4.1.x and latest Java LTS bytecode alignment.")
+    parser = argparse.ArgumentParser(description="Validate Spring Boot 4.2.x and latest Java LTS bytecode alignment.")
     parser.add_argument("--repo-root", type=pathlib.Path, default=pathlib.Path("."))
     parser.add_argument("--check-classfiles", action="store_true")
     args = parser.parse_args(argv)

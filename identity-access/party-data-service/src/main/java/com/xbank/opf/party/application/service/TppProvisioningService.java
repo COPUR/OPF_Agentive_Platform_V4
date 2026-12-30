@@ -15,6 +15,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -25,6 +26,7 @@ public class TppProvisioningService implements ProvisionTppUseCase {
     private final IdpClientProvisioningPort idpClientProvisioningPort;
     private final Clock clock;
 
+    @Autowired
     public TppProvisioningService(
             TppApplicationRepositoryPort repository,
             IdpClientProvisioningPort idpClientProvisioningPort

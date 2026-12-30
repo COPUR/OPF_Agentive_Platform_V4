@@ -3,10 +3,12 @@ package com.xbank.opf.party.infrastructure.config;
 import com.xbank.opf.party.infrastructure.config.security.OpenFinanceSecurityProperties;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.AssertTrue;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
+import java.math.BigDecimal;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
@@ -37,6 +39,42 @@ public class PartyModuleProperties {
     @Valid
     private final Keycloak keycloak = new Keycloak();
 
+    @NotNull
+    @Valid
+    private final Aisp aisp = new Aisp();
+
+    @NotNull
+    @Valid
+    private final Vrp vrp = new Vrp();
+
+    @NotNull
+    @Valid
+    private final Bulk bulk = new Bulk();
+
+    @NotNull
+    @Valid
+    private final Insurance insurance = new Insurance();
+
+    @NotNull
+    @Valid
+    private final Fx fx = new Fx();
+
+    @NotNull
+    @Valid
+    private final Webhooks webhooks = new Webhooks();
+
+    @NotNull
+    @Valid
+    private final TrustFrameworkDcr dcr = new TrustFrameworkDcr();
+
+    @NotNull
+    @Valid
+    private final Dashboard dashboard = new Dashboard();
+
+    @NotNull
+    @Valid
+    private final Conformance conformance = new Conformance();
+
     public OpenFinanceSecurityProperties getSecurity() {
         return security;
     }
@@ -55,6 +93,42 @@ public class PartyModuleProperties {
 
     public Keycloak getKeycloak() {
         return keycloak;
+    }
+
+    public Aisp getAisp() {
+        return aisp;
+    }
+
+    public Vrp getVrp() {
+        return vrp;
+    }
+
+    public Bulk getBulk() {
+        return bulk;
+    }
+
+    public Insurance getInsurance() {
+        return insurance;
+    }
+
+    public Fx getFx() {
+        return fx;
+    }
+
+    public Webhooks getWebhooks() {
+        return webhooks;
+    }
+
+    public TrustFrameworkDcr getDcr() {
+        return dcr;
+    }
+
+    public Dashboard getDashboard() {
+        return dashboard;
+    }
+
+    public Conformance getConformance() {
+        return conformance;
     }
 
     @AssertTrue(message = "opf.keycloak.admin-base-url must not be blank when opf.idp.provider=keycloak")
@@ -153,6 +227,246 @@ public class PartyModuleProperties {
 
         public void setAdminTokenFile(String adminTokenFile) {
             this.adminTokenFile = adminTokenFile;
+        }
+    }
+
+    public static class Aisp {
+        @Min(1)
+        @Max(200)
+        private int maxPageSize = 50;
+
+        public int getMaxPageSize() {
+            return maxPageSize;
+        }
+
+        public void setMaxPageSize(int maxPageSize) {
+            this.maxPageSize = maxPageSize;
+        }
+    }
+
+    public static class Vrp {
+        private boolean enabled = true;
+
+        @Min(1)
+        @Max(200)
+        private int maxPageSize = 50;
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+
+        public int getMaxPageSize() {
+            return maxPageSize;
+        }
+
+        public void setMaxPageSize(int maxPageSize) {
+            this.maxPageSize = maxPageSize;
+        }
+    }
+
+    public static class Bulk {
+        private boolean enabled = true;
+
+        @Min(1)
+        @Max(500)
+        private int maxItems = 50;
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+
+        public int getMaxItems() {
+            return maxItems;
+        }
+
+        public void setMaxItems(int maxItems) {
+            this.maxItems = maxItems;
+        }
+    }
+
+    public static class Insurance {
+        private boolean enabled = true;
+
+        @Min(1)
+        @Max(500)
+        private int maxItems = 50;
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+
+        public int getMaxItems() {
+            return maxItems;
+        }
+
+        public void setMaxItems(int maxItems) {
+            this.maxItems = maxItems;
+        }
+    }
+
+    public static class Fx {
+        private boolean enabled = true;
+
+        @Min(1)
+        @Max(500)
+        private int maxItems = 50;
+
+        @NotNull
+        private BigDecimal hitlThresholdAmount = new BigDecimal("50000.00");
+
+        @NotNull
+        private BigDecimal maxSingleAmount = new BigDecimal("250000.00");
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+
+        public int getMaxItems() {
+            return maxItems;
+        }
+
+        public void setMaxItems(int maxItems) {
+            this.maxItems = maxItems;
+        }
+
+        public BigDecimal getHitlThresholdAmount() {
+            return hitlThresholdAmount;
+        }
+
+        public void setHitlThresholdAmount(BigDecimal hitlThresholdAmount) {
+            this.hitlThresholdAmount = hitlThresholdAmount;
+        }
+
+        public BigDecimal getMaxSingleAmount() {
+            return maxSingleAmount;
+        }
+
+        public void setMaxSingleAmount(BigDecimal maxSingleAmount) {
+            this.maxSingleAmount = maxSingleAmount;
+        }
+    }
+
+    public static class Webhooks {
+        private boolean enabled = true;
+
+        @Min(1)
+        @Max(500)
+        private int maxItems = 50;
+
+        @Min(1)
+        @Max(10)
+        private int maxRetryAttempts = 3;
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+
+        public int getMaxItems() {
+            return maxItems;
+        }
+
+        public void setMaxItems(int maxItems) {
+            this.maxItems = maxItems;
+        }
+
+        public int getMaxRetryAttempts() {
+            return maxRetryAttempts;
+        }
+
+        public void setMaxRetryAttempts(int maxRetryAttempts) {
+            this.maxRetryAttempts = maxRetryAttempts;
+        }
+    }
+
+    public static class TrustFrameworkDcr {
+        private boolean enabled = true;
+
+        @Min(1)
+        @Max(500)
+        private int maxItems = 50;
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+
+        public int getMaxItems() {
+            return maxItems;
+        }
+
+        public void setMaxItems(int maxItems) {
+            this.maxItems = maxItems;
+        }
+    }
+
+    public static class Dashboard {
+        private boolean enabled = true;
+
+        @Min(1)
+        @Max(500)
+        private int maxItems = 50;
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+
+        public int getMaxItems() {
+            return maxItems;
+        }
+
+        public void setMaxItems(int maxItems) {
+            this.maxItems = maxItems;
+        }
+    }
+
+    public static class Conformance {
+        private boolean enabled = true;
+
+        @Min(1)
+        @Max(500)
+        private int maxItems = 50;
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+
+        public int getMaxItems() {
+            return maxItems;
+        }
+
+        public void setMaxItems(int maxItems) {
+            this.maxItems = maxItems;
         }
     }
 }
