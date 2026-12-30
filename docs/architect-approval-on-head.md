@@ -23,3 +23,9 @@ not go through the chief-orchestrator merge gate.
 Single-identity limitation: every agent acts as the same GitHub account, and GitHub does not let an author approve their
 own pull request, so the ruleset requires a pull request with 0 native approvals and this check reads verdict text
 instead. It proves a verdict for the exact head exists; it cannot prove which agent wrote it.
+
+## Runner selection (free-only CI)
+
+The workflow passes `runner: ${{ github.event.repository.private && 'copur-free' || 'ubuntu-latest' }}` to the
+reusable workflow so public runs execute on free GitHub-hosted `ubuntu-latest` (without falling through to a stale
+`CI_RUNNER` variable when self-hosted runners are deregistered) and private runs automatically select `copur-free`.
