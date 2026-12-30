@@ -1,5 +1,6 @@
 package com.xbank.opf.party.infrastructure.config;
 
+import com.xbank.opf.party.application.port.in.BindPaymentInitiationConsentUseCase;
 import com.xbank.opf.party.application.port.in.ManageConsentUseCase;
 import com.xbank.opf.party.application.service.AispDataService;
 import com.xbank.opf.party.application.service.BulkPayrollService;
@@ -8,6 +9,7 @@ import com.xbank.opf.party.application.service.ConsentManagementService;
 import com.xbank.opf.party.application.service.DashboardTelemetryService;
 import com.xbank.opf.party.application.service.FxRemittanceService;
 import com.xbank.opf.party.application.service.InsuranceOrchestrationService;
+import com.xbank.opf.party.application.service.PaymentInitiationConsentBindingService;
 import com.xbank.opf.party.application.service.TrustFrameworkDcrService;
 import com.xbank.opf.party.application.service.VrpBillingService;
 import com.xbank.opf.party.application.service.WebhookNotificationService;
@@ -16,6 +18,8 @@ import com.xbank.opf.party.domain.port.out.BulkBatchRepositoryPort;
 import com.xbank.opf.party.domain.port.out.ConfirmationOfPayeePort;
 import com.xbank.opf.party.domain.port.out.ConformanceRepositoryPort;
 import com.xbank.opf.party.domain.port.out.ConsentRepositoryPort;
+import com.xbank.opf.party.domain.port.out.PaymentConsentBindingAuditPort;
+import com.xbank.opf.party.domain.port.out.PaymentInitiationBindingPort;
 import com.xbank.opf.party.domain.port.out.DashboardTelemetryPort;
 import com.xbank.opf.party.domain.port.out.FxRepositoryPort;
 import com.xbank.opf.party.domain.port.out.InsurancePayloadCipherPort;
@@ -60,6 +64,20 @@ public class PartyCapacityConfig {
             PartyModuleProperties properties
     ) {
         return new AispDataService(manageConsentUseCase, aispDataPort, properties.getAisp().getMaxPageSize());
+    }
+
+    @Bean
+    public BindPaymentInitiationConsentUseCase bindPaymentInitiationConsentUseCase(
+            ConsentRepositoryPort consentRepositoryPort,
+            PaymentInitiationBindingPort bindingPort,
+            PaymentConsentBindingAuditPort auditPort
+    ) {
+        return new PaymentInitiationConsentBindingService(
+                consentRepositoryPort,
+                bindingPort,
+                auditPort,
+                java.time.Clock.systemUTC()
+        );
     }
 
     @Bean
