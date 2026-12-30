@@ -1,10 +1,12 @@
 package com.xbank.opf.party.infrastructure.config;
 
+import com.xbank.opf.party.application.port.in.EnforceConsentScopeUseCase;
 import com.xbank.opf.party.application.port.in.ManageConsentUseCase;
 import com.xbank.opf.party.application.service.AispDataService;
 import com.xbank.opf.party.application.service.BulkPayrollService;
 import com.xbank.opf.party.application.service.ConformanceReleaseService;
 import com.xbank.opf.party.application.service.ConsentManagementService;
+import com.xbank.opf.party.application.service.ConsentScopeEnforcementService;
 import com.xbank.opf.party.application.service.DashboardTelemetryService;
 import com.xbank.opf.party.application.service.FxRemittanceService;
 import com.xbank.opf.party.application.service.InsuranceOrchestrationService;
@@ -16,6 +18,7 @@ import com.xbank.opf.party.domain.port.out.BulkBatchRepositoryPort;
 import com.xbank.opf.party.domain.port.out.ConfirmationOfPayeePort;
 import com.xbank.opf.party.domain.port.out.ConformanceRepositoryPort;
 import com.xbank.opf.party.domain.port.out.ConsentRepositoryPort;
+import com.xbank.opf.party.domain.port.out.ConsentScopeAuditPort;
 import com.xbank.opf.party.domain.port.out.DashboardTelemetryPort;
 import com.xbank.opf.party.domain.port.out.FxRepositoryPort;
 import com.xbank.opf.party.domain.port.out.InsurancePayloadCipherPort;
@@ -60,6 +63,20 @@ public class PartyCapacityConfig {
             PartyModuleProperties properties
     ) {
         return new AispDataService(manageConsentUseCase, aispDataPort, properties.getAisp().getMaxPageSize());
+    }
+
+    @Bean
+    public EnforceConsentScopeUseCase enforceConsentScopeUseCase(
+            ConsentRepositoryPort consentRepositoryPort,
+            AispDataPort aispDataPort,
+            ConsentScopeAuditPort auditPort
+    ) {
+        return new ConsentScopeEnforcementService(
+                consentRepositoryPort,
+                aispDataPort,
+                auditPort,
+                java.time.Clock.systemUTC()
+        );
     }
 
     @Bean
