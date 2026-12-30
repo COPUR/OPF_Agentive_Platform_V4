@@ -153,7 +153,10 @@ public class ApiSecurityConfig {
                         .requestMatchers(HttpMethod.GET,
                                 "/open-banking/v3.1/aisp/accounts",
                                 "/open-banking/v3.1/aisp/accounts/*/balances",
-                                "/open-banking/v3.1/aisp/accounts/*/transactions")
+                                "/open-banking/v3.1/aisp/accounts/*/transactions",
+                                "/open-banking/v3.1/aisp/consents/*/accounts/*/balances")
+                        .access(openFinanceAispManager)
+                        .requestMatchers(HttpMethod.POST, "/open-banking/v3.1/aisp/consents/*/enforce")
                         .access(openFinanceAispManager)
                         .requestMatchers("/open-banking/v3.1/vrp/**").access(openFinanceVrpManager)
                         .requestMatchers("/internal/sca/vrp/**").access(consentManager)
