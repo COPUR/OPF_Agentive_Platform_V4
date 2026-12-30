@@ -47,6 +47,9 @@ class PortalLockfileSyncTest(unittest.TestCase):
         self._assert_min_package_version(PORTALS, "browserslist", (4, 29, 6))
         self._assert_min_package_version(PORTALS, "brace-expansion", (5, 1, 2))
 
+    def test_portal_zod_entries_are_patched(self):
+        self._assert_min_package_version(PORTALS, "zod", (4, 6, 7))
+
 
 if __name__ == "__main__":
     unittest.main()
