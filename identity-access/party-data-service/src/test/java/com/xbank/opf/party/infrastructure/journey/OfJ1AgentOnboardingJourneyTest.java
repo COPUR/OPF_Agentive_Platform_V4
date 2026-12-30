@@ -14,6 +14,8 @@ import com.xbank.opf.party.infrastructure.adapter.out.persistence.InMemoryTppApp
 import com.xbank.opf.party.infrastructure.config.security.ApiSecurityConfig;
 import com.xbank.opf.party.infrastructure.config.security.Fapi2JarmAndJweService;
 import com.xbank.opf.party.infrastructure.config.security.MtlsCertificateBindingValidator;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Tags;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -50,6 +52,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * Agent Onboarding, AIS Data View (accounts, balances, transactions), and
  * Instant Revocation through the Spring Security FAPI/JWT/mTLS filter chain.
  */
+@Tags({@Tag("mvp"), @Tag("mvp-v0.1"), @Tag("OF-J1")})
 @WebMvcTest(controllers = {
         ConsentController.class,
         TppProvisioningController.class,

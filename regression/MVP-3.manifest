@@ -1,0 +1,114 @@
+# OPF Cumulative Regression Manifest — MVP-3 (V4)
+# Family: OPF (Open Finance)
+# Cards: OPF-45, OPF-33
+# Scope: Cumulative MVP-1 (OF-J1) + MVP-2 (OF-J2-REVOKE) + MVP-3 (OF-J2 VRP bills, OF-J3 payroll bulk, OF-J4 insurance, OF-J5 FX remittance, OF-21 signed TPP webhooks, OF-04 Trust Framework DCR, OF-DASH-UI P1-23 telemetry & OF-24 release conformance)
+# Cumulative Rule: zero earlier tests deleted, skipped, @Disabled, @Ignore'd, or weakened.
+
+version: MVP-3
+family: OPF
+card: OPF-45
+epic: OPF-33
+cumulative_tags: @mvp or @mvp2 or @mvp3
+jacoco_minimum_pct: 86.00
+
+[junit_unit_integration_contract_tests]
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.OfJ1AgentOnboardingJourneyTest#executesFullOfJ1OnboardingConsentAisViewAndInstantRevocationThroughAuthChain() | @mvp,@mvp-v0.1,@OF-J1 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.OfJ2RevokeJourneyTest#revokingAuthorisedAisConsentImmediatelyBlocksSubsequentReads() | @mvp,@mvp2,@OF-J2-REVOKE | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.OfJ2RevokeJourneyTest#unusableConsentsPendingAndExpiredAndScopeOverreachAreRefused() | @mvp,@mvp2,@OF-J2-REVOKE | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.OfJ2RevokeJourneyTest#mismatchedMtlsCertificateThumbprintIsRefused() | @mvp,@mvp2,@OF-J2-REVOKE | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.OfJ2VrpBillsJourneyTest#executesFullOfJ2VrpBillsCapsHitlRefundDisputeAndRevocationJourney() | @mvp,@mvp2,@mvp3,@OF-J2 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.OfJ3PayrollBatchJourneyTest#executesFullOfJ3PayrollBatchFileHashAuditCopDualApprovalExecuteAndReconcileJourney() | @mvp,@mvp2,@mvp3,@OF-J3 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.BulkIoBudgetTest#bulkQueriesRemainBoundedByConfiguredMaxItemsAndLatencyBudget() | @mvp,@mvp3,@OF-J3 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.BulkIoBudgetTest#bulkApplicationAndControllerHaveNoUnboundedFilesystemScans() | @mvp,@mvp3,@OF-J3 | PASS
+identity-access/party-data-service | com.xbank.opf.party.application.service.BulkPayrollServiceTest#enforcesKillSwitchBoundedBatchSizeAndHashAudit() | @mvp,@mvp3,@OF-J3 | PASS
+identity-access/party-data-service | com.xbank.opf.party.application.service.BulkPayrollServiceTest#rejectsIdempotencyConflictsCloseMatchAndNoMatchAndEnforcesCasBeforeExecution() | @mvp,@mvp3,@OF-J3 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.OfJ4InsuranceJourneyTest#executesFullOfJ4InsuranceComparisonHumanAcceptanceJweAndWebhookIssuanceJourney() | @mvp,@mvp2,@mvp3,@OF-J4 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.InsuranceIoBudgetTest#insuranceQueriesRemainBoundedByConfiguredMaxItemsAndLatencyBudget() | @mvp,@mvp3,@OF-J4 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.InsuranceIoBudgetTest#insuranceServiceAndControllerHaveNoUnboundedFilesystemScans() | @mvp,@mvp3,@OF-J4 | PASS
+identity-access/party-data-service | com.xbank.opf.party.application.service.InsuranceServiceTest#enforcesKillSwitchBoundedLfisJweRoundTripAndIdempotencyConflicts() | @mvp,@mvp3,@OF-J4 | PASS
+identity-access/party-data-service | com.xbank.opf.party.application.service.InsuranceServiceTest#enforcesHumanAcceptanceStateMachineCrossConsentIsolationAndCasBeforeIssuance() | @mvp,@mvp3,@OF-J4 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.OfJ5FxRemittanceJourneyTest#executesFullOfJ5FxQuotesOnboardingRemittanceHitlAndRevocationJourney() | @mvp,@mvp2,@mvp3,@OF-J5 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.FxIoBudgetTest#fxQueriesRemainBoundedByConfiguredMaxItemsAndLatencyBudget() | @mvp,@mvp3,@OF-J5 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.FxIoBudgetTest#fxServiceAndControllerHaveNoUnboundedFilesystemScans() | @mvp,@mvp3,@OF-J5 | PASS
+identity-access/party-data-service | com.xbank.opf.party.application.service.FxRemittanceServiceTest#enforcesKillSwitchAmountCapIdempotencyConflictsAndCrossConsentIsolation() | @mvp,@mvp3,@OF-J5 | PASS
+identity-access/party-data-service | com.xbank.opf.party.application.service.FxRemittanceServiceTest#enforcesExpiredQuoteStateConflictHitlCasAndReapprovalGuards() | @mvp,@mvp3,@OF-J5 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.conformance.OfJ1ToJ5AlTareqConformanceSuiteTest#executesAllOfJ1ToJ5ConformanceJourneysAndSandboxProfileInCi() | @mvp,@mvp2,@mvp3,@conformance,@OPF-37 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.Of21SignedWebhooksJourneyTest#executesFullOf21SignedWebhookSubscriptionDeliveryRetryDlqAndRevocationJourney() | @mvp,@mvp2,@mvp3,@OF-21 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.WebhookIoBudgetTest#webhookQueriesRemainBoundedByConfiguredMaxItemsAndLatencyBudget() | @mvp,@mvp3,@OF-21 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.WebhookIoBudgetTest#webhookServiceAndControllerHaveNoUnboundedFilesystemScans() | @mvp,@mvp3,@OF-21 | PASS
+identity-access/party-data-service | com.xbank.opf.party.application.service.WebhookNotificationServiceTest#enforcesKillSwitchEventTypeCapIdempotencyAndUnsubscribedEventGuard() | @mvp,@mvp3,@OF-21 | PASS
+identity-access/party-data-service | com.xbank.opf.party.application.service.WebhookNotificationServiceTest#enforcesCasRetryTransitionsTerminalDlqAndEventIdIdempotency() | @mvp,@mvp3,@OF-21 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.Of04TrustFrameworkDcrJourneyTest#executesFullOf04TrustFrameworkDirectorySsaDcrRoleScopingAndNegativeGuards() | @mvp,@mvp2,@mvp3,@OF-04 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.TrustFrameworkIoBudgetTest#directoryAndOutboxQueriesRemainBoundedByConfiguredMaxItemsAndLatencyBudget() | @mvp,@mvp3,@OF-04 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.TrustFrameworkIoBudgetTest#trustFrameworkServiceAndControllerHaveNoUnboundedFilesystemScans() | @mvp,@mvp3,@OF-04 | PASS
+identity-access/party-data-service | com.xbank.opf.party.application.service.TrustFrameworkDcrServiceTest#enforcesKillSwitchBoundsNonHttpsRedirectsAndParticipantStateGuards() | @mvp,@mvp3,@OF-04 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.Opf36DashboardTelemetryJourneyTest#executesFullOfDashUiSummaryAndP123TestHealthJourneyThroughSecurityChain() | @mvp,@mvp2,@mvp3,@OF-DASH-UI | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.DashboardTelemetryIoBudgetTest#dashboardSummaryAndTestHealthRemainBoundedAndFast() | @mvp,@mvp3,@OF-DASH-UI | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.DashboardTelemetryIoBudgetTest#dashboardTelemetryHasNoUnboundedFilesystemScans() | @mvp,@mvp3,@OF-DASH-UI | PASS
+identity-access/party-data-service | com.xbank.opf.party.application.service.DashboardTelemetryServiceTest#enforcesKillSwitchBoundsAndValidatesTestHealthSnapshots() | @mvp,@mvp3,@OF-DASH-UI | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.conformance.Of24OpenApiReleaseConformanceTest#executesConformanceAndBuddyTestingPerSpecRelease(String) | @mvp,@mvp2,@mvp3,@conformance,@OPF-31 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.conformance.Of24OpenApiReleaseConformanceTest#rejectsUnsupportedReleaseWithBadRequestAndVerifiesOpenApi31ConformancePaths() | @mvp,@mvp2,@mvp3,@conformance,@OPF-31 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.conformance.ConformanceIoBudgetTest#conformanceRunQueriesRemainBoundedAndFast() | @mvp,@mvp3,@conformance,@OPF-31 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.conformance.ConformanceIoBudgetTest#conformanceServiceAndControllerHaveNoUnboundedFilesystemScans() | @mvp,@mvp3,@conformance,@OPF-31 | PASS
+identity-access/party-data-service | com.xbank.opf.party.application.service.ConformanceReleaseServiceTest#enforcesKillSwitchIdempotencyConflictAndReleaseValidation() | @mvp,@mvp3,@conformance,@OPF-31 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.AispIoBudgetTest#aispQueriesRemainBoundedByConfiguredMaxPageSizeAndLatencyBudget() | @mvp,@mvp2 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.AispIoBudgetTest#aispApplicationAndControllerHaveNoUnboundedFilesystemScans() | @mvp,@mvp2 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.VrpIoBudgetTest#vrpPaymentQueriesRemainBoundedByConfiguredMaxPageSizeAndLatencyBudget() | @mvp,@mvp3,@OF-J2 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.journey.VrpIoBudgetTest#vrpApplicationAndControllerHaveNoUnboundedFilesystemScans() | @mvp,@mvp3,@OF-J2 | PASS
+identity-access/party-data-service | com.xbank.opf.party.application.service.VrpBillingServiceTest#enforcesKillSwitchAndInvalidMandateInputs() | @mvp,@mvp3,@OF-J2 | PASS
+identity-access/party-data-service | com.xbank.opf.party.application.service.VrpBillingServiceTest#handlesIdempotencyConflictsCurrencyMismatchAndDuplicateMandates() | @mvp,@mvp3,@OF-J2 | PASS
+identity-access/party-data-service | com.xbank.opf.party.application.service.VrpBillingServiceTest#preventsRefundOrDisputeBeforeHitlAndEnforcesOwnershipAndOptimisticCas() | @mvp,@mvp3,@OF-J2 | PASS
+identity-access/party-data-service | com.xbank.opf.party.application.service.VrpBillingServiceTest#rejectsConcurrentCasConflictBeforeSettlingPayment() | @mvp,@mvp3,@OF-J2 | PASS
+identity-access/party-data-service | com.xbank.opf.party.application.service.VrpBillingServiceTest#revokingConsentBlocksSubsequentReads() | @mvp,@mvp3,@OF-J2 | PASS
+identity-access/party-data-service | com.xbank.opf.party.application.service.AispDataServiceTest#enforcesPageSizeLimitAndRejectsBlankHeadersOrUnknownAccount() | @mvp,@mvp2 | PASS
+identity-access/party-data-service | com.xbank.opf.party.application.service.ConsentManagementServiceTest#createsConsentAwaitingAuthorisationWithDefaultScopes() | @mvp | PASS
+identity-access/party-data-service | com.xbank.opf.party.application.service.ConsentManagementServiceTest#authorisesConsentAndValidatesRequestedScopeSubset() | @mvp | PASS
+identity-access/party-data-service | com.xbank.opf.party.application.service.ConsentManagementServiceTest#rejectsScopeOutsideAuthorisedConsent() | @mvp,@mvp2 | PASS
+identity-access/party-data-service | com.xbank.opf.party.application.service.ConsentManagementServiceTest#expiresConsentAndRequiresReauthentication() | @mvp,@mvp2 | PASS
+identity-access/party-data-service | com.xbank.opf.party.application.service.ConsentManagementServiceTest#revokesConsentAsTerminalState() | @mvp,@mvp2 | PASS
+identity-access/party-data-service | com.xbank.opf.party.application.service.TppProvisioningServiceTest#provisionsLowRiskTppAndCapturesEvidenceAndAuditTrail() | @mvp | PASS
+identity-access/party-data-service | com.xbank.opf.party.application.service.TppProvisioningServiceTest#holdsHighRiskTppForReviewWithoutProvisioningCredentials() | @mvp | PASS
+identity-access/party-data-service | com.xbank.opf.party.application.service.TppProvisioningServiceTest#provisionsHighRiskTppWhenReviewerApproves() | @mvp | PASS
+identity-access/party-data-service | com.xbank.opf.party.application.service.TppProvisioningServiceTest#recordsReviewerRejectionWithoutProvisioningCredentials() | @mvp | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.config.security.AuthRbacRegressionMatrixTest#enforcesRfc8705MtlsCertificateBindingThroughMockMvcSecurityFilterChain() | @mvp,@mvp2,@mvp3 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.config.security.AuthRbacRegressionMatrixTest#coversAuthorizationManagerFallbackClaimsAndJwtDecoderFactories() | @mvp,@mvp2,@mvp3 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.config.security.AuthRbacRegressionMatrixTest#coversMtlsDpopAndFapi2NegativeEdgeCases() | @mvp,@mvp2,@mvp3 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.config.security.ApiSecurityConfigTest#rejectsInternalConsentCreationWithoutJwt() | @mvp | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.config.security.ApiSecurityConfigTest#rejectsTppIdentityOnInternalConsentApi() | @mvp | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.config.security.ApiSecurityConfigTest#allowsInternalOperatorWithConsentScopeAndBoundClient() | @mvp | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.config.security.ApiSecurityConfigTest#rejectsTppProvisioningWhenInternalScopeIsMissing() | @mvp | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.config.security.ApiSecurityConfigTest#allowsTppProvisioningWithProvisioningScopeAndLfiIdentity() | @mvp | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.config.security.ApiSecurityConfigTest#allowsCustomerIdentityOnConsentAuthorizeButRejectsOnCreationAndProvisioning() | @mvp | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.config.security.ApiSecurityConfigTest#enforcesIdentitySeparationOnDeveloperPortalSandbox() | @mvp | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.config.security.DpopProofValidatorTest#validatesValidRsaDpopProofWithAccessTokenHashAndJktBinding() | @mvp,@mvp2 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.config.security.DpopProofValidatorTest#rejectsReplayedJtiWithinWindowAndAllowsFreshProofAfterExpiry() | @mvp,@mvp2 | PASS
+identity-access/party-data-service | com.xbank.opf.party.infrastructure.config.security.MtlsCertificateBindingValidatorTest#validatesKongClientCertThumbprintHeaderMatchingCnfClaim() | @mvp,@mvp2 | PASS
+identity-access/party-data-service | com.xbank.opf.party.locked.OpfGherkinAcceptanceLockedTest#gherkinFeaturesCoverAllNineMvp3ManifestJourneysWithCumulativeTags() | @mvp,@mvp2,@mvp3,@OPF-80 | PASS
+identity-access/party-data-service | com.xbank.opf.party.locked.OpfGherkinAcceptanceLockedTest#partyDataServicePomDeclaresCucumberJvmAndLoadsRuntime() | @mvp,@mvp2,@mvp3,@OPF-80 | PASS
+identity-access/party-data-service | com.xbank.opf.party.locked.OpfGherkinAcceptanceLockedTest#cucumberRunnerAndStepDefinitionsExistAndExistingJunitJourneysStay() | @mvp,@mvp2,@mvp3,@OPF-80 | PASS
+identity-access/party-data-service | com.xbank.opf.party.locked.OpfGherkinAcceptanceLockedTest#ciWorkflowAndManifestVerifierExecuteAndEnforceCucumberScenarios() | @mvp,@mvp2,@mvp3,@OPF-80 | PASS
+identity-access/party-data-service | com.xbank.opf.party.locked.OpfGherkinAcceptanceLockedTest#mvp3ManifestListsGherkinJourneyScenariosAndLockedTestWhileKeepingInheritedEntries() | @mvp,@mvp2,@mvp3,@OPF-80 | PASS
+
+[frontend_and_node_suites]
+frontend-x-bank-souq | frontend-x-bank-souq/src/__tests__/dashboardClient.test.mjs | @mvp,@mvp2 | PASS
+frontend-x-bank-souq | frontend-x-bank-souq/src/__tests__/pkceAuth.test.mjs | @mvp | PASS
+frontend-x-bank-souq | frontend-x-bank-souq/src/__tests__/tppOnboarding.test.mjs | @mvp | PASS
+frontend-x-bank-souq | frontend-x-bank-souq/src/__tests__/vrpBilling.test.mjs | @mvp,@mvp3 | PASS
+frontend-x-bank-souq | frontend-x-bank-souq/src/__tests__/bulkPayroll.test.mjs | @mvp,@mvp3 | PASS
+frontend-x-bank-souq | frontend-x-bank-souq/src/__tests__/insurance.test.mjs | @mvp,@mvp3 | PASS
+frontend-x-bank-souq | frontend-x-bank-souq/src/__tests__/fxRemittance.test.mjs | @mvp,@mvp3 | PASS
+frontend-x-bank-souq | frontend-x-bank-souq/src/__tests__/webhooks.test.mjs | @mvp,@mvp3,@OF-21 | PASS
+frontend-x-bank-souq | frontend-x-bank-souq/src/__tests__/trustFrameworkDcr.test.mjs | @mvp,@mvp3,@OF-04 | PASS
+frontend-x-bank-souq | frontend-x-bank-souq/src/__tests__/dashboardHealth.test.mjs | @mvp,@mvp3,@OF-DASH-UI | PASS
+frontend-x-bank-souq | frontend-x-bank-souq/src/__tests__/conformanceHarness.test.mjs | @mvp,@mvp3,@OPF-31 | PASS
+
+[gherkin_cucumber_acceptance_scenarios]
+identity-access/party-data-service | opf/25_opf_gherkin_acceptance_journeys.feature#OF-J1 | @OF-J1,@mvp | PASS
+identity-access/party-data-service | opf/25_opf_gherkin_acceptance_journeys.feature#OF-J2-REVOKE | @OF-J2-REVOKE,@mvp2 | PASS
+identity-access/party-data-service | opf/25_opf_gherkin_acceptance_journeys.feature#OF-J2 | @OF-J2,@mvp3 | PASS
+identity-access/party-data-service | opf/25_opf_gherkin_acceptance_journeys.feature#OF-J3 | @OF-J3,@mvp3 | PASS
+identity-access/party-data-service | opf/25_opf_gherkin_acceptance_journeys.feature#OF-J4 | @OF-J4,@mvp3 | PASS
+identity-access/party-data-service | opf/25_opf_gherkin_acceptance_journeys.feature#OF-J5 | @OF-J5,@mvp3 | PASS
+identity-access/party-data-service | opf/25_opf_gherkin_acceptance_journeys.feature#OF-21 | @OF-21,@mvp3 | PASS
+identity-access/party-data-service | opf/25_opf_gherkin_acceptance_journeys.feature#OF-04 | @OF-04,@mvp3 | PASS
+identity-access/party-data-service | opf/25_opf_gherkin_acceptance_journeys.feature#OF-DASH-UI | @OF-DASH-UI,@mvp3 | PASS

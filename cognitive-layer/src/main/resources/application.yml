@@ -6,10 +6,18 @@ spring:
       enabled: true
   lifecycle:
     timeout-per-shutdown-phase: ${SHUTDOWN_TIMEOUT:30s}
+  properties:
+    migrator:
+      fail: error
 
 server:
   port: ${SERVER_PORT:8085}
   shutdown: graceful
+  request:
+    header:
+      forwarded:
+        strategy: framework
+        use-prefix: false
   tomcat:
     threads:
       max: ${TOMCAT_MAX_THREADS:128}
@@ -19,6 +27,12 @@ server:
     connection-timeout: ${SERVER_CONNECTION_TIMEOUT:5s}
 
 management:
+  observations:
+    conventions: open-telemetry
+  opentelemetry:
+    otlp:
+      endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4318}
+      compression: ${OTEL_EXPORTER_OTLP_COMPRESSION:gzip}
   endpoint:
     health:
       probes:

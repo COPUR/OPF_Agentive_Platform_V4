@@ -5,6 +5,8 @@ import com.xbank.opf.party.application.service.ConsentManagementService;
 import com.xbank.opf.party.infrastructure.adapter.out.persistence.InMemoryAispDataAdapter;
 import com.xbank.opf.party.infrastructure.adapter.out.persistence.InMemoryConsentRepository;
 import com.xbank.opf.party.infrastructure.config.PartyModuleProperties;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Tags;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -20,6 +22,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * Layer 1 static and I/O budget guard for AISP OF-J1 queries (scale-testing-strategy).
  */
+@Tags({@Tag("mvp"), @Tag("mvp2")})
 class AispIoBudgetTest {
 
     @Test
