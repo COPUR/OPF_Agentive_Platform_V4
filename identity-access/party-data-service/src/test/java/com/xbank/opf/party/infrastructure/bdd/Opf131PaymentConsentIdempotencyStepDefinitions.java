@@ -24,10 +24,12 @@ import java.time.Duration;
 import java.util.List;
 
 /**
- * Executable step definitions backing OPF-131 and OPF-134 Open Finance domain feature scenarios.
+ * Executable step definitions backing OPF-130, OPF-131, and OPF-134 Open Finance domain feature scenarios.
  */
 public class Opf131PaymentConsentIdempotencyStepDefinitions {
 
+    private final Opf130ConsentScopeIdempotencyScenarioDriver opf130Driver =
+            new Opf130ConsentScopeIdempotencyScenarioDriver();
     private final Opf134ConsentScopeAuditScenarioDriver opf134Driver = new Opf134ConsentScopeAuditScenarioDriver();
     private String activeCardId;
     private InMemoryConsentRepository consentRepository;
@@ -60,12 +62,17 @@ public class Opf131PaymentConsentIdempotencyStepDefinitions {
         firstReceipt = null;
         replayedReceipt = null;
         deniedException = null;
+        opf130Driver.prepareHappyScenario();
         opf134Driver.prepareHappyScenario();
     }
 
     @When("a valid domain request for {string} is processed")
     public void whenValidDomainRequestProcessed(String cardId) {
         activeCardId = cardId;
+        if ("OPF-130".equals(cardId)) {
+            opf130Driver.processValidDomainRequest();
+            return;
+        }
         if ("OPF-134".equals(cardId)) {
             opf134Driver.processValidDomainRequest();
             return;
@@ -97,6 +104,10 @@ public class Opf131PaymentConsentIdempotencyStepDefinitions {
 
     @Then("the operation completes atomically and records an auditable outcome")
     public void thenOperationCompletesAtomicallyWithAudit() {
+        if ("OPF-130".equals(activeCardId)) {
+            opf130Driver.assertHappyOutcomeAudited();
+            return;
+        }
         if ("OPF-134".equals(activeCardId)) {
             opf134Driver.assertHappyOutcomeAudited();
             return;
@@ -117,6 +128,10 @@ public class Opf131PaymentConsentIdempotencyStepDefinitions {
     @Given("a malformed or out-of-policy request for {string}")
     public void givenOutOfPolicyRequest(String cardId) {
         activeCardId = cardId;
+        if ("OPF-130".equals(cardId)) {
+            opf130Driver.prepareOutOfPolicyScenario();
+            return;
+        }
         if ("OPF-134".equals(cardId)) {
             opf134Driver.prepareOutOfPolicyScenario();
             return;
@@ -149,6 +164,10 @@ public class Opf131PaymentConsentIdempotencyStepDefinitions {
 
     @When("the OPF domain validates the request")
     public void whenOpfDomainValidatesReplayRequest() {
+        if ("OPF-130".equals(activeCardId)) {
+            opf130Driver.validateOutOfPolicyRequest();
+            return;
+        }
         if ("OPF-134".equals(activeCardId)) {
             opf134Driver.validateOutOfPolicyRequest();
             return;
@@ -171,6 +190,10 @@ public class Opf131PaymentConsentIdempotencyStepDefinitions {
 
     @Then("it fails closed with an explicit error and zero state corruption")
     public void thenFailsClosedWithZeroStateCorruption() {
+        if ("OPF-130".equals(activeCardId)) {
+            opf130Driver.assertDeniedFailClosedWithZeroCorruption();
+            return;
+        }
         if ("OPF-134".equals(activeCardId)) {
             opf134Driver.assertDeniedFailClosedWithZeroCorruption();
             return;
