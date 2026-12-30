@@ -55,6 +55,7 @@ jobs:
           name: shift-left-reports
           path: shift-left-*.json
           retention-days: 14
+          if-no-files-found: error
   images-sbom:
     name: shift-left / trivy image + SBOM
     runs-on: ${{ github.event.repository.private && fromJSON('["self-hosted","linux","copur-free"]') || 'ubuntu-latest' }}

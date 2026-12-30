@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Shift-left CVE gate (owner, 9 Dec 2026): find vulnerable dependencies, secrets, unpinned base images and risky k8s
-objects BEFORE code leaves the Mac, at the PR, and before merge, instead of after a canary.
+objects BEFORE code leaves a workstation, at the PR, and before release, instead of after a canary.
 
 Stdlib only and Python >= 3.9, so the same file is vendored into every repo as scripts/security/shiftleft.py
 (the orchestrator's rollout copies it byte-for-byte). Free tools only: osv-scanner (offline OSV DB, cached),
@@ -29,7 +29,7 @@ DEFAULTS = {
     "SHIFT_LEFT_PREBUILD": "",                    # command run before image builds (e.g. a bootJar), empty = none
     "SHIFT_LEFT_K8S_PATHS": "",                   # comma-separated dirs; empty = whole repo
     "SHIFT_LEFT_K8S_SCANNERS": "misconfig",       # misconfig[,vuln] (vuln pulls every image: heavy)
-    "SHIFT_LEFT_MAC_GUARD": "~/grok-handover/tools/mac_guard.sh",
+    "SHIFT_LEFT_MAC_GUARD": "",                   # optional local resource guard script path; empty = disabled in CI
     "SHIFT_LEFT_TOOLS_DIR": "~/.cache/shift-left/bin",  # pinned CI scanners (install-tools.sh)
     "SHIFT_LEFT_OSV_BIN": "osv-scanner", "SHIFT_LEFT_GITLEAKS_BIN": "gitleaks", "SHIFT_LEFT_TRIVY_BIN": "trivy",
     "SHIFT_LEFT_KIND_BIN": "kind", "SHIFT_LEFT_KUBECTL_BIN": "kubectl", "SHIFT_LEFT_HELM_BIN": "helm",
@@ -145,9 +145,9 @@ def _default_run(cmd, env=None, cwd=None, timeout=None, input=None):
 
 
 def _default_guard(c) -> dict:
-    """mac_guard on owner's Mac; CI runners have no guard file, so the gate runs there."""
-    if not os.path.exists(c["mac_guard"]):
-        return {"ok": True, "reason": "no mac_guard on this host"}
+    """Optional local host resource guard; CI runners leave SHIFT_LEFT_MAC_GUARD unset so the gate runs."""
+    if not c["mac_guard"] or not os.path.exists(c["mac_guard"]):
+        return {"ok": True, "reason": "no host guard configured"}
     rc, out, _ = _default_run([c["mac_guard"]], timeout=60)
     try:
         return json.loads(out.strip().splitlines()[-1])
@@ -189,6 +189,8 @@ def parse_osv(text: str) -> list:
             dbsev = {v["id"]: _norm_sev((v.get("database_specific") or {}).get("severity")) for v in p.get("vulnerabilities") or []}
             for grp in p.get("groups") or []:
                 ids = sorted(grp["ids"])
+                if not ids:
+                    continue
                 sev = severity_from_score(grp.get("max_severity"))
                 if sev == "UNKNOWN":
                     sev = _worst(dbsev[i] for i in ids if i in dbsev)
@@ -211,13 +213,16 @@ def load_baseline(path) -> set:
     p = pathlib.Path(path)
     if not p.exists():
         return set()
-    return {e["key"] for e in json.loads(p.read_text()).get("entries", [])}
+    doc = json.loads(p.read_text(encoding="utf-8"))
+    if not isinstance(doc, dict):
+        raise ValueError("baseline file must be a JSON object")
+    return {e["key"] for e in (doc.get("entries") or [])}
 
 
 def write_baseline(path, findings: list, note: str) -> int:
     """Existing findings are LISTED (new ones still block); merging never drops an earlier entry."""
     p = pathlib.Path(path)
-    old = json.loads(p.read_text())["entries"] if p.exists() else []
+    old = ((json.loads(p.read_text(encoding="utf-8")) or {}).get("entries") or []) if p.exists() else []
     entries = {e["key"]: e for e in old}
     for f in findings:
         entries.setdefault(f["key"], {"key": f["key"], "severity": f.get("severity", "UNKNOWN")})
@@ -309,7 +314,7 @@ def gitleaks_range(repo, rng: str, c: dict, run=None) -> dict:
             return {"leaks": 0, "rules": []}
         if rc != 2:
             raise ScanError(f"gitleaks rc={rc}: {mask(err[-300:])}")
-        leaks = json.loads(pathlib.Path(rep).read_text() or "[]")
+        leaks = json.loads(pathlib.Path(rep).read_text(encoding="utf-8") or "[]") or []
     return {"leaks": len(leaks), "rules": [f"{x.get('RuleID')}@{x.get('File')}" for x in leaks]}
 
 
@@ -511,6 +516,12 @@ def image_scan(root, c: dict, baseline: set, out_dir, run=None) -> dict:
             sb_rc, _, sb_err = run([c["bins"]["trivy"], "image", "--quiet", "--format", "cyclonedx", "--output", str(sb), tag], timeout=c["timeout"] * 15)
             if sb_rc != 0 or not sb.is_file() or sb.stat().st_size == 0:
                 raise ScanError(f"trivy cyclonedx SBOM {im['name']} rc={sb_rc}: {mask(sb_err[-300:])}")
+            try:
+                sb_doc = json.loads(sb.read_text(encoding="utf-8"))
+            except json.JSONDecodeError as e:
+                raise ScanError(f"trivy cyclonedx SBOM {im['name']} invalid JSON: {e}")
+            if not isinstance(sb_doc, dict):
+                raise ScanError(f"trivy cyclonedx SBOM {im['name']} must be a JSON object")
             sboms.append(str(sb))
             res.append({"name": im["name"], "critical": _sev_count(fs, "CRITICAL"), "high": _sev_count(fs, "HIGH"),
                         "new_blocking": [f["key"] for f in ev["blocking"]], "findings": fs})
@@ -641,8 +652,10 @@ def kind_gate(root, c: dict, run=None, guard=None, baseline=None) -> dict:
     except ScanError as e:
         return {**res, "state": "error", "error": str(e)}
     finally:
-        run([c["bins"]["kind"], "delete", "cluster", "--name", name, "--kubeconfig", kc], timeout=300)
-        shutil.rmtree(work, ignore_errors=True)
+        try:
+            run([c["bins"]["kind"], "delete", "cluster", "--name", name, "--kubeconfig", kc], timeout=300)
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
 
 
 # ---------------------------------------------------------------- CLI
@@ -709,7 +722,7 @@ def main(argv=None, run=None, env=None, guard=None) -> int:
             n = write_baseline(root / c["baseline"], fs, a.note)
             return _emit({"baseline": str(root / c["baseline"]), "entries": n}, 0)
         return _emit(r, _verdict_code(r.get("verdict", r.get("state"))))
-    except (ConfigError, ScanError, ValueError, OSError, subprocess.TimeoutExpired, KeyError) as e:
+    except (ConfigError, ScanError, ValueError, OSError, subprocess.TimeoutExpired, KeyError, IndexError) as e:
         return _emit({"verdict": "error", "error": mask(str(e))}, 2)
 
 

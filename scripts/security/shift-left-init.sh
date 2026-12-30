@@ -16,8 +16,7 @@
 : "${SHIFT_LEFT_PREBUILD:=}"; export SHIFT_LEFT_PREBUILD
 : "${SHIFT_LEFT_K8S_PATHS:=infrastructure/openshift}"; export SHIFT_LEFT_K8S_PATHS
 : "${SHIFT_LEFT_K8S_SCANNERS:=misconfig}"; export SHIFT_LEFT_K8S_SCANNERS
-: "${SHIFT_LEFT_MAC_GUARD:=~/grok-handover/tools/mac_guard.sh}"; export SHIFT_LEFT_MAC_GUARD
-: "${SHIFT_LEFT_TOOLS_DIR:=~/.cache/shift-left/bin}"; export SHIFT_LEFT_TOOLS_DIR
+: "${SHIFT_LEFT_MAC_GUARD:=}"; export SHIFT_LEFT_MAC_GUARD
 : "${SHIFT_LEFT_OSV_BIN:=osv-scanner}"; export SHIFT_LEFT_OSV_BIN
 : "${SHIFT_LEFT_GITLEAKS_BIN:=gitleaks}"; export SHIFT_LEFT_GITLEAKS_BIN
 : "${SHIFT_LEFT_TRIVY_BIN:=trivy}"; export SHIFT_LEFT_TRIVY_BIN
@@ -29,5 +28,5 @@
 : "${SHIFT_LEFT_FOXGUARD_BIN:=foxguard}"; export SHIFT_LEFT_FOXGUARD_BIN
 : "${SHIFT_LEFT_ZEROSEC_BIN:=0security}"; export SHIFT_LEFT_ZEROSEC_BIN
 export PATH="$SHIFT_LEFT_TOOLS_DIR:$PATH"
-_sl_dir="$(git rev-parse --show-toplevel 2>/dev/null || pwd)/scripts/security"   # shell-agnostic (bash in CI/hooks, zsh on the Mac)
+_sl_dir="$(git rev-parse --show-toplevel 2>/dev/null || pwd)/scripts/security"   # shell-agnostic (bash in CI/hooks, zsh locally)
 python3 "$_sl_dir/shiftleft.py" config >/dev/null || { echo "shift-left: invalid configuration" >&2; return 2 2>/dev/null || exit 2; }

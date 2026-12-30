@@ -405,6 +405,32 @@ class VendoredShiftLeftContract(unittest.TestCase):
                 S.image_scan(d, c_img, set(), pathlib.Path(d, "sbom"), run=fail_sbom)
             self.assertTrue(any(cmd[:3] == ["docker", "image", "rm"] for cmd in calls))
 
+        # Corrupt CycloneDX JSON must also fail closed
+        with tempfile.TemporaryDirectory() as d:
+            def bad_sbom_json(cmd, **kw):
+                if "--format" in cmd and "cyclonedx" in cmd:
+                    out_p = pathlib.Path(cmd[cmd.index("--output") + 1])
+                    out_p.write_text("{truncated", encoding="utf-8")
+                if "--format" in cmd and "json" in cmd:
+                    return 0, "{}", ""
+                return 0, "", ""
+
+            with self.assertRaises(S.ScanError):
+                S.image_scan(d, c_img, set(), pathlib.Path(d, "sbom"), run=bad_sbom_json)
+
+        # Non-object CycloneDX JSON must fail closed
+        with tempfile.TemporaryDirectory() as d:
+            def list_sbom_json(cmd, **kw):
+                if "--format" in cmd and "cyclonedx" in cmd:
+                    out_p = pathlib.Path(cmd[cmd.index("--output") + 1])
+                    out_p.write_text("[]", encoding="utf-8")
+                if "--format" in cmd and "json" in cmd:
+                    return 0, "{}", ""
+                return 0, "", ""
+
+            with self.assertRaises(S.ScanError):
+                S.image_scan(d, c_img, set(), pathlib.Path(d, "sbom"), run=list_sbom_json)
+
         # Happy path writes non-empty SBOM and passes
         with tempfile.TemporaryDirectory() as d:
             def ok_sbom(cmd, **kw):
@@ -524,8 +550,39 @@ class VendoredShiftLeftContract(unittest.TestCase):
         self.assertNotIn("runs-on: ubuntu-latest", wf)
         self.assertNotIn("@v4", wf)
         self.assertNotIn("github.run_id", wf)
-        self.assertIn("if-no-files-found: error", wf)
+        self.assertEqual(wf.count("if-no-files-found: error"), 2)
         self.assertIn("check_python_coverage.py", wf)
+
+    def test_baseline_non_dict_fails_closed_and_osv_empty_ids_skipped_and_strict_anonymity(self):
+        with tempfile.TemporaryDirectory() as d:
+            bad_bp = pathlib.Path(d, "bad.json")
+            bad_bp.write_text("[]", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                S.load_baseline(bad_bp)
+
+        empty_grp = json.dumps({
+            "results": [{
+                "source": {"path": "package-lock.json"},
+                "packages": [{
+                    "package": {"ecosystem": "npm", "name": "a", "version": "1.0.0"},
+                    "vulnerabilities": [],
+                    "groups": [{"ids": []}],
+                }],
+            }]
+        })
+        self.assertEqual(S.parse_osv(empty_grp), [])
+        self.assertTrue(S._default_guard(S.load_config({}))["ok"])
+
+        for rel in (
+            ".github/workflows/shift-left-cve.yml",
+            "scripts/security/install-tools.sh",
+            "scripts/security/shift-left-init.sh",
+            "scripts/security/shiftleft.py",
+        ):
+            txt = (ROOT / rel).read_text(encoding="utf-8")
+            for forbidden in ("grok-handover", "Dubai", "Istanbul"):
+                self.assertNotIn(forbidden, txt, f"{rel} must not contain '{forbidden}'")
+            self.assertIsNone(re.search(r"\bAli\b", txt), f"{rel} must use 'owner' instead of personal names")
 
 
 if __name__ == "__main__":
