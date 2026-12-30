@@ -8,7 +8,7 @@ spring:
     timeout-per-shutdown-phase: ${SHUTDOWN_TIMEOUT:30s}
   properties:
     migrator:
-      fail: error
+      fail: on-error
 
 server:
   port: ${SERVER_PORT:8085}
