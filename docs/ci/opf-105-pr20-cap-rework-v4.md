@@ -18,7 +18,7 @@
 4. **Lockfile & Governance Regression Coverage**
    - Synced `zod@4.6.7` in `presentation-layer/developer-portal/package-lock.json` alongside `presentation-layer/internal-hitl-dashboard/package-lock.json` to clear HIGH-severity advisory `GHSA-mrhx-c7xc-m3w5` across both portals for Trivy.
    - Added `test_portal_zod_entries_are_patched` in `scripts/test_portal_lockfile_sync.py` enforcing `zod >= 4.6.7` in both portal lockfiles.
-   - Cleaned stale `/tmp/gitleaks.tmp` on the persistent `copur-free` runner before `gitleaks-action` and enabled workflow concurrency cancellation.
+   - Cleaned stale `/tmp/gitleaks.tmp` on the persistent `copur-free` runner before `gitleaks-action`, persisted Trivy DB cache outside the checkout (`/tmp/copur-trivy-cache`) with `20m` timeout and multi-registry mirror fallback (`ghcr.io`/`public.ecr.aws`/`mirror.gcr.io`), and enabled workflow concurrency cancellation.
 
 ## Verification Summary
 
