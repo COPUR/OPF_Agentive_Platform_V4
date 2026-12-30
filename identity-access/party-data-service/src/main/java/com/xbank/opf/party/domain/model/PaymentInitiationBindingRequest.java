@@ -22,9 +22,10 @@ public record PaymentInitiationBindingRequest(
         String interactionId
 ) {
     public String payloadFingerprint() {
+        String canonicalCreditor = creditorAccount == null ? "" : creditorAccount.trim().toUpperCase(Locale.ROOT);
         String canonicalAmount = amount == null ? "" : amount.stripTrailingZeros().toPlainString();
         String canonicalCurrency = currency == null ? "" : currency.trim().toUpperCase(Locale.ROOT);
-        String canonical = safe(consentId) + "|" + safe(creditorAccount) + "|" + canonicalAmount + "|" + canonicalCurrency;
+        String canonical = safe(consentId) + "|" + canonicalCreditor + "|" + canonicalAmount + "|" + canonicalCurrency;
         return sha256Hex(canonical);
     }
 

@@ -75,6 +75,10 @@ public class PartyModuleProperties {
     @Valid
     private final Conformance conformance = new Conformance();
 
+    @NotNull
+    @Valid
+    private final Pisp pisp = new Pisp();
+
     public OpenFinanceSecurityProperties getSecurity() {
         return security;
     }
@@ -129,6 +133,10 @@ public class PartyModuleProperties {
 
     public Conformance getConformance() {
         return conformance;
+    }
+
+    public Pisp getPisp() {
+        return pisp;
     }
 
     @AssertTrue(message = "opf.keycloak.admin-base-url must not be blank when opf.idp.provider=keycloak")
@@ -467,6 +475,19 @@ public class PartyModuleProperties {
 
         public void setMaxItems(int maxItems) {
             this.maxItems = maxItems;
+        }
+    }
+
+    public static class Pisp {
+        @NotNull
+        private BigDecimal maxSingleAmount = new BigDecimal("10000000.00");
+
+        public BigDecimal getMaxSingleAmount() {
+            return maxSingleAmount;
+        }
+
+        public void setMaxSingleAmount(BigDecimal maxSingleAmount) {
+            this.maxSingleAmount = maxSingleAmount;
         }
     }
 }

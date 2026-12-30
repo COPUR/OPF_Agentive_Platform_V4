@@ -9,6 +9,7 @@ import java.time.Instant;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
@@ -70,9 +71,21 @@ public class PaymentInitiationBindingController {
 
     @ExceptionHandler(PaymentConsentBindingException.class)
     public ResponseEntity<BindingErrorResponse> handleBindingDenied(PaymentConsentBindingException ex) {
-        HttpStatus status = ex.isConflict() ? HttpStatus.CONFLICT : HttpStatus.FORBIDDEN;
+        HttpStatus status = ex.isConflict()
+                ? HttpStatus.CONFLICT
+                : (ex.isBadRequest() ? HttpStatus.BAD_REQUEST : HttpStatus.FORBIDDEN);
         return ResponseEntity.status(status)
                 .body(new BindingErrorResponse(ex.reasonCode(), ex.getMessage(), ex.auditId()));
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<BindingErrorResponse> handleMalformedPayload(HttpMessageNotReadableException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(new BindingErrorResponse(
+                        "MALFORMED_PAYMENT_PAYLOAD",
+                        "Payment initiation request body is malformed JSON or contains invalid field types",
+                        "aud-pisp-" + UUID.randomUUID()
+                ));
     }
 
     private static Jwt extractJwt(Authentication authentication) {

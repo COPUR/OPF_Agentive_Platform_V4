@@ -15,6 +15,7 @@ import com.xbank.opf.party.application.service.PaymentInitiationConsentBindingSe
 import com.xbank.opf.party.application.service.TrustFrameworkDcrService;
 import com.xbank.opf.party.application.service.VrpBillingService;
 import com.xbank.opf.party.application.service.WebhookNotificationService;
+import com.xbank.opf.party.domain.model.PaymentInitiationInputValidator;
 import com.xbank.opf.party.domain.port.out.AispDataPort;
 import com.xbank.opf.party.domain.port.out.BulkBatchRepositoryPort;
 import com.xbank.opf.party.domain.port.out.ConfirmationOfPayeePort;
@@ -193,13 +194,15 @@ public class PartyCapacityConfig {
     public BindPaymentInitiationConsentUseCase bindPaymentInitiationConsentUseCase(
             ConsentRepositoryPort consentRepositoryPort,
             PaymentInitiationBindingPort paymentInitiationBindingPort,
-            PaymentConsentBindingAuditPort paymentConsentBindingAuditPort
+            PaymentConsentBindingAuditPort paymentConsentBindingAuditPort,
+            PartyModuleProperties properties
     ) {
         return new PaymentInitiationConsentBindingService(
                 consentRepositoryPort,
                 paymentInitiationBindingPort,
                 paymentConsentBindingAuditPort,
-                Clock.systemUTC()
+                Clock.systemUTC(),
+                new PaymentInitiationInputValidator(properties.getPisp().getMaxSingleAmount())
         );
     }
 

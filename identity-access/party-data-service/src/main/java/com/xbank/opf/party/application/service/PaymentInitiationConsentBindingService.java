@@ -7,6 +7,7 @@ import com.xbank.opf.party.domain.model.ConsentStatus;
 import com.xbank.opf.party.domain.model.PaymentConsentBindingAuditRecord;
 import com.xbank.opf.party.domain.model.PaymentConsentBindingException;
 import com.xbank.opf.party.domain.model.PaymentInitiationBindingRequest;
+import com.xbank.opf.party.domain.model.PaymentInitiationInputValidator;
 import com.xbank.opf.party.domain.model.PaymentInitiationReceipt;
 import com.xbank.opf.party.domain.port.out.ConsentRepositoryPort;
 import com.xbank.opf.party.domain.port.out.PaymentConsentBindingAuditPort;
@@ -30,6 +31,7 @@ public class PaymentInitiationConsentBindingService implements BindPaymentInitia
     private final PaymentInitiationBindingPort bindingPort;
     private final PaymentConsentBindingAuditPort auditPort;
     private final Clock clock;
+    private final PaymentInitiationInputValidator inputValidator;
 
     public PaymentInitiationConsentBindingService(
             ConsentRepositoryPort consentRepository,
@@ -37,10 +39,21 @@ public class PaymentInitiationConsentBindingService implements BindPaymentInitia
             PaymentConsentBindingAuditPort auditPort,
             Clock clock
     ) {
+        this(consentRepository, bindingPort, auditPort, clock, new PaymentInitiationInputValidator());
+    }
+
+    public PaymentInitiationConsentBindingService(
+            ConsentRepositoryPort consentRepository,
+            PaymentInitiationBindingPort bindingPort,
+            PaymentConsentBindingAuditPort auditPort,
+            Clock clock,
+            PaymentInitiationInputValidator inputValidator
+    ) {
         this.consentRepository = Objects.requireNonNull(consentRepository, "consentRepository is required");
         this.bindingPort = Objects.requireNonNull(bindingPort, "bindingPort is required");
         this.auditPort = Objects.requireNonNull(auditPort, "auditPort is required");
         this.clock = Objects.requireNonNull(clock, "clock is required");
+        this.inputValidator = Objects.requireNonNull(inputValidator, "inputValidator is required");
     }
 
     @Override
@@ -72,6 +85,19 @@ public class PaymentInitiationConsentBindingService implements BindPaymentInitia
                 || currency.length() != 3) {
             throw deny(consentId, idempotencyKey, clientId, interactionId, fingerprint,
                     "INVALID_PAYMENT_REQUEST", "Payment initiation request is missing required fields or has invalid amount/currency", false, now);
+        }
+        var validationFailure = inputValidator.validate(
+                consentId,
+                idempotencyKey,
+                creditorAccount,
+                request.amount(),
+                currency,
+                interactionId
+        );
+        if (validationFailure.isPresent()) {
+            PaymentInitiationInputValidator.ValidationFailure failure = validationFailure.get();
+            throw deny(consentId, idempotencyKey, clientId, interactionId, fingerprint,
+                    failure.reasonCode(), failure.message(), false, true, now);
         }
         if (boundConsentId == null || !consentId.equals(boundConsentId)) {
             throw deny(consentId, idempotencyKey, clientId, interactionId, fingerprint,
@@ -112,7 +138,7 @@ public class PaymentInitiationConsentBindingService implements BindPaymentInitia
                 idempotencyKey,
                 clientId,
                 fingerprint,
-                creditorAccount,
+                creditorAccount.toUpperCase(Locale.ROOT),
                 request.amount(),
                 currency.toUpperCase(Locale.ROOT),
                 "INITIATED",
@@ -167,6 +193,22 @@ public class PaymentInitiationConsentBindingService implements BindPaymentInitia
             boolean conflict,
             Instant now
     ) {
+        return deny(consentId, idempotencyKey, clientId, interactionId, fingerprint,
+                reasonCode, message, conflict, false, now);
+    }
+
+    private PaymentConsentBindingException deny(
+            String consentId,
+            String idempotencyKey,
+            String clientId,
+            String interactionId,
+            String fingerprint,
+            String reasonCode,
+            String message,
+            boolean conflict,
+            boolean badRequest,
+            Instant now
+    ) {
         String auditId = "aud-pisp-" + UUID.randomUUID();
         auditPort.record(new PaymentConsentBindingAuditRecord(
                 auditId,
@@ -179,7 +221,7 @@ public class PaymentInitiationConsentBindingService implements BindPaymentInitia
                 fingerprint,
                 now
         ));
-        return new PaymentConsentBindingException(reasonCode, message, auditId, conflict);
+        return new PaymentConsentBindingException(reasonCode, message, auditId, conflict, badRequest);
     }
 
     private static String trimOrNull(String value) {
