@@ -16,7 +16,9 @@
    - Added Maven `3.9.9` bootstrap fallback in `java-tdd`, `actions/setup-java` (Temurin Java 25, SHA-pinned) in `architecture-and-docs` for PlantUML rendering, and `GITLEAKS_ENABLE_UPLOAD_ARTIFACT: false` in `security-and-iac` while preserving all scan gates unchanged.
    - Extended `scripts/validate_ci_build_hardening.py` and `scripts/test_validate_ci_build_hardening.py` to validate bracketed `[self-hosted, linux, copur-free]` runner lists while still rejecting paid runners.
 4. **Lockfile & Governance Regression Coverage**
-   - Added `test_internal_hitl_dashboard_zod_is_updated` in `scripts/test_portal_lockfile_sync.py` enforcing `zod >= 4.6.7` in `presentation-layer/internal-hitl-dashboard/package-lock.json`.
+   - Synced `zod@4.6.7` in `presentation-layer/developer-portal/package-lock.json` alongside `presentation-layer/internal-hitl-dashboard/package-lock.json` to clear HIGH-severity advisory `GHSA-mrhx-c7xc-m3w5` across both portals for Trivy.
+   - Added `test_portal_zod_entries_are_patched` in `scripts/test_portal_lockfile_sync.py` enforcing `zod >= 4.6.7` in both portal lockfiles.
+   - Cleaned stale `/tmp/gitleaks.tmp` on the persistent `copur-free` runner before `gitleaks-action` and enabled workflow concurrency cancellation.
 
 ## Verification Summary
 
