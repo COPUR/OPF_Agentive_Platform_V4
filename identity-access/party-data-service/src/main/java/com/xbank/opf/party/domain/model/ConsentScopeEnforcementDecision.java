@@ -18,6 +18,7 @@ public record ConsentScopeEnforcementDecision(
 ) {
     public enum Outcome {
         GRANTED,
+        IDEMPOTENT_REPLAY,
         DENIED
     }
 

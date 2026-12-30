@@ -21,6 +21,7 @@ import com.xbank.opf.party.domain.port.out.ConfirmationOfPayeePort;
 import com.xbank.opf.party.domain.port.out.ConformanceRepositoryPort;
 import com.xbank.opf.party.domain.port.out.ConsentRepositoryPort;
 import com.xbank.opf.party.domain.port.out.ConsentScopeAuditPort;
+import com.xbank.opf.party.domain.port.out.ConsentScopeIdempotencyPort;
 import com.xbank.opf.party.domain.port.out.DashboardTelemetryPort;
 import com.xbank.opf.party.domain.port.out.FxRepositoryPort;
 import com.xbank.opf.party.domain.port.out.InsurancePayloadCipherPort;
@@ -207,12 +208,14 @@ public class PartyCapacityConfig {
     public EnforceConsentScopeUseCase enforceConsentScopeUseCase(
             ConsentRepositoryPort consentRepositoryPort,
             AispDataPort aispDataPort,
-            ConsentScopeAuditPort consentScopeAuditPort
+            ConsentScopeAuditPort consentScopeAuditPort,
+            ConsentScopeIdempotencyPort consentScopeIdempotencyPort
     ) {
         return new ConsentScopeEnforcementService(
                 consentRepositoryPort,
                 aispDataPort,
                 consentScopeAuditPort,
+                consentScopeIdempotencyPort,
                 Clock.systemUTC()
         );
     }

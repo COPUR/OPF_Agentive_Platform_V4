@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * Inbound use case for Open Finance consent scope validation, fail-closed token enforcement,
- * and tamper-evident audit trail inspection (OPF-134).
+ * client-scoped idempotency (OPF-130), and tamper-evident audit trail inspection (OPF-134).
  */
 public interface EnforceConsentScopeUseCase {
 
@@ -19,6 +19,29 @@ public interface EnforceConsentScopeUseCase {
     }
 
     record EnforcedBalanceResult(
+            ConsentScopeEnforcementDecision decision,
+            List<AispBalance> balances,
+            ConsentScopeAuditEntry auditEntry
+    ) {
+    }
+
+    record IdempotentScopeResult(
+            String decisionId,
+            String idempotencyKey,
+            String payloadFingerprint,
+            boolean idempotentReplay,
+            String originalAuditId,
+            ConsentScopeEnforcementDecision decision,
+            ConsentScopeAuditEntry auditEntry
+    ) {
+    }
+
+    record IdempotentBalanceResult(
+            String decisionId,
+            String idempotencyKey,
+            String payloadFingerprint,
+            boolean idempotentReplay,
+            String originalAuditId,
             ConsentScopeEnforcementDecision decision,
             List<AispBalance> balances,
             ConsentScopeAuditEntry auditEntry
@@ -37,6 +60,22 @@ public interface EnforceConsentScopeUseCase {
             String accountId,
             ConsentTokenContext tokenContext,
             String interactionId
+    );
+
+    IdempotentScopeResult enforceScopeIdempotent(
+            String consentId,
+            String requestedScope,
+            ConsentTokenContext tokenContext,
+            String interactionId,
+            String idempotencyKey
+    );
+
+    IdempotentBalanceResult enforceAndReadBalancesIdempotent(
+            String consentId,
+            String accountId,
+            ConsentTokenContext tokenContext,
+            String interactionId,
+            String idempotencyKey
     );
 
     List<ConsentScopeAuditEntry> getAuditTrail(String consentId);

@@ -348,6 +348,21 @@ class ConsentScopeEnforcementIdempotencyServiceTest {
                 fp1, decision, "aud-1", "h".repeat(64), null, BASE_TIME
         );
         assertTrue(recordWithNullBalances.balanceSnapshot().isEmpty());
+
+        ConsentScopeEnforcementException nonConflictEx = new ConsentScopeEnforcementException(
+                "CONSENT_SCOPE_INSUFFICIENT", "Denied", "aud-4arg", "h".repeat(64));
+        assertEquals("CONSENT_SCOPE_INSUFFICIENT", nonConflictEx.reasonCode());
+        assertEquals("aud-4arg", nonConflictEx.auditId());
+        assertEquals("h".repeat(64), nonConflictEx.entryHash());
+        assertFalse(nonConflictEx.isConflict());
+
+        // Null boundConsentId branch fails closed with TOKEN_CONSENT_MISMATCH
+        Consent consent = consentService.createConsent("accounts", Duration.ofHours(1));
+        consentService.authorizeConsent(consent.consentId());
+        ConsentTokenContext nullBoundToken = ConsentTokenContext.authenticated(
+                "tpp-null-bound", Set.of("accounts"), null, BASE_TIME.plusSeconds(600), true);
+        assertEquals("TOKEN_CONSENT_MISMATCH", assertThrows(ConsentScopeEnforcementException.class, () ->
+                service.enforceScopeIdempotent(consent.consentId(), "accounts", nullBoundToken, "ix-nb", "idem-nb")).reasonCode());
     }
 
     private static final class CountingAispDataPort implements AispDataPort {

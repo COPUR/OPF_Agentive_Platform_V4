@@ -1,7 +1,12 @@
 package com.xbank.opf.party.infrastructure.config;
 
 import com.mongodb.MongoClientSettings;
+import com.xbank.opf.party.application.port.in.EnforceConsentScopeUseCase;
 import com.xbank.opf.party.infrastructure.adapter.in.web.KubernetesHealthProbesController;
+import com.xbank.opf.party.infrastructure.adapter.out.persistence.InMemoryAispDataAdapter;
+import com.xbank.opf.party.infrastructure.adapter.out.persistence.InMemoryConsentRepository;
+import com.xbank.opf.party.infrastructure.adapter.out.persistence.InMemoryConsentScopeAuditAdapter;
+import com.xbank.opf.party.infrastructure.adapter.out.persistence.InMemoryConsentScopeIdempotencyAdapter;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.config.YamlPropertiesFactoryBean;
 import org.springframework.boot.mongodb.autoconfigure.MongoClientSettingsBuilderCustomizer;
@@ -41,5 +46,14 @@ class PartyCapacityConfigTest {
         assertEquals("UP", probes.health().get("status"));
         assertEquals("liveness", probes.liveness().get("probe"));
         assertEquals("readiness", probes.readiness().get("probe"));
+
+        EnforceConsentScopeUseCase wiredUseCase = config.enforceConsentScopeUseCase(
+                new InMemoryConsentRepository(),
+                new InMemoryAispDataAdapter(),
+                new InMemoryConsentScopeAuditAdapter(),
+                new InMemoryConsentScopeIdempotencyAdapter()
+        );
+        assertNotNull(wiredUseCase);
+        assertTrue(wiredUseCase.verifyAuditIntegrity());
     }
 }

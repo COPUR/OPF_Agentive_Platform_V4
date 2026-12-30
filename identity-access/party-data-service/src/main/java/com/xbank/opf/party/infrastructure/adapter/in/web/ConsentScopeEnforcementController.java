@@ -7,6 +7,7 @@ import com.xbank.opf.party.domain.model.ConsentScopeAuditEntry;
 import com.xbank.opf.party.domain.model.ConsentScopeEnforcementException;
 import com.xbank.opf.party.domain.model.ConsentTokenContext;
 import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -29,7 +30,8 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Fail-closed Open Finance consent scope enforcement and tamper-evident audit trail controller (OPF-134).
+ * Fail-closed Open Finance consent scope enforcement, client-scoped idempotency (OPF-130),
+ * and tamper-evident audit trail controller (OPF-134).
  */
 @RestController
 @RequestMapping("/open-banking/v3.1/aisp/consents")
@@ -37,6 +39,9 @@ public class ConsentScopeEnforcementController {
 
     private static final String INTERACTION_HEADER = "X-FAPI-Interaction-ID";
     private static final String AUDIT_HASH_HEADER = "X-Audit-Chain-Hash";
+    private static final String IDEMPOTENCY_KEY_HEADER = "Idempotency-Key";
+    private static final String APPLIED_IDEMPOTENCY_KEY_HEADER = "X-Idempotency-Key";
+    private static final String REPLAY_HEADER = "X-Idempotent-Replay";
 
     private final EnforceConsentScopeUseCase enforceConsentScopeUseCase;
 
@@ -49,10 +54,46 @@ public class ConsentScopeEnforcementController {
             @PathVariable String consentId,
             @PathVariable String accountId,
             @RequestHeader(value = INTERACTION_HEADER, required = false) String interactionId,
+            @RequestHeader(value = IDEMPOTENCY_KEY_HEADER, required = false) String idempotencyKey,
             Authentication authentication
     ) {
         String resolvedInteraction = resolveInteractionId(interactionId);
         ConsentTokenContext tokenContext = extractTokenContext(authentication);
+        if (idempotencyKey != null) {
+            EnforceConsentScopeUseCase.IdempotentBalanceResult result =
+                    enforceConsentScopeUseCase.enforceAndReadBalancesIdempotent(
+                            consentId,
+                            accountId,
+                            tokenContext,
+                            resolvedInteraction,
+                            idempotencyKey
+                    );
+            List<Map<String, Object>> balances = result.balances().stream()
+                    .map(ConsentScopeEnforcementController::toBalanceDto)
+                    .toList();
+            ConsentScopeAuditEntry audit = result.auditEntry();
+            Map<String, Object> meta = new LinkedHashMap<>();
+            meta.put("TotalPages", 1);
+            meta.put("AuditId", audit.auditId());
+            meta.put("AuditSequence", audit.sequence());
+            meta.put("AuditHash", audit.entryHash());
+            meta.put("DecisionId", result.decisionId());
+            meta.put("OriginalAuditId", result.originalAuditId());
+            meta.put("IdempotentReplay", result.idempotentReplay());
+            meta.put("IdempotencyKey", result.idempotencyKey());
+            meta.put("PayloadFingerprint", result.payloadFingerprint());
+            return ResponseEntity.ok()
+                    .header(INTERACTION_HEADER, resolvedInteraction)
+                    .header(AUDIT_HASH_HEADER, audit.entryHash())
+                    .header(REPLAY_HEADER, Boolean.toString(result.idempotentReplay()))
+                    .header(APPLIED_IDEMPOTENCY_KEY_HEADER, result.idempotencyKey())
+                    .body(Map.of(
+                            "Data", Map.of("Balance", balances),
+                            "Links", Map.of("Self", "/open-banking/v3.1/aisp/consents/" + consentId + "/accounts/" + accountId + "/balances"),
+                            "Meta", meta
+                    ));
+        }
+
         EnforceConsentScopeUseCase.EnforcedBalanceResult result = enforceConsentScopeUseCase.enforceAndReadBalances(
                 consentId,
                 accountId,
@@ -82,12 +123,45 @@ public class ConsentScopeEnforcementController {
     public ResponseEntity<EnforcementResponse> enforceScope(
             @PathVariable String consentId,
             @RequestHeader(value = INTERACTION_HEADER, required = false) String interactionId,
+            @RequestHeader(value = IDEMPOTENCY_KEY_HEADER, required = false) String idempotencyKey,
             @RequestBody(required = false) ScopeEnforcementRequest request,
             Authentication authentication
     ) {
         String resolvedInteraction = resolveInteractionId(interactionId);
         ConsentTokenContext tokenContext = extractTokenContext(authentication);
         String requestedScope = request == null ? null : request.requestedScope();
+        if (idempotencyKey != null) {
+            EnforceConsentScopeUseCase.IdempotentScopeResult result =
+                    enforceConsentScopeUseCase.enforceScopeIdempotent(
+                            consentId,
+                            requestedScope,
+                            tokenContext,
+                            resolvedInteraction,
+                            idempotencyKey
+                    );
+            ConsentScopeAuditEntry audit = result.auditEntry();
+            return ResponseEntity.ok()
+                    .header(INTERACTION_HEADER, resolvedInteraction)
+                    .header(AUDIT_HASH_HEADER, audit.entryHash())
+                    .header(REPLAY_HEADER, Boolean.toString(result.idempotentReplay()))
+                    .header(APPLIED_IDEMPOTENCY_KEY_HEADER, result.idempotencyKey())
+                    .body(new EnforcementResponse(
+                            result.decision().outcome().name(),
+                            result.decision().reasonCode(),
+                            result.decision().consentId(),
+                            result.decision().requestedScope(),
+                            result.decision().grantedScope(),
+                            audit.auditId(),
+                            audit.sequence(),
+                            audit.entryHash(),
+                            result.idempotentReplay(),
+                            result.idempotencyKey(),
+                            result.decisionId(),
+                            result.originalAuditId(),
+                            result.payloadFingerprint()
+                    ));
+        }
+
         EnforceConsentScopeUseCase.EnforcedScopeResult result = enforceConsentScopeUseCase.enforceScope(
                 consentId,
                 requestedScope,
@@ -106,7 +180,12 @@ public class ConsentScopeEnforcementController {
                         result.decision().grantedScope(),
                         audit.auditId(),
                         audit.sequence(),
-                        audit.entryHash()
+                        audit.entryHash(),
+                        false,
+                        null,
+                        null,
+                        audit.auditId(),
+                        null
                 ));
     }
 
@@ -124,9 +203,11 @@ public class ConsentScopeEnforcementController {
     }
 
     @ExceptionHandler(ConsentScopeEnforcementException.class)
-    @ResponseStatus(HttpStatus.FORBIDDEN)
-    public EnforcementErrorResponse handleEnforcementDenied(ConsentScopeEnforcementException ex) {
-        return new EnforcementErrorResponse(ex.reasonCode(), ex.getMessage(), ex.auditId(), ex.entryHash());
+    public ResponseEntity<EnforcementErrorResponse> handleEnforcementDenied(ConsentScopeEnforcementException ex) {
+        HttpStatus status = ex.isConflict() ? HttpStatus.CONFLICT : HttpStatus.FORBIDDEN;
+        return ResponseEntity.status(status)
+                .header(AUDIT_HASH_HEADER, ex.entryHash())
+                .body(new EnforcementErrorResponse(ex.reasonCode(), ex.getMessage(), ex.auditId(), ex.entryHash()));
     }
 
     @ExceptionHandler(AispAccountNotFoundException.class)
@@ -226,7 +307,12 @@ public class ConsentScopeEnforcementController {
             String grantedScope,
             String auditId,
             long auditSequence,
-            String auditHash
+            String auditHash,
+            boolean idempotentReplay,
+            String idempotencyKey,
+            String decisionId,
+            String originalAuditId,
+            String payloadFingerprint
     ) {
     }
 
