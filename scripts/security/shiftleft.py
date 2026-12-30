@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Shift-left CVE gate (Ali, 9 Dec 2026): find vulnerable dependencies, secrets, unpinned base images and risky k8s
+"""Shift-left CVE gate (owner, 9 Dec 2026): find vulnerable dependencies, secrets, unpinned base images and risky k8s
 objects BEFORE code leaves the Mac, at the PR, and before merge, instead of after a canary.
 
 Stdlib only and Python >= 3.9, so the same file is vendored into every repo as scripts/security/shiftleft.py
@@ -19,7 +19,7 @@ DEFAULTS = {
     "SHIFT_LEFT_DEP_BLOCK": "CRITICAL,HIGH",      # dependency advisories (pre-add, pre-push, PR)
     "SHIFT_LEFT_IMAGE_BLOCK": "CRITICAL",         # trivy image findings on the built image
     "SHIFT_LEFT_K8S_BLOCK": "CRITICAL",           # trivy k8s findings in the ephemeral kind cluster
-    "SHIFT_LEFT_CODE_BLOCK": "CRITICAL",          # foxguard code findings (high is recorded only, Ali 9 Dec 06:15)
+    "SHIFT_LEFT_CODE_BLOCK": "CRITICAL",          # foxguard code findings (high is recorded only, owner 9 Dec 06:15)
     "SHIFT_LEFT_AGENT_CONFIG_BLOCK": "CRITICAL,HIGH",
     "SHIFT_LEFT_BASELINE": ".security/cve-baseline.json",
     "SHIFT_LEFT_OSV_DB": "~/.cache/shift-left/osv-db",
@@ -114,7 +114,7 @@ SHELL_INTERPRETERS = frozenset({"sh", "bash", "zsh", "dash", "ksh", "csh", "tcsh
 
 
 def validate_argv(cmd) -> list:
-    """Command-injection guard (Ali, 9 Dec 2026): only a non-empty argv list of str, no NUL/newline in the program,
+    """Command-injection guard (owner, 9 Dec 2026): only a non-empty argv list of str, no NUL/newline in the program,
     and never a shell interpreter or a launcher that runs one (env, xargs). Arguments are passed literally."""
     if not isinstance(cmd, list) or not cmd or not all(isinstance(x, str) for x in cmd):
         raise TypeError("command must be a non-empty argv list of str")
@@ -145,7 +145,7 @@ def _default_run(cmd, env=None, cwd=None, timeout=None, input=None):
 
 
 def _default_guard(c) -> dict:
-    """mac_guard on Ali's Mac; CI runners have no guard file, so the gate runs there."""
+    """mac_guard on owner's Mac; CI runners have no guard file, so the gate runs there."""
     if not os.path.exists(c["mac_guard"]):
         return {"ok": True, "reason": "no mac_guard on this host"}
     rc, out, _ = _default_run([c["mac_guard"]], timeout=60)
@@ -417,11 +417,16 @@ def dockerfile_bases(text: str) -> list:
         if not m:
             continue
         toks = [t for t in m.group(1).split() if not t.startswith("--")]
-        image = re.sub(r"\$\{?([A-Za-z_][A-Za-z0-9_]*)\}?", lambda x: args.get(x.group(1), x.group(0)), toks[0])
-        if len(toks) >= 3 and toks[1].lower() == "as":
-            stages.add(toks[2])
-        if image in stages and image != toks[2 if len(toks) >= 3 else 0]:
+        if not toks:
             continue
+        image = re.sub(r"\$\{?([A-Za-z_][A-Za-z0-9_]*)\}?", lambda x: args.get(x.group(1), x.group(0)), toks[0])
+        stage_alias = toks[2].lower() if len(toks) >= 3 and toks[1].lower() == "as" else None
+        if image.lower() in stages:
+            if stage_alias:
+                stages.add(stage_alias)
+            continue
+        if stage_alias:
+            stages.add(stage_alias)
         if image.lower() == "scratch":
             out.append({"line": n, "image": "scratch", "pinned": True, "minimal": True})
             continue
@@ -465,7 +470,9 @@ def parse_trivy(text: str) -> list:
             if m.get("Status", "FAIL") == "FAIL":
                 out.append({"key": f"misconfig:{pre or r.get('Target', '')}|{m['ID']}", "id": m["ID"], "severity": _norm_sev(m.get("Severity"))})
         for v in r.get("Vulnerabilities") or []:
-            out.append({"key": f"trivy:{v['PkgName']}@{v.get('InstalledVersion', '')}|{v['VulnerabilityID']}", "id": v["VulnerabilityID"],
+            vkey = (f"trivy:{pre}|{v['PkgName']}@{v.get('InstalledVersion', '')}|{v['VulnerabilityID']}"
+                    if pre else f"trivy:{v['PkgName']}@{v.get('InstalledVersion', '')}|{v['VulnerabilityID']}")
+            out.append({"key": vkey, "id": v["VulnerabilityID"],
                         "package": v["PkgName"], "version": v.get("InstalledVersion", ""), "severity": _norm_sev(v.get("Severity"))})
     return out
 
@@ -493,34 +500,44 @@ def image_scan(root, c: dict, baseline: set, out_dir, run=None) -> dict:
                           str(pathlib.Path(root, im["context"]))], timeout=c["timeout"] * 30)
         if rc != 0:
             raise ScanError(f"docker build {im['name']} rc={rc}: {mask(err[-300:])}")
-        rc, out, err = run([c["bins"]["trivy"], "image", "--quiet", "--format", "json", "--scanners", "vuln", tag], timeout=c["timeout"] * 15)
-        if rc != 0:
-            raise ScanError(f"trivy image {im['name']} rc={rc}: {mask(err[-300:])}")
-        fs = parse_trivy(out)
-        ev = evaluate(fs, c["image_block"], baseline)
-        blocking += ev["blocking"]
-        sb = out_dir / f"{im['name']}.cdx.json"
-        run([c["bins"]["trivy"], "image", "--quiet", "--format", "cyclonedx", "--output", str(sb), tag], timeout=c["timeout"] * 15)
-        sboms.append(str(sb))
-        run([c["bins"]["docker"], "image", "rm", "-f", tag], timeout=120)   # keep runner/Mac disks free
-        res.append({"name": im["name"], "critical": _sev_count(fs, "CRITICAL"), "high": _sev_count(fs, "HIGH"),
-                    "new_blocking": [f["key"] for f in ev["blocking"]], "findings": fs})
+        try:
+            rc, out, err = run([c["bins"]["trivy"], "image", "--quiet", "--format", "json", "--scanners", "vuln", tag], timeout=c["timeout"] * 15)
+            if rc != 0:
+                raise ScanError(f"trivy image {im['name']} rc={rc}: {mask(err[-300:])}")
+            fs = parse_trivy(out)
+            ev = evaluate(fs, c["image_block"], baseline)
+            blocking += ev["blocking"]
+            sb = out_dir / f"{im['name']}.cdx.json"
+            sb_rc, _, sb_err = run([c["bins"]["trivy"], "image", "--quiet", "--format", "cyclonedx", "--output", str(sb), tag], timeout=c["timeout"] * 15)
+            if sb_rc != 0 or not sb.is_file() or sb.stat().st_size == 0:
+                raise ScanError(f"trivy cyclonedx SBOM {im['name']} rc={sb_rc}: {mask(sb_err[-300:])}")
+            sboms.append(str(sb))
+            res.append({"name": im["name"], "critical": _sev_count(fs, "CRITICAL"), "high": _sev_count(fs, "HIGH"),
+                        "new_blocking": [f["key"] for f in ev["blocking"]], "findings": fs})
+        finally:
+            run([c["bins"]["docker"], "image", "rm", "-f", tag], timeout=120)   # keep runner disks free
     return {"verdict": "block" if blocking else "pass", "prebuild": pre, "images": res, "sboms": sboms}
 
 
 # ---------------------------------------------------------------- 0security free modes in CI
+def _strip_dot_slash(path) -> str:
+    return re.sub(r"^(?:\./)+", "", str(path or ""))
+
+
 def zerosec_diff(root, base: str, c: dict, baseline: set, run=None, out_dir=None) -> dict:
     run = run or _default_run
     rc, out, err = run([c["bins"]["foxguard"], "diff", base, ".", "--format", "json"], cwd=str(root), timeout=c["timeout"] * 10)
     if rc not in (0, 1):
         raise ScanError(f"foxguard rc={rc}: {mask(err[-300:])}")
-    fs = [{"key": f"foxguard:{x.get('rule_id')}@{str(x.get('file', '')).lstrip('./')}", "severity": _norm_sev(x.get("severity")),
-           "line": x.get("line")} for x in json.loads(out or "{}").get("findings", [])]
+    fg_findings = (json.loads(out or "{}") or {}).get("findings") or []
+    fs = [{"key": f"foxguard:{x.get('rule_id')}@{_strip_dot_slash(x.get('file', ''))}", "severity": _norm_sev(x.get("severity")),
+           "line": x.get("line")} for x in fg_findings]
     rc, out, err = run([c["bins"]["zerosec"], "sbom", "agent-config", ".", "--format", "json"], cwd=str(root), timeout=c["timeout"] * 5)
     if rc not in (0, 1):
         raise ScanError(f"0security agent-config rc={rc}: {mask(err[-300:])}")
-    ac = [{"key": f"agent-config:{x.get('ruleId')}@{x.get('file')}", "severity": _norm_sev(x.get("severity"))}
-          for x in json.loads(out or "{}").get("findings", [])]
+    ac_findings = (json.loads(out or "{}") or {}).get("findings") or []
+    ac = [{"key": f"agent-config:{x.get('ruleId')}@{_strip_dot_slash(x.get('file', ''))}", "severity": _norm_sev(x.get("severity"))}
+          for x in ac_findings]
     e1, e2 = evaluate(fs, c["code_block"], baseline), evaluate(ac, c["agent_config_block"], baseline)
     blocking = e1["blocking"] + e2["blocking"]
     return {"verdict": "block" if blocking else "pass", "blocking": blocking, "recorded": e1["recorded"] + e2["recorded"],
@@ -610,8 +627,11 @@ def kind_gate(root, c: dict, run=None, guard=None, baseline=None) -> dict:
         elif inp["compose"]:
             for f in inp["compose"]:
                 od = os.path.join(work, "compose-" + f.replace("/", "_"))
-                if run([c["bins"]["kompose"], "convert", "-f", str(root / f), "-o", od + "/"], timeout=120)[0] == 0:
+                k_rc, _, k_err = run([c["bins"]["kompose"], "convert", "-f", str(root / f), "-o", od + "/"], timeout=120)
+                if k_rc == 0:
                     apply(od, f, recursive=True)
+                else:
+                    res["apply_failed"].append({"file": f, "error": mask(k_err.strip()[-200:])})
             res["compose"] = "converted"
         fs = [f for f in scan("repo") if f["key"] not in platform]
         ev = evaluate(fs, c["k8s_block"], baseline)
@@ -689,7 +709,7 @@ def main(argv=None, run=None, env=None, guard=None) -> int:
             n = write_baseline(root / c["baseline"], fs, a.note)
             return _emit({"baseline": str(root / c["baseline"]), "entries": n}, 0)
         return _emit(r, _verdict_code(r.get("verdict", r.get("state"))))
-    except (ConfigError, ScanError, ValueError, OSError) as e:
+    except (ConfigError, ScanError, ValueError, OSError, subprocess.TimeoutExpired, KeyError) as e:
         return _emit({"verdict": "error", "error": mask(str(e))}, 2)
 
 

@@ -4,12 +4,13 @@
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$here/shift-left-init.sh"
-dir="$(eval echo "$SHIFT_LEFT_TOOLS_DIR")"; mkdir -p "$dir"
+dir="${SHIFT_LEFT_TOOLS_DIR/#\~/$HOME}"
+mkdir -p "$dir"
 case "$(uname -m)" in x86_64|amd64) a=amd64;; aarch64|arm64) a=arm64;; *) echo "unsupported arch" >&2; exit 2;; esac
 [ "$(uname -s)" = Linux ] || { echo "install-tools.sh is for Linux CI runners; on the Mac use brew" >&2; exit 0; }
 fetch() { # url sha256 dest [tar-member]
   local tmp; tmp="$(mktemp)"
-  curl -fsSL --retry 3 -o "$tmp" "$1"
+  curl -fsSL --connect-timeout 15 --max-time 180 --retry 3 -o "$tmp" "$1"
   echo "$2  $tmp" | sha256sum -c - >/dev/null || { echo "checksum mismatch for $1" >&2; exit 2; }
   if [ -n "${4:-}" ]; then tar -xzf "$tmp" -C "$dir" "$4"; else install -m 0755 "$tmp" "$3"; fi
   rm -f "$tmp"
