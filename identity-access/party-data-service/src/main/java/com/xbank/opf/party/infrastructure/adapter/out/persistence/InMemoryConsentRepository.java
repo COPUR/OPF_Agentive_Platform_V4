@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
@@ -23,6 +24,19 @@ public class InMemoryConsentRepository implements ConsentRepositoryPort {
     @Override
     public Optional<Consent> findById(String consentId) {
         return Optional.ofNullable(consents.get(consentId));
+    }
+
+    @Override
+    public boolean compareAndSet(Consent updated, long expectedVersion) {
+        AtomicBoolean swapped = new AtomicBoolean(false);
+        consents.compute(updated.consentId(), (id, existing) -> {
+            if (existing == null || existing.version() != expectedVersion) {
+                return existing;
+            }
+            swapped.set(true);
+            return updated;
+        });
+        return swapped.get();
     }
 
     public List<Consent> snapshot(int limit) {

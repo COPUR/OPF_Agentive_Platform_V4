@@ -230,7 +230,7 @@ class ConsentScopeConcurrencyTest {
             @Override
             public boolean compareAndSet(Consent updated, long expectedVersion) {
                 // Simulate concurrent revocation winning the CAS race
-                current = authorised.revoke(BASE_TIME.plusMinutes(5));
+                current = authorised.revoke(BASE_TIME.plus(Duration.ofMinutes(5)));
                 return false;
             }
         };
@@ -239,13 +239,13 @@ class ConsentScopeConcurrencyTest {
                 racingRepo,
                 new InMemoryAispDataAdapter(),
                 auditAdapter,
-                Clock.fixed(BASE_TIME.plusMinutes(20), ZoneOffset.UTC)
+                Clock.fixed(BASE_TIME.plus(Duration.ofMinutes(20)), ZoneOffset.UTC)
         );
         ConsentTokenContext token = ConsentTokenContext.authenticated(
                 "tpp-exp-race",
                 Set.of("accounts", "balances"),
                 authorised.consentId(),
-                BASE_TIME.plusHours(1),
+                BASE_TIME.plus(Duration.ofHours(1)),
                 true
         );
 
