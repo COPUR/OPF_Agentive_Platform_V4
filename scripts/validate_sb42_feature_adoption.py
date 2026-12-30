@@ -63,7 +63,7 @@ def validate_repo(repo_root: pathlib.Path) -> Sb42AdoptionResult:
 
         if "forward-headers-strategy" in text:
             errors.append(f"{svc}/application.yml: forbidden legacy server.forward-headers-strategy")
-        if not re.search(r"strategy:\s*framework\b", text):
+        if not re.search(r"(?m)^\s+strategy:\s*framework\b", text):
             errors.append(f"{svc}/application.yml: missing server.request.header.forwarded.strategy: framework")
         if not re.search(r"use-prefix:\s*false\b", text):
             errors.append(f"{svc}/application.yml: missing server.request.header.forwarded.use-prefix: false")
