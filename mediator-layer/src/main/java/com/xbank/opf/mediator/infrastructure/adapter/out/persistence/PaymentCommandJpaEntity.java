@@ -4,17 +4,24 @@ import com.xbank.opf.mediator.domain.model.PaymentCommand;
 import com.xbank.opf.mediator.domain.model.PaymentCommandStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EntityListeners;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
 import java.math.BigDecimal;
 import java.time.Instant;
 
 @Entity
+@EntityListeners(ComplianceAuditEntityListener.class)
 @Table(name = "mediator_payment_commands")
 class PaymentCommandJpaEntity {
+
+    @Version
+    @Column(name = "version", nullable = false)
+    private long version;
 
     @Id
     @Column(name = "command_id", nullable = false, length = 128)
@@ -58,16 +65,20 @@ class PaymentCommandJpaEntity {
         PaymentCommandJpaEntity entity = new PaymentCommandJpaEntity();
         entity.commandId = domain.commandId();
         entity.idempotencyKey = domain.idempotencyKey();
-        entity.sourceAccount = domain.sourceAccount();
-        entity.targetAccount = domain.targetAccount();
-        entity.amount = domain.amount();
-        entity.currency = domain.currency();
-        entity.traceId = domain.traceId();
-        entity.epoch = domain.epoch();
-        entity.status = domain.status();
-        entity.createdAt = domain.createdAt();
-        entity.updatedAt = domain.updatedAt();
+        entity.updateFromDomain(domain);
         return entity;
+    }
+
+    void updateFromDomain(PaymentCommand domain) {
+        this.sourceAccount = domain.sourceAccount();
+        this.targetAccount = domain.targetAccount();
+        this.amount = domain.amount();
+        this.currency = domain.currency();
+        this.traceId = domain.traceId();
+        this.epoch = domain.epoch();
+        this.status = domain.status();
+        this.createdAt = domain.createdAt();
+        this.updatedAt = domain.updatedAt();
     }
 
     PaymentCommand toDomain() {
