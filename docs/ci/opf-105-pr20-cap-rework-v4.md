@@ -19,6 +19,8 @@
    - Synced `zod@4.6.7` in `presentation-layer/developer-portal/package-lock.json` alongside `presentation-layer/internal-hitl-dashboard/package-lock.json` to clear HIGH-severity advisory `GHSA-mrhx-c7xc-m3w5` across both portals for Trivy.
    - Added `test_portal_zod_entries_are_patched` in `scripts/test_portal_lockfile_sync.py` enforcing `zod >= 4.6.7` in both portal lockfiles.
    - Cleaned stale `/tmp/gitleaks.tmp` on the persistent `copur-free` runner before `gitleaks-action`, persisted Trivy DB cache outside the checkout (`/tmp/copur-trivy-cache`) with `20m` timeout and multi-registry mirror fallback (`ghcr.io`/`public.ecr.aws`/`mirror.gcr.io`), and enabled workflow concurrency cancellation.
+5. **Transitive Maven CVE Remediation (Trivy `CRITICAL,HIGH` = 0)**
+   - Managed transitive versions in `ai-patterns/pom.xml`, `cognitive-layer/pom.xml`, and `mediator-layer/pom.xml` to latest patched releases: `at.yawk.lz4:lz4-java:1.17.1` (`CVE-2026-106451`), `com.google.guava:guava:33.8.0-jre` (`CVE-2026-102554`), and `org.xerial.snappy:snappy-java:1.1.10.13` (`CVE-2026-108106`, `CVE-2026-93451`, `CVE-2026-93452`).
 
 ## Verification Summary
 
