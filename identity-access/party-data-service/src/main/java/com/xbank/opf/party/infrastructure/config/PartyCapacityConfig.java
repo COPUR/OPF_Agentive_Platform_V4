@@ -1,5 +1,6 @@
 package com.xbank.opf.party.infrastructure.config;
 
+import com.xbank.opf.party.application.port.in.BindPaymentInitiationConsentUseCase;
 import com.xbank.opf.party.application.port.in.ManageConsentUseCase;
 import com.xbank.opf.party.application.service.AispDataService;
 import com.xbank.opf.party.application.service.BulkPayrollService;
@@ -8,6 +9,7 @@ import com.xbank.opf.party.application.service.ConsentManagementService;
 import com.xbank.opf.party.application.service.DashboardTelemetryService;
 import com.xbank.opf.party.application.service.FxRemittanceService;
 import com.xbank.opf.party.application.service.InsuranceOrchestrationService;
+import com.xbank.opf.party.application.service.PaymentInitiationConsentBindingService;
 import com.xbank.opf.party.application.service.TrustFrameworkDcrService;
 import com.xbank.opf.party.application.service.VrpBillingService;
 import com.xbank.opf.party.application.service.WebhookNotificationService;
@@ -20,12 +22,15 @@ import com.xbank.opf.party.domain.port.out.DashboardTelemetryPort;
 import com.xbank.opf.party.domain.port.out.FxRepositoryPort;
 import com.xbank.opf.party.domain.port.out.InsurancePayloadCipherPort;
 import com.xbank.opf.party.domain.port.out.InsuranceRepositoryPort;
+import com.xbank.opf.party.domain.port.out.PaymentConsentBindingAuditPort;
+import com.xbank.opf.party.domain.port.out.PaymentInitiationBindingPort;
 import com.xbank.opf.party.domain.port.out.SoftwareStatementVerifierPort;
 import com.xbank.opf.party.domain.port.out.TrustFrameworkRepositoryPort;
 import com.xbank.opf.party.domain.port.out.VrpRepositoryPort;
 import com.xbank.opf.party.domain.port.out.WebhookRepositoryPort;
 import com.xbank.opf.party.domain.port.out.WebhookSignerPort;
 import com.xbank.opf.party.domain.port.out.WebhookTransportPort;
+import java.time.Clock;
 import org.springframework.boot.mongodb.autoconfigure.MongoClientSettingsBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -178,6 +183,20 @@ public class PartyCapacityConfig {
                 conformanceRepositoryPort,
                 properties.getConformance().getMaxItems(),
                 properties.getConformance().isEnabled()
+        );
+    }
+
+    @Bean
+    public BindPaymentInitiationConsentUseCase bindPaymentInitiationConsentUseCase(
+            ConsentRepositoryPort consentRepositoryPort,
+            PaymentInitiationBindingPort paymentInitiationBindingPort,
+            PaymentConsentBindingAuditPort paymentConsentBindingAuditPort
+    ) {
+        return new PaymentInitiationConsentBindingService(
+                consentRepositoryPort,
+                paymentInitiationBindingPort,
+                paymentConsentBindingAuditPort,
+                Clock.systemUTC()
         );
     }
 }

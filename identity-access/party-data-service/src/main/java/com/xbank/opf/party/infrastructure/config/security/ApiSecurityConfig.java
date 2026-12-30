@@ -156,6 +156,7 @@ public class ApiSecurityConfig {
                                 "/open-banking/v3.1/aisp/accounts/*/transactions")
                         .access(openFinanceAispManager)
                         .requestMatchers("/open-banking/v3.1/vrp/**").access(openFinanceVrpManager)
+                        .requestMatchers("/open-banking/v3.1/pisp/**").access(openFinanceVrpManager)
                         .requestMatchers("/internal/sca/vrp/**").access(consentManager)
                         .requestMatchers("/open-banking/v3.1/bulk/**").access(openFinanceVrpManager)
                         .requestMatchers("/internal/sca/bulk/**").access(consentManager)
