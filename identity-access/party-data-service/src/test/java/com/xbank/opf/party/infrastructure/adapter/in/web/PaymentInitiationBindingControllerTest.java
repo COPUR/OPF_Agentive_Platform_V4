@@ -211,6 +211,26 @@ class PaymentInitiationBindingControllerTest {
                 .andExpect(header().string("X-Idempotent-Replay", "false"))
                 .andExpect(jsonPath("$.status").value("INITIATED"));
 
+        // Missing JSON payload -> 403 INVALID_PAYMENT_REQUEST with auditId
+        mockMvc.perform(post("/open-banking/v3.1/pisp/consents/{consentId}/payments", consent.consentId())
+                        .header("Idempotency-Key", "idem-http-131-empty-body")
+                        .with(jwt()
+                                .jwt(j -> j
+                                        .issuer("https://auth.xbank.local/realms/openfinance")
+                                        .audience(List.of("opf-openfinance-api"))
+                                        .expiresAt(Instant.now().plusSeconds(600))
+                                        .claim("client_id", "tpp-pisp-01")
+                                        .claim("identity_type", "TPP")
+                                        .claim("scope", "openfinance:payments")
+                                        .claim("consent_id", consent.consentId())
+                                        .claim("cnf", Map.of("x5t#S256", "cert-thumb-01")))
+                                .authorities(
+                                        new SimpleGrantedAuthority("SCOPE_openfinance:payments"),
+                                        new SimpleGrantedAuthority("IDENTITY_TPP"))))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("INVALID_PAYMENT_REQUEST"))
+                .andExpect(jsonPath("$.auditId").isNotEmpty());
+
         // Unauthenticated -> 401 Unauthorized
         mockMvc.perform(post("/open-banking/v3.1/pisp/consents/{consentId}/payments", consent.consentId())
                         .header("Idempotency-Key", "idem-http-131-unauth")

@@ -145,6 +145,18 @@ class PaymentInitiationConsentBindingServiceTest {
 
     @Test
     void rejectsMissingFieldsMismatchedTokenMissingConsentRevokedExpiredUnauthorizedAndWrongScope() {
+        // Null request
+        PaymentConsentBindingException nullReq = assertThrows(PaymentConsentBindingException.class, () ->
+                service.initiatePayment(null));
+        assertEquals("INVALID_PAYMENT_REQUEST", nullReq.reasonCode());
+
+        // Null-field fingerprint normalization and unavailable digest guard
+        PaymentInitiationBindingRequest sparse = new PaymentInitiationBindingRequest(
+                null, null, null, null, null, null, null, null);
+        assertEquals(64, sparse.payloadFingerprint().length());
+        assertThrows(IllegalStateException.class, () ->
+                PaymentInitiationBindingRequest.digestHex("probe", "NO_SUCH_DIGEST_ALGO"));
+
         // Missing idempotency key
         PaymentConsentBindingException missingKey = assertThrows(PaymentConsentBindingException.class, () ->
                 service.initiatePayment(new PaymentInitiationBindingRequest(

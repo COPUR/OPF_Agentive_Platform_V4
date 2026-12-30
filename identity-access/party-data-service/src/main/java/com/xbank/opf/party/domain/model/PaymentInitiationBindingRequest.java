@@ -33,11 +33,15 @@ public record PaymentInitiationBindingRequest(
     }
 
     private static String sha256Hex(String input) {
+        return digestHex(input, "SHA-256");
+    }
+
+    public static String digestHex(String input, String algorithm) {
         try {
-            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            MessageDigest digest = MessageDigest.getInstance(algorithm);
             return HexFormat.of().formatHex(digest.digest(input.getBytes(StandardCharsets.UTF_8)));
         } catch (NoSuchAlgorithmException ex) {
-            throw new IllegalStateException("SHA-256 unavailable", ex);
+            throw new IllegalStateException("Digest algorithm unavailable: " + algorithm, ex);
         }
     }
 }
