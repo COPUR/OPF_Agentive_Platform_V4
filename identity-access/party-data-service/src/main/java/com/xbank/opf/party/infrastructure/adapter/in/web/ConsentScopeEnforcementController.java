@@ -5,15 +5,19 @@ import com.xbank.opf.party.domain.model.AispAccountNotFoundException;
 import com.xbank.opf.party.domain.model.AispBalance;
 import com.xbank.opf.party.domain.model.ConsentScopeAuditEntry;
 import com.xbank.opf.party.domain.model.ConsentScopeEnforcementException;
+import com.xbank.opf.party.domain.model.ConsentScopeInputValidationException;
+import com.xbank.opf.party.domain.model.ConsentScopeInputValidator;
 import com.xbank.opf.party.domain.model.ConsentTokenContext;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -123,6 +127,18 @@ public class ConsentScopeEnforcementController {
                 .body(new AuditTrailResponse(consentId, chainVerified, entries.size(), entries));
     }
 
+    @ExceptionHandler(ConsentScopeInputValidationException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public EnforcementErrorResponse handleInputValidationFailed(ConsentScopeInputValidationException ex) {
+        return new EnforcementErrorResponse(ex.reasonCode(), ex.getMessage(), ex.auditId(), ex.entryHash());
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public EnforcementErrorResponse handleMalformedJsonPayload(HttpMessageNotReadableException ex) {
+        return new EnforcementErrorResponse("INVALID_REQUEST_PAYLOAD", "Malformed JSON request payload", "", "");
+    }
+
     @ExceptionHandler(ConsentScopeEnforcementException.class)
     @ResponseStatus(HttpStatus.FORBIDDEN)
     public EnforcementErrorResponse handleEnforcementDenied(ConsentScopeEnforcementException ex) {
@@ -210,9 +226,17 @@ public class ConsentScopeEnforcementController {
     }
 
     private static String resolveInteractionId(String interactionId) {
-        return interactionId == null || interactionId.isBlank()
-                ? UUID.randomUUID().toString()
-                : interactionId.trim();
+        if (interactionId == null || interactionId.isBlank()) {
+            return UUID.randomUUID().toString();
+        }
+        Optional<ConsentScopeInputValidator.ValidationFailure> failure =
+                ConsentScopeInputValidator.validateInteractionId(interactionId);
+        if (failure.isPresent()) {
+            ConsentScopeInputValidator.ValidationFailure detail = failure.get();
+            throw new ConsentScopeInputValidationException(
+                    detail.reasonCode(), detail.message(), "", "", detail.fieldName());
+        }
+        return interactionId.trim();
     }
 
     public record ScopeEnforcementRequest(String requestedScope) {

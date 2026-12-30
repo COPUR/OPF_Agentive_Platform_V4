@@ -49,4 +49,16 @@ public record ConsentTokenContext(
         }
         return false;
     }
+
+    public boolean hasAllScopes(Set<String> requiredScopes) {
+        if (requiredScopes == null || requiredScopes.isEmpty()) {
+            return false;
+        }
+        for (String scope : requiredScopes) {
+            if (!hasScope(scope)) {
+                return false;
+            }
+        }
+        return true;
+    }
 }

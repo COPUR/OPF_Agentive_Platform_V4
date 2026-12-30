@@ -177,4 +177,31 @@ class ConsentScopeInputValidationTest {
 
         assertTrue(service.verifyAuditIntegrity());
     }
+
+    @Test
+    void coversValidatorEdgeCasesSanitizationAndExceptionFieldMetadata() {
+        assertTrue(com.xbank.opf.party.domain.model.ConsentScopeInputValidator.validateConsentId(null).isPresent());
+        assertTrue(com.xbank.opf.party.domain.model.ConsentScopeInputValidator.validateConsentId(" ").isPresent());
+        assertTrue(com.xbank.opf.party.domain.model.ConsentScopeInputValidator.validateAccountId(null).isPresent());
+        assertTrue(com.xbank.opf.party.domain.model.ConsentScopeInputValidator.validateAccountId("acc\u0007bad").isPresent());
+        assertTrue(com.xbank.opf.party.domain.model.ConsentScopeInputValidator.validateInteractionId(null).isEmpty());
+        assertTrue(com.xbank.opf.party.domain.model.ConsentScopeInputValidator.validateInteractionId(" ").isEmpty());
+        assertTrue(com.xbank.opf.party.domain.model.ConsentScopeInputValidator.validateClientId(null).isPresent());
+        assertTrue(com.xbank.opf.party.domain.model.ConsentScopeInputValidator.validateClientId("bad client").isPresent());
+        assertTrue(com.xbank.opf.party.domain.model.ConsentScopeInputValidator.validateRequestedScope(null).isPresent());
+        assertTrue(com.xbank.opf.party.domain.model.ConsentScopeInputValidator.validateRequestedScope(" ").isPresent());
+        assertTrue(com.xbank.opf.party.domain.model.ConsentScopeInputValidator.validateRequestedScope("accounts,").isPresent());
+        assertEquals(null, com.xbank.opf.party.domain.model.ConsentScopeInputValidator.sanitizeForAudit(null));
+        assertEquals("clean", com.xbank.opf.party.domain.model.ConsentScopeInputValidator.sanitizeForAudit("cl\u0000e\u007fan"));
+
+        ConsentTokenContext token = ConsentTokenContext.authenticated(
+                "tpp-137", Set.of("accounts"), "c-1", BASE_TIME.plusSeconds(60), true);
+        assertFalse(token.hasAllScopes(null));
+        assertFalse(token.hasAllScopes(Set.of()));
+
+        com.xbank.opf.party.domain.model.ConsentScopeInputValidationException ex =
+                new com.xbank.opf.party.domain.model.ConsentScopeInputValidationException(
+                        "INVALID_ACCOUNT_ID", "bad account", "aud-1", "hash-1", "accountId");
+        assertEquals("accountId", ex.fieldName());
+    }
 }
