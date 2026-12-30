@@ -47,6 +47,14 @@ class PortalLockfileSyncTest(unittest.TestCase):
         self._assert_min_package_version(PORTALS, "browserslist", (4, 29, 6))
         self._assert_min_package_version(PORTALS, "brace-expansion", (5, 1, 2))
 
+    def test_hono_mcp_server_lock_entries_are_patched(self):
+        self._assert_min_package_version(("opf-nebras-mcp-server",), "hono", (4, 13, 28))
+        pkg = json.loads((ROOT / "opf-nebras-mcp-server" / "package.json").read_text(encoding="utf-8"))
+        override = pkg.get("overrides", {}).get("hono", "")
+        self.assertTrue(override, "opf-nebras-mcp-server/package.json must pin overrides.hono")
+        parsed = tuple(int(part) for part in override.split(".")[:3])
+        self.assertGreaterEqual(parsed, (4, 13, 28), f"opf-nebras-mcp-server: overrides.hono={override}")
+
 
 if __name__ == "__main__":
     unittest.main()
