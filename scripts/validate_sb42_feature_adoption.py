@@ -63,7 +63,7 @@ def validate_repo(repo_root: pathlib.Path) -> Sb42AdoptionResult:
 
         if "forward-headers-strategy" in text:
             errors.append(f"{svc}/application.yml: forbidden legacy server.forward-headers-strategy")
-        if not re.search(r"strategy:\s*framework\b", text):
+        if not re.search(r"(?m)^\s+strategy:\s*framework\b", text):
             errors.append(f"{svc}/application.yml: missing server.request.header.forwarded.strategy: framework")
         if not re.search(r"use-prefix:\s*false\b", text):
             errors.append(f"{svc}/application.yml: missing server.request.header.forwarded.use-prefix: false")
@@ -73,8 +73,8 @@ def validate_repo(repo_root: pathlib.Path) -> Sb42AdoptionResult:
             errors.append(f"{svc}/application.yml: missing management.opentelemetry.otlp.endpoint env placeholder")
         if "OTEL_EXPORTER_OTLP_COMPRESSION" not in text:
             errors.append(f"{svc}/application.yml: missing management.opentelemetry.otlp.compression env placeholder")
-        if not re.search(r"fail:\s*error\b", text):
-            errors.append(f"{svc}/application.yml: missing spring.properties.migrator.fail: error")
+        if not re.search(r"fail:\s*on-error\b", text):
+            errors.append(f"{svc}/application.yml: missing spring.properties.migrator.fail: on-error")
 
         if svc in KAFKA_SERVICES and not re.search(r"await-async-results-on-stop:\s*true\b", text):
             errors.append(f"{svc}/application.yml: missing spring.kafka.listener.await-async-results-on-stop: true")
