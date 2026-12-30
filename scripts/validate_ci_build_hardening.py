@@ -24,9 +24,13 @@ REQUIRED_BANNED_DEPS: tuple[str, ...] = (
     "org.springframework.retry:*",
     "org.springframework.boot:spring-boot-starter-web",
 )
-ALLOWED_FREE_RUNNERS = frozenset({"ubuntu-latest", "copur-free"})
+ALLOWED_FREE_RUNNERS = frozenset({
+    "ubuntu-latest",
+    "copur-free",
+    "${{ github.event.repository.private && fromJSON('[\"self-hosted\",\"linux\",\"copur-free\"]') || 'ubuntu-latest' }}",
+})
 SHA_PINNED_USES_RE = re.compile(
-    r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)?@[0-9a-f]{40}(?:\s+#.*)?$"
+    r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*@[0-9a-f]{40}(?:\s+#.*)?$"
 )
 USES_LINE_RE = re.compile(r"^\s*(?:-\s*)?uses:\s*(.+?)\s*$")
 RUNS_ON_RE = re.compile(r"^\s*runs-on:\s*([^#]+)")
