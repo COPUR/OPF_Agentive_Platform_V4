@@ -1,7 +1,7 @@
 package com.xbank.opf.cognitive.adapter.in.web;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.xbank.opf.cognitive.domain.model.CallerIdentity;
 import com.xbank.opf.cognitive.domain.model.IdentityFamily;
 import jakarta.servlet.FilterChain;
@@ -156,8 +156,8 @@ public class CognitiveIdentitySeparationFilter extends OncePerRequestFilter {
             Optional<IdentityFamily> family = Optional.empty();
             for (String claimName : IDENTITY_CLAIM_NAMES) {
                 JsonNode claim = payload.get(claimName);
-                if (claim != null && claim.isTextual()) {
-                    family = IdentityFamily.parse(claim.asText());
+                if (claim != null && claim.isString()) {
+                    family = IdentityFamily.parse(claim.asString());
                     if (family.isPresent()) {
                         break;
                     }
@@ -179,14 +179,14 @@ public class CognitiveIdentitySeparationFilter extends OncePerRequestFilter {
         if (audNode == null || audNode.isNull()) {
             return Set.of();
         }
-        if (audNode.isTextual() && !audNode.asText().isBlank()) {
-            return Set.of(audNode.asText().trim());
+        if (audNode.isString() && !audNode.asString().isBlank()) {
+            return Set.of(audNode.asString().trim());
         }
         if (audNode.isArray()) {
             java.util.LinkedHashSet<String> values = new java.util.LinkedHashSet<>();
             for (JsonNode item : audNode) {
-                if (item.isTextual() && !item.asText().isBlank()) {
-                    values.add(item.asText().trim());
+                if (item.isString() && !item.asString().isBlank()) {
+                    values.add(item.asString().trim());
                 }
             }
             return Set.copyOf(values);
@@ -197,8 +197,8 @@ public class CognitiveIdentitySeparationFilter extends OncePerRequestFilter {
     private static String firstText(JsonNode payload, String... names) {
         for (String name : names) {
             JsonNode node = payload.get(name);
-            if (node != null && node.isTextual() && !node.asText().isBlank()) {
-                return node.asText().trim();
+            if (node != null && node.isString() && !node.asString().isBlank()) {
+                return node.asString().trim();
             }
         }
         return null;

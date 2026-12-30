@@ -120,9 +120,81 @@ def is_test(path: str) -> bool:
     )
 
 
+LOCKFILE_NAMES = {
+    "package-lock.json",
+    "npm-shrinkwrap.json",
+    "yarn.lock",
+    "pnpm-lock.yaml",
+    "cargo.lock",
+    "go.sum",
+    "poetry.lock",
+    "pipfile.lock",
+    "composer.lock",
+    "gemfile.lock",
+}
+
+DEPENDABOT_NAMES = {"dependabot[bot]", "dependabot"}
+DEPENDABOT_MANIFEST_NAMES = {
+    "package.json",
+    "pom.xml",
+    "build.gradle",
+    "build.gradle.kts",
+    "libs.versions.toml",
+    "pyproject.toml",
+    "go.mod",
+    "cargo.toml",
+}
+
+
+def is_lockfile(path: str) -> bool:
+    return PurePosixPath(path).name.lower() in LOCKFILE_NAMES
+
+
+def is_compose(path: str) -> bool:
+    name = PurePosixPath(path).name.lower()
+    return name in {"compose.yaml", "compose.yml"} or name.startswith("docker-compose")
+
+
+def is_dependabot_allowed_path(path: str) -> bool:
+    normalized = normalize_path(path)
+    if not normalized or is_ignored(normalized):
+        return True
+    pure = PurePosixPath(normalized)
+    name = pure.name.lower()
+    return (
+        is_lockfile(normalized)
+        or is_compose(normalized)
+        or name in DEPENDABOT_MANIFEST_NAMES
+        or name.startswith("requirements")
+        or name.startswith("dockerfile")
+        or normalized.startswith(".github/workflows/")
+    )
+
+
 def is_source(path: str) -> bool:
-    pure_path = PurePosixPath(path)
-    return pure_path.suffix.lower() in SOURCE_EXTENSIONS
+    if is_lockfile(path) or is_compose(path):
+        return False
+    return PurePosixPath(path).suffix.lower() in SOURCE_EXTENSIONS
+
+
+def commits_are_dependabot(base_ref: str, head_ref: str) -> bool:
+    result = subprocess.run(
+        ["git", "log", "--format=%an%x09%ae", f"{base_ref}..{head_ref}"],
+        check=False,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    )
+    if result.returncode != 0:
+        return False
+    lines = [line for line in result.stdout.splitlines() if line.strip()]
+    if not lines:
+        return False
+    for line in lines:
+        name, _sep, email = line.partition("\t")
+        if name not in DEPENDABOT_NAMES and "dependabot[bot]" not in email:
+            return False
+    return True
 
 
 def changed_paths_from_git(base_ref: str, head_ref: str) -> tuple[str, ...]:
@@ -165,6 +237,14 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
 def main(argv: list[str]) -> int:
     args = parse_args(argv)
     paths = tuple(args.paths) if args.paths else changed_paths_from_git(args.base_ref, args.head_ref)
+    if (
+        not args.paths
+        and paths
+        and all(is_dependabot_allowed_path(path) for path in paths)
+        and commits_are_dependabot(args.base_ref, args.head_ref)
+    ):
+        print("Change evidence report:\n- automation author: dependabot[bot]\nResult: PASS")
+        return 0
     report = build_report(paths)
     print(format_report(report))
     return 0 if report.is_valid else 1

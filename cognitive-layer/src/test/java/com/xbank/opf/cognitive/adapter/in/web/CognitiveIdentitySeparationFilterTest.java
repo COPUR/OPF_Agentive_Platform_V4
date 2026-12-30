@@ -1,6 +1,6 @@
 package com.xbank.opf.cognitive.adapter.in.web;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.xbank.opf.cognitive.domain.model.CallerIdentity;
 import com.xbank.opf.cognitive.domain.model.IdentityFamily;
 import org.junit.jupiter.api.Test;

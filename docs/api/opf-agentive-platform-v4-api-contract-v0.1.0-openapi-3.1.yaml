@@ -257,6 +257,12 @@ paths:
         - TPP
       x-client-binding: required
       parameters:
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+          description: Authorised AIS consent identifier for OF-J1.
         - name: DPoP
           in: header
           required: false
@@ -281,6 +287,1140 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AispAccountsResponse'
+        '403':
+          description: Consent scope insufficient for requested AIS resource.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Consent is awaiting authorisation, expired, or revoked.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /open-banking/v3.1/aisp/accounts/{accountId}/balances:
+    get:
+      tags:
+        - Open Finance AISP
+      summary: Get balances for an authorised account
+      operationId: getAispAccountBalances
+      security:
+        - OpenFinanceBearerAuth: []
+      x-required-audience: opf-open-finance-api
+      x-required-scopes:
+        - openfinance:accounts.read
+      x-allowed-identity-types:
+        - TPP
+      x-client-binding: required
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: x-fapi-interaction-id
+          in: header
+          required: false
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Balances response envelope.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AispBalancesResponse'
+        '403':
+          description: Consent scope insufficient for balances read.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Consent not authorised or revoked.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /open-banking/v3.1/aisp/accounts/{accountId}/transactions:
+    get:
+      tags:
+        - Open Finance AISP
+      summary: Get bounded transactions for an authorised account
+      operationId: getAispAccountTransactions
+      security:
+        - OpenFinanceBearerAuth: []
+      x-required-audience: opf-open-finance-api
+      x-required-scopes:
+        - openfinance:accounts.read
+      x-allowed-identity-types:
+        - TPP
+      x-client-binding: required
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: x-fapi-interaction-id
+          in: header
+          required: false
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Transactions response envelope.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AispTransactionsResponse'
+        '403':
+          description: Consent scope insufficient for transactions read.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Consent not authorised or revoked.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /open-banking/v3.1/vrp/mandates:
+    post:
+      summary: Register server-enforced VRP billing mandate caps and allow-listed creditors (OF-J2)
+      operationId: registerVrpMandate
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: x-fapi-interaction-id
+          in: header
+          required: false
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VrpMandateRequest'
+      responses:
+        '201':
+          description: VRP mandate created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VrpMandateResponse'
+        '409':
+          description: Consent not authorised, revoked, or mandate already exists.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    get:
+      summary: Retrieve server-owned VRP mandate caps and remaining period limit
+      operationId: getVrpMandate
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: VRP mandate state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VrpMandateResponse'
+  /open-banking/v3.1/vrp/payments:
+    post:
+      summary: Submit an idempotent VRP bill or subscription payment (OF-J2)
+      operationId: submitVrpBillPayment
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: x-fapi-interaction-id
+          in: header
+          required: false
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VrpBillPaymentRequest'
+      responses:
+        '201':
+          description: Allow-listed bill payment settled within server VRP caps.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VrpPaymentResponse'
+        '202':
+          description: New creditor payment awaiting internal operator HITL approval.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VrpPaymentResponse'
+        '409':
+          description: Consent revoked/unauthorised or idempotency payload mismatch.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Server per-payment or periodic VRP cap exceeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    get:
+      summary: List bounded VRP bill payments for an authorised consent
+      operationId: listVrpPayments
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Bounded VRP payment list.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VrpPaymentListResponse'
+  /open-banking/v3.1/vrp/payments/{paymentId}/refund:
+    post:
+      summary: Refund a settled VRP payment in-family and restore period headroom
+      operationId: refundVrpPayment
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: paymentId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: VRP payment refunded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VrpPaymentResponse'
+  /open-banking/v3.1/vrp/payments/{paymentId}/dispute:
+    post:
+      summary: Record an in-family dispute for a settled VRP payment
+      operationId: disputeVrpPayment
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: paymentId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VrpDisputeRequest'
+      responses:
+        '200':
+          description: VRP payment disputed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VrpPaymentResponse'
+  /internal/sca/vrp/payments/{paymentId}/hitl-approve:
+    post:
+      summary: Approve a VRP payment to a new creditor awaiting HITL review
+      operationId: approveVrpNewCreditorHitl
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: paymentId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VrpHitlApproveRequest'
+      responses:
+        '200':
+          description: New creditor payment approved by HITL operator and settled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VrpPaymentResponse'
+  /open-banking/v3.1/bulk/batches:
+    post:
+      summary: Prepare and SHA-256 audit a corporate payroll or supplier bulk payment batch
+      operationId: prepareBulkPayrollBatch
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: X-FAPI-Interaction-ID
+          in: header
+          required: false
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PrepareBulkBatchRequest'
+      responses:
+        '201':
+          description: Bulk batch prepared and SHA-256 digest audited.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkBatchResponse'
+    get:
+      summary: List bulk batches bounded by configured max-items cap for a consent
+      operationId: listBulkPayrollBatches
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Bounded list of bulk payroll/supplier batches.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkBatchListResponse'
+  /open-banking/v3.1/bulk/batches/{batchId}/cop-check:
+    post:
+      summary: Execute Confirmation of Payee (CoP) verification across all bulk batch items
+      operationId: runBulkConfirmationOfPayee
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: batchId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Batch items annotated with MATCH, CLOSE_MATCH, or NO_MATCH.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkBatchResponse'
+  /internal/sca/bulk/batches/{batchId}/approvals:
+    post:
+      summary: Record distinct internal operator approval for dual-control bulk release
+      operationId: approveBulkPayrollBatch
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: batchId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Distinct internal operator approval recorded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkBatchResponse'
+  /open-banking/v3.1/bulk/batches/{batchId}/execute:
+    post:
+      summary: Execute a CoP-verified and dual-approved bulk payroll or supplier batch
+      operationId: executeBulkPayrollBatch
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: batchId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Bulk batch executed via CAS state transition and items settled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkBatchResponse'
+  /open-banking/v3.1/bulk/batches/{batchId}/reconciliation:
+    get:
+      summary: Retrieve per-item reconciliation statuses and audited SHA-256 digest for a batch
+      operationId: getBulkPayrollReconciliation
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: batchId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Bulk batch reconciliation view with SHA-256 file hash audit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BulkBatchResponse'
+  /open-banking/v3.1/insurance/policies:
+    get:
+      summary: Read consented insurance policies with AES-256-GCM JWE premium protection
+      operationId: listConsentedInsurancePolicies
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Bounded list of consented insurance policies with JWE premium payloads.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InsurancePolicyListResponse'
+  /open-banking/v3.1/insurance/quotes:
+    post:
+      summary: Request and rank multi-LFI insurance quotes with JWE premium protection
+      operationId: requestInsuranceQuotes
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InsuranceQuoteRequestPayload'
+      responses:
+        '201':
+          description: Multi-LFI quote comparison ranked with bestQuoteId and JWE premiums.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InsuranceQuoteRequestResponse'
+    get:
+      summary: List bounded insurance quote requests for a consent
+      operationId: listInsuranceQuoteRequests
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Bounded list of insurance quote requests.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InsuranceQuoteRequestListResponse'
+  /open-banking/v3.1/insurance/quotes/{quoteRequestId}:
+    get:
+      summary: Retrieve insurance quote status, issued policy number, and signed webhook log
+      operationId: getInsuranceQuoteRequest
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: quoteRequestId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Quote request status and signed CloudEvents webhook trail.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InsuranceQuoteRequestResponse'
+  /internal/sca/insurance/quotes/{quoteRequestId}/accept:
+    post:
+      summary: Human-only quote acceptance binding authenticated CUSTOMER or INTERNAL_OPERATOR identity
+      operationId: acceptInsuranceQuoteAsHuman
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: quoteRequestId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AcceptQuotePayload'
+      responses:
+        '200':
+          description: Human quote acceptance persisted via CAS state transition.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InsuranceQuoteRequestResponse'
+  /internal/sca/insurance/webhooks/issuance:
+    post:
+      summary: Record insurer policy issuance CloudEvent and signed HMAC-SHA256 webhook delivery
+      operationId: recordInsuranceIssuanceWebhook
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IssuanceWebhookPayload'
+      responses:
+        '200':
+          description: Issuance state and signed webhook delivery recorded idempotently.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InsuranceQuoteRequestResponse'
+  /open-banking/v3.1/fx/onboarding:
+    post:
+      summary: Onboard an FX corridor beneficiary for cross-border remittance (Nebras v2.2)
+      operationId: onboardFxBeneficiary
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FxOnboardingPayload'
+      responses:
+        '201':
+          description: Beneficiary corridor profile onboarded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FxOnboardingResponse'
+  /open-banking/v3.1/fx/quotes:
+    post:
+      summary: Request an idempotent Nebras v2.2 guaranteed FX quote
+      operationId: requestFxQuote
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FxQuotePayload'
+      responses:
+        '201':
+          description: Active Nebras v2.2 FX quote issued.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FxQuoteResponse'
+  /open-banking/v3.1/fx/remittances:
+    post:
+      summary: Execute FX remittance with server HITL hold above configured threshold
+      operationId: executeFxRemittance
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FxExecuteRemittancePayload'
+      responses:
+        '201':
+          description: Sub-threshold FX remittance settled immediately.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FxRemittanceResponse'
+        '202':
+          description: Above-threshold FX remittance held awaiting human operator HITL approval.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FxRemittanceResponse'
+    get:
+      summary: List FX remittances bounded by OPF_FX_MAX_ITEMS for a consent
+      operationId: listFxRemittances
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Bounded list of FX remittances.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FxRemittanceListResponse'
+  /open-banking/v3.1/fx/remittances/{remittanceId}:
+    get:
+      summary: Retrieve FX remittance status and Nebras receipt reference
+      operationId: getFxRemittance
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: remittanceId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: FX remittance details.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FxRemittanceResponse'
+  /internal/sca/fx/remittances/{remittanceId}/hitl-approve:
+    post:
+      summary: Human operator approval of an above-threshold FX remittance awaiting HITL
+      operationId: approveFxRemittanceHitl
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: remittanceId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Above-threshold FX remittance approved by verified human subject and settled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FxRemittanceResponse'
+  /portal/sandbox/conformance:
+    get:
+      summary: Retrieve Al Tareq conformance & buddy-testing suite profile across OF-J1..J5
+      operationId: getAlTareqConformanceProfile
+      security:
+        - BearerAuth: []
+          MTLS: []
+      responses:
+        '200':
+          description: Supported Nebras specification releases and executable conformance journey profile.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AlTareqConformanceProfileResponse'
+  /open-banking/v3.1/webhooks/subscriptions:
+    post:
+      summary: Register a signed HTTPS webhook subscription for TPP event notifications
+      operationId: registerWebhookSubscription
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebhookSubscriptionPayload'
+      responses:
+        '201':
+          description: Signed webhook subscription active.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookSubscriptionResponse'
+    get:
+      summary: List webhook subscriptions bounded by OPF_WEBHOOK_MAX_ITEMS for a consent
+      operationId: listWebhookSubscriptions
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Bounded list of webhook subscriptions.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookSubscriptionListResponse'
+  /open-banking/v3.1/webhooks/deliveries:
+    get:
+      summary: List signed webhook deliveries, retries, and DLQ state bounded by cap
+      operationId: listWebhookDeliveries
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: X-Consent-ID
+          in: header
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Bounded list of signed webhook deliveries.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookDeliveryListResponse'
+  /internal/sca/webhooks/dispatch:
+    post:
+      summary: Dispatch a CloudEvents-compliant signed webhook notification with retry scheduling
+      operationId: dispatchWebhookEvent
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebhookDispatchPayload'
+      responses:
+        '201':
+          description: Webhook delivered cleanly.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookDeliveryResponse'
+        '202':
+          description: Webhook delivery failed and scheduled for exponential retry.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookDeliveryResponse'
+  /internal/sca/webhooks/deliveries/{deliveryId}/retry:
+    post:
+      summary: Execute exponential retry or transition exhausted delivery to DEAD_LETTER (CAS guarded)
+      operationId: retryWebhookDelivery
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: deliveryId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Updated retry or DEAD_LETTER status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookDeliveryResponse'
+  /internal/sca/trust-framework/participants:
+    post:
+      tags:
+        - Trust Framework & DCR
+      summary: Register a Trust Framework directory participant with BDSP/BSIP/INSURANCE roles
+      operationId: registerTrustFrameworkParticipant
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TrustFrameworkParticipantRequest'
+      responses:
+        '201':
+          description: Participant registered in Trust Framework directory.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrustFrameworkParticipantResponse'
+  /internal/sca/trust-framework/participants/{participantId}/revoke:
+    post:
+      tags:
+        - Trust Framework & DCR
+      summary: Revoke a Trust Framework participant and emit CloudEvents revocation outbox record
+      operationId: revokeTrustFrameworkParticipant
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: participantId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Participant revoked.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrustFrameworkParticipantResponse'
+  /internal/sca/trust-framework/outbox:
+    get:
+      tags:
+        - Trust Framework & DCR
+      summary: List bounded Trust Framework CloudEvents outbox records
+      operationId: listTrustFrameworkOutboxEvents
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      responses:
+        '200':
+          description: Outbox events list.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrustFrameworkOutboxListResponse'
+  /souq/trust-framework/directory:
+    get:
+      tags:
+        - Trust Framework & DCR
+      summary: List active Trust Framework directory participants bounded by OPF_DCR_MAX_ITEMS
+      operationId: listTrustFrameworkDirectory
+      security:
+        - BearerAuth: []
+          MTLS: []
+      responses:
+        '200':
+          description: Bounded Trust Framework participant directory.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrustFrameworkDirectoryListResponse'
+  /souq/trust-framework/dcr/register:
+    post:
+      tags:
+        - Trust Framework & DCR
+      summary: Register a role-scoped OAuth client via verified Software Statement Assertion (SSA)
+      operationId: registerDcrClient
+      security:
+        - BearerAuth: []
+          MTLS: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DcrRegisterRequest'
+      responses:
+        '201':
+          description: Role-scoped DCR client registered.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DcrClientResponse'
+  /souq/trust-framework/dcr/{clientId}/authorize-check:
+    post:
+      tags:
+        - Trust Framework & DCR
+      summary: Verify DCR client role and scope authorization (fail-closed 403 on cross-role escalation)
+      operationId: checkDcrRoleAccess
+      security:
+        - BearerAuth: []
+          MTLS: []
+      parameters:
+        - name: clientId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DcrAuthorizeCheckRequest'
+      responses:
+        '200':
+          description: Authorization check passed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DcrAuthorizeCheckResponse'
+  /portal/sandbox/dashboard/summary:
+    get:
+      tags:
+        - Developer Portal
+      summary: Read Open Finance operational KPIs, TPP funnel, disputes, and API conformance status
+      operationId: getDashboardSummary
+      security:
+        - BearerAuth: []
+          MTLS: []
+      responses:
+        '200':
+          description: Bounded operational KPI summary.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardTelemetrySummary'
+  /portal/sandbox/test-health:
+    get:
+      tags:
+        - Developer Portal
+      summary: Read P1-23 CI test health summary (coverage, suite counts, flaky tests)
+      operationId: getDashboardTestHealth
+      security:
+        - BearerAuth: []
+          MTLS: []
+      responses:
+        '200':
+          description: Latest P1-23 test health snapshot.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardTestHealthSnapshot'
+  /internal/sca/dashboard/test-health:
+    post:
+      tags:
+        - Developer Portal
+      summary: Publish P1-23 CI test health snapshot from CI summary gate
+      operationId: publishDashboardTestHealth
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TestHealthPublishRequest'
+      responses:
+        '200':
+          description: Persisted test health snapshot.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardTestHealthSnapshot'
+  /portal/sandbox/conformance/run:
+    post:
+      tags:
+        - Developer Portal
+      summary: Execute spec-driven Al Tareq conformance & buddy-testing suite for release R2, v2.1, or v2.2
+      operationId: runConformanceRelease
+      security:
+        - BearerAuth: []
+          MTLS: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConformanceRunRequest'
+      responses:
+        '201':
+          description: Release conformance verification passed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConformanceRunResponse'
+  /portal/sandbox/conformance/runs:
+    get:
+      tags:
+        - Developer Portal
+      summary: List bounded Al Tareq release conformance verification runs
+      operationId: listConformanceRuns
+      security:
+        - BearerAuth: []
+          MTLS: []
+      responses:
+        '200':
+          description: Bounded conformance runs list.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConformanceRunListResponse'
 components:
   securitySchemes:
     BearerAuth:
@@ -569,3 +1709,1203 @@ components:
           type: string
         message:
           type: string
+    AispBalancesResponse:
+      type: object
+      required:
+        - Data
+        - Links
+        - Meta
+      properties:
+        Data:
+          type: object
+          required:
+            - Balance
+          properties:
+            Balance:
+              type: array
+              items:
+                type: object
+        Links:
+          type: object
+          properties:
+            Self:
+              type: string
+        Meta:
+          type: object
+          properties:
+            TotalPages:
+              type: integer
+    AispTransactionsResponse:
+      type: object
+      required:
+        - Data
+        - Links
+        - Meta
+      properties:
+        Data:
+          type: object
+          required:
+            - Transaction
+          properties:
+            Transaction:
+              type: array
+              items:
+                type: object
+        Links:
+          type: object
+          properties:
+            Self:
+              type: string
+        Meta:
+          type: object
+          properties:
+            TotalPages:
+              type: integer
+    VrpMandateRequest:
+      type: object
+      required:
+        - maxSinglePaymentAmount
+        - periodicLimitAmount
+        - currency
+      properties:
+        maxSinglePaymentAmount:
+          type: number
+        periodicLimitAmount:
+          type: number
+        currency:
+          type: string
+        creditorAllowList:
+          type: array
+          items:
+            type: string
+    VrpMandateResponse:
+      type: object
+      required:
+        - consentId
+        - maxSinglePaymentAmount
+        - periodicLimitAmount
+        - spentInPeriod
+        - remainingPeriodicLimit
+        - currency
+      properties:
+        consentId:
+          type: string
+        maxSinglePaymentAmount:
+          type: number
+        periodicLimitAmount:
+          type: number
+        spentInPeriod:
+          type: number
+        remainingPeriodicLimit:
+          type: number
+        currency:
+          type: string
+        creditorAllowList:
+          type: array
+          items:
+            type: string
+        version:
+          type: integer
+    VrpBillPaymentRequest:
+      type: object
+      required:
+        - creditorId
+        - billReference
+        - amount
+        - currency
+      properties:
+        creditorId:
+          type: string
+        billReference:
+          type: string
+        amount:
+          type: number
+        currency:
+          type: string
+    VrpDisputeRequest:
+      type: object
+      required:
+        - reason
+      properties:
+        reason:
+          type: string
+    VrpHitlApproveRequest:
+      type: object
+      properties:
+        operatorId:
+          type: string
+    VrpPaymentResponse:
+      type: object
+      required:
+        - paymentId
+        - consentId
+        - creditorId
+        - amount
+        - currency
+        - status
+      properties:
+        paymentId:
+          type: string
+        consentId:
+          type: string
+        idempotencyKey:
+          type: string
+        creditorId:
+          type: string
+        billReference:
+          type: string
+        amount:
+          type: number
+        currency:
+          type: string
+        status:
+          type: string
+        hitlRequired:
+          type: boolean
+        hitlApprovedBy:
+          type: string
+        disputeReason:
+          type: string
+        version:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    VrpPaymentListResponse:
+      type: object
+      required:
+        - items
+        - count
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/VrpPaymentResponse'
+        count:
+          type: integer
+    BulkPaymentItemInput:
+      type: object
+      required:
+        - itemId
+        - creditorName
+        - creditorIban
+        - amount
+        - currency
+      properties:
+        itemId:
+          type: string
+        creditorName:
+          type: string
+        creditorIban:
+          type: string
+        amount:
+          type: number
+        currency:
+          type: string
+    PrepareBulkBatchRequest:
+      type: object
+      required:
+        - batchReference
+        - fileFormat
+        - declaredFileHash
+        - items
+      properties:
+        batchReference:
+          type: string
+        fileFormat:
+          type: string
+          enum:
+            - CSV
+            - JSON
+            - PAIN_001
+        declaredFileHash:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/BulkPaymentItemInput'
+    BulkPaymentItemResponse:
+      type: object
+      required:
+        - itemId
+        - creditorName
+        - creditorIban
+        - amount
+        - currency
+        - reconciliationStatus
+      properties:
+        itemId:
+          type: string
+        creditorName:
+          type: string
+        creditorIban:
+          type: string
+        amount:
+          type: number
+        currency:
+          type: string
+        copResult:
+          type: string
+        reconciliationStatus:
+          type: string
+    BulkBatchResponse:
+      type: object
+      required:
+        - batchId
+        - consentId
+        - batchReference
+        - fileFormat
+        - auditedFileHash
+        - status
+        - approverIds
+        - totalAmount
+        - items
+      properties:
+        batchId:
+          type: string
+        consentId:
+          type: string
+        idempotencyKey:
+          type: string
+        batchReference:
+          type: string
+        fileFormat:
+          type: string
+        declaredFileHash:
+          type: string
+        auditedFileHash:
+          type: string
+        status:
+          type: string
+        approverIds:
+          type: array
+          items:
+            type: string
+        totalAmount:
+          type: number
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/BulkPaymentItemResponse'
+        version:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    BulkBatchListResponse:
+      type: object
+      required:
+        - items
+        - count
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/BulkBatchResponse'
+        count:
+          type: integer
+    InsurancePolicyResponse:
+      type: object
+      required:
+        - policyId
+        - consentId
+        - lfiId
+        - sector
+        - policyNumber
+        - status
+        - premiumDataJwe
+      properties:
+        policyId:
+          type: string
+        consentId:
+          type: string
+        holderId:
+          type: string
+        lfiId:
+          type: string
+        sector:
+          type: string
+        policyNumber:
+          type: string
+        status:
+          type: string
+        premiumDataJwe:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+    InsurancePolicyListResponse:
+      type: object
+      required:
+        - items
+        - count
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/InsurancePolicyResponse'
+        count:
+          type: integer
+    InsuranceQuoteRequestPayload:
+      type: object
+      required:
+        - sector
+        - coverageDetails
+        - sumInsured
+        - currency
+        - lfiIds
+      properties:
+        sector:
+          type: string
+          enum:
+            - MOTOR
+            - HEALTH
+            - TRAVEL
+            - LIFE
+            - PROPERTY
+            - MARINE
+            - SME
+        coverageDetails:
+          type: string
+        sumInsured:
+          type: number
+        currency:
+          type: string
+        lfiIds:
+          type: array
+          items:
+            type: string
+    AcceptQuotePayload:
+      type: object
+      required:
+        - quoteId
+      properties:
+        quoteId:
+          type: string
+    IssuanceWebhookPayload:
+      type: object
+      required:
+        - eventId
+        - quoteRequestId
+        - issuedPolicyNumber
+      properties:
+        eventId:
+          type: string
+        quoteRequestId:
+          type: string
+        issuedPolicyNumber:
+          type: string
+    InsuranceLfiQuoteResponse:
+      type: object
+      required:
+        - quoteId
+        - lfiId
+        - sector
+        - annualPremium
+        - currency
+        - premiumDataJwe
+      properties:
+        quoteId:
+          type: string
+        lfiId:
+          type: string
+        sector:
+          type: string
+        annualPremium:
+          type: number
+        currency:
+          type: string
+        coverageSummary:
+          type: string
+        premiumDataJwe:
+          type: string
+        validUntil:
+          type: string
+          format: date-time
+    InsuranceWebhookEventResponse:
+      type: object
+      required:
+        - eventId
+        - ceId
+        - ceType
+        - hmacSignature
+        - deliveryStatus
+      properties:
+        eventId:
+          type: string
+        ceId:
+          type: string
+        ceType:
+          type: string
+        traceparent:
+          type: string
+        hmacSignature:
+          type: string
+        deliveryStatus:
+          type: string
+        attemptCount:
+          type: integer
+        emittedAt:
+          type: string
+          format: date-time
+    InsuranceQuoteRequestResponse:
+      type: object
+      required:
+        - quoteRequestId
+        - consentId
+        - sector
+        - quotes
+        - bestQuoteId
+        - status
+      properties:
+        quoteRequestId:
+          type: string
+        consentId:
+          type: string
+        idempotencyKey:
+          type: string
+        sector:
+          type: string
+        coverageDetails:
+          type: string
+        sumInsured:
+          type: number
+        currency:
+          type: string
+        quotes:
+          type: array
+          items:
+            $ref: '#/components/schemas/InsuranceLfiQuoteResponse'
+        bestQuoteId:
+          type: string
+        acceptedQuoteId:
+          type: string
+        acceptedBy:
+          type: string
+        issuedPolicyNumber:
+          type: string
+        status:
+          type: string
+        webhookEvents:
+          type: array
+          items:
+            $ref: '#/components/schemas/InsuranceWebhookEventResponse'
+        version:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    InsuranceQuoteRequestListResponse:
+      type: object
+      required:
+        - items
+        - count
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/InsuranceQuoteRequestResponse'
+        count:
+          type: integer
+    FxOnboardingPayload:
+      type: object
+      required:
+        - corridor
+        - beneficiaryName
+        - beneficiaryAccount
+        - kycTier
+      properties:
+        corridor:
+          type: string
+        beneficiaryName:
+          type: string
+        beneficiaryAccount:
+          type: string
+        kycTier:
+          type: string
+    FxOnboardingResponse:
+      type: object
+      required:
+        - onboardingId
+        - consentId
+        - corridor
+        - status
+      properties:
+        onboardingId:
+          type: string
+        consentId:
+          type: string
+        corridor:
+          type: string
+        beneficiaryName:
+          type: string
+        beneficiaryAccount:
+          type: string
+        kycTier:
+          type: string
+        status:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    FxQuotePayload:
+      type: object
+      required:
+        - corridor
+        - sourceCurrency
+        - targetCurrency
+        - sourceAmount
+      properties:
+        corridor:
+          type: string
+        sourceCurrency:
+          type: string
+        targetCurrency:
+          type: string
+        sourceAmount:
+          type: number
+    FxQuoteResponse:
+      type: object
+      required:
+        - quoteId
+        - consentId
+        - sourceAmount
+        - exchangeRate
+        - targetAmount
+        - nebrasSpecVersion
+        - status
+      properties:
+        quoteId:
+          type: string
+        consentId:
+          type: string
+        idempotencyKey:
+          type: string
+        corridor:
+          type: string
+        sourceCurrency:
+          type: string
+        targetCurrency:
+          type: string
+        sourceAmount:
+          type: number
+        exchangeRate:
+          type: number
+        targetAmount:
+          type: number
+        feeAmount:
+          type: number
+        nebrasSpecVersion:
+          type: string
+        status:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+    FxExecuteRemittancePayload:
+      type: object
+      required:
+        - onboardingId
+        - quoteId
+        - purposeCode
+      properties:
+        onboardingId:
+          type: string
+        quoteId:
+          type: string
+        purposeCode:
+          type: string
+    FxRemittanceResponse:
+      type: object
+      required:
+        - remittanceId
+        - consentId
+        - corridor
+        - sourceAmount
+        - targetAmount
+        - hitlRequired
+        - status
+      properties:
+        remittanceId:
+          type: string
+        consentId:
+          type: string
+        idempotencyKey:
+          type: string
+        onboardingId:
+          type: string
+        quoteId:
+          type: string
+        corridor:
+          type: string
+        sourceCurrency:
+          type: string
+        targetCurrency:
+          type: string
+        sourceAmount:
+          type: number
+        targetAmount:
+          type: number
+        purposeCode:
+          type: string
+        hitlRequired:
+          type: boolean
+        hitlApprovedBy:
+          type: string
+        nebrasReceiptId:
+          type: string
+        status:
+          type: string
+        version:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    FxRemittanceListResponse:
+      type: object
+      required:
+        - items
+        - count
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/FxRemittanceResponse'
+        count:
+          type: integer
+    AlTareqConformanceProfileResponse:
+      type: object
+      required:
+        - harness
+        - fapiProfile
+        - specReleases
+        - journeys
+        - conformanceSuites
+        - manifest
+      properties:
+        harness:
+          type: string
+        fapiProfile:
+          type: string
+        specReleases:
+          type: array
+          items:
+            type: string
+        journeys:
+          type: array
+          items:
+            type: string
+        conformanceSuites:
+          type: array
+          items:
+            type: string
+        manifest:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+    WebhookSubscriptionPayload:
+      type: object
+      required:
+        - callbackUrl
+        - eventTypes
+        - signingKeyAlias
+      properties:
+        callbackUrl:
+          type: string
+        eventTypes:
+          type: array
+          items:
+            type: string
+        signingKeyAlias:
+          type: string
+    WebhookSubscriptionResponse:
+      type: object
+      required:
+        - subscriptionId
+        - consentId
+        - callbackUrl
+        - eventTypes
+        - signingKeyAlias
+        - status
+      properties:
+        subscriptionId:
+          type: string
+        consentId:
+          type: string
+        idempotencyKey:
+          type: string
+        callbackUrl:
+          type: string
+        eventTypes:
+          type: array
+          items:
+            type: string
+        signingKeyAlias:
+          type: string
+        status:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    WebhookSubscriptionListResponse:
+      type: object
+      required:
+        - items
+        - count
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/WebhookSubscriptionResponse'
+        count:
+          type: integer
+    WebhookDispatchPayload:
+      type: object
+      required:
+        - subscriptionId
+        - ceId
+        - ceType
+        - payloadJson
+      properties:
+        subscriptionId:
+          type: string
+        ceId:
+          type: string
+        ceType:
+          type: string
+        mandateId:
+          type: string
+        payloadJson:
+          type: string
+    WebhookDeliveryResponse:
+      type: object
+      required:
+        - deliveryId
+        - subscriptionId
+        - ceId
+        - ceType
+        - hmacSignature
+        - status
+        - attemptCount
+      properties:
+        deliveryId:
+          type: string
+        subscriptionId:
+          type: string
+        consentId:
+          type: string
+        ceId:
+          type: string
+        ceType:
+          type: string
+        traceparent:
+          type: string
+        mandateId:
+          type: string
+        hmacSignature:
+          type: string
+        status:
+          type: string
+        attemptCount:
+          type: integer
+        lastHttpStatus:
+          type: integer
+        lastError:
+          type: string
+        nextRetryAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    WebhookDeliveryListResponse:
+      type: object
+      required:
+        - items
+        - count
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/WebhookDeliveryResponse'
+        count:
+          type: integer
+    TrustFrameworkParticipantRequest:
+      type: object
+      required:
+        - organisationName
+        - jurisdiction
+        - directoryId
+        - roles
+        - jwksUri
+      properties:
+        organisationName:
+          type: string
+        jurisdiction:
+          type: string
+        directoryId:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+            enum: [BDSP, BSIP, INSURANCE]
+        jwksUri:
+          type: string
+          format: uri
+    TrustFrameworkParticipantResponse:
+      type: object
+      required:
+        - participantId
+        - organisationName
+        - jurisdiction
+        - directoryId
+        - roles
+        - status
+        - jwksUri
+      properties:
+        participantId:
+          type: string
+        organisationName:
+          type: string
+        jurisdiction:
+          type: string
+        directoryId:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          enum: [ACTIVE, SUSPENDED, REVOKED]
+        jwksUri:
+          type: string
+          format: uri
+        registeredAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    TrustFrameworkDirectoryListResponse:
+      type: object
+      required:
+        - items
+        - count
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrustFrameworkParticipantResponse'
+        count:
+          type: integer
+    DcrRegisterRequest:
+      type: object
+      required:
+        - softwareStatement
+        - clientName
+        - requestedRoles
+        - requestedScopes
+        - redirectUris
+      properties:
+        softwareStatement:
+          type: string
+        clientName:
+          type: string
+        requestedRoles:
+          type: array
+          items:
+            type: string
+            enum: [BDSP, BSIP, INSURANCE]
+        requestedScopes:
+          type: array
+          items:
+            type: string
+        redirectUris:
+          type: array
+          items:
+            type: string
+            format: uri
+    DcrClientResponse:
+      type: object
+      required:
+        - clientId
+        - participantId
+        - ssaId
+        - softwareId
+        - clientName
+        - grantedRoles
+        - grantedScopes
+        - redirectUris
+        - status
+      properties:
+        clientId:
+          type: string
+        participantId:
+          type: string
+        ssaId:
+          type: string
+        softwareId:
+          type: string
+        clientName:
+          type: string
+        grantedRoles:
+          type: array
+          items:
+            type: string
+        grantedScopes:
+          type: array
+          items:
+            type: string
+        redirectUris:
+          type: array
+          items:
+            type: string
+        jwkThumbprint:
+          type: string
+        status:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    DcrAuthorizeCheckRequest:
+      type: object
+      required:
+        - requiredRole
+        - requiredScope
+      properties:
+        requiredRole:
+          type: string
+          enum: [BDSP, BSIP, INSURANCE]
+        requiredScope:
+          type: string
+    DcrAuthorizeCheckResponse:
+      type: object
+      required:
+        - clientId
+        - requiredRole
+        - requiredScope
+        - authorized
+      properties:
+        clientId:
+          type: string
+        requiredRole:
+          type: string
+        requiredScope:
+          type: string
+        authorized:
+          type: boolean
+    TrustFrameworkOutboxEventResponse:
+      type: object
+      required:
+        - eventId
+        - ceId
+        - ceType
+        - participantId
+        - payloadJson
+        - occurredAt
+      properties:
+        eventId:
+          type: string
+        ceId:
+          type: string
+        ceType:
+          type: string
+        traceparent:
+          type: string
+        participantId:
+          type: string
+        clientId:
+          type: string
+        payloadJson:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+    TrustFrameworkOutboxListResponse:
+      type: object
+      required:
+        - items
+        - count
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrustFrameworkOutboxEventResponse'
+        count:
+          type: integer
+    DashboardTelemetrySummary:
+      type: object
+      required:
+        - totalConsents
+        - activeConsents
+        - revokedConsents
+        - revocationRatePct
+        - submittedApps
+        - provisionedApps
+        - rejectedApps
+        - activeDcrClients
+        - totalPayments
+        - acceptedPayments
+        - disputeCount
+        - conformanceStatus
+      properties:
+        totalConsents:
+          type: integer
+        activeConsents:
+          type: integer
+        revokedConsents:
+          type: integer
+        revocationRatePct:
+          type: number
+        submittedApps:
+          type: integer
+        provisionedApps:
+          type: integer
+        rejectedApps:
+          type: integer
+        activeDcrClients:
+          type: integer
+        totalPayments:
+          type: integer
+        acceptedPayments:
+          type: integer
+        disputeCount:
+          type: integer
+        avgLatencyMs:
+          type: number
+        p95LatencyMs:
+          type: number
+        conformanceStatus:
+          type: string
+        conformanceSpecReleases:
+          type: array
+          items:
+            type: string
+        conformanceJourneys:
+          type: array
+          items:
+            type: string
+        generatedAt:
+          type: string
+          format: date-time
+    TestHealthPublishRequest:
+      type: object
+      required:
+        - lastCiResult
+        - measuredCoveragePct
+        - unitTestsCount
+        - integrationTestsCount
+        - regressionTestsCount
+      properties:
+        lastCiResult:
+          type: string
+        measuredCoveragePct:
+          type: number
+        unitTestsCount:
+          type: integer
+        integrationTestsCount:
+          type: integer
+        regressionTestsCount:
+          type: integer
+        flakyTests:
+          type: array
+          items:
+            type: string
+        manifest:
+          type: string
+    DashboardTestHealthSnapshot:
+      allOf:
+        - $ref: '#/components/schemas/TestHealthPublishRequest'
+        - type: object
+          required:
+            - recordedAt
+          properties:
+            recordedAt:
+              type: string
+              format: date-time
+    ConformanceRunRequest:
+      type: object
+      required:
+        - specRelease
+        - mode
+        - tppOrganisationId
+      properties:
+        specRelease:
+          type: string
+          enum: [R2, v2.1, v2.2]
+        mode:
+          type: string
+          enum: [CONTRACT_ONLY, CONTRACT_AND_BUDDY]
+        tppOrganisationId:
+          type: string
+    ConformanceRunResponse:
+      type: object
+      required:
+        - runId
+        - specRelease
+        - mode
+        - tppOrganisationId
+        - status
+        - contractPathsVerified
+        - verifiedJourneys
+        - securityProfiles
+        - executedAt
+      properties:
+        runId:
+          type: string
+        specRelease:
+          type: string
+        mode:
+          type: string
+        tppOrganisationId:
+          type: string
+        status:
+          type: string
+        contractPathsVerified:
+          type: integer
+        verifiedJourneys:
+          type: array
+          items:
+            type: string
+        securityProfiles:
+          type: array
+          items:
+            type: string
+        executedAt:
+          type: string
+          format: date-time
+    ConformanceRunListResponse:
+      type: object
+      required:
+        - items
+        - count
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConformanceRunResponse'
+        count:
+          type: integer

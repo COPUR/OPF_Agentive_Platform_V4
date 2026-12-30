@@ -1,10 +1,10 @@
 package com.xbank.opf.party.infrastructure.config.security;
 
+import com.xbank.opf.party.infrastructure.config.PartyModuleProperties;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
-import org.springframework.boot.autoconfigure.security.oauth2.resource.OAuth2ResourceServerProperties;
-import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.security.oauth2.server.resource.autoconfigure.OAuth2ResourceServerProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -23,12 +23,17 @@ import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 @EnableMethodSecurity
-@EnableConfigurationProperties(ApiSecurityConfig.SecurityPropertiesBinding.class)
+@EnableConfigurationProperties(PartyModuleProperties.class)
 public class ApiSecurityConfig {
+    @Bean
+    OpenFinanceSecurityProperties openFinanceSecurityProperties(PartyModuleProperties moduleProperties) {
+        return moduleProperties.getSecurity();
+    }
+
     @Bean
     SecurityFilterChain apiSecurityFilterChain(
             HttpSecurity http,
-            SecurityPropertiesBinding properties,
+            OpenFinanceSecurityProperties properties,
             OpenFinanceJwtAuthenticationConverter jwtAuthenticationConverter,
             MtlsCertificateBindingValidator mtlsValidator
     ) throws Exception {
@@ -85,6 +90,48 @@ public class ApiSecurityConfig {
                 java.time.Clock.systemUTC(),
                 mtlsValidator
         );
+        JwtClaimAuthorizationManager openFinanceVrpManager = new JwtClaimAuthorizationManager(
+                properties,
+                properties.getOpenFinanceAudience(),
+                properties.getTppIdentityTypes(),
+                Set.of("SCOPE_openfinance:payments"),
+                java.time.Clock.systemUTC(),
+                mtlsValidator
+        );
+        JwtClaimAuthorizationManager openFinanceInsuranceManager = new JwtClaimAuthorizationManager(
+                properties,
+                properties.getOpenFinanceAudience(),
+                properties.getTppIdentityTypes(),
+                Set.of("SCOPE_openfinance:insurance"),
+                java.time.Clock.systemUTC(),
+                mtlsValidator
+        );
+        JwtClaimAuthorizationManager openFinanceFxManager = new JwtClaimAuthorizationManager(
+                properties,
+                properties.getOpenFinanceAudience(),
+                properties.getTppIdentityTypes(),
+                Set.of("SCOPE_openfinance:fx"),
+                java.time.Clock.systemUTC(),
+                mtlsValidator
+        );
+        JwtClaimAuthorizationManager openFinanceWebhooksManager = new JwtClaimAuthorizationManager(
+                properties,
+                properties.getOpenFinanceAudience(),
+                properties.getTppIdentityTypes(),
+                Set.of("SCOPE_openfinance:webhooks"),
+                java.time.Clock.systemUTC(),
+                mtlsValidator
+        );
+        Set<String> humanQuoteIdentityTypes = new LinkedHashSet<>(properties.getCustomerIdentityTypes());
+        humanQuoteIdentityTypes.add("INTERNAL_OPERATOR");
+        JwtClaimAuthorizationManager humanQuoteAcceptManager = new JwtClaimAuthorizationManager(
+                properties,
+                properties.getInternalAudience(),
+                humanQuoteIdentityTypes,
+                Set.of("SCOPE_internal:consent.manage"),
+                java.time.Clock.systemUTC(),
+                mtlsValidator
+        );
 
         return http
                 .csrf(AbstractHttpConfigurer::disable)
@@ -95,11 +142,26 @@ public class ApiSecurityConfig {
                         .access(tppProvisioningManager)
                         .requestMatchers(HttpMethod.POST, "/internal/sca/consent/*/authorize")
                         .access(consentAuthorizeManager)
+                        .requestMatchers(HttpMethod.POST, "/internal/sca/insurance/quotes/*/accept")
+                        .access(humanQuoteAcceptManager)
+                        .requestMatchers(HttpMethod.POST, "/internal/sca/fx/remittances/*/hitl-approve")
+                        .access(humanQuoteAcceptManager)
                         .requestMatchers("/internal/sca/**").access(consentManager)
                         .requestMatchers("/portal/sandbox/**").access(developerSandboxManager)
                         .requestMatchers(HttpMethod.POST, "/souq/tpps/**").access(developerPortalManager)
-                        .requestMatchers(HttpMethod.GET, "/open-banking/v3.1/aisp/accounts")
+                        .requestMatchers("/souq/trust-framework/**").access(developerPortalManager)
+                        .requestMatchers(HttpMethod.GET,
+                                "/open-banking/v3.1/aisp/accounts",
+                                "/open-banking/v3.1/aisp/accounts/*/balances",
+                                "/open-banking/v3.1/aisp/accounts/*/transactions")
                         .access(openFinanceAispManager)
+                        .requestMatchers("/open-banking/v3.1/vrp/**").access(openFinanceVrpManager)
+                        .requestMatchers("/internal/sca/vrp/**").access(consentManager)
+                        .requestMatchers("/open-banking/v3.1/bulk/**").access(openFinanceVrpManager)
+                        .requestMatchers("/internal/sca/bulk/**").access(consentManager)
+                        .requestMatchers("/open-banking/v3.1/insurance/**").access(openFinanceInsuranceManager)
+                        .requestMatchers("/open-banking/v3.1/fx/**").access(openFinanceFxManager)
+                        .requestMatchers("/open-banking/v3.1/webhooks/**").access(openFinanceWebhooksManager)
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt
                         .jwtAuthenticationConverter(jwtAuthenticationConverter)))
@@ -110,19 +172,19 @@ public class ApiSecurityConfig {
     }
 
     @Bean
-    OpenFinanceJwtAuthenticationConverter jwtAuthenticationConverter(SecurityPropertiesBinding properties) {
+    OpenFinanceJwtAuthenticationConverter jwtAuthenticationConverter(OpenFinanceSecurityProperties properties) {
         return new OpenFinanceJwtAuthenticationConverter(properties);
     }
 
     @Bean
-    MtlsCertificateBindingValidator mtlsCertificateBindingValidator(SecurityPropertiesBinding properties) {
+    MtlsCertificateBindingValidator mtlsCertificateBindingValidator(OpenFinanceSecurityProperties properties) {
         return new MtlsCertificateBindingValidator(properties.getAllowedMeshSpiffePrincipals());
     }
 
     @Bean
     @ConditionalOnMissingBean(JwtDecoder.class)
     JwtDecoder jwtDecoder(
-            SecurityPropertiesBinding properties,
+            OpenFinanceSecurityProperties properties,
             OAuth2ResourceServerProperties resourceServerProperties
     ) {
         String jwkSetUri = resourceServerProperties.getJwt().getJwkSetUri();
@@ -147,7 +209,6 @@ public class ApiSecurityConfig {
         };
     }
 
-    @ConfigurationProperties(prefix = "opf.security")
     static class SecurityPropertiesBinding extends OpenFinanceSecurityProperties {
     }
 }

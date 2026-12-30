@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from verify_change_evidence import (
     build_report,
     changed_paths_from_git,
+    commits_are_dependabot,
     format_report,
     main,
     parse_args,
@@ -62,6 +63,29 @@ class VerifyChangeEvidenceTest(unittest.TestCase):
 
         self.assertTrue(report.is_valid)
         self.assertEqual((), report.changed_paths)
+
+    def test_rejects_manifest_and_lockfile_without_evidence(self):
+        report = build_report([
+            "presentation-layer/developer-portal/package-lock.json",
+            "presentation-layer/developer-portal/package.json",
+        ])
+
+        self.assertFalse(report.is_valid)
+
+    def test_accepts_lockfile_without_package_manifest(self):
+        report = build_report(["presentation-layer/developer-portal/package-lock.json"])
+
+        self.assertTrue(report.is_valid)
+        self.assertFalse(report.needs_evidence)
+
+    def test_accepts_compose_and_docs_only_change(self):
+        report = build_report([
+            "docker-compose.yml",
+            "docs/runbooks/mongo-upgrade.md",
+        ])
+
+        self.assertTrue(report.is_valid)
+        self.assertFalse(report.needs_evidence)
 
     def test_normalizes_windows_paths_and_recognizes_readme_github_and_spec_tests(self):
         report = build_report([
@@ -149,7 +173,7 @@ class VerifyChangeEvidenceTest(unittest.TestCase):
         self.assertIn("Result: FAIL", buf.getvalue())
 
         buf = io.StringIO()
-        with mock.patch(
+        with mock.patch("verify_change_evidence.commits_are_dependabot", return_value=False), mock.patch(
             "verify_change_evidence.changed_paths_from_git",
             return_value=("docs/gap_todo_v4.md",),
         ) as git_mock, contextlib.redirect_stdout(buf):
@@ -157,6 +181,50 @@ class VerifyChangeEvidenceTest(unittest.TestCase):
         self.assertEqual(0, code_git)
         git_mock.assert_called_once_with("origin/master", "HEAD")
         self.assertIn("Result: PASS", buf.getvalue())
+
+    def test_commits_are_dependabot_uses_two_dot_range_and_rejects_mixed_humans(self):
+        bot_only = subprocess.CompletedProcess(
+            args=[],
+            returncode=0,
+            stdout="dependabot[bot]\t49699333+dependabot[bot]@users.noreply.github.com\n",
+            stderr="",
+        )
+        with mock.patch("verify_change_evidence.subprocess.run", return_value=bot_only) as run_mock:
+            self.assertTrue(commits_are_dependabot("origin/master", "HEAD"))
+        run_mock.assert_called_once_with(
+            ["git", "log", "--format=%an%x09%ae", "origin/master..HEAD"],
+            check=False,
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+
+        mixed = subprocess.CompletedProcess(
+            args=[],
+            returncode=0,
+            stdout="dependabot[bot]\t49699333+dependabot[bot]@users.noreply.github.com\nAlice\talice@example.com\n",
+            stderr="",
+        )
+        with mock.patch("verify_change_evidence.subprocess.run", return_value=mixed):
+            self.assertFalse(commits_are_dependabot("origin/master", "HEAD"))
+
+    def test_dependabot_exemption_allows_manifest_bump_but_rejects_app_source(self):
+        buf = io.StringIO()
+        with mock.patch("verify_change_evidence.commits_are_dependabot", return_value=True), mock.patch(
+            "verify_change_evidence.changed_paths_from_git",
+            return_value=(
+                "presentation-layer/developer-portal/package.json",
+                "presentation-layer/developer-portal/package-lock.json",
+            ),
+        ), contextlib.redirect_stdout(buf):
+            self.assertEqual(0, main(["--base-ref", "origin/master", "--head-ref", "HEAD"]))
+
+        buf_bad = io.StringIO()
+        with mock.patch("verify_change_evidence.commits_are_dependabot", return_value=True), mock.patch(
+            "verify_change_evidence.changed_paths_from_git",
+            return_value=("ai-patterns/src/main/java/Backdoor.java",),
+        ), contextlib.redirect_stdout(buf_bad):
+            self.assertEqual(1, main(["--base-ref", "origin/master", "--head-ref", "HEAD"]))
 
 
 if __name__ == "__main__":

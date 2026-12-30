@@ -2,6 +2,7 @@ package com.xbank.opf.mediator.infrastructure.adapter.out;
 
 import com.xbank.opf.mediator.domain.model.OutboxEvent;
 import com.xbank.opf.mediator.domain.port.out.OutboxEventRepositoryPort;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
 import java.util.Comparator;
@@ -11,6 +12,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 @Repository
+@ConditionalOnProperty(name = "opf.mediator.persistence.mode", havingValue = "memory", matchIfMissing = true)
 public class InMemoryOutboxEventRepositoryAdapter implements OutboxEventRepositoryPort {
 
     private final ConcurrentMap<String, OutboxEvent> events = new ConcurrentHashMap<>();

@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.autoconfigure.security.oauth2.resource.OAuth2ResourceServerProperties;
+import org.springframework.boot.security.oauth2.server.resource.autoconfigure.OAuth2ResourceServerProperties;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtException;
@@ -30,7 +30,7 @@ class JwtClaimAuthorizationManagerTest {
 
     @Test
     void grantsBoundInternalTokenWithExpectedIssuerAudienceScopeAndIdentity() {
-        assertThat(manager.check(() -> authentication(validToken()), null).isGranted()).isTrue();
+        assertThat(manager.authorize(() -> authentication(validToken()), null).isGranted()).isTrue();
     }
 
     @Test
@@ -39,7 +39,7 @@ class JwtClaimAuthorizationManagerTest {
                 .issuer("https://unexpected-idp.example.test")
                 .build();
 
-        assertThat(manager.check(() -> authentication(jwt), null).isGranted()).isFalse();
+        assertThat(manager.authorize(() -> authentication(jwt), null).isGranted()).isFalse();
     }
 
     @Test
@@ -48,7 +48,7 @@ class JwtClaimAuthorizationManagerTest {
                 .expiresAt(NOW.minusSeconds(1))
                 .build();
 
-        assertThat(manager.check(() -> authentication(jwt), null).isGranted()).isFalse();
+        assertThat(manager.authorize(() -> authentication(jwt), null).isGranted()).isFalse();
     }
 
     @Test
@@ -57,7 +57,7 @@ class JwtClaimAuthorizationManagerTest {
                 .claims(claims -> claims.remove("cnf"))
                 .build();
 
-        assertThat(manager.check(() -> authentication(jwt), null).isGranted()).isFalse();
+        assertThat(manager.authorize(() -> authentication(jwt), null).isGranted()).isFalse();
     }
 
     @Test
@@ -66,7 +66,7 @@ class JwtClaimAuthorizationManagerTest {
                 .audience(List.of("opf-open-finance-api"))
                 .build();
 
-        assertThat(manager.check(() -> authentication(jwt), null).isGranted()).isFalse();
+        assertThat(manager.authorize(() -> authentication(jwt), null).isGranted()).isFalse();
     }
 
     @Test

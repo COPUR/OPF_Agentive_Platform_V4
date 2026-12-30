@@ -207,13 +207,13 @@ class MtlsCertificateBindingValidatorTest {
         );
 
         // Missing header denied in strict mode
-        assertThat(strictManager.check(() -> auth, new RequestAuthorizationContext(new MockHttpServletRequest())).isGranted())
+        assertThat(strictManager.authorize(() -> auth, new RequestAuthorizationContext(new MockHttpServletRequest())).isGranted())
                 .isFalse();
 
         // Matching header granted in strict mode
         MockHttpServletRequest matchingReq = new MockHttpServletRequest();
         matchingReq.addHeader(MtlsCertificateBindingValidator.CLIENT_CERT_THUMBPRINT_HEADER, thumbprint);
-        assertThat(strictManager.check(() -> auth, new RequestAuthorizationContext(matchingReq)).isGranted())
+        assertThat(strictManager.authorize(() -> auth, new RequestAuthorizationContext(matchingReq)).isGranted())
                 .isTrue();
 
         // Mismatched header denied even when requireMtlsHeaderBinding=false
@@ -229,7 +229,7 @@ class MtlsCertificateBindingValidatorTest {
         );
         MockHttpServletRequest mismatchedReq = new MockHttpServletRequest();
         mismatchedReq.addHeader(MtlsCertificateBindingValidator.CLIENT_CERT_THUMBPRINT_HEADER, wrongThumbprint);
-        assertThat(optionalManager.check(() -> auth, new RequestAuthorizationContext(mismatchedReq)).isGranted())
+        assertThat(optionalManager.authorize(() -> auth, new RequestAuthorizationContext(mismatchedReq)).isGranted())
                 .isFalse();
     }
 

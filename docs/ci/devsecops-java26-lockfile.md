@@ -1,6 +1,6 @@
-# DevSecOps Java 26 and portal lockfiles
+# DevSecOps Java LTS (25) and portal lockfiles
 
-The DevSecOps workflow compiles with Temurin 26. Module poms target 21, so the previous Java 17 setup was below that target. 26 is the ADR-0012 line and is above the floor of 21.
+The DevSecOps workflow compiles with Temurin 25 (latest Java LTS per Ali's 12 Dec 2026 policy; target re-evaluates when a new LTS ships) and all 6 Maven modules compile cleanly with `--release 25` (classfile major `69`, validated by `scripts/validate_java_lts_boot4.py`). Module POMs were aligned above the Java 21 floor without retaining non-LTS Java 26.
 
 `presentation-layer/developer-portal` and `presentation-layer/internal-hitl-dashboard` lockfiles were regenerated because `npm ci` rejected `picomatch@2.3.2` against `picomatch@4.0.7`.
 

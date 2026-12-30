@@ -3,6 +3,10 @@ import { Sidebar } from './components/Sidebar';
 import { Dashboard } from './components/Dashboard';
 import { ApiCatalog } from './components/ApiCatalog';
 import { TppOnboarding } from './components/TppOnboarding';
+import { VrpBilling } from './components/VrpBilling';
+import { BulkPayroll } from './components/BulkPayroll';
+import { InsuranceHub } from './components/InsuranceHub';
+import { FxRemittanceHub } from './components/FxRemittanceHub';
 import { getRuntimeConfig } from './config/env';
 import { completePkceCallback, startPkceLogin, type AuthSession } from './auth/pkceAuth';
 
@@ -79,7 +83,36 @@ function App() {
           />
         )}
         {currentView === 'catalog' && <ApiCatalog />}
-        {currentView === 'onboarding' && <TppOnboarding />}
+        {currentView === 'onboarding' && (
+          <TppOnboarding
+            apiBaseUrl={config.apiBaseUrl}
+            accessToken={session.accessToken}
+          />
+        )}
+        {currentView === 'vrp' && (
+          <VrpBilling
+            apiBaseUrl={config.apiBaseUrl}
+            accessToken={session.accessToken}
+          />
+        )}
+        {currentView === 'bulk' && (
+          <BulkPayroll
+            apiBaseUrl={config.apiBaseUrl}
+            accessToken={session.accessToken}
+          />
+        )}
+        {currentView === 'insurance' && (
+          <InsuranceHub
+            apiBaseUrl={config.apiBaseUrl}
+            accessToken={session.accessToken}
+          />
+        )}
+        {currentView === 'fx' && (
+          <FxRemittanceHub
+            apiBaseUrl={config.apiBaseUrl}
+            accessToken={session.accessToken}
+          />
+        )}
       </main>
     </div>
   );

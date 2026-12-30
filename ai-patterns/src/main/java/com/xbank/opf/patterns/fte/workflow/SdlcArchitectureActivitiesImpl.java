@@ -2,12 +2,16 @@ package com.xbank.opf.patterns.fte.workflow;
 
 import com.xbank.opf.patterns.fte.AgentFteRole;
 import com.xbank.opf.patterns.fte.FteHarnessCoordinator;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
 
 @Component
 public class SdlcArchitectureActivitiesImpl implements SdlcArchitectureActivities {
+
+    private static final Logger log = LoggerFactory.getLogger(SdlcArchitectureActivitiesImpl.class);
 
     private final FteHarnessCoordinator coordinator;
 
@@ -128,7 +132,7 @@ public class SdlcArchitectureActivitiesImpl implements SdlcArchitectureActivitie
     }
 
     private String dispatch(AgentFteRole role, String prompt) {
-        System.out.println("Executing SDLC activity for " + role + ": " + prompt);
+        log.info("Executing SDLC activity role={} promptLength={}", role, prompt != null ? prompt.length() : 0);
         return coordinator.dispatchTask(role, prompt);
     }
 }

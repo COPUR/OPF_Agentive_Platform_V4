@@ -2,12 +2,16 @@ package com.xbank.opf.patterns.fte.scrum.workflow;
 
 import com.xbank.opf.patterns.fte.AgentFteRole;
 import com.xbank.opf.patterns.fte.FteHarnessCoordinator;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import java.util.StringJoiner;
 
 @Component
 public class ScrumCeremoniesActivitiesImpl implements ScrumCeremoniesActivities {
+
+    private static final Logger log = LoggerFactory.getLogger(ScrumCeremoniesActivitiesImpl.class);
 
     private final FteHarnessCoordinator coordinator;
 
@@ -17,31 +21,31 @@ public class ScrumCeremoniesActivitiesImpl implements ScrumCeremoniesActivities 
 
     @Override
     public String runSprintPlanning(String backlog) {
-        System.out.println("Executing Sprint Planning...");
+        log.info("Executing Sprint Planning ceremony");
         return dispatchToAllAgents("Sprint Planning: Analyze the following backlog and state your commitments considering your capabilities. Backlog: " + backlog);
     }
 
     @Override
     public String runDailyStandup(String sprintGoal) {
-        System.out.println("Executing Daily Standup...");
+        log.info("Executing Daily Standup ceremony");
         return dispatchToAllAgents("Daily Standup: What did you do yesterday, what will you do today, and are there any blockers? Sprint Goal: " + sprintGoal);
     }
 
     @Override
     public String runSprintReview(String deliverable) {
-        System.out.println("Executing Sprint Review...");
+        log.info("Executing Sprint Review ceremony");
         return dispatchToAllAgents("Sprint Review: Evaluate the physical running code against confluence specs for the following deliverable: " + deliverable);
     }
 
     @Override
     public String runSprintRetrospective(String performanceMetrics) {
-        System.out.println("Executing Sprint Retrospective...");
+        log.info("Executing Sprint Retrospective ceremony");
         return dispatchToAllAgents("Sprint Retrospective: Compute DORA metrics and identify engineering bottlenecks based on: " + performanceMetrics);
     }
 
     @Override
     public String generateScrumReport(String planning, String standup, String review, String retro) {
-        System.out.println("Compiling Scrum Report...");
+        log.info("Compiling Scrum Report");
         return String.format(
                 "--- OPF SCRUM REPORT ---\n\n" +
                 "1. SPRINT PLANNING:\n%s\n\n" +
