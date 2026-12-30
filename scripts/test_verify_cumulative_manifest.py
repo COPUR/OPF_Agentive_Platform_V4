@@ -96,6 +96,35 @@ class VerifyCumulativeManifestTest(unittest.TestCase):
                 1,
             )
 
+    def test_validates_gherkin_manifest_and_cucumber_xml_failures(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            feat = root / "opf" / "sample.feature"
+            feat.parent.mkdir(parents=True)
+            feat.write_text("@OF-J1 @mvp\nFeature: Sample\n  @skip\n  Scenario: S\n", encoding="utf-8")
+            manifest = root / "manifest.txt"
+            manifest.write_text(
+                "[gherkin_cucumber_acceptance_scenarios]\n"
+                "svc | opf/sample.feature#OF-J1 | @OF-J1,@MISSING | PASS\n"
+                "svc | opf/missing.feature#OF-J2 | @OF-J2 | PASS\n"
+                "svc | opf/sample.feature#OF-J3 | @OF-J3 | SKIP\n",
+                encoding="utf-8",
+            )
+            entries = verify_cumulative_manifest.parse_gherkin_manifest(manifest)
+            errs = verify_cumulative_manifest.verify_gherkin_sources(entries, root)
+            self.assertGreaterEqual(len(errs), 4)
+            sf_dir = root / "sf"
+            sf_dir.mkdir()
+            (sf_dir / "TEST-cucumber-opf-journeys.xml").write_text(
+                '<testsuite tests="1" failures="1" errors="0" skipped="0"/>', encoding="utf-8"
+            )
+            self.assertEqual(
+                verify_cumulative_manifest.main(
+                    ["--manifest", str(manifest), "--repo-root", str(root), "--surefire-dir", str(sf_dir)]
+                ),
+                1,
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

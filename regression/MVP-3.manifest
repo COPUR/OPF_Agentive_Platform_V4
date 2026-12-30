@@ -83,6 +83,11 @@ identity-access/party-data-service | com.xbank.opf.party.infrastructure.config.s
 identity-access/party-data-service | com.xbank.opf.party.infrastructure.config.security.DpopProofValidatorTest#validatesValidRsaDpopProofWithAccessTokenHashAndJktBinding() | @mvp,@mvp2 | PASS
 identity-access/party-data-service | com.xbank.opf.party.infrastructure.config.security.DpopProofValidatorTest#rejectsReplayedJtiWithinWindowAndAllowsFreshProofAfterExpiry() | @mvp,@mvp2 | PASS
 identity-access/party-data-service | com.xbank.opf.party.infrastructure.config.security.MtlsCertificateBindingValidatorTest#validatesKongClientCertThumbprintHeaderMatchingCnfClaim() | @mvp,@mvp2 | PASS
+identity-access/party-data-service | com.xbank.opf.party.locked.OpfGherkinAcceptanceLockedTest#gherkinFeaturesCoverAllNineMvp3ManifestJourneysWithCumulativeTags() | @mvp,@mvp2,@mvp3,@OPF-80 | PASS
+identity-access/party-data-service | com.xbank.opf.party.locked.OpfGherkinAcceptanceLockedTest#partyDataServicePomDeclaresCucumberJvmAndLoadsRuntime() | @mvp,@mvp2,@mvp3,@OPF-80 | PASS
+identity-access/party-data-service | com.xbank.opf.party.locked.OpfGherkinAcceptanceLockedTest#cucumberRunnerAndStepDefinitionsExistAndExistingJunitJourneysStay() | @mvp,@mvp2,@mvp3,@OPF-80 | PASS
+identity-access/party-data-service | com.xbank.opf.party.locked.OpfGherkinAcceptanceLockedTest#ciWorkflowAndManifestVerifierExecuteAndEnforceCucumberScenarios() | @mvp,@mvp2,@mvp3,@OPF-80 | PASS
+identity-access/party-data-service | com.xbank.opf.party.locked.OpfGherkinAcceptanceLockedTest#mvp3ManifestListsGherkinJourneyScenariosAndLockedTestWhileKeepingInheritedEntries() | @mvp,@mvp2,@mvp3,@OPF-80 | PASS
 
 [frontend_and_node_suites]
 frontend-x-bank-souq | frontend-x-bank-souq/src/__tests__/dashboardClient.test.mjs | @mvp,@mvp2 | PASS
@@ -96,3 +101,14 @@ frontend-x-bank-souq | frontend-x-bank-souq/src/__tests__/webhooks.test.mjs | @m
 frontend-x-bank-souq | frontend-x-bank-souq/src/__tests__/trustFrameworkDcr.test.mjs | @mvp,@mvp3,@OF-04 | PASS
 frontend-x-bank-souq | frontend-x-bank-souq/src/__tests__/dashboardHealth.test.mjs | @mvp,@mvp3,@OF-DASH-UI | PASS
 frontend-x-bank-souq | frontend-x-bank-souq/src/__tests__/conformanceHarness.test.mjs | @mvp,@mvp3,@OPF-31 | PASS
+
+[gherkin_cucumber_acceptance_scenarios]
+identity-access/party-data-service | opf/25_opf_gherkin_acceptance_journeys.feature#OF-J1 | @OF-J1,@mvp | PASS
+identity-access/party-data-service | opf/25_opf_gherkin_acceptance_journeys.feature#OF-J2-REVOKE | @OF-J2-REVOKE,@mvp2 | PASS
+identity-access/party-data-service | opf/25_opf_gherkin_acceptance_journeys.feature#OF-J2 | @OF-J2,@mvp3 | PASS
+identity-access/party-data-service | opf/25_opf_gherkin_acceptance_journeys.feature#OF-J3 | @OF-J3,@mvp3 | PASS
+identity-access/party-data-service | opf/25_opf_gherkin_acceptance_journeys.feature#OF-J4 | @OF-J4,@mvp3 | PASS
+identity-access/party-data-service | opf/25_opf_gherkin_acceptance_journeys.feature#OF-J5 | @OF-J5,@mvp3 | PASS
+identity-access/party-data-service | opf/25_opf_gherkin_acceptance_journeys.feature#OF-21 | @OF-21,@mvp3 | PASS
+identity-access/party-data-service | opf/25_opf_gherkin_acceptance_journeys.feature#OF-04 | @OF-04,@mvp3 | PASS
+identity-access/party-data-service | opf/25_opf_gherkin_acceptance_journeys.feature#OF-DASH-UI | @OF-DASH-UI,@mvp3 | PASS
