@@ -135,6 +135,40 @@ class PaymentInitiationBindingControllerTest {
                 .andExpect(jsonPath("$.auditId").isNotEmpty());
     }
 
+    @Test
+    void generatesInteractionIdAndResolvesAzpClientIdWhenHeaderOmittedAndRejectsUnauthenticated() throws Exception {
+        Consent consent = consentService.createConsent("payments", Duration.ofHours(1));
+        consentService.authorizeConsent(consent.consentId());
+
+        mockMvc.perform(post("/open-banking/v3.1/pisp/consents/{consentId}/payments", consent.consentId())
+                        .header("Idempotency-Key", "idem-http-azp-01")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"creditorAccount\":\"AE070331234567890123456\",\"amount\":88.50,\"currency\":\"AED\"}")
+                        .with(jwt()
+                                .jwt(j -> j
+                                        .issuer("https://auth.xbank.local/realms/openfinance")
+                                        .audience(List.of("opf-openfinance-api"))
+                                        .expiresAt(Instant.now().plusSeconds(600))
+                                        .claim("azp", "tpp-pisp-azp")
+                                        .claim("identity_type", "TPP")
+                                        .claim("scope", "openfinance:payments")
+                                        .claim("consent_id", consent.consentId())
+                                        .claim("cnf", Map.of("x5t#S256", "cert-thumb-azp")))
+                                .authorities(
+                                        new SimpleGrantedAuthority("SCOPE_openfinance:payments"),
+                                        new SimpleGrantedAuthority("IDENTITY_TPP"))))
+                .andExpect(status().isCreated())
+                .andExpect(header().exists("X-FAPI-Interaction-ID"))
+                .andExpect(jsonPath("$.status").value("INITIATED"))
+                .andExpect(jsonPath("$.auditId").isNotEmpty());
+
+        mockMvc.perform(post("/open-banking/v3.1/pisp/consents/{consentId}/payments", consent.consentId())
+                        .header("Idempotency-Key", "idem-http-unauth")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"creditorAccount\":\"AE070331234567890123456\",\"amount\":10.00,\"currency\":\"AED\"}"))
+                .andExpect(status().isUnauthorized());
+    }
+
     @TestConfiguration
     static class TestBeansConfig {
         @Bean

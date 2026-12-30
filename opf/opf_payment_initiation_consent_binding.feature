@@ -1,4 +1,4 @@
-@OPF-87 @UC-OPF-03 @OPF-FS-03 @OPF-F11 @ba-mvp
+@OPF-87 @UC-OPF-03 @OPF-FS-03 @OPF-F11 @ba-mvp @mvp3
 Feature: Open Finance payment initiation consent binding and replay protection
   As the owner operating the OPF delivery stream
   I want Open Finance payment initiation consent binding and replay protection
