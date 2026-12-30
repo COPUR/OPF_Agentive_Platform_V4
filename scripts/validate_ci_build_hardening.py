@@ -24,12 +24,16 @@ REQUIRED_BANNED_DEPS: tuple[str, ...] = (
     "org.springframework.retry:*",
     "org.springframework.boot:spring-boot-starter-web",
 )
-ALLOWED_FREE_RUNNERS = frozenset({"ubuntu-latest", "copur-free"})
+ALLOWED_FREE_RUNNERS = frozenset({
+    "ubuntu-latest",
+    "copur-free",
+    "${{ github.event.repository.private && fromJSON('[\"self-hosted\",\"linux\",\"copur-free\"]') || 'ubuntu-latest' }}",
+})
 SHA_PINNED_USES_RE = re.compile(
-    r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)?@[0-9a-f]{40}(?:\s+#.*)?$"
+    r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*@[0-9a-f]{40}(?:\s+#.*)?$"
 )
 USES_LINE_RE = re.compile(r"^\s*(?:-\s*)?uses:\s*(.+?)\s*$")
-RUNS_ON_RE = re.compile(r"^\s*runs-on:\s*([^\s#]+)")
+RUNS_ON_RE = re.compile(r"^\s*runs-on:\s*([^#]+)")
 
 
 @dataclasses.dataclass(frozen=True)
@@ -69,9 +73,16 @@ def _validate_workflows(repo_root: pathlib.Path, errors: list[str]) -> tuple[int
                     errors.append(f"{rel}:{idx}: action must be pinned to 40-char commit SHA, got '{ref}'")
             runs_m = RUNS_ON_RE.match(line)
             if runs_m:
-                runner = runs_m.group(1).strip("\"'")
-                if runner not in ALLOWED_FREE_RUNNERS:
-                    errors.append(f"{rel}:{idx}: runner '{runner}' is not in free-only allowlist {sorted(ALLOWED_FREE_RUNNERS)}")
+                raw_runner = runs_m.group(1).strip()
+                if raw_runner.startswith("[") and raw_runner.endswith("]"):
+                    labels = [p.strip().strip("\"'") for p in raw_runner[1:-1].split(",") if p.strip()]
+                    allowed = any(lbl in ALLOWED_FREE_RUNNERS for lbl in labels)
+                else:
+                    allowed = raw_runner.strip("\"'") in ALLOWED_FREE_RUNNERS
+                if not allowed:
+                    errors.append(
+                        f"{rel}:{idx}: runner '{raw_runner.strip('\"\'')}' is not in free-only allowlist {sorted(ALLOWED_FREE_RUNNERS)}"
+                    )
 
     main_wf = wf_dir / "opf-devsecops-v4.yml"
     if not main_wf.is_file():

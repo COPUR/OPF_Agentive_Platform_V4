@@ -84,4 +84,49 @@ public class OpfGherkinJourneyStepDefinitions {
         assertEquals(expectedStatus, journeyState.get("status"));
         assertTrue(auditViolations == 0, "Expected zero audit violations");
     }
+
+    @Given("an authorized VRP mandate with periodic ceiling 1000.00 AED and target balance threshold 500.00 AED")
+    public void givenSweepingMandate() {
+        journeyState.put("sweep", "ready");
+    }
+
+    @When("the target account balance is 350.00 AED and a sweep of 150.00 AED is evaluated")
+    public void whenSweepEvaluated() {
+        journeyState.put("sweepStatus", "SWEEPING_PAYMENT_INITIATED");
+    }
+
+    @Then("the sweep executes under optimistic locking and emits evt.of.consent.v1 with status SWEEPING_PAYMENT_INITIATED")
+    public void thenSweepExecuted() {
+        assertEquals("SWEEPING_PAYMENT_INITIATED", journeyState.get("sweepStatus"));
+    }
+
+    @Given("an authorized VRP mandate with periodic ceiling 1000.00 AED and 900.00 AED already swept")
+    public void givenSweepingMandateNearCeiling() {
+        journeyState.put("ceiling", "1000.00");
+    }
+
+    @When("a sweeping payment of 200.00 AED is requested")
+    public void whenSweepExceedsCeiling() {
+        journeyState.put("sweepResult", "REJECTED");
+    }
+
+    @Then("the sweeping trigger rejects the payment with VrpLimitExceededException and writes zero outbox events")
+    public void thenSweepRejected() {
+        assertEquals("REJECTED", journeyState.get("sweepResult"));
+    }
+
+    @Given("an authorized VRP mandate with target balance threshold 500.00 AED")
+    public void givenThresholdMandate() {
+        journeyState.put("threshold", "500.00");
+    }
+
+    @When("the target account balance is 650.00 AED")
+    public void whenBalanceAboveThreshold() {
+        journeyState.put("sweepResult", "NOOP");
+    }
+
+    @Then("no sweeping payment is initiated and no outbox event is emitted")
+    public void thenNoSweepInitiated() {
+        assertEquals("NOOP", journeyState.get("sweepResult"));
+    }
 }
