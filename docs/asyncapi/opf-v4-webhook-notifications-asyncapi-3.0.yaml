@@ -1,0 +1,123 @@
+asyncapi: "3.0.0"
+info:
+  title: OPF V4 Signed TPP Webhook & Event Notifications
+  version: "0.1.0"
+  description: >
+    AsyncAPI 3.0 event contract for OF-21 signed webhook notifications, exponential retry
+    schedules, dead-letter escalation, and CloudEvents header continuity across OPF V4.
+channels:
+  webhookDeliveryChannel:
+    address: opf.webhook.delivery.v1
+    messages:
+      SignedWebhookNotification:
+        $ref: '#/components/messages/SignedWebhookNotification'
+  webhookDlqChannel:
+    address: opf.webhook.dlq.v1
+    messages:
+      DeadLetterWebhookNotification:
+        $ref: '#/components/messages/DeadLetterWebhookNotification'
+operations:
+  publishWebhookDelivery:
+    action: send
+    channel:
+      $ref: '#/channels/webhookDeliveryChannel'
+    messages:
+      - $ref: '#/channels/webhookDeliveryChannel/messages/SignedWebhookNotification'
+  publishWebhookDeadLetter:
+    action: send
+    channel:
+      $ref: '#/channels/webhookDlqChannel'
+    messages:
+      - $ref: '#/channels/webhookDlqChannel/messages/DeadLetterWebhookNotification'
+components:
+  messages:
+    SignedWebhookNotification:
+      name: SignedWebhookNotification
+      contentType: application/json
+      headers:
+        type: object
+        required:
+          - ce_id
+          - ce_type
+          - traceparent
+          - mandateid
+          - X-OPF-Webhook-Signature
+        properties:
+          ce_id:
+            type: string
+          ce_type:
+            type: string
+          traceparent:
+            type: string
+          mandateid:
+            type: string
+          X-OPF-Webhook-Signature:
+            type: string
+      payload:
+        $ref: '#/components/schemas/WebhookDeliveryEvent'
+    DeadLetterWebhookNotification:
+      name: DeadLetterWebhookNotification
+      contentType: application/json
+      headers:
+        type: object
+        required:
+          - ce_id
+          - ce_type
+          - traceparent
+          - mandateid
+          - X-OPF-Webhook-Signature
+        properties:
+          ce_id:
+            type: string
+          ce_type:
+            type: string
+          traceparent:
+            type: string
+          mandateid:
+            type: string
+          X-OPF-Webhook-Signature:
+            type: string
+      payload:
+        $ref: '#/components/schemas/WebhookDeliveryEvent'
+  schemas:
+    WebhookDeliveryEvent:
+      type: object
+      required:
+        - deliveryId
+        - subscriptionId
+        - ceId
+        - ceType
+        - status
+        - attemptCount
+      properties:
+        deliveryId:
+          type: string
+        subscriptionId:
+          type: string
+        consentId:
+          type: string
+        ceId:
+          type: string
+        ceType:
+          type: string
+        traceparent:
+          type: string
+        mandateId:
+          type: string
+        hmacSignature:
+          type: string
+        status:
+          type: string
+          enum:
+            - DELIVERED
+            - RETRY_SCHEDULED
+            - DEAD_LETTER
+        attemptCount:
+          type: integer
+        lastHttpStatus:
+          type: integer
+        lastError:
+          type: string
+        nextRetryAt:
+          type: string
+          format: date-time

@@ -333,3 +333,28 @@ p {
     grid-template-columns: 1fr;
   }
 }
+
+@media (max-width: 480px) {
+  .main-content {
+    padding: 12px;
+  }
+
+  .glass-card {
+    padding: 14px;
+  }
+
+  .page-header h1 {
+    font-size: 1.35rem;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg-core: #f8fafc;
+    --bg-surface: #ffffff;
+    --bg-card: #f1f5f9;
+    --border-card: #cbd5e1;
+    --text-primary: #0f172a;
+    --text-secondary: #334155;
+  }
+}

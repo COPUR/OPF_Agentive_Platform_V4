@@ -32,6 +32,38 @@ export function Sidebar({ currentView, setView }: SidebarProps) {
         >
           TPP Admission
         </button>
+        <button
+          type="button"
+          className={`nav-item ${currentView === 'vrp' ? 'active' : ''}`}
+          aria-current={currentView === 'vrp' ? 'page' : undefined}
+          onClick={() => setView('vrp')}
+        >
+          VRP Bills
+        </button>
+        <button
+          type="button"
+          className={`nav-item ${currentView === 'bulk' ? 'active' : ''}`}
+          aria-current={currentView === 'bulk' ? 'page' : undefined}
+          onClick={() => setView('bulk')}
+        >
+          Bulk Payroll
+        </button>
+        <button
+          type="button"
+          className={`nav-item ${currentView === 'insurance' ? 'active' : ''}`}
+          aria-current={currentView === 'insurance' ? 'page' : undefined}
+          onClick={() => setView('insurance')}
+        >
+          Insurance
+        </button>
+        <button
+          type="button"
+          className={`nav-item ${currentView === 'fx' ? 'active' : ''}`}
+          aria-current={currentView === 'fx' ? 'page' : undefined}
+          onClick={() => setView('fx')}
+        >
+          FX Remittance
+        </button>
       </nav>
     </aside>
   );

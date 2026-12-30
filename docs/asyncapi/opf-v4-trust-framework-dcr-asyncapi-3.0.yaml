@@ -1,0 +1,98 @@
+asyncapi: "3.0.0"
+info:
+  title: OPF V4 Trust Framework Directory & Dynamic Client Registration Events
+  version: "0.1.0"
+  description: >
+    AsyncAPI 3.0 event contract for OF-04 Al Tareq Trust Framework participant directory,
+    Software Statement Assertion verification, role-scoped DCR provisioning (BDSP, BSIP,
+    INSURANCE), and participant revocation outbox CloudEvents.
+channels:
+  trustFrameworkDcrChannel:
+    address: opf.trustframework.dcr.v1
+    messages:
+      DcrClientRegisteredEvent:
+        $ref: '#/components/messages/DcrClientRegisteredEvent'
+  trustFrameworkRevocationChannel:
+    address: opf.trustframework.revocation.v1
+    messages:
+      ParticipantRevokedEvent:
+        $ref: '#/components/messages/ParticipantRevokedEvent'
+operations:
+  publishDcrRegistered:
+    action: send
+    channel:
+      $ref: '#/channels/trustFrameworkDcrChannel'
+    messages:
+      - $ref: '#/channels/trustFrameworkDcrChannel/messages/DcrClientRegisteredEvent'
+  publishParticipantRevoked:
+    action: send
+    channel:
+      $ref: '#/channels/trustFrameworkRevocationChannel'
+    messages:
+      - $ref: '#/channels/trustFrameworkRevocationChannel/messages/ParticipantRevokedEvent'
+components:
+  messages:
+    DcrClientRegisteredEvent:
+      name: DcrClientRegisteredEvent
+      contentType: application/json
+      headers:
+        type: object
+        required:
+          - ce_id
+          - ce_type
+          - traceparent
+        properties:
+          ce_id:
+            type: string
+          ce_type:
+            type: string
+          traceparent:
+            type: string
+      payload:
+        $ref: '#/components/schemas/TrustFrameworkOutboxEventPayload'
+    ParticipantRevokedEvent:
+      name: ParticipantRevokedEvent
+      contentType: application/json
+      headers:
+        type: object
+        required:
+          - ce_id
+          - ce_type
+          - traceparent
+        properties:
+          ce_id:
+            type: string
+          ce_type:
+            type: string
+          traceparent:
+            type: string
+      payload:
+        $ref: '#/components/schemas/TrustFrameworkOutboxEventPayload'
+  schemas:
+    TrustFrameworkOutboxEventPayload:
+      type: object
+      required:
+        - eventId
+        - ceId
+        - ceType
+        - participantId
+        - payloadJson
+        - occurredAt
+      properties:
+        eventId:
+          type: string
+        ceId:
+          type: string
+        ceType:
+          type: string
+        traceparent:
+          type: string
+        participantId:
+          type: string
+        clientId:
+          type: string
+        payloadJson:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
