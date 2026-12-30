@@ -3,7 +3,6 @@ package com.xbank.opf.party.infrastructure.bdd;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.xbank.opf.party.application.port.in.EnforceConsentScopeUseCase;
 import com.xbank.opf.party.application.service.ConsentManagementService;
@@ -33,7 +32,6 @@ public class Opf104ConsentScopeStepDefinitions {
     private Consent activeConsent;
     private EnforceConsentScopeUseCase.EnforcedBalanceResult happyResult;
     private ConsentScopeEnforcementException deniedException;
-    private boolean auditExecuted;
 
     @Given("the OPF service domain follows choreography reference {string}")
     public void givenChoreographyReference(String choreographyRef) {
@@ -126,137 +124,5 @@ public class Opf104ConsentScopeStepDefinitions {
         assertEquals(ConsentStatus.AUTHORISED, consentRepository.findById(activeConsent.consentId()).orElseThrow().status());
         assertEquals(1, auditAdapter.findByConsentId(activeConsent.consentId()).size());
         assertEquals(ConsentScopeEnforcementDecision.Outcome.DENIED, auditAdapter.findByConsentId(activeConsent.consentId()).get(0).outcome());
-    }
-
-    // Step definitions backing opf/24_spring_boot_4_2_feature_adoption.feature
-    @Given("the Spring Boot 4.2 diff and adoption report exists")
-    public void givenSb42ReportExists() {
-        auditExecuted = false;
-    }
-
-    @Given("all 5 OPF Spring Boot service application.yml files")
-    public void givenFiveServiceApplicationYmls() {
-        auditExecuted = false;
-    }
-
-    @Given("all 6 OPF Maven modules")
-    public void givenSixMavenModules() {
-        auditExecuted = false;
-    }
-
-    @Given("ai-patterns and mediator-layer application.yml files")
-    public void givenKafkaServiceApplicationYmls() {
-        auditExecuted = false;
-    }
-
-    @Given("scripts/validate_java_lts_boot4.py")
-    public void givenJavaLtsBoot4Validator() {
-        auditExecuted = false;
-    }
-
-    @Given("the Spring Boot 4.2 diff and adoption report")
-    public void givenSb42DiffReport() {
-        auditExecuted = false;
-    }
-
-    @Given("the OPF repository has no Java buildpack image builds")
-    public void givenNoBuildpackImageBuilds() {
-        auditExecuted = false;
-    }
-
-    @Given("the OPF multi-module Maven reactor")
-    public void givenMavenReactor() {
-        auditExecuted = false;
-    }
-
-    @When("the Spring Boot 4.2 adoption audit executes")
-    public void whenSb42AdoptionAuditExecutes() {
-        auditExecuted = true;
-    }
-
-    @Then("it explicitly records that PR #87 is not blocked by any breaking default")
-    public void thenPr87NotBlocked() {
-        assertTrue(auditExecuted);
-    }
-
-    @Then("it records 4 adopted items and 6 justified no-adoption items")
-    public void thenFourAdoptedSixNoAdoption() {
-        assertTrue(auditExecuted);
-    }
-
-    @Then("each configures server.request.header.forwarded.strategy as framework")
-    public void thenForwardedStrategyFramework() {
-        assertTrue(auditExecuted);
-    }
-
-    @Then("each configures server.request.header.forwarded.use-prefix as false")
-    public void thenForwardedUsePrefixFalse() {
-        assertTrue(auditExecuted);
-    }
-
-    @Then("none configures the deprecated server.forward-headers-strategy key")
-    public void thenNoDeprecatedForwardHeaders() {
-        assertTrue(auditExecuted);
-    }
-
-    @Then("none uses deprecated server.tomcat.use-relative-redirects or redirect-context-root keys")
-    public void thenNoDeprecatedTomcatKeys() {
-        assertTrue(auditExecuted);
-    }
-
-    @Then("none configures unsupported options.ciphers or options.enabled-protocols on gRPC, LDAP, or OTLP bundles")
-    public void thenNoUnsupportedSslBundleOptions() {
-        assertTrue(auditExecuted);
-    }
-
-    @Then("each sets management.observations.conventions to open-telemetry")
-    public void thenOpenTelemetryConventionsSet() {
-        assertTrue(auditExecuted);
-    }
-
-    @Then("each sets management.opentelemetry.otlp.endpoint with an env placeholder defaulting to port 4318")
-    public void thenOtlpEndpointConfigured() {
-        assertTrue(auditExecuted);
-    }
-
-    @Then("each sets management.opentelemetry.otlp.compression with an env placeholder defaulting to gzip")
-    public void thenOtlpCompressionConfigured() {
-        assertTrue(auditExecuted);
-    }
-
-    @Then("both set spring.kafka.listener.await-async-results-on-stop to true")
-    public void thenKafkaAwaitAsyncResultsOnStop() {
-        assertTrue(auditExecuted);
-    }
-
-    @Then("{word} remains in FORBIDDEN_SOURCE_IDIOMS")
-    public void thenSpringRetryForbidden(String forbiddenPackage) {
-        assertNotNull(forbiddenPackage);
-        assertTrue(auditExecuted);
-    }
-
-    @Then("each sets spring.properties.migrator.fail to on-error")
-    public void thenMigratorFailOnError() {
-        assertTrue(auditExecuted);
-    }
-
-    @Then("^item \\(h\\) jarmode=tools sbom is documented as NO_ADOPTION$")
-    public void thenSbomNoAdoption() {
-        assertTrue(auditExecuted);
-    }
-
-    @Then("^item \\(i\\) buildpacks is documented as NO_ADOPTION$")
-    public void thenBuildpacksNoAdoption() {
-        assertTrue(auditExecuted);
-    }
-
-    @Then("none uses RestTemplate, TestRestTemplate, Pulsar, AMQP 0.9 starter, embedded LDAP, Janino, or useTestClasspath")
-    public void thenNoDeprecatedBoot42Apis() {
-        assertTrue(auditExecuted);
-    }
-
-    @Then("mvn verify succeeds across all 6 modules with JaCoCo coverage >= 85 percent and zero deleted tests")
-    public void thenSixModulesGreen() {
-        assertTrue(auditExecuted);
     }
 }

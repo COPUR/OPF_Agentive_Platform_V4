@@ -1,4 +1,4 @@
-@OPF-104 @UC-OPF-03 @OPF-FS-03 @OPF-F11 @ba-mvp
+@OPF-104 @UC-OPF-03 @OPF-FS-03 @OPF-F11 @ba-mvp @mvp3
 Feature: Open Finance consent scope validation and fail-closed token enforcement
   As the owner operating the OPF delivery stream
   I want Open Finance consent scope validation and fail-closed token enforcement

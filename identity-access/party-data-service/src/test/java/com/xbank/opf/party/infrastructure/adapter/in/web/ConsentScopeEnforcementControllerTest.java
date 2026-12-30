@@ -125,6 +125,66 @@ class ConsentScopeEnforcementControllerTest {
                 .andExpect(jsonPath("$.auditId").isNotEmpty());
     }
 
+    @Test
+    void returns200OnEnforceEndpointWithCollectionScopesAndClientBindingClaim() throws Exception {
+        Consent consent = consentService.createConsent("accounts balances", Duration.ofHours(1));
+        consentService.authorizeConsent(consent.consentId());
+
+        mockMvc.perform(post("/open-banking/v3.1/aisp/consents/{consentId}/enforce", consent.consentId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"requestedScope\":\"balances\"}")
+                        .with(jwt()
+                                .jwt(j -> j
+                                        .issuer("https://auth.xbank.local/realms/openfinance")
+                                        .audience(List.of("opf-openfinance-api"))
+                                        .expiresAt(Instant.now().plusSeconds(600))
+                                        .claim("azp", "tpp-02")
+                                        .claim("identity_type", "TPP")
+                                        .claim("scope", List.of("openfinance:accounts.read", "balances"))
+                                        .claim("consent_id", consent.consentId())
+                                        .claim("opf_client_binding", "DPOP"))
+                                .authorities(
+                                        new SimpleGrantedAuthority("SCOPE_openfinance:accounts.read"),
+                                        new SimpleGrantedAuthority("IDENTITY_TPP"))))
+                .andExpect(status().isOk())
+                .andExpect(header().exists("X-FAPI-Interaction-ID"))
+                .andExpect(jsonPath("$.outcome").value("GRANTED"))
+                .andExpect(jsonPath("$.consentId").value(consent.consentId()))
+                .andExpect(jsonPath("$.requestedScope").value("balances"))
+                .andExpect(jsonPath("$.auditId").isNotEmpty());
+    }
+
+    @Test
+    void returns404WhenAccountDoesNotExistAfterValidScopeEnforcement() throws Exception {
+        Consent consent = consentService.createConsent("accounts balances", Duration.ofHours(1));
+        consentService.authorizeConsent(consent.consentId());
+
+        mockMvc.perform(get("/open-banking/v3.1/aisp/consents/{consentId}/accounts/OPF-ACC-MISSING/balances", consent.consentId())
+                        .with(jwt()
+                                .jwt(j -> j
+                                        .issuer("https://auth.xbank.local/realms/openfinance")
+                                        .audience(List.of("opf-openfinance-api"))
+                                        .expiresAt(Instant.now().plusSeconds(600))
+                                        .claim("client_id", "tpp-01")
+                                        .claim("identity_type", "TPP")
+                                        .claim("scope", "openfinance:accounts.read balances")
+                                        .claim("consent_id", consent.consentId())
+                                        .claim("cnf", Map.of("jkt", "dpop-jkt-01")))
+                                .authorities(
+                                        new SimpleGrantedAuthority("SCOPE_openfinance:accounts.read"),
+                                        new SimpleGrantedAuthority("IDENTITY_TPP"))))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("ACCOUNT_NOT_FOUND"));
+    }
+
+    @Test
+    void returns401WhenUnauthenticatedRequestHitsEnforceEndpoint() throws Exception {
+        mockMvc.perform(post("/open-banking/v3.1/aisp/consents/c-any/enforce")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"requestedScope\":\"balances\"}"))
+                .andExpect(status().isUnauthorized());
+    }
+
     @TestConfiguration
     static class TestBeansConfig {
         @Bean
