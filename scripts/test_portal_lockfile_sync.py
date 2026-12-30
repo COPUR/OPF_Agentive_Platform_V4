@@ -47,6 +47,12 @@ class PortalLockfileSyncTest(unittest.TestCase):
         self._assert_min_package_version(PORTALS, "browserslist", (4, 29, 6))
         self._assert_min_package_version(PORTALS, "brace-expansion", (5, 1, 2))
 
+    def test_portal_zod_entries_are_patched(self):
+        self._assert_min_package_version(PORTALS, "zod", (4, 6, 7))
+
+    def test_mcp_hono_node_server_is_patched(self):
+        self._assert_min_package_version(("opf-nebras-mcp-server",), "@hono/node-server", (2, 1, 13))
+
 
 if __name__ == "__main__":
     unittest.main()
