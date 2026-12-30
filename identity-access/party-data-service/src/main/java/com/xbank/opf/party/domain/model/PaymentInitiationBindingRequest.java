@@ -1,0 +1,43 @@
+package com.xbank.opf.party.domain.model;
+
+import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
+import java.util.Locale;
+
+/**
+ * Immutable payment initiation consent binding request carrying canonical SHA-256 payload fingerprinting
+ * for idempotency conflict detection (OPF-131).
+ */
+public record PaymentInitiationBindingRequest(
+        String consentId,
+        String idempotencyKey,
+        String creditorAccount,
+        BigDecimal amount,
+        String currency,
+        String clientId,
+        String tokenBoundConsentId,
+        String interactionId
+) {
+    public String payloadFingerprint() {
+        String canonicalAmount = amount == null ? "" : amount.stripTrailingZeros().toPlainString();
+        String canonicalCurrency = currency == null ? "" : currency.trim().toUpperCase(Locale.ROOT);
+        String canonical = safe(consentId) + "|" + safe(creditorAccount) + "|" + canonicalAmount + "|" + canonicalCurrency;
+        return sha256Hex(canonical);
+    }
+
+    private static String safe(String value) {
+        return value == null ? "" : value.trim();
+    }
+
+    private static String sha256Hex(String input) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            return HexFormat.of().formatHex(digest.digest(input.getBytes(StandardCharsets.UTF_8)));
+        } catch (NoSuchAlgorithmException ex) {
+            throw new IllegalStateException("SHA-256 unavailable", ex);
+        }
+    }
+}

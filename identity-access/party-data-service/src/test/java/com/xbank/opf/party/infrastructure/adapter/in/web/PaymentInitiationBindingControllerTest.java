@@ -187,9 +187,9 @@ class PaymentInitiationBindingControllerTest {
                 .andExpect(jsonPath("$.code").value("CONSENT_TOKEN_MISMATCH"))
                 .andExpect(jsonPath("$.auditId").isNotEmpty());
 
-        // Subject fallback + generated interaction ID -> 201 Created
+        // azp client fallback + generated interaction ID -> 201 Created
         mockMvc.perform(post("/open-banking/v3.1/pisp/consents/{consentId}/payments", consent.consentId())
-                        .header("Idempotency-Key", "idem-http-131-sub")
+                        .header("Idempotency-Key", "idem-http-131-azp")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"creditorAccount\":\"AE070331234567890123456\",\"amount\":88.50,\"currency\":\"AED\"}")
                         .with(jwt()
@@ -198,6 +198,7 @@ class PaymentInitiationBindingControllerTest {
                                         .issuer("https://auth.xbank.local/realms/openfinance")
                                         .audience(List.of("opf-openfinance-api"))
                                         .expiresAt(Instant.now().plusSeconds(600))
+                                        .claim("azp", "tpp-pisp-azp")
                                         .claim("identity_type", "TPP")
                                         .claim("scope", "openfinance:payments")
                                         .claim("consent_id", consent.consentId())
