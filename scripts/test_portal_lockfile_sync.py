@@ -47,6 +47,19 @@ class PortalLockfileSyncTest(unittest.TestCase):
         self._assert_min_package_version(PORTALS, "browserslist", (4, 29, 6))
         self._assert_min_package_version(PORTALS, "brace-expansion", (5, 1, 2))
 
+    def test_developer_portal_semver_lock_entries_are_patched(self):
+        lock = json.loads((ROOT / "presentation-layer/developer-portal/package-lock.json").read_text(encoding="utf-8"))
+        versions = [
+            meta.get("version", "")
+            for name, meta in lock.get("packages", {}).items()
+            if name == "node_modules/semver" or name.endswith("/node_modules/semver")
+        ]
+        self.assertTrue(versions, "developer-portal: missing semver lock entries")
+        for version in versions:
+            parsed = tuple(int(part) for part in version.split(".")[:3])
+            min_ver = (7, 8, 6) if parsed[0] >= 7 else (6, 3, 2)
+            self.assertGreaterEqual(parsed, min_ver, f"developer-portal: semver@{version}")
+
 
 if __name__ == "__main__":
     unittest.main()
