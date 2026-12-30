@@ -24,10 +24,12 @@ import java.time.Duration;
 import java.util.List;
 
 /**
- * Executable step definitions backing {@code opf/opf_payment_initiation_consent_binding_followup_2.feature}.
+ * Executable step definitions backing OPF-131 and OPF-134 Open Finance domain feature scenarios.
  */
 public class Opf131PaymentConsentIdempotencyStepDefinitions {
 
+    private final Opf134ConsentScopeAuditScenarioDriver opf134Driver = new Opf134ConsentScopeAuditScenarioDriver();
+    private String activeCardId;
     private InMemoryConsentRepository consentRepository;
     private ConsentManagementService consentService;
     private InMemoryPaymentInitiationBindingAdapter bindingAdapter;
@@ -42,6 +44,7 @@ public class Opf131PaymentConsentIdempotencyStepDefinitions {
     public void givenChoreographyReference(String choreographyRef) {
         assertNotNull(choreographyRef);
         assertFalse(choreographyRef.isBlank());
+        activeCardId = null;
         consentRepository = new InMemoryConsentRepository();
         consentService = new ConsentManagementService(consentRepository, 60L);
         bindingAdapter = new InMemoryPaymentInitiationBindingAdapter();
@@ -57,10 +60,16 @@ public class Opf131PaymentConsentIdempotencyStepDefinitions {
         firstReceipt = null;
         replayedReceipt = null;
         deniedException = null;
+        opf134Driver.prepareHappyScenario();
     }
 
     @When("a valid domain request for {string} is processed")
     public void whenValidDomainRequestProcessed(String cardId) {
+        activeCardId = cardId;
+        if ("OPF-134".equals(cardId)) {
+            opf134Driver.processValidDomainRequest();
+            return;
+        }
         assertEquals("OPF-131", cardId);
         PaymentInitiationBindingRequest initial = new PaymentInitiationBindingRequest(
                 activeConsent.consentId(),
@@ -88,6 +97,10 @@ public class Opf131PaymentConsentIdempotencyStepDefinitions {
 
     @Then("the operation completes atomically and records an auditable outcome")
     public void thenOperationCompletesAtomicallyWithAudit() {
+        if ("OPF-134".equals(activeCardId)) {
+            opf134Driver.assertHappyOutcomeAudited();
+            return;
+        }
         assertNotNull(firstReceipt);
         assertNotNull(replayedReceipt);
         assertEquals("INITIATED", firstReceipt.status());
@@ -103,6 +116,11 @@ public class Opf131PaymentConsentIdempotencyStepDefinitions {
 
     @Given("a malformed or out-of-policy request for {string}")
     public void givenOutOfPolicyRequest(String cardId) {
+        activeCardId = cardId;
+        if ("OPF-134".equals(cardId)) {
+            opf134Driver.prepareOutOfPolicyScenario();
+            return;
+        }
         assertEquals("OPF-131", cardId);
         consentRepository = new InMemoryConsentRepository();
         consentService = new ConsentManagementService(consentRepository, 60L);
@@ -131,6 +149,10 @@ public class Opf131PaymentConsentIdempotencyStepDefinitions {
 
     @When("the OPF domain validates the request")
     public void whenOpfDomainValidatesReplayRequest() {
+        if ("OPF-134".equals(activeCardId)) {
+            opf134Driver.validateOutOfPolicyRequest();
+            return;
+        }
         try {
             bindingService.initiatePayment(new PaymentInitiationBindingRequest(
                     activeConsent.consentId(),
@@ -149,6 +171,10 @@ public class Opf131PaymentConsentIdempotencyStepDefinitions {
 
     @Then("it fails closed with an explicit error and zero state corruption")
     public void thenFailsClosedWithZeroStateCorruption() {
+        if ("OPF-134".equals(activeCardId)) {
+            opf134Driver.assertDeniedFailClosedWithZeroCorruption();
+            return;
+        }
         assertNotNull(deniedException, "Replayed single-use consent must fail closed");
         assertEquals("CONSENT_ALREADY_CONSUMED", deniedException.reasonCode());
         assertFalse(deniedException.isConflict());
