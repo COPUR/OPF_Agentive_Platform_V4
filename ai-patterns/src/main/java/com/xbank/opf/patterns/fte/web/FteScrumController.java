@@ -44,7 +44,9 @@ public class FteScrumController {
     }
 
     @PostMapping("/{workflowId}/approve")
-    public ResponseEntity<Map<String, String>> approveScrumReport(@PathVariable String workflowId, @RequestParam boolean approved) {
+    public ResponseEntity<Map<String, String>> approveScrumReport(
+            @PathVariable("workflowId") String workflowId,
+            @RequestParam("approved") boolean approved) {
         ScrumCeremoniesWorkflow workflow = workflowClient.newWorkflowStub(
                 ScrumCeremoniesWorkflow.class,
                 workflowId

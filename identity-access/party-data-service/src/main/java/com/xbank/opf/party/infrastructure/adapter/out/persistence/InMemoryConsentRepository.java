@@ -2,6 +2,7 @@ package com.xbank.opf.party.infrastructure.adapter.out.persistence;
 
 import com.xbank.opf.party.domain.model.Consent;
 import com.xbank.opf.party.domain.port.out.ConsentRepositoryPort;
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
@@ -22,5 +23,9 @@ public class InMemoryConsentRepository implements ConsentRepositoryPort {
     @Override
     public Optional<Consent> findById(String consentId) {
         return Optional.ofNullable(consents.get(consentId));
+    }
+
+    public List<Consent> snapshot(int limit) {
+        return consents.values().stream().limit(Math.max(1, limit)).toList();
     }
 }

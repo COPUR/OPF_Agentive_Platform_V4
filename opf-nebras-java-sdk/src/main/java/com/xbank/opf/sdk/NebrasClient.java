@@ -5,8 +5,11 @@ import com.xbank.opf.sdk.domain.SalaryBatchRequest;
 import com.xbank.opf.sdk.mapper.NebrasIntentMapper;
 
 import java.util.UUID;
+import java.util.logging.Logger;
 
 public class NebrasClient {
+
+    private static final Logger LOGGER = Logger.getLogger(NebrasClient.class.getName());
 
     private final String clientId;
     private final String privateKeyPem;
@@ -23,9 +26,7 @@ public class NebrasClient {
     public String executeSalaryBatch(SalaryBatchRequest request) {
         String dpopToken = generateDpopProof();
         String jsonPayload = NebrasIntentMapper.mapToOpenFinanceIntent(request);
-        
-        System.out.println("Sending encrypted payload to Nebras API Gateway: " + jsonPayload);
-        System.out.println("Attached DPoP Header: " + dpopToken);
+        LOGGER.fine(() -> "Submitting encrypted salary batch payload to Nebras API Gateway (bytes=" + jsonPayload.length() + ", dpopAttached=" + !dpopToken.isBlank() + ")");
         
         // Mock API Call
         return "INTENT_ID_" + UUID.randomUUID().toString();
@@ -37,9 +38,7 @@ public class NebrasClient {
     public String executeCarLeasePayment(CarLeaseLoanRequest request) {
         String dpopToken = generateDpopProof();
         String jsonPayload = NebrasIntentMapper.mapToOpenFinanceIntent(request);
-        
-        System.out.println("Sending encrypted payload to Nebras API Gateway: " + jsonPayload);
-        System.out.println("Attached DPoP Header: " + dpopToken);
+        LOGGER.fine(() -> "Submitting encrypted car lease payload to Nebras API Gateway (bytes=" + jsonPayload.length() + ", dpopAttached=" + !dpopToken.isBlank() + ")");
         
         return "INTENT_ID_" + UUID.randomUUID().toString();
     }

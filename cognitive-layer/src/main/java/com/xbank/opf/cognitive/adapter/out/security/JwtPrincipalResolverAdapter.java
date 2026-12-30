@@ -1,7 +1,7 @@
 package com.xbank.opf.cognitive.adapter.out.security;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.xbank.opf.cognitive.domain.port.out.PrincipalResolverPort;
 import org.springframework.stereotype.Component;
 
@@ -95,8 +95,8 @@ public class JwtPrincipalResolverAdapter implements PrincipalResolverPort {
 
     private static String textClaim(JsonNode payload, String name) {
         JsonNode node = payload.get(name);
-        if (node != null && node.isTextual()) {
-            String trimmed = node.asText().trim();
+        if (node != null && node.isString()) {
+            String trimmed = node.asString().trim();
             if (!trimmed.isEmpty()) {
                 return trimmed;
             }

@@ -4,7 +4,8 @@ This Next.js application is a presentation-layer shell for the future OPF develo
 
 ## Role In The Platform
 
-- Provides a Next.js target shell for richer developer portal journeys.
+- Provides a Next.js target shell for richer developer portal journeys (`frontend-x-bank-souq` is the canonical implemented Open Finance UI per [ADR-0005](../../docs/architecture_decisions/ADR-0005-canonical-dashboard-ui.md)).
+- Configure `NEXT_PUBLIC_AGENT_WS_URL` via environment variables (see `.env.example`); zero hardcoded hostnames in source.
 - Should consume the same versioned OpenAPI contract and gateway route model as `frontend-x-bank-souq`.
 - Must not become a second source of truth for onboarding state, API catalogue metadata, or HITL approvals.
 

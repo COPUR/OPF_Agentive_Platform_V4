@@ -1,19 +1,34 @@
 package com.xbank.opf.patterns.fte.config;
 
 import com.xbank.opf.patterns.fte.AgentFteRole;
-import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.context.annotation.Configuration;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 import java.math.BigDecimal;
 import java.util.Map;
 
-@Configuration
-@ConfigurationProperties(prefix = "opf.fte")
 public class FteProperties {
 
+    @NotNull
+    @Valid
+    private final Capacity capacity = new Capacity();
+
+    @NotNull
+    @Valid
     private final Economics economics = new Economics();
+
+    @NotNull
+    @Valid
     private final Kafka kafka = new Kafka();
+
     private Map<AgentFteRole, String> prompts;
+
+    public Capacity getCapacity() {
+        return capacity;
+    }
 
     public Economics getEconomics() {
         return economics;
@@ -31,10 +46,41 @@ public class FteProperties {
         this.prompts = prompts;
     }
 
+    public static class Capacity {
+        @Min(1)
+        private int websocketMaxConcurrentTasks = 16;
+
+        @Min(1)
+        private int temporalMaxConcurrentActivities = 10;
+
+        public int getWebsocketMaxConcurrentTasks() {
+            return websocketMaxConcurrentTasks;
+        }
+
+        public void setWebsocketMaxConcurrentTasks(int websocketMaxConcurrentTasks) {
+            this.websocketMaxConcurrentTasks = websocketMaxConcurrentTasks;
+        }
+
+        public int getTemporalMaxConcurrentActivities() {
+            return temporalMaxConcurrentActivities;
+        }
+
+        public void setTemporalMaxConcurrentActivities(int temporalMaxConcurrentActivities) {
+            this.temporalMaxConcurrentActivities = temporalMaxConcurrentActivities;
+        }
+    }
+
     public static class Economics {
+        @DecimalMin("0.0")
         private BigDecimal initialBudget;
+
+        @DecimalMin("0.0")
         private BigDecimal costLow;
+
+        @DecimalMin("0.0")
         private BigDecimal costMedium;
+
+        @DecimalMin("0.0")
         private BigDecimal costHigh;
 
         public BigDecimal getInitialBudget() {
@@ -71,9 +117,14 @@ public class FteProperties {
     }
 
     public static class Kafka {
-        private String executeTopic;
-        private String resultTopic;
-        private String groupId;
+        @NotBlank
+        private String executeTopic = "fte.task.execute";
+
+        @NotBlank
+        private String resultTopic = "fte.task.result";
+
+        @NotBlank
+        private String groupId = "agent-fte-group";
 
         public String getExecuteTopic() {
             return executeTopic;

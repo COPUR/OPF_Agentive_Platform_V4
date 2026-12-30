@@ -1,8 +1,9 @@
 package com.xbank.opf.patterns.fte.integration.adapter.out;
 
+import com.xbank.opf.patterns.fte.config.AiPatternsModuleProperties;
 import com.xbank.opf.patterns.fte.identity.domain.AgentIdentityProfile;
 import com.xbank.opf.patterns.fte.integration.port.out.JiraClientPort;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
 
@@ -13,8 +14,12 @@ public class WebClientJiraAdapter implements JiraClientPort {
 
     private final WebClient webClient;
 
-    public WebClientJiraAdapter(WebClient.Builder webClientBuilder, 
-                                @Value("${jira.api.url:https://xbank.atlassian.net/rest/api/3}") String jiraApiUrl) {
+    @Autowired
+    public WebClientJiraAdapter(WebClient.Builder webClientBuilder, AiPatternsModuleProperties properties) {
+        this(webClientBuilder, properties.getIntegrations().getJira().getUrl());
+    }
+
+    public WebClientJiraAdapter(WebClient.Builder webClientBuilder, String jiraApiUrl) {
         this.webClient = webClientBuilder.baseUrl(jiraApiUrl).build();
     }
 

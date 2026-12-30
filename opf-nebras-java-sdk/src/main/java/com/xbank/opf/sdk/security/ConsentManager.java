@@ -1,8 +1,11 @@
 package com.xbank.opf.sdk.security;
 
 import java.util.UUID;
+import java.util.logging.Logger;
 
 public class ConsentManager {
+
+    private static final Logger LOGGER = Logger.getLogger(ConsentManager.class.getName());
 
     /**
      * Initiates the Strong Customer Authentication (SCA) flow.
@@ -10,7 +13,7 @@ public class ConsentManager {
      * user must be redirected to authenticate with their Bank/UAE Pass.
      */
     public String initiateConsentFlow(String scope) {
-        System.out.println("Generating secure Consent Authorization URL for scope: " + scope);
+        LOGGER.info(() -> "Generating secure Consent Authorization URL for scope: " + scope);
         String consentId = UUID.randomUUID().toString();
         return "https://auth.opf.xbank.com/consent?id=" + consentId + "&scope=" + scope;
     }
@@ -20,7 +23,7 @@ public class ConsentManager {
      * the consent via their mobile device.
      */
     public boolean checkConsentStatus(String consentId) {
-        System.out.println("Checking SCA status for Consent ID: " + consentId);
+        LOGGER.fine(() -> "Checking SCA status for Consent ID: " + consentId);
         // Mocking successful authorization
         return true;
     }
