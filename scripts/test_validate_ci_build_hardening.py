@@ -95,6 +95,43 @@ class ValidateCiBuildHardeningTest(unittest.TestCase):
                 self.assertIn("missing workflows directory", "\n".join(empty_res.errors))
                 self.assertIn("missing pom.xml", "\n".join(empty_res.errors))
 
+    def test_accepts_bracketed_copur_free_runner_and_rejects_paid_label_list(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            wf_dir = root / ".github" / "workflows"
+            wf_dir.mkdir(parents=True)
+            (wf_dir / "opf-devsecops-v4.yml").write_text(
+                "jobs:\n  java-tdd:\n    runs-on: [self-hosted, linux, copur-free]\n    steps:\n"
+                "      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830\n"
+                "        with:\n          path: ~/.m2/repository\n          restore-keys: |\n            m2-\n",
+                encoding="utf-8",
+            )
+            ok_errors: list[str] = []
+            validate_ci_build_hardening._validate_workflows(root, ok_errors)
+            self.assertEqual(ok_errors, [])
+
+            (wf_dir / "opf-devsecops-v4.yml").write_text(
+                "jobs:\n  java-tdd:\n    runs-on: [self-hosted, macos-15-large]\n    steps:\n"
+                "      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830\n"
+                "        with:\n          path: ~/.m2/repository\n          restore-keys: |\n            m2-\n",
+                encoding="utf-8",
+            )
+            bad_errors: list[str] = []
+            validate_ci_build_hardening._validate_workflows(root, bad_errors)
+            self.assertTrue(any("not in free-only allowlist" in e for e in bad_errors))
+
+            (wf_dir / "opf-devsecops-v4.yml").write_text(
+                "jobs:\n  java-tdd:\n"
+                "    runs-on: ${{ github.event.repository.private && fromJSON('[\"self-hosted\",\"linux\",\"copur-free\"]') || 'ubuntu-latest' }}\n"
+                "    steps:\n"
+                "      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830\n"
+                "        with:\n          path: ~/.m2/repository\n          restore-keys: |\n            m2-\n",
+                encoding="utf-8",
+            )
+            vis_errors: list[str] = []
+            validate_ci_build_hardening._validate_workflows(root, vis_errors)
+            self.assertEqual(vis_errors, [])
+
 
 if __name__ == "__main__":
     unittest.main()
