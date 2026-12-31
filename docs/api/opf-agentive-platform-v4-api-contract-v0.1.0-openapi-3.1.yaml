@@ -1507,6 +1507,133 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/OzoneConnectAuditTrailResponse'
+  /internal/sca/roadmap/aperta/design-notes:
+    post:
+      tags:
+        - Internal SCA
+      summary: Register an idempotent Project Aperta cross-border Open Finance interoperability design note (OPF-77)
+      operationId: registerApertaDesignNote
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApertaDesignNoteRequest'
+      responses:
+        '200':
+          description: Idempotent replay of previously registered Project Aperta design note.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApertaDesignNoteResponse'
+        '201':
+          description: Project Aperta design note registered and SHA-256 audited.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApertaDesignNoteResponse'
+        '400':
+          description: Missing Idempotency-Key, incomplete extension-point mapping, or invalid HTTPS source URL.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Idempotency-Key reused with mismatched payload.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+    get:
+      tags:
+        - Internal SCA
+      summary: List bounded Project Aperta cross-border interoperability design notes
+      operationId: listApertaDesignNotes
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 500
+      responses:
+        '200':
+          description: Bounded Project Aperta design notes list.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApertaDesignNoteListResponse'
+  /internal/sca/roadmap/aperta/refinement-check:
+    post:
+      tags:
+        - Internal SCA
+      summary: Evaluate Project Aperta card refinement against the fail-closed specification-before-implementation gate (OPF-77)
+      operationId: evaluateApertaRefinementReadiness
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApertaRefinementCheckRequest'
+      responses:
+        '200':
+          description: Refinement readiness decision recorded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApertaRefinementDecisionResponse'
+        '409':
+          description: Rejected fail-closed when runtime implementation is requested without a ratified public technical specification.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /internal/sca/roadmap/aperta/audit-trail:
+    get:
+      tags:
+        - Internal SCA
+      summary: Query bounded SHA-256 hash-chained Project Aperta roadmap governance audit trail
+      operationId: listApertaRoadmapAuditTrail
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 500
+      responses:
+        '200':
+          description: Verified SHA-256 hash-chained Project Aperta audit ledger.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApertaAuditTrailResponse'
 components:
   securitySchemes:
     BearerAuth:
@@ -3151,3 +3278,223 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/OzoneConnectAuditTrailEntry'
+    ApertaExtensionMappingSchema:
+      type: object
+      required:
+        - dimension
+        - crossBorderDifference
+        - opfExtensionPoint
+        - adapterBoundaryContract
+        - bianServiceDomain
+      properties:
+        dimension:
+          type: string
+          enum: [CONSENT, IDENTITY, PAYMENT_INITIATION]
+        crossBorderDifference:
+          type: string
+        opfExtensionPoint:
+          type: string
+        adapterBoundaryContract:
+          type: string
+        bianServiceDomain:
+          type: string
+    ApertaDesignNoteRequest:
+      type: object
+      required:
+        - cardId
+        - title
+        - sourcePublicationUrl
+        - participatingJurisdictions
+        - mappings
+      properties:
+        cardId:
+          type: string
+        title:
+          type: string
+        sourcePublicationUrl:
+          type: string
+          format: uri
+        participatingJurisdictions:
+          type: array
+          items:
+            type: string
+        mappings:
+          type: array
+          items:
+            $ref: '#/components/schemas/ApertaExtensionMappingSchema'
+    ApertaDesignNoteResponse:
+      type: object
+      required:
+        - noteId
+        - idempotencyKey
+        - cardId
+        - title
+        - sourcePublicationUrl
+        - specificationStatus
+        - implementationAuthorized
+        - idempotentReplay
+        - participatingJurisdictions
+        - mappings
+        - auditHash
+        - recordedAt
+      properties:
+        noteId:
+          type: string
+        idempotencyKey:
+          type: string
+        payloadFingerprint:
+          type: string
+        cardId:
+          type: string
+        title:
+          type: string
+        sourcePublicationUrl:
+          type: string
+          format: uri
+        specificationStatus:
+          type: string
+          enum: [ANNOUNCED_NO_PUBLIC_TECHNICAL_SPEC, RATIFIED_PUBLIC_TECHNICAL_SPEC]
+        implementationAuthorized:
+          type: boolean
+        idempotentReplay:
+          type: boolean
+        participatingJurisdictions:
+          type: array
+          items:
+            type: string
+        mappings:
+          type: array
+          items:
+            $ref: '#/components/schemas/ApertaExtensionMappingSchema'
+        authorRole:
+          type: string
+        auditHash:
+          type: string
+        recordedAt:
+          type: string
+          format: date-time
+    ApertaDesignNoteListResponse:
+      type: object
+      required:
+        - specificationStatus
+        - implementationEnabled
+        - count
+        - items
+      properties:
+        specificationStatus:
+          type: string
+          enum: [ANNOUNCED_NO_PUBLIC_TECHNICAL_SPEC, RATIFIED_PUBLIC_TECHNICAL_SPEC]
+        implementationEnabled:
+          type: boolean
+        count:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ApertaDesignNoteResponse'
+    ApertaRefinementCheckRequest:
+      type: object
+      required:
+        - cardId
+        - requestImplementationStart
+      properties:
+        cardId:
+          type: string
+        requestImplementationStart:
+          type: boolean
+        publicSpecificationUri:
+          type: string
+        publicSpecificationSha256:
+          type: string
+    ApertaRefinementDecisionResponse:
+      type: object
+      required:
+        - decisionId
+        - cardId
+        - specificationStatus
+        - implementationPermitted
+        - decisionCode
+        - rationale
+        - auditHash
+        - evaluatedAt
+      properties:
+        decisionId:
+          type: string
+        cardId:
+          type: string
+        specificationStatus:
+          type: string
+          enum: [ANNOUNCED_NO_PUBLIC_TECHNICAL_SPEC, RATIFIED_PUBLIC_TECHNICAL_SPEC]
+        implementationPermitted:
+          type: boolean
+        decisionCode:
+          type: string
+        rationale:
+          type: string
+        auditHash:
+          type: string
+        evaluatedAt:
+          type: string
+          format: date-time
+    ApertaRoadmapAuditEntry:
+      type: object
+      required:
+        - sequence
+        - auditId
+        - cardId
+        - action
+        - outcome
+        - reasonCode
+        - previousHash
+        - entryHash
+        - recordedAt
+      properties:
+        sequence:
+          type: integer
+        auditId:
+          type: string
+        cardId:
+          type: string
+        action:
+          type: string
+        outcome:
+          type: string
+          enum: [ACCEPTED, BLOCKED]
+        reasonCode:
+          type: string
+        actorRole:
+          type: string
+        interactionId:
+          type: string
+        previousHash:
+          type: string
+        entryHash:
+          type: string
+        recordedAt:
+          type: string
+          format: date-time
+    ApertaAuditTrailResponse:
+      type: object
+      required:
+        - specificationStatus
+        - chainVerified
+        - count
+        - headHash
+        - entries
+      properties:
+        specificationStatus:
+          type: string
+          enum: [ANNOUNCED_NO_PUBLIC_TECHNICAL_SPEC, RATIFIED_PUBLIC_TECHNICAL_SPEC]
+        chainVerified:
+          type: boolean
+        count:
+          type: integer
+        headHash:
+          type: string
+        queriedAt:
+          type: string
+          format: date-time
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/ApertaRoadmapAuditEntry'
