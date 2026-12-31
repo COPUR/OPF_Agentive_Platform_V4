@@ -17,6 +17,7 @@ tags:
   - name: Internal SCA
   - name: TPP Provisioning
   - name: Open Finance AISP
+  - name: Ozone Connect Consent Events
 paths:
   /souq/tpps/apply:
     post:
@@ -1421,6 +1422,149 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ConformanceRunListResponse'
+  /consent/action/validate:
+    post:
+      tags:
+        - Ozone Connect Consent Events
+      summary: Validate a TPP consent payload during Ozone Connect consent creation
+      operationId: validateOzoneConnectConsentAction
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsentActionValidateRequest'
+      responses:
+        '200':
+          description: Consent accepted by LFI policy.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentActionValidationResponse'
+        '422':
+          description: Consent rejected with explicit reason code.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentActionValidationResponse'
+  /consent/action/augment:
+    post:
+      tags:
+        - Ozone Connect Consent Events
+      summary: Augment consent with LFI customer account bindings and metadata
+      operationId: augmentOzoneConnectConsentAction
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsentActionAugmentRequest'
+      responses:
+        '200':
+          description: Consent augmented idempotently.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentActionAugmentResponse'
+  /consent/event:
+    post:
+      tags:
+        - Ozone Connect Consent Events
+      summary: Ingest consent lifecycle notification (created, authorised, rejected, expired, revoked) idempotently
+      operationId: postOzoneConnectConsentEvent
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsentPostEventRequest'
+      responses:
+        '200':
+          description: Consent lifecycle event processed (or deduplicated on replay) and emitted to evt.of.consent.v1 outbox.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentLifecycleEventResponse'
+  /consent/event/{consentId}:
+    get:
+      tags:
+        - Ozone Connect Consent Events
+      summary: Retrieve local LFI consent lifecycle record
+      operationId: getOzoneConnectConsentEventRecord
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: consentId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Current local LFI consent lifecycle record.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentEventRecordResponse'
+    patch:
+      tags:
+        - Ozone Connect Consent Events
+      summary: Apply partial consent lifecycle state patch idempotently with evt.of.consent.v1 outbox emission
+      operationId: patchOzoneConnectConsentEvent
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: consentId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsentPatchEventRequest'
+      responses:
+        '200':
+          description: Consent lifecycle patch processed idempotently.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentLifecycleEventResponse'
+  /consent/events/outbox:
+    get:
+      tags:
+        - Ozone Connect Consent Events
+      summary: List bounded internal evt.of.consent.v1 outbox events
+      operationId: listConsentLifecycleOutboxEvents
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Bounded outbox event list.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentOutboxListResponse'
 components:
   securitySchemes:
     BearerAuth:
@@ -2907,5 +3051,260 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ConformanceRunResponse'
+        count:
+          type: integer
+    ConsentActionValidateRequest:
+      type: object
+      required:
+        - consentId
+        - tppClientId
+        - consentType
+        - permissions
+      properties:
+        consentId:
+          type: string
+        tppClientId:
+          type: string
+        consentType:
+          type: string
+        permissions:
+          type: array
+          items:
+            type: string
+        expirationDateTime:
+          type: string
+          format: date-time
+        currency:
+          type: string
+    ConsentActionValidationResponse:
+      type: object
+      required:
+        - consentId
+        - accepted
+        - status
+        - reasonCode
+        - reasonMessage
+        - validatedAt
+      properties:
+        consentId:
+          type: string
+        accepted:
+          type: boolean
+        status:
+          type: string
+        reasonCode:
+          type: string
+        reasonMessage:
+          type: string
+        validatedAt:
+          type: string
+          format: date-time
+    ConsentActionAugmentRequest:
+      type: object
+      required:
+        - consentId
+        - tppClientId
+        - customerId
+        - consentType
+        - permissions
+      properties:
+        consentId:
+          type: string
+        tppClientId:
+          type: string
+        customerId:
+          type: string
+        consentType:
+          type: string
+        permissions:
+          type: array
+          items:
+            type: string
+        accountIds:
+          type: array
+          items:
+            type: string
+        lfiMetadata:
+          type: object
+          additionalProperties:
+            type: string
+    ConsentActionAugmentResponse:
+      type: object
+      required:
+        - consentId
+        - tppClientId
+        - customerId
+        - consentType
+        - permissions
+        - accountIds
+        - lfiMetadata
+        - augmentedAt
+      properties:
+        consentId:
+          type: string
+        tppClientId:
+          type: string
+        customerId:
+          type: string
+        consentType:
+          type: string
+        permissions:
+          type: array
+          items:
+            type: string
+        accountIds:
+          type: array
+          items:
+            type: string
+        lfiMetadata:
+          type: object
+          additionalProperties:
+            type: string
+        augmentedAt:
+          type: string
+          format: date-time
+    ConsentPostEventRequest:
+      type: object
+      required:
+        - eventId
+        - consentId
+        - tppClientId
+        - consentType
+        - eventType
+      properties:
+        eventId:
+          type: string
+        consentId:
+          type: string
+        tppClientId:
+          type: string
+        consentType:
+          type: string
+        eventType:
+          type: string
+          enum: [CREATED, AUTHORISED, REJECTED, EXPIRED, REVOKED]
+        permissions:
+          type: array
+          items:
+            type: string
+        expiresAt:
+          type: string
+          format: date-time
+        reason:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+    ConsentPatchEventRequest:
+      type: object
+      required:
+        - eventId
+        - eventType
+      properties:
+        eventId:
+          type: string
+        eventType:
+          type: string
+          enum: [AUTHORISED, REJECTED, EXPIRED, REVOKED]
+        expiresAt:
+          type: string
+          format: date-time
+        reason:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+    ConsentLifecycleEventResponse:
+      type: object
+      required:
+        - eventId
+        - consentId
+        - state
+        - duplicate
+        - outboxEventId
+        - processedAt
+      properties:
+        eventId:
+          type: string
+        consentId:
+          type: string
+        state:
+          type: string
+        duplicate:
+          type: boolean
+        outboxEventId:
+          type: string
+        processedAt:
+          type: string
+          format: date-time
+    ConsentEventRecordResponse:
+      type: object
+      required:
+        - consentId
+        - tppClientId
+        - consentType
+        - state
+        - permissions
+        - updatedAt
+      properties:
+        consentId:
+          type: string
+        tppClientId:
+          type: string
+        consentType:
+          type: string
+        state:
+          type: string
+        permissions:
+          type: array
+          items:
+            type: string
+        expiresAt:
+          type: string
+          format: date-time
+        lastEventId:
+          type: string
+        reason:
+          type: string
+        updatedAt:
+          type: string
+          format: date-time
+    ConsentOutboxEventItem:
+      type: object
+      required:
+        - outboxEventId
+        - topic
+        - sourceEventId
+        - consentId
+        - newState
+        - emittedAt
+      properties:
+        outboxEventId:
+          type: string
+        topic:
+          type: string
+        sourceEventId:
+          type: string
+        consentId:
+          type: string
+        previousState:
+          type: string
+        newState:
+          type: string
+        reason:
+          type: string
+        emittedAt:
+          type: string
+          format: date-time
+    ConsentOutboxListResponse:
+      type: object
+      required:
+        - items
+        - count
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConsentOutboxEventItem'
         count:
           type: integer

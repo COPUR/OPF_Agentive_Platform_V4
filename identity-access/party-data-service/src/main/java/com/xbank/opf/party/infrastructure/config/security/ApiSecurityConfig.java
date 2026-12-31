@@ -56,6 +56,14 @@ public class ApiSecurityConfig {
                 java.time.Clock.systemUTC(),
                 mtlsValidator
         );
+        JwtClaimAuthorizationManager consentEventsManager = new JwtClaimAuthorizationManager(
+                properties,
+                properties.getInternalAudience(),
+                properties.getInternalIdentityTypes(),
+                Set.of("SCOPE_internal:consent.events"),
+                java.time.Clock.systemUTC(),
+                mtlsValidator
+        );
         JwtClaimAuthorizationManager tppProvisioningManager = new JwtClaimAuthorizationManager(
                 properties,
                 properties.getInternalAudience(),
@@ -147,6 +155,7 @@ public class ApiSecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/internal/sca/fx/remittances/*/hitl-approve")
                         .access(humanQuoteAcceptManager)
                         .requestMatchers("/internal/sca/**").access(consentManager)
+                        .requestMatchers("/consent/**").access(consentEventsManager)
                         .requestMatchers("/portal/sandbox/**").access(developerSandboxManager)
                         .requestMatchers(HttpMethod.POST, "/souq/tpps/**").access(developerPortalManager)
                         .requestMatchers("/souq/trust-framework/**").access(developerPortalManager)

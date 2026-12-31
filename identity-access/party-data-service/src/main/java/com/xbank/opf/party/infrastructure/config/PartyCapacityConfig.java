@@ -11,6 +11,7 @@ import com.xbank.opf.party.application.service.ConsentScopeEnforcementService;
 import com.xbank.opf.party.application.service.DashboardTelemetryService;
 import com.xbank.opf.party.application.service.FxRemittanceService;
 import com.xbank.opf.party.application.service.InsuranceOrchestrationService;
+import com.xbank.opf.party.application.service.OzoneConnectConsentEventsService;
 import com.xbank.opf.party.application.service.PaymentInitiationConsentBindingService;
 import com.xbank.opf.party.application.service.TrustFrameworkDcrService;
 import com.xbank.opf.party.application.service.VrpBillingService;
@@ -19,6 +20,7 @@ import com.xbank.opf.party.domain.port.out.AispDataPort;
 import com.xbank.opf.party.domain.port.out.BulkBatchRepositoryPort;
 import com.xbank.opf.party.domain.port.out.ConfirmationOfPayeePort;
 import com.xbank.opf.party.domain.port.out.ConformanceRepositoryPort;
+import com.xbank.opf.party.domain.port.out.ConsentEventsRepositoryPort;
 import com.xbank.opf.party.domain.port.out.ConsentRepositoryPort;
 import com.xbank.opf.party.domain.port.out.ConsentScopeAuditPort;
 import com.xbank.opf.party.domain.port.out.DashboardTelemetryPort;
@@ -214,6 +216,20 @@ public class PartyCapacityConfig {
                 aispDataPort,
                 consentScopeAuditPort,
                 Clock.systemUTC()
+        );
+    }
+
+    @Bean
+    public OzoneConnectConsentEventsService ozoneConnectConsentEventsService(
+            ConsentRepositoryPort consentRepositoryPort,
+            ConsentEventsRepositoryPort consentEventsRepositoryPort,
+            PartyModuleProperties properties
+    ) {
+        return new OzoneConnectConsentEventsService(
+                consentRepositoryPort,
+                consentEventsRepositoryPort,
+                properties.getConsentEvents().getMaxItems(),
+                properties.getConsentEvents().isEnabled()
         );
     }
 }
