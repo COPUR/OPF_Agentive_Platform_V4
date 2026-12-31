@@ -122,6 +122,14 @@ public class ApiSecurityConfig {
                 java.time.Clock.systemUTC(),
                 mtlsValidator
         );
+        JwtClaimAuthorizationManager bioPayBpipManager = new JwtClaimAuthorizationManager(
+                properties,
+                properties.getOpenFinanceAudience(),
+                properties.getTppIdentityTypes(),
+                Set.of("SCOPE_openfinance:biometric-payments"),
+                java.time.Clock.systemUTC(),
+                mtlsValidator
+        );
         Set<String> humanQuoteIdentityTypes = new LinkedHashSet<>(properties.getCustomerIdentityTypes());
         humanQuoteIdentityTypes.add("INTERNAL_OPERATOR");
         JwtClaimAuthorizationManager humanQuoteAcceptManager = new JwtClaimAuthorizationManager(
@@ -164,6 +172,8 @@ public class ApiSecurityConfig {
                         .requestMatchers("/open-banking/v3.1/insurance/**").access(openFinanceInsuranceManager)
                         .requestMatchers("/open-banking/v3.1/fx/**").access(openFinanceFxManager)
                         .requestMatchers("/open-banking/v3.1/webhooks/**").access(openFinanceWebhooksManager)
+                        .requestMatchers("/instrument-query", "/open-banking/v2.2-alpha1/biopay/**")
+                        .access(bioPayBpipManager)
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt
                         .jwtAuthenticationConverter(jwtAuthenticationConverter)))

@@ -4,6 +4,7 @@ import com.xbank.opf.party.application.port.in.BindPaymentInitiationConsentUseCa
 import com.xbank.opf.party.application.port.in.EnforceConsentScopeUseCase;
 import com.xbank.opf.party.application.port.in.ManageConsentUseCase;
 import com.xbank.opf.party.application.service.AispDataService;
+import com.xbank.opf.party.application.service.BioPayInstrumentQueryStubService;
 import com.xbank.opf.party.application.service.BulkPayrollService;
 import com.xbank.opf.party.application.service.ConformanceReleaseService;
 import com.xbank.opf.party.application.service.ConsentManagementService;
@@ -16,6 +17,8 @@ import com.xbank.opf.party.application.service.TrustFrameworkDcrService;
 import com.xbank.opf.party.application.service.VrpBillingService;
 import com.xbank.opf.party.application.service.WebhookNotificationService;
 import com.xbank.opf.party.domain.port.out.AispDataPort;
+import com.xbank.opf.party.domain.port.out.BioPayCryptoPort;
+import com.xbank.opf.party.domain.port.out.BioPayInstrumentQueryRepositoryPort;
 import com.xbank.opf.party.domain.port.out.BulkBatchRepositoryPort;
 import com.xbank.opf.party.domain.port.out.ConfirmationOfPayeePort;
 import com.xbank.opf.party.domain.port.out.ConformanceRepositoryPort;
@@ -214,6 +217,20 @@ public class PartyCapacityConfig {
                 aispDataPort,
                 consentScopeAuditPort,
                 Clock.systemUTC()
+        );
+    }
+
+    @Bean
+    public BioPayInstrumentQueryStubService bioPayInstrumentQueryStubService(
+            BioPayInstrumentQueryRepositoryPort bioPayRepositoryPort,
+            BioPayCryptoPort bioPayCryptoPort,
+            PartyModuleProperties properties
+    ) {
+        return new BioPayInstrumentQueryStubService(
+                bioPayRepositoryPort,
+                bioPayCryptoPort,
+                properties.getBiopay().getMaxItems(),
+                properties.getBiopay().isEnabled()
         );
     }
 }

@@ -1,0 +1,165 @@
+openapi: 3.1.0
+info:
+  title: UAE Open Finance BioPay Instrument Query Draft Contract Stub
+  version: 2.2.0-alpha.1
+  summary: Upcoming draft contract stub for BPIP POST /instrument-query with ICP identity token and JWS+JWE protection.
+  description: >
+    Draft-only OpenAPI 3.1 contract stub modelling Nebras BioPay v2.2-alpha1 consentless
+    biometric payment instrument resolution for Biometric Payment Initiation Providers (BPIP)
+    holding the biometric-payments Trust Framework role. No biometric data is stored or logged.
+  x-spec-status: upcoming-draft
+  x-biometric-data-policy: zero-storage-zero-logging
+servers:
+  - url: https://api-hub.example.xbank.test/open-banking/v2.2-alpha1/biopay
+    description: Draft BioPay API Hub placeholder
+paths:
+  /instrument-query:
+    post:
+      tags:
+        - BioPay Draft Stub
+      summary: Query tokenized customer payment instruments using signed and encrypted ICP identity token
+      operationId: queryBioPayInstrument
+      x-spec-status: upcoming-draft
+      x-required-role: biometric-payments
+      x-required-scopes:
+        - openfinance:biometric-payments
+      x-payload-protection: JWS+JWE
+      x-biometric-data-policy: zero-storage-zero-logging
+      security:
+        - BioPayClientCredentials:
+            - openfinance:biometric-payments
+          MTLS: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BioPayInstrumentQueryRequest'
+      responses:
+        '200':
+          description: Signed and JWE-encrypted payment instrument resolution across instant payments, CBDC, and national card scheme rails.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BioPayInstrumentQueryResponse'
+        '400':
+          description: Invalid request, invalid JWS/JWE protection, or forbidden biometric data detected.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BioPayErrorResponse'
+        '401':
+          description: Unauthenticated caller.
+        '403':
+          description: Caller lacks mandatory biometric-payments BPIP role or mTLS certificate binding.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BioPayErrorResponse'
+        '409':
+          description: Idempotency-Key conflict with a different request payload.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BioPayErrorResponse'
+        '503':
+          description: BioPay draft contract stub disabled via kill switch.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BioPayErrorResponse'
+components:
+  securitySchemes:
+    BioPayClientCredentials:
+      type: oauth2
+      flows:
+        clientCredentials:
+          tokenUrl: https://idp.example.xbank.test/realms/opf-v4/protocol/openid-connect/token
+          scopes:
+            openfinance:biometric-payments: Invoke BioPay BPIP instrument-query as an authorised biometric-payments provider
+    MTLS:
+      type: mutualTLS
+  schemas:
+    BioPayPaymentRail:
+      type: string
+      enum:
+        - INSTANT_PAYMENTS
+        - CBDC
+        - NATIONAL_CARD_SCHEME
+    BioPayInstrumentQueryRequest:
+      type: object
+      required:
+        - merchantId
+        - icpIdentityTokenJwe
+        - encryptedRequestJwe
+        - requestJwsSignature
+      properties:
+        merchantId:
+          type: string
+        icpIdentityTokenJwe:
+          type: string
+          description: Compact AES-256-GCM JWE wrapping the ICP pseudonymous identity assertion (zero raw biometric payloads).
+        encryptedRequestJwe:
+          type: string
+          description: Compact AES-256-GCM JWE wrapping merchant amount, currency, and terminal metadata.
+        requestJwsSignature:
+          type: string
+          description: Detached JWS signature covering icpIdentityTokenJwe and encryptedRequestJwe.
+    BioPayInstrumentQueryResponse:
+      type: object
+      required:
+        - queryId
+        - bpipClientId
+        - merchantId
+        - encryptedInstrumentPayloadJwe
+        - responseJwsSignature
+        - supportedRails
+        - biometricDataStored
+        - biometricDataLogged
+        - draftStub
+        - queriedAt
+      properties:
+        queryId:
+          type: string
+        bpipClientId:
+          type: string
+        merchantId:
+          type: string
+        encryptedInstrumentPayloadJwe:
+          type: string
+          description: Compact AES-256-GCM JWE wrapping tokenized payment instruments across eligible rails.
+        responseJwsSignature:
+          type: string
+          description: Detached JWS signature covering encryptedInstrumentPayloadJwe.
+        supportedRails:
+          type: array
+          items:
+            $ref: '#/components/schemas/BioPayPaymentRail'
+        biometricDataStored:
+          type: boolean
+          const: false
+        biometricDataLogged:
+          type: boolean
+          const: false
+        draftStub:
+          type: boolean
+          const: true
+        queriedAt:
+          type: string
+          format: date-time
+    BioPayErrorResponse:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+        message:
+          type: string

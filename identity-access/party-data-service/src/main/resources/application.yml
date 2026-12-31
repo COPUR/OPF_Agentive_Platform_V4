@@ -84,3 +84,6 @@ opf:
   conformance:
     enabled: ${OPF_CONFORMANCE_ENABLED:true}
     max-items: ${OPF_CONFORMANCE_MAX_ITEMS:50}
+  biopay:
+    enabled: ${OPF_BIOPAY_DRAFT_ENABLED:true}
+    max-items: ${OPF_BIOPAY_MAX_ITEMS:50}
