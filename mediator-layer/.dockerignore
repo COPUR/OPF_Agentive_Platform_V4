@@ -1,0 +1,17 @@
+.git
+.gitignore
+.github
+target
+build
+node_modules
+docs
+outputs
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.jks
+*.log
+*.md
+.DS_Store
