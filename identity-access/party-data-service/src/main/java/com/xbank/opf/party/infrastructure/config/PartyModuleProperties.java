@@ -1,5 +1,7 @@
 package com.xbank.opf.party.infrastructure.config;
 
+import com.xbank.opf.party.domain.model.ApertaRoadmapPolicy;
+import com.xbank.opf.party.domain.model.ApertaSpecificationStatus;
 import com.xbank.opf.party.domain.model.OzoneConnectAllowlistPolicy;
 import com.xbank.opf.party.domain.model.OzoneConnectEnvironment;
 import com.xbank.opf.party.infrastructure.config.security.OpenFinanceSecurityProperties;
@@ -83,6 +85,10 @@ public class PartyModuleProperties {
     @Valid
     private final OzoneConnect ozoneConnect = new OzoneConnect();
 
+    @NotNull
+    @Valid
+    private final ApertaRoadmap apertaRoadmap = new ApertaRoadmap();
+
     public OpenFinanceSecurityProperties getSecurity() {
         return security;
     }
@@ -141,6 +147,10 @@ public class PartyModuleProperties {
 
     public OzoneConnect getOzoneConnect() {
         return ozoneConnect;
+    }
+
+    public ApertaRoadmap getApertaRoadmap() {
+        return apertaRoadmap;
     }
 
     @AssertTrue(message = "opf.keycloak.admin-base-url must not be blank when opf.idp.provider=keycloak")
@@ -633,6 +643,104 @@ public class PartyModuleProperties {
 
         public void setMaxAuditItems(int maxAuditItems) {
             this.maxAuditItems = maxAuditItems;
+        }
+    }
+
+    public static class ApertaRoadmap {
+        private boolean enabled = true;
+
+        @NotNull
+        private ApertaSpecificationStatus specificationStatus =
+                ApertaSpecificationStatus.ANNOUNCED_NO_PUBLIC_TECHNICAL_SPEC;
+
+        private boolean implementationEnabled = false;
+
+        private String publicSpecificationUri = "";
+
+        private String publicSpecificationSha256 = "";
+
+        @NotNull
+        private List<@NotBlank String> participatingJurisdictions = new ArrayList<>(
+                List.of("AE-CBUAE", "HK-HKMA", "GB-FCA", "BR-BCB")
+        );
+
+        @Min(1)
+        @Max(500)
+        private int maxItems = 50;
+
+        @AssertTrue(message = "opf.aperta-roadmap.implementation-enabled cannot be true without RATIFIED_PUBLIC_TECHNICAL_SPEC, an HTTPS specification URI, and a valid 64-hex SHA-256 digest")
+        public boolean isApertaSpecificationGateValid() {
+            if (participatingJurisdictions == null || participatingJurisdictions.isEmpty()) {
+                return false;
+            }
+            if (!implementationEnabled) {
+                if (specificationStatus == ApertaSpecificationStatus.RATIFIED_PUBLIC_TECHNICAL_SPEC) {
+                    return ApertaRoadmapPolicy.isHttpsUri(publicSpecificationUri)
+                            && ApertaRoadmapPolicy.isValidSha256Hex(publicSpecificationSha256);
+                }
+                return true;
+            }
+            return specificationStatus == ApertaSpecificationStatus.RATIFIED_PUBLIC_TECHNICAL_SPEC
+                    && ApertaRoadmapPolicy.isHttpsUri(publicSpecificationUri)
+                    && ApertaRoadmapPolicy.isValidSha256Hex(publicSpecificationSha256);
+        }
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+
+        public ApertaSpecificationStatus getSpecificationStatus() {
+            return specificationStatus;
+        }
+
+        public void setSpecificationStatus(ApertaSpecificationStatus specificationStatus) {
+            this.specificationStatus = specificationStatus;
+        }
+
+        public boolean isImplementationEnabled() {
+            return implementationEnabled;
+        }
+
+        public void setImplementationEnabled(boolean implementationEnabled) {
+            this.implementationEnabled = implementationEnabled;
+        }
+
+        public String getPublicSpecificationUri() {
+            return publicSpecificationUri;
+        }
+
+        public void setPublicSpecificationUri(String publicSpecificationUri) {
+            this.publicSpecificationUri = publicSpecificationUri == null ? "" : publicSpecificationUri;
+        }
+
+        public String getPublicSpecificationSha256() {
+            return publicSpecificationSha256;
+        }
+
+        public void setPublicSpecificationSha256(String publicSpecificationSha256) {
+            this.publicSpecificationSha256 = publicSpecificationSha256 == null ? "" : publicSpecificationSha256;
+        }
+
+        public List<String> getParticipatingJurisdictions() {
+            return participatingJurisdictions;
+        }
+
+        public void setParticipatingJurisdictions(List<String> participatingJurisdictions) {
+            this.participatingJurisdictions = participatingJurisdictions == null
+                    ? new ArrayList<>()
+                    : new ArrayList<>(participatingJurisdictions);
+        }
+
+        public int getMaxItems() {
+            return maxItems;
+        }
+
+        public void setMaxItems(int maxItems) {
+            this.maxItems = maxItems;
         }
     }
 }
