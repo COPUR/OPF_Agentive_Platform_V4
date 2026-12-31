@@ -7,8 +7,8 @@ Feature: [UAE-OF] AML and fraud risk indicators from TPPs and real-time monitori
   @happy
   Scenario: Low-risk TPP payment carrying risk indicators is recorded, evaluated and audited for settlement
     Given the UAE Open Finance v2.1 real-time AML and fraud monitoring engine is active with step-up threshold 50 and review threshold 80
-    When TPP "tpp-pay-01" initiates payment "pay-73-low-1" of "350.00" "AED" to "AE070331234567890123456" with idempotency key "idem-73-low-1" and low-risk indicators (score 12, country "AE", channel "MOBILE_APP")
-    Then the AML and fraud decision is "EVALUATED_ALLOW" with settlement permitted, step-up not required, manual review not required, and hot-path I/O operations at most 1
+    When TPP "tpp-pay-01" initiates payment "pay-73-low-1" of "350.00" "AED" to "AE070331234567890123456" with idempotency key "idem-73-low-1" and low-risk indicators with score 12, country "AE", and channel "MOBILE_APP"
+    Then the AML and fraud decision is "EVALUATED_ALLOW" with settlement permitted, step-up not required, manual review not required, and hot-path IO operations at most 1
     And the recorded risk indicators and SHA-256 hash-chained audit event exist for payment "pay-73-low-1" with verified chain integrity
 
   @high-risk @step-up

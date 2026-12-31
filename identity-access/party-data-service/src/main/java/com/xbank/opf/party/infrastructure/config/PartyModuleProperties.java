@@ -6,9 +6,11 @@ import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import java.math.BigDecimal;
+import java.util.Set;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
@@ -75,6 +77,10 @@ public class PartyModuleProperties {
     @Valid
     private final Conformance conformance = new Conformance();
 
+    @NotNull
+    @Valid
+    private final AmlFraud amlFraud = new AmlFraud();
+
     public OpenFinanceSecurityProperties getSecurity() {
         return security;
     }
@@ -129,6 +135,10 @@ public class PartyModuleProperties {
 
     public Conformance getConformance() {
         return conformance;
+    }
+
+    public AmlFraud getAmlFraud() {
+        return amlFraud;
     }
 
     @AssertTrue(message = "opf.keycloak.admin-base-url must not be blank when opf.idp.provider=keycloak")
@@ -467,6 +477,102 @@ public class PartyModuleProperties {
 
         public void setMaxItems(int maxItems) {
             this.maxItems = maxItems;
+        }
+    }
+
+    public static class AmlFraud {
+        private boolean enabled = true;
+
+        @Min(0)
+        @Max(99)
+        private int stepUpThreshold = 50;
+
+        @Min(1)
+        @Max(100)
+        private int manualReviewThreshold = 80;
+
+        @NotNull
+        private BigDecimal highValueAmountAed = new BigDecimal("10000.00");
+
+        @Min(1)
+        @Max(5)
+        private int maxHotPathIoOps = 1;
+
+        @Min(1)
+        @Max(100000)
+        private int maxAssessments = 5000;
+
+        @Min(1)
+        @Max(200000)
+        private int maxAuditEntries = 10000;
+
+        @NotEmpty
+        private Set<@NotBlank String> operatorIdentityTypes = Set.of("INTERNAL_OPERATOR");
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+
+        public int getStepUpThreshold() {
+            return stepUpThreshold;
+        }
+
+        public void setStepUpThreshold(int stepUpThreshold) {
+            this.stepUpThreshold = stepUpThreshold;
+        }
+
+        public int getManualReviewThreshold() {
+            return manualReviewThreshold;
+        }
+
+        public void setManualReviewThreshold(int manualReviewThreshold) {
+            this.manualReviewThreshold = manualReviewThreshold;
+        }
+
+        public BigDecimal getHighValueAmountAed() {
+            return highValueAmountAed;
+        }
+
+        public void setHighValueAmountAed(BigDecimal highValueAmountAed) {
+            this.highValueAmountAed = highValueAmountAed;
+        }
+
+        public int getMaxHotPathIoOps() {
+            return maxHotPathIoOps;
+        }
+
+        public void setMaxHotPathIoOps(int maxHotPathIoOps) {
+            this.maxHotPathIoOps = maxHotPathIoOps;
+        }
+
+        public int getMaxAssessments() {
+            return maxAssessments;
+        }
+
+        public void setMaxAssessments(int maxAssessments) {
+            this.maxAssessments = maxAssessments;
+        }
+
+        public int getMaxAuditEntries() {
+            return maxAuditEntries;
+        }
+
+        public void setMaxAuditEntries(int maxAuditEntries) {
+            this.maxAuditEntries = maxAuditEntries;
+        }
+
+        public Set<String> getOperatorIdentityTypes() {
+            return operatorIdentityTypes;
+        }
+
+        public void setOperatorIdentityTypes(Set<String> operatorIdentityTypes) {
+            this.operatorIdentityTypes = operatorIdentityTypes == null
+                    ? Set.of()
+                    : Set.copyOf(operatorIdentityTypes);
         }
     }
 }

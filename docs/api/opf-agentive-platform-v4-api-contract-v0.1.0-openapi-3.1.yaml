@@ -1421,6 +1421,122 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ConformanceRunListResponse'
+  /open-banking/v3.1/pisp/risk-assessments:
+    post:
+      tags:
+        - Open Finance Payments
+      summary: Evaluate TPP-supplied AML and fraud risk indicators in real time on the payment hot path
+      operationId: evaluatePispAmlFraudRisk
+      security:
+        - BearerAuth: []
+          MTLS: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+        - name: X-FAPI-Interaction-ID
+          in: header
+          required: false
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentRiskAssessmentRequest'
+      responses:
+        '201':
+          description: Payment evaluated and recorded with SHA-256 hash-chained audit event (allow or held for step-up/review).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AmlFraudAssessmentDecision'
+        '200':
+          description: Idempotent replay returning the original AML/fraud risk assessment decision.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AmlFraudAssessmentDecision'
+  /internal/sca/aml-fraud/assessments/{assessmentId}/respond:
+    post:
+      tags:
+        - Financial Crime Compliance
+      summary: Complete step-up authentication verification, approve compliance review, or block a held payment assessment
+      operationId: respondToHeldAmlFraudAssessment
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: assessmentId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComplianceResponseRequest'
+      responses:
+        '200':
+          description: Held payment transitioned explicitly with SHA-256 hash-chained audit event.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AmlFraudAssessmentDecision'
+  /internal/sca/aml-fraud/assessments/{assessmentId}/audit-trail:
+    get:
+      tags:
+        - Financial Crime Compliance
+      summary: Retrieve tamper-evident SHA-256 hash-chained AML/fraud audit trail for an assessment
+      operationId: getInternalAmlFraudAuditTrail
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: assessmentId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Verified AML/fraud audit trail entries.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AmlFraudAuditTrailResponse'
+  /portal/aml-fraud/audit-trail/{assessmentId}:
+    get:
+      tags:
+        - Financial Crime Compliance
+      summary: Compliance operator query for SHA-256 hash-chained AML/fraud assessment audit trail
+      operationId: getPortalAmlFraudAuditTrail
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: assessmentId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Verified AML/fraud audit trail entries.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AmlFraudAuditTrailResponse'
 components:
   securitySchemes:
     BearerAuth:
@@ -2909,3 +3025,221 @@ components:
             $ref: '#/components/schemas/ConformanceRunResponse'
         count:
           type: integer
+    TppRiskIndicators:
+      type: object
+      required:
+        - deviceFingerprint
+        - psuIpAddress
+        - geoLocationCountry
+        - channel
+        - tppRiskScore
+        - velocityAnomaly
+        - newBeneficiary
+        - highRiskJurisdiction
+        - accountTakeoverSuspected
+        - sanctionsWatchlistHit
+        - customerSessionAgeSeconds
+      properties:
+        deviceFingerprint:
+          type: string
+        psuIpAddress:
+          type: string
+        geoLocationCountry:
+          type: string
+          pattern: '^[A-Z]{2}$'
+        channel:
+          type: string
+          enum: [MOBILE_APP, WEB, API_AGENT]
+        tppRiskScore:
+          type: integer
+        velocityAnomaly:
+          type: boolean
+        newBeneficiary:
+          type: boolean
+        highRiskJurisdiction:
+          type: boolean
+        accountTakeoverSuspected:
+          type: boolean
+        sanctionsWatchlistHit:
+          type: boolean
+        customerSessionAgeSeconds:
+          type: integer
+    PaymentRiskAssessmentRequest:
+      type: object
+      required:
+        - paymentId
+        - consentId
+        - creditorAccount
+        - amount
+        - currency
+        - riskIndicators
+      properties:
+        paymentId:
+          type: string
+        consentId:
+          type: string
+        creditorAccount:
+          type: string
+        amount:
+          type: number
+        currency:
+          type: string
+        riskIndicators:
+          $ref: '#/components/schemas/TppRiskIndicators'
+    ComplianceResponseRequest:
+      type: object
+      required:
+        - action
+        - reason
+      properties:
+        action:
+          type: string
+          enum: [COMPLETE_STEP_UP, APPROVE_REVIEW, BLOCK_PAYMENT]
+        reason:
+          type: string
+    AmlFraudAssessmentDecision:
+      type: object
+      required:
+        - assessmentId
+        - paymentId
+        - consentId
+        - idempotencyKey
+        - tppId
+        - state
+        - computedRiskScore
+        - settlementPermitted
+        - stepUpRequired
+        - manualReviewRequired
+        - idempotentReplay
+        - triggeredIndicators
+        - recordedIndicators
+        - hotPathIoOps
+        - auditId
+        - auditSequence
+        - auditHash
+        - evaluatedAt
+        - updatedAt
+      properties:
+        assessmentId:
+          type: string
+        paymentId:
+          type: string
+        consentId:
+          type: string
+        idempotencyKey:
+          type: string
+        tppId:
+          type: string
+        state:
+          type: string
+          enum: [EVALUATED_ALLOW, HELD_STEP_UP_AUTH, HELD_COMPLIANCE_REVIEW, CLEARED_AFTER_RESPONSE, BLOCKED_REJECTED]
+        computedRiskScore:
+          type: integer
+        settlementPermitted:
+          type: boolean
+        stepUpRequired:
+          type: boolean
+        manualReviewRequired:
+          type: boolean
+        idempotentReplay:
+          type: boolean
+        triggeredIndicators:
+          type: array
+          items:
+            type: string
+        recordedIndicators:
+          $ref: '#/components/schemas/TppRiskIndicators'
+        hotPathIoOps:
+          type: integer
+        auditId:
+          type: string
+        auditSequence:
+          type: integer
+        auditHash:
+          type: string
+        responseActor:
+          type: string
+        responseReason:
+          type: string
+        evaluatedAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    AmlFraudAuditEvent:
+      type: object
+      required:
+        - sequence
+        - auditId
+        - assessmentId
+        - paymentId
+        - actor
+        - action
+        - fromState
+        - toState
+        - riskScore
+        - triggeredIndicators
+        - deviceHashPrefix
+        - ipHashPrefix
+        - previousHash
+        - entryHash
+        - recordedAt
+      properties:
+        sequence:
+          type: integer
+        auditId:
+          type: string
+        assessmentId:
+          type: string
+        paymentId:
+          type: string
+        idempotencyKey:
+          type: string
+        tppId:
+          type: string
+        actor:
+          type: string
+        action:
+          type: string
+        fromState:
+          type: string
+        toState:
+          type: string
+        riskScore:
+          type: integer
+        triggeredIndicators:
+          type: array
+          items:
+            type: string
+        deviceHashPrefix:
+          type: string
+        ipHashPrefix:
+          type: string
+        reason:
+          type: string
+        previousHash:
+          type: string
+        entryHash:
+          type: string
+        recordedAt:
+          type: string
+          format: date-time
+    AmlFraudAuditTrailResponse:
+      type: object
+      required:
+        - assessmentId
+        - chainVerified
+        - count
+        - entries
+      properties:
+        assessmentId:
+          type: string
+        chainVerified:
+          type: boolean
+        count:
+          type: integer
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/AmlFraudAuditEvent'

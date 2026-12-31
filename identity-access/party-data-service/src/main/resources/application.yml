@@ -84,3 +84,11 @@ opf:
   conformance:
     enabled: ${OPF_CONFORMANCE_ENABLED:true}
     max-items: ${OPF_CONFORMANCE_MAX_ITEMS:50}
+  aml-fraud:
+    enabled: ${OPF_AML_FRAUD_ENABLED:true}
+    step-up-threshold: ${OPF_AML_FRAUD_STEP_UP_THRESHOLD:50}
+    manual-review-threshold: ${OPF_AML_FRAUD_MANUAL_REVIEW_THRESHOLD:80}
+    high-value-amount-aed: ${OPF_AML_FRAUD_HIGH_VALUE_AED:10000.00}
+    max-hot-path-io-ops: ${OPF_AML_FRAUD_MAX_HOT_PATH_IO_OPS:1}
+    max-assessments: ${OPF_AML_FRAUD_MAX_ASSESSMENTS:5000}
+    max-audit-entries: ${OPF_AML_FRAUD_MAX_AUDIT_ENTRIES:10000}

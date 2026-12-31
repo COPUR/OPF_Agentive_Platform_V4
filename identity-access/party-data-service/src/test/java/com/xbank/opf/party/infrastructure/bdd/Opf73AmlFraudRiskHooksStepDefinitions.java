@@ -92,7 +92,7 @@ public class Opf73AmlFraudRiskHooksStepDefinitions {
         this.lastHttpStatus = 0;
     }
 
-    @When("TPP {string} initiates payment {string} of {string} {string} to {string} with idempotency key {string} and low-risk indicators \\(score {int}, country {string}, channel {string}\\)")
+    @When("TPP {string} initiates payment {string} of {string} {string} to {string} with idempotency key {string} and low-risk indicators with score {int}, country {string}, and channel {string}")
     public void whenLowRiskPaymentInitiated(
             String tppId,
             String paymentId,
@@ -130,7 +130,7 @@ public class Opf73AmlFraudRiskHooksStepDefinitions {
         ));
     }
 
-    @Then("the AML and fraud decision is {string} with settlement permitted, step-up not required, manual review not required, and hot-path I\\/O operations at most {int}")
+    @Then("the AML and fraud decision is {string} with settlement permitted, step-up not required, manual review not required, and hot-path IO operations at most {int}")
     public void thenDecisionIsAllowWithinIoBudget(String expectedState, int maxIoOps) {
         assertThat(latestDecision).isNotNull();
         assertThat(latestDecision.state()).isEqualTo(AmlFraudDecisionState.valueOf(expectedState));
