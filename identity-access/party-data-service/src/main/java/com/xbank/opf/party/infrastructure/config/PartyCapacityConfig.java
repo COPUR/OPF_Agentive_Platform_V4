@@ -4,6 +4,7 @@ import com.xbank.opf.party.application.port.in.BindPaymentInitiationConsentUseCa
 import com.xbank.opf.party.application.port.in.EnforceConsentScopeUseCase;
 import com.xbank.opf.party.application.port.in.ManageConsentUseCase;
 import com.xbank.opf.party.application.service.AispDataService;
+import com.xbank.opf.party.application.service.ApiUsageMeteringService;
 import com.xbank.opf.party.application.service.BulkPayrollService;
 import com.xbank.opf.party.application.service.ConformanceReleaseService;
 import com.xbank.opf.party.application.service.ConsentManagementService;
@@ -15,7 +16,9 @@ import com.xbank.opf.party.application.service.PaymentInitiationConsentBindingSe
 import com.xbank.opf.party.application.service.TrustFrameworkDcrService;
 import com.xbank.opf.party.application.service.VrpBillingService;
 import com.xbank.opf.party.application.service.WebhookNotificationService;
+import com.xbank.opf.party.domain.model.PricingSchedule;
 import com.xbank.opf.party.domain.port.out.AispDataPort;
+import com.xbank.opf.party.domain.port.out.ApiUsageMeteringPort;
 import com.xbank.opf.party.domain.port.out.BulkBatchRepositoryPort;
 import com.xbank.opf.party.domain.port.out.ConfirmationOfPayeePort;
 import com.xbank.opf.party.domain.port.out.ConformanceRepositoryPort;
@@ -214,6 +217,28 @@ public class PartyCapacityConfig {
                 aispDataPort,
                 consentScopeAuditPort,
                 Clock.systemUTC()
+        );
+    }
+
+    @Bean
+    public ApiUsageMeteringService apiUsageMeteringService(
+            ApiUsageMeteringPort apiUsageMeteringPort,
+            PartyModuleProperties properties
+    ) {
+        PartyModuleProperties.Metering m = properties.getMetering();
+        PricingSchedule schedule = new PricingSchedule(
+                m.getMonthlyHubAccessFeeAed(),
+                m.getAispCallFeeAed(),
+                m.getPispVrpCallFeeAed(),
+                m.getValueAddedCallFeeAed(),
+                m.getConnectivityCallFeeAed()
+        );
+        return new ApiUsageMeteringService(
+                apiUsageMeteringPort,
+                schedule,
+                m.getMaxQueueDepth(),
+                m.getMaxReportItems(),
+                m.isEnabled()
         );
     }
 }

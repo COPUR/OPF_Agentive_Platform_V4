@@ -13,10 +13,8 @@ import com.xbank.opf.party.domain.model.TppBillingSummary;
 import com.xbank.opf.party.domain.model.TppUsageBillingReport;
 import com.xbank.opf.party.infrastructure.adapter.in.web.ApiUsageMeteringController;
 import com.xbank.opf.party.infrastructure.adapter.out.telemetry.InMemoryAsyncApiUsageMeteringAdapter;
-import com.xbank.opf.party.infrastructure.config.PartyModuleProperties;
 import com.xbank.opf.party.infrastructure.config.security.ApiSecurityConfig;
 import com.xbank.opf.party.infrastructure.config.security.MtlsCertificateBindingValidator;
-import com.xbank.opf.party.infrastructure.config.security.OpenFinanceJwtAuthenticationConverter;
 import io.cucumber.datatable.DataTable;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
@@ -30,6 +28,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
+import org.springframework.mock.web.MockServletContext;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.web.FilterChainProxy;
@@ -38,6 +42,7 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.support.AnnotationConfigWebApplicationContext;
+import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 
 public class Opf74ApiUsageMeteringStepDefinitions {
 
@@ -45,6 +50,25 @@ public class Opf74ApiUsageMeteringStepDefinitions {
     private static final String ISSUER = "https://idp.example.xbank.test/realms/opf-v4";
     private static final String THUMBPRINT = MtlsCertificateBindingValidator.computeX5tS256(
             "opf-74-bdd-cert".getBytes(StandardCharsets.UTF_8));
+
+    private static final AtomicReference<ApiUsageMeteringService> ACTIVE_SERVICE = new AtomicReference<>();
+    private static final AtomicReference<Jwt> ACTIVE_JWT = new AtomicReference<>();
+
+    @Configuration
+    @EnableWebMvc
+    @EnableWebSecurity
+    @Import(ApiSecurityConfig.class)
+    static class BddSecurityContextConfig {
+        @Bean
+        ApiUsageMeteringController apiUsageMeteringController() {
+            return new ApiUsageMeteringController(ACTIVE_SERVICE.get());
+        }
+
+        @Bean
+        JwtDecoder jwtDecoder() {
+            return token -> ACTIVE_JWT.get();
+        }
+    }
 
     private InMemoryAsyncApiUsageMeteringAdapter meteringAdapter;
     private ApiUsageMeteringService meteringService;
@@ -159,24 +183,23 @@ public class Opf74ApiUsageMeteringStepDefinitions {
 
     @When("a caller with identity type {string} and scope {string} requests the billing report for {string}")
     public void whenCallerRequestsBillingReportOverHttp(String identityType, String scope, String billingPeriod) throws Exception {
+        ACTIVE_SERVICE.set(meteringService);
+        ACTIVE_JWT.set(Jwt.withTokenValue("test-token")
+                .header("alg", "RS256")
+                .claim("iss", ISSUER)
+                .claim("sub", "caller-" + identityType.toLowerCase())
+                .claim("aud", List.of("opf-internal-api", "opf-developer-api"))
+                .claim("identity_type", identityType)
+                .claim("scope", scope)
+                .claim("azp", "client-" + identityType.toLowerCase())
+                .claim("cnf", Map.of("x5t#S256", THUMBPRINT))
+                .issuedAt(Instant.now())
+                .expiresAt(Instant.now().plusSeconds(300))
+                .build());
+
         try (AnnotationConfigWebApplicationContext ctx = new AnnotationConfigWebApplicationContext()) {
-            ctx.register(ApiSecurityConfig.class);
-            ctx.registerBean(ApiUsageMeteringController.class, () -> new ApiUsageMeteringController(meteringService));
-            ctx.registerBean(JwtDecoder.class, () -> token -> Jwt.withTokenValue(token)
-                    .header("alg", "RS256")
-                    .claim("iss", ISSUER)
-                    .claim("sub", "caller-" + identityType.toLowerCase())
-                    .claim("aud", List.of("opf-internal-api", "opf-developer-api"))
-                    .claim("identity_type", identityType)
-                    .claim("scope", scope)
-                    .claim("azp", "client-" + identityType.toLowerCase())
-                    .claim("cnf", Map.of("x5t#S256", THUMBPRINT))
-                    .issuedAt(Instant.now())
-                    .expiresAt(Instant.now().plusSeconds(300))
-                    .build());
-            ctx.registerBean(PartyModuleProperties.class, PartyModuleProperties::new);
-            ctx.registerBean(OpenFinanceJwtAuthenticationConverter.class,
-                    () -> new OpenFinanceJwtAuthenticationConverter(ctx.getBean(PartyModuleProperties.class).getSecurity()));
+            ctx.setServletContext(new MockServletContext());
+            ctx.register(BddSecurityContextConfig.class);
             ctx.refresh();
 
             FilterChainProxy springSecurityFilterChain = ctx.getBean("springSecurityFilterChain", FilterChainProxy.class);

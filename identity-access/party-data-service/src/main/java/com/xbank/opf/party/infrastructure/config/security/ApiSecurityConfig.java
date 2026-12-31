@@ -33,6 +33,7 @@ public class ApiSecurityConfig {
     @Bean
     SecurityFilterChain apiSecurityFilterChain(
             HttpSecurity http,
+            PartyModuleProperties moduleProperties,
             OpenFinanceSecurityProperties properties,
             OpenFinanceJwtAuthenticationConverter jwtAuthenticationConverter,
             MtlsCertificateBindingValidator mtlsValidator
@@ -132,6 +133,22 @@ public class ApiSecurityConfig {
                 java.time.Clock.systemUTC(),
                 mtlsValidator
         );
+        JwtClaimAuthorizationManager meteringIngestionManager = new JwtClaimAuthorizationManager(
+                properties,
+                properties.getInternalAudience(),
+                properties.getInternalIdentityTypes(),
+                Set.of("SCOPE_internal:metering.write"),
+                java.time.Clock.systemUTC(),
+                mtlsValidator
+        );
+        JwtClaimAuthorizationManager meteringOperatorReportManager = new JwtClaimAuthorizationManager(
+                properties,
+                properties.getInternalAudience(),
+                moduleProperties.getMetering().getOperatorIdentityTypes(),
+                Set.of("SCOPE_internal:metering.read"),
+                java.time.Clock.systemUTC(),
+                mtlsValidator
+        );
 
         return http
                 .csrf(AbstractHttpConfigurer::disable)
@@ -146,6 +163,10 @@ public class ApiSecurityConfig {
                         .access(humanQuoteAcceptManager)
                         .requestMatchers(HttpMethod.POST, "/internal/sca/fx/remittances/*/hitl-approve")
                         .access(humanQuoteAcceptManager)
+                        .requestMatchers(HttpMethod.POST, "/internal/sca/metering/calls")
+                        .access(meteringIngestionManager)
+                        .requestMatchers(HttpMethod.GET, "/internal/sca/metering/reports", "/portal/metering/reports")
+                        .access(meteringOperatorReportManager)
                         .requestMatchers("/internal/sca/**").access(consentManager)
                         .requestMatchers("/portal/sandbox/**").access(developerSandboxManager)
                         .requestMatchers(HttpMethod.POST, "/souq/tpps/**").access(developerPortalManager)

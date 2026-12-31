@@ -84,3 +84,12 @@ opf:
   conformance:
     enabled: ${OPF_CONFORMANCE_ENABLED:true}
     max-items: ${OPF_CONFORMANCE_MAX_ITEMS:50}
+  metering:
+    enabled: ${OPF_METERING_ENABLED:true}
+    max-queue-depth: ${OPF_METERING_MAX_QUEUE_DEPTH:5000}
+    max-report-items: ${OPF_METERING_MAX_REPORT_ITEMS:100}
+    monthly-hub-access-fee-aed: ${OPF_METERING_MONTHLY_HUB_FEE_AED:500.00}
+    aisp-call-fee-aed: ${OPF_METERING_AISP_CALL_FEE_AED:0.0500}
+    pisp-vrp-call-fee-aed: ${OPF_METERING_PISP_VRP_CALL_FEE_AED:0.2500}
+    value-added-call-fee-aed: ${OPF_METERING_VALUE_ADDED_CALL_FEE_AED:0.5000}
+    connectivity-call-fee-aed: ${OPF_METERING_CONNECTIVITY_CALL_FEE_AED:0.0000}

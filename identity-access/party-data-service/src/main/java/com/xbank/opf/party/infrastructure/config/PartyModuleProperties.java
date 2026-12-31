@@ -6,9 +6,11 @@ import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import java.math.BigDecimal;
+import java.util.Set;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
@@ -75,6 +77,10 @@ public class PartyModuleProperties {
     @Valid
     private final Conformance conformance = new Conformance();
 
+    @NotNull
+    @Valid
+    private final Metering metering = new Metering();
+
     public OpenFinanceSecurityProperties getSecurity() {
         return security;
     }
@@ -129,6 +135,10 @@ public class PartyModuleProperties {
 
     public Conformance getConformance() {
         return conformance;
+    }
+
+    public Metering getMetering() {
+        return metering;
     }
 
     @AssertTrue(message = "opf.keycloak.admin-base-url must not be blank when opf.idp.provider=keycloak")
@@ -467,6 +477,110 @@ public class PartyModuleProperties {
 
         public void setMaxItems(int maxItems) {
             this.maxItems = maxItems;
+        }
+    }
+
+    public static class Metering {
+        private boolean enabled = true;
+
+        @Min(1)
+        @Max(100000)
+        private int maxQueueDepth = 5000;
+
+        @Min(1)
+        @Max(500)
+        private int maxReportItems = 100;
+
+        @NotNull
+        private BigDecimal monthlyHubAccessFeeAed = new BigDecimal("500.00");
+
+        @NotNull
+        private BigDecimal aispCallFeeAed = new BigDecimal("0.0500");
+
+        @NotNull
+        private BigDecimal pispVrpCallFeeAed = new BigDecimal("0.2500");
+
+        @NotNull
+        private BigDecimal valueAddedCallFeeAed = new BigDecimal("0.5000");
+
+        @NotNull
+        private BigDecimal connectivityCallFeeAed = new BigDecimal("0.0000");
+
+        @NotEmpty
+        private Set<@NotBlank String> operatorIdentityTypes = Set.of("INTERNAL_OPERATOR");
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+
+        public int getMaxQueueDepth() {
+            return maxQueueDepth;
+        }
+
+        public void setMaxQueueDepth(int maxQueueDepth) {
+            this.maxQueueDepth = maxQueueDepth;
+        }
+
+        public int getMaxReportItems() {
+            return maxReportItems;
+        }
+
+        public void setMaxReportItems(int maxReportItems) {
+            this.maxReportItems = maxReportItems;
+        }
+
+        public BigDecimal getMonthlyHubAccessFeeAed() {
+            return monthlyHubAccessFeeAed;
+        }
+
+        public void setMonthlyHubAccessFeeAed(BigDecimal monthlyHubAccessFeeAed) {
+            this.monthlyHubAccessFeeAed = monthlyHubAccessFeeAed;
+        }
+
+        public BigDecimal getAispCallFeeAed() {
+            return aispCallFeeAed;
+        }
+
+        public void setAispCallFeeAed(BigDecimal aispCallFeeAed) {
+            this.aispCallFeeAed = aispCallFeeAed;
+        }
+
+        public BigDecimal getPispVrpCallFeeAed() {
+            return pispVrpCallFeeAed;
+        }
+
+        public void setPispVrpCallFeeAed(BigDecimal pispVrpCallFeeAed) {
+            this.pispVrpCallFeeAed = pispVrpCallFeeAed;
+        }
+
+        public BigDecimal getValueAddedCallFeeAed() {
+            return valueAddedCallFeeAed;
+        }
+
+        public void setValueAddedCallFeeAed(BigDecimal valueAddedCallFeeAed) {
+            this.valueAddedCallFeeAed = valueAddedCallFeeAed;
+        }
+
+        public BigDecimal getConnectivityCallFeeAed() {
+            return connectivityCallFeeAed;
+        }
+
+        public void setConnectivityCallFeeAed(BigDecimal connectivityCallFeeAed) {
+            this.connectivityCallFeeAed = connectivityCallFeeAed;
+        }
+
+        public Set<String> getOperatorIdentityTypes() {
+            return operatorIdentityTypes;
+        }
+
+        public void setOperatorIdentityTypes(Set<String> operatorIdentityTypes) {
+            this.operatorIdentityTypes = operatorIdentityTypes == null
+                    ? Set.of()
+                    : Set.copyOf(operatorIdentityTypes);
         }
     }
 }

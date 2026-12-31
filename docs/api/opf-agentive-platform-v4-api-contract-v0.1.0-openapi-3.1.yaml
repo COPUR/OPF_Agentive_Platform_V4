@@ -1421,6 +1421,90 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ConformanceRunListResponse'
+  /internal/sca/metering/calls:
+    post:
+      tags:
+        - Developer Portal
+      summary: Enqueue completed TPP API call event for asynchronous UAE-OF v2.1 metering aggregation
+      operationId: recordCompletedApiCallUsage
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MeterCallRequest'
+      responses:
+        '202':
+          description: Completed API call queued asynchronously with zero hot-path storage queries.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeteringIngestionReceipt'
+        '200':
+          description: Idempotent duplicate metering event already accepted or aggregated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeteringIngestionReceipt'
+  /portal/metering/reports:
+    get:
+      tags:
+        - Developer Portal
+      summary: Generate UAE-OF v2.1 per-TPP, per-endpoint usage and fee report for authorised operators
+      operationId: getPortalTppUsageBillingReport
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: billingPeriod
+          in: query
+          required: true
+          schema:
+            type: string
+            pattern: '^\d{4}-(0[1-9]|1[0-2])$'
+        - name: tppId
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Booked billing period usage and AED commercial fee report.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TppUsageBillingReport'
+  /internal/sca/metering/reports:
+    get:
+      tags:
+        - Developer Portal
+      summary: Internal operator query for UAE-OF v2.1 per-TPP, per-endpoint usage and fee report
+      operationId: getInternalTppUsageBillingReport
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: billingPeriod
+          in: query
+          required: true
+          schema:
+            type: string
+            pattern: '^\d{4}-(0[1-9]|1[0-2])$'
+        - name: tppId
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Booked billing period usage and AED commercial fee report.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TppUsageBillingReport'
 components:
   securitySchemes:
     BearerAuth:
@@ -2909,3 +2993,169 @@ components:
             $ref: '#/components/schemas/ConformanceRunResponse'
         count:
           type: integer
+    MeterCallRequest:
+      type: object
+      required:
+        - eventId
+        - tppId
+        - endpoint
+        - billingPeriod
+        - statusCode
+        - latencyMs
+      properties:
+        eventId:
+          type: string
+        tppId:
+          type: string
+        endpoint:
+          type: string
+        billingPeriod:
+          type: string
+          pattern: '^\d{4}-(0[1-9]|1[0-2])$'
+        outcome:
+          type: string
+          enum: [SUCCESS, CLIENT_ERROR, SERVER_ERROR]
+        statusCode:
+          type: integer
+        latencyMs:
+          type: integer
+    MeteringIngestionReceipt:
+      type: object
+      required:
+        - eventId
+        - tppId
+        - endpoint
+        - billingPeriod
+        - outcome
+        - state
+        - duplicate
+        - hotPathQueryCount
+        - acceptedAt
+      properties:
+        eventId:
+          type: string
+        tppId:
+          type: string
+        endpoint:
+          type: string
+        billingPeriod:
+          type: string
+        outcome:
+          type: string
+          enum: [SUCCESS, CLIENT_ERROR, SERVER_ERROR]
+        state:
+          type: string
+          enum: [QUEUED, AGGREGATED, BOOKED]
+        duplicate:
+          type: boolean
+        hotPathQueryCount:
+          type: integer
+        acceptedAt:
+          type: string
+          format: date-time
+    EndpointUsageFeeLine:
+      type: object
+      required:
+        - tppId
+        - endpoint
+        - pricingCategory
+        - successCalls
+        - clientErrorCalls
+        - serverErrorCalls
+        - totalCalls
+        - billableCalls
+        - unitFeeAed
+        - usageFeeAed
+      properties:
+        tppId:
+          type: string
+        endpoint:
+          type: string
+        pricingCategory:
+          type: string
+          enum: [DATA_SHARING_AISP, SERVICE_INITIATION_PISP_VRP, VALUE_ADDED_INSURANCE_FX, TRUST_AND_CONNECTIVITY]
+        successCalls:
+          type: integer
+        clientErrorCalls:
+          type: integer
+        serverErrorCalls:
+          type: integer
+        totalCalls:
+          type: integer
+        billableCalls:
+          type: integer
+        unitFeeAed:
+          type: number
+        usageFeeAed:
+          type: number
+    TppBillingSummary:
+      type: object
+      required:
+        - tppId
+        - billingPeriod
+        - currency
+        - totalCalls
+        - billableCalls
+        - hubAccessFeeAed
+        - variableUsageFeeAed
+        - totalFeeAed
+        - endpoints
+      properties:
+        tppId:
+          type: string
+        billingPeriod:
+          type: string
+        currency:
+          type: string
+        totalCalls:
+          type: integer
+        billableCalls:
+          type: integer
+        hubAccessFeeAed:
+          type: number
+        variableUsageFeeAed:
+          type: number
+        totalFeeAed:
+          type: number
+        endpoints:
+          type: array
+          items:
+            $ref: '#/components/schemas/EndpointUsageFeeLine'
+    TppUsageBillingReport:
+      type: object
+      required:
+        - reportId
+        - billingPeriod
+        - currency
+        - reportState
+        - pendingAsyncEventsDrained
+        - totalCallsAcrossTpps
+        - totalBillableCallsAcrossTpps
+        - totalFeesAed
+        - tppSummaries
+        - generatedAt
+      properties:
+        reportId:
+          type: string
+        billingPeriod:
+          type: string
+        currency:
+          type: string
+        reportState:
+          type: string
+          enum: [QUEUED, AGGREGATED, BOOKED]
+        pendingAsyncEventsDrained:
+          type: integer
+        totalCallsAcrossTpps:
+          type: integer
+        totalBillableCallsAcrossTpps:
+          type: integer
+        totalFeesAed:
+          type: number
+        tppSummaries:
+          type: array
+          items:
+            $ref: '#/components/schemas/TppBillingSummary'
+        generatedAt:
+          type: string
+          format: date-time
