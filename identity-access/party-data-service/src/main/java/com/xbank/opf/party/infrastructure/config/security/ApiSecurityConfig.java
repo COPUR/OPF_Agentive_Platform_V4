@@ -33,6 +33,7 @@ public class ApiSecurityConfig {
     @Bean
     SecurityFilterChain apiSecurityFilterChain(
             HttpSecurity http,
+            PartyModuleProperties moduleProperties,
             OpenFinanceSecurityProperties properties,
             OpenFinanceJwtAuthenticationConverter jwtAuthenticationConverter,
             MtlsCertificateBindingValidator mtlsValidator
@@ -132,6 +133,22 @@ public class ApiSecurityConfig {
                 java.time.Clock.systemUTC(),
                 mtlsValidator
         );
+        JwtClaimAuthorizationManager ozoneSloWriteManager = new JwtClaimAuthorizationManager(
+                properties,
+                properties.getInternalAudience(),
+                properties.getInternalIdentityTypes(),
+                Set.of("SCOPE_internal:slo.write"),
+                java.time.Clock.systemUTC(),
+                mtlsValidator
+        );
+        JwtClaimAuthorizationManager ozoneSloOperatorManager = new JwtClaimAuthorizationManager(
+                properties,
+                properties.getInternalAudience(),
+                moduleProperties.getOzoneSlo().getOperatorIdentityTypes(),
+                Set.of("SCOPE_internal:slo.read"),
+                java.time.Clock.systemUTC(),
+                mtlsValidator
+        );
 
         return http
                 .csrf(AbstractHttpConfigurer::disable)
@@ -146,6 +163,12 @@ public class ApiSecurityConfig {
                         .access(humanQuoteAcceptManager)
                         .requestMatchers(HttpMethod.POST, "/internal/sca/fx/remittances/*/hitl-approve")
                         .access(humanQuoteAcceptManager)
+                        .requestMatchers(HttpMethod.POST, "/internal/sca/ozone-slo/samples")
+                        .access(ozoneSloWriteManager)
+                        .requestMatchers(HttpMethod.POST, "/internal/sca/ozone-slo/releases/stage")
+                        .access(ozoneSloOperatorManager)
+                        .requestMatchers(HttpMethod.GET, "/internal/sca/ozone-slo/report", "/portal/ozone-slo/report")
+                        .access(ozoneSloOperatorManager)
                         .requestMatchers("/internal/sca/**").access(consentManager)
                         .requestMatchers("/portal/sandbox/**").access(developerSandboxManager)
                         .requestMatchers(HttpMethod.POST, "/souq/tpps/**").access(developerPortalManager)

@@ -84,3 +84,11 @@ opf:
   conformance:
     enabled: ${OPF_CONFORMANCE_ENABLED:true}
     max-items: ${OPF_CONFORMANCE_MAX_ITEMS:50}
+  ozone-slo:
+    enabled: ${OPF_OZONE_SLO_ENABLED:true}
+    max-samples: ${OPF_OZONE_SLO_MAX_SAMPLES:5000}
+    max-alerts: ${OPF_OZONE_SLO_MAX_ALERTS:200}
+    min-availability-pct: ${OPF_OZONE_SLO_MIN_AVAILABILITY_PCT:99.5}
+    max-p95-response-time-ms: ${OPF_OZONE_SLO_MAX_P95_MS:750}
+    max-error-rate-pct: ${OPF_OZONE_SLO_MAX_ERROR_RATE_PCT:0.5}
+    min-data-quality-pct: ${OPF_OZONE_SLO_MIN_DATA_QUALITY_PCT:99.9}

@@ -1421,6 +1421,106 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ConformanceRunListResponse'
+  /internal/sca/ozone-slo/samples:
+    post:
+      tags:
+        - Developer Portal
+      summary: Record synthetic or live Ozone Connect endpoint traffic sample for UAE-OF v2.1 SLO monitoring
+      operationId: recordOzoneConnectTrafficSample
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecordOzoneSampleRequest'
+      responses:
+        '202':
+          description: Traffic sample recorded with zero hot-path storage queries.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OzoneSampleIngestionReceipt'
+        '200':
+          description: Idempotent duplicate traffic sample already recorded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OzoneSampleIngestionReceipt'
+  /internal/sca/ozone-slo/releases/stage:
+    post:
+      tags:
+        - Developer Portal
+      summary: Advance or roll back staged release rollout control record for Ozone Connect endpoints
+      operationId: transitionOzoneReleaseRolloutStage
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReleaseStageTransitionRequest'
+      responses:
+        '200':
+          description: Updated staged release rollout control record.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReleaseRolloutControlRecord'
+  /portal/ozone-slo/report:
+    get:
+      tags:
+        - Developer Portal
+      summary: Evaluate Ozone Connect availability, p95 latency, error rate and data-quality SLOs with automatic release rollback
+      operationId: evaluatePortalOzoneSloReport
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Evaluated Ozone Connect SLO compliance report and active rollout/alert state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OzoneSloEvaluationReport'
+  /internal/sca/ozone-slo/report:
+    get:
+      tags:
+        - Developer Portal
+      summary: Internal operator evaluation of Ozone Connect UAE-OF v2.1 SLO compliance and staged release rollback state
+      operationId: evaluateInternalOzoneSloReport
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Evaluated Ozone Connect SLO compliance report and active rollout/alert state.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OzoneSloEvaluationReport'
 components:
   securitySchemes:
     BearerAuth:
@@ -2909,3 +3009,232 @@ components:
             $ref: '#/components/schemas/ConformanceRunResponse'
         count:
           type: integer
+    RecordOzoneSampleRequest:
+      type: object
+      required:
+        - sampleId
+        - endpoint
+        - trafficSource
+        - statusCode
+        - responseTimeMs
+      properties:
+        sampleId:
+          type: string
+        endpoint:
+          type: string
+        trafficSource:
+          type: string
+          enum: [SYNTHETIC, LIVE]
+        statusCode:
+          type: integer
+        responseTimeMs:
+          type: integer
+        dataQualityValid:
+          type: boolean
+        releaseId:
+          type: string
+    OzoneSampleIngestionReceipt:
+      type: object
+      required:
+        - sampleId
+        - endpoint
+        - endpointGroup
+        - trafficSource
+        - duplicate
+        - hotPathQueryCount
+        - acceptedAt
+      properties:
+        sampleId:
+          type: string
+        endpoint:
+          type: string
+        endpointGroup:
+          type: string
+          enum: [CONNECTIVITY, ACCOUNTS_AISP, PAYMENTS_PISP_VRP, CONSENT_AND_EVENTS, VALUE_ADDED]
+        trafficSource:
+          type: string
+          enum: [SYNTHETIC, LIVE]
+        duplicate:
+          type: boolean
+        hotPathQueryCount:
+          type: integer
+        acceptedAt:
+          type: string
+          format: date-time
+    ReleaseStageTransitionRequest:
+      type: object
+      required:
+        - releaseId
+        - targetStage
+      properties:
+        releaseId:
+          type: string
+        targetStage:
+          type: string
+          enum: [STABLE_IDLE, STAGE_1_PCT, STAGE_10_PCT, STAGE_100_PCT, ROLLED_BACK]
+    ReleaseRolloutControlRecord:
+      type: object
+      required:
+        - stage
+        - featureFlagEnabled
+        - updatedAt
+      properties:
+        releaseId:
+          type: string
+        stage:
+          type: string
+          enum: [STABLE_IDLE, STAGE_1_PCT, STAGE_10_PCT, STAGE_100_PCT, ROLLED_BACK]
+        featureFlagEnabled:
+          type: boolean
+        rollbackReason:
+          type: string
+        updatedAt:
+          type: string
+          format: date-time
+    OzoneServiceLevelPolicy:
+      type: object
+      required:
+        - minAvailabilityPct
+        - maxP95ResponseTimeMs
+        - maxErrorRatePct
+        - minDataQualityPct
+      properties:
+        minAvailabilityPct:
+          type: number
+        maxP95ResponseTimeMs:
+          type: integer
+        maxErrorRatePct:
+          type: number
+        minDataQualityPct:
+          type: number
+    OzoneEndpointSloSummary:
+      type: object
+      required:
+        - endpoint
+        - endpointGroup
+        - totalSamples
+        - syntheticSamples
+        - liveSamples
+        - availabilityPct
+        - p95ResponseTimeMs
+        - errorRatePct
+        - dataQualityPct
+        - compliant
+        - breachedMetrics
+      properties:
+        endpoint:
+          type: string
+        endpointGroup:
+          type: string
+          enum: [CONNECTIVITY, ACCOUNTS_AISP, PAYMENTS_PISP_VRP, CONSENT_AND_EVENTS, VALUE_ADDED]
+        totalSamples:
+          type: integer
+        syntheticSamples:
+          type: integer
+        liveSamples:
+          type: integer
+        availabilityPct:
+          type: number
+        p95ResponseTimeMs:
+          type: integer
+        errorRatePct:
+          type: number
+        dataQualityPct:
+          type: number
+        compliant:
+          type: boolean
+        breachedMetrics:
+          type: array
+          items:
+            type: string
+    OzoneSloAlert:
+      type: object
+      required:
+        - alertId
+        - severity
+        - breachedEndpoints
+        - breachedMetrics
+        - automaticRollbackTriggered
+        - previousRolloutStage
+        - currentRolloutStage
+        - featureFlagEnabled
+        - raisedAt
+      properties:
+        alertId:
+          type: string
+        severity:
+          type: string
+        breachedEndpoints:
+          type: array
+          items:
+            type: string
+        breachedMetrics:
+          type: array
+          items:
+            type: string
+        releaseId:
+          type: string
+        automaticRollbackTriggered:
+          type: boolean
+        previousRolloutStage:
+          type: string
+          enum: [STABLE_IDLE, STAGE_1_PCT, STAGE_10_PCT, STAGE_100_PCT, ROLLED_BACK]
+        currentRolloutStage:
+          type: string
+          enum: [STABLE_IDLE, STAGE_1_PCT, STAGE_10_PCT, STAGE_100_PCT, ROLLED_BACK]
+        featureFlagEnabled:
+          type: boolean
+        raisedAt:
+          type: string
+          format: date-time
+    OzoneSloEvaluationReport:
+      type: object
+      required:
+        - reportId
+        - overallCompliant
+        - policy
+        - totalSamples
+        - syntheticSamples
+        - liveSamples
+        - overallAvailabilityPct
+        - overallP95ResponseTimeMs
+        - overallErrorRatePct
+        - overallDataQualityPct
+        - endpointSummaries
+        - rolloutState
+        - alertsRaised
+        - evaluatedAt
+      properties:
+        reportId:
+          type: string
+        overallCompliant:
+          type: boolean
+        policy:
+          $ref: '#/components/schemas/OzoneServiceLevelPolicy'
+        totalSamples:
+          type: integer
+        syntheticSamples:
+          type: integer
+        liveSamples:
+          type: integer
+        overallAvailabilityPct:
+          type: number
+        overallP95ResponseTimeMs:
+          type: integer
+        overallErrorRatePct:
+          type: number
+        overallDataQualityPct:
+          type: number
+        endpointSummaries:
+          type: array
+          items:
+            $ref: '#/components/schemas/OzoneEndpointSloSummary'
+        rolloutState:
+          $ref: '#/components/schemas/ReleaseRolloutControlRecord'
+        alertsRaised:
+          type: array
+          items:
+            $ref: '#/components/schemas/OzoneSloAlert'
+        evaluatedAt:
+          type: string
+          format: date-time

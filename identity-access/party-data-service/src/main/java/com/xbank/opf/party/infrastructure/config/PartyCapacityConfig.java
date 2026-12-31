@@ -11,11 +11,14 @@ import com.xbank.opf.party.application.service.ConsentScopeEnforcementService;
 import com.xbank.opf.party.application.service.DashboardTelemetryService;
 import com.xbank.opf.party.application.service.FxRemittanceService;
 import com.xbank.opf.party.application.service.InsuranceOrchestrationService;
+import com.xbank.opf.party.application.service.OzoneServiceLevelMonitorService;
 import com.xbank.opf.party.application.service.PaymentInitiationConsentBindingService;
 import com.xbank.opf.party.application.service.TrustFrameworkDcrService;
 import com.xbank.opf.party.application.service.VrpBillingService;
 import com.xbank.opf.party.application.service.WebhookNotificationService;
+import com.xbank.opf.party.domain.model.OzoneServiceLevelPolicy;
 import com.xbank.opf.party.domain.port.out.AispDataPort;
+import com.xbank.opf.party.domain.port.out.OzoneSloMonitoringPort;
 import com.xbank.opf.party.domain.port.out.BulkBatchRepositoryPort;
 import com.xbank.opf.party.domain.port.out.ConfirmationOfPayeePort;
 import com.xbank.opf.party.domain.port.out.ConformanceRepositoryPort;
@@ -214,6 +217,27 @@ public class PartyCapacityConfig {
                 aispDataPort,
                 consentScopeAuditPort,
                 Clock.systemUTC()
+        );
+    }
+
+    @Bean
+    public OzoneServiceLevelMonitorService ozoneServiceLevelMonitorService(
+            OzoneSloMonitoringPort ozoneSloMonitoringPort,
+            PartyModuleProperties properties
+    ) {
+        PartyModuleProperties.OzoneSlo slo = properties.getOzoneSlo();
+        OzoneServiceLevelPolicy policy = new OzoneServiceLevelPolicy(
+                slo.getMinAvailabilityPct(),
+                slo.getMaxP95ResponseTimeMs(),
+                slo.getMaxErrorRatePct(),
+                slo.getMinDataQualityPct()
+        );
+        return new OzoneServiceLevelMonitorService(
+                ozoneSloMonitoringPort,
+                policy,
+                slo.getMaxSamples(),
+                slo.getMaxAlerts(),
+                slo.isEnabled()
         );
     }
 }

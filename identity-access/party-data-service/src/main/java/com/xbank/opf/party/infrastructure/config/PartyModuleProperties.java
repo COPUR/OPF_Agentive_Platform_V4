@@ -3,12 +3,16 @@ package com.xbank.opf.party.infrastructure.config;
 import com.xbank.opf.party.infrastructure.config.security.OpenFinanceSecurityProperties;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.AssertTrue;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import java.math.BigDecimal;
+import java.util.Set;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
@@ -75,6 +79,10 @@ public class PartyModuleProperties {
     @Valid
     private final Conformance conformance = new Conformance();
 
+    @NotNull
+    @Valid
+    private final OzoneSlo ozoneSlo = new OzoneSlo();
+
     public OpenFinanceSecurityProperties getSecurity() {
         return security;
     }
@@ -129,6 +137,10 @@ public class PartyModuleProperties {
 
     public Conformance getConformance() {
         return conformance;
+    }
+
+    public OzoneSlo getOzoneSlo() {
+        return ozoneSlo;
     }
 
     @AssertTrue(message = "opf.keycloak.admin-base-url must not be blank when opf.idp.provider=keycloak")
@@ -467,6 +479,103 @@ public class PartyModuleProperties {
 
         public void setMaxItems(int maxItems) {
             this.maxItems = maxItems;
+        }
+    }
+
+    public static class OzoneSlo {
+        private boolean enabled = true;
+
+        @Min(1)
+        @Max(100000)
+        private int maxSamples = 5000;
+
+        @Min(1)
+        @Max(1000)
+        private int maxAlerts = 200;
+
+        @DecimalMin("0.01")
+        @DecimalMax("100.0")
+        private double minAvailabilityPct = 99.50;
+
+        @Min(1)
+        @Max(60000)
+        private long maxP95ResponseTimeMs = 750L;
+
+        @DecimalMin("0.0")
+        @DecimalMax("100.0")
+        private double maxErrorRatePct = 0.50;
+
+        @DecimalMin("0.01")
+        @DecimalMax("100.0")
+        private double minDataQualityPct = 99.90;
+
+        @NotEmpty
+        private Set<@NotBlank String> operatorIdentityTypes = Set.of("INTERNAL_OPERATOR");
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+
+        public int getMaxSamples() {
+            return maxSamples;
+        }
+
+        public void setMaxSamples(int maxSamples) {
+            this.maxSamples = maxSamples;
+        }
+
+        public int getMaxAlerts() {
+            return maxAlerts;
+        }
+
+        public void setMaxAlerts(int maxAlerts) {
+            this.maxAlerts = maxAlerts;
+        }
+
+        public double getMinAvailabilityPct() {
+            return minAvailabilityPct;
+        }
+
+        public void setMinAvailabilityPct(double minAvailabilityPct) {
+            this.minAvailabilityPct = minAvailabilityPct;
+        }
+
+        public long getMaxP95ResponseTimeMs() {
+            return maxP95ResponseTimeMs;
+        }
+
+        public void setMaxP95ResponseTimeMs(long maxP95ResponseTimeMs) {
+            this.maxP95ResponseTimeMs = maxP95ResponseTimeMs;
+        }
+
+        public double getMaxErrorRatePct() {
+            return maxErrorRatePct;
+        }
+
+        public void setMaxErrorRatePct(double maxErrorRatePct) {
+            this.maxErrorRatePct = maxErrorRatePct;
+        }
+
+        public double getMinDataQualityPct() {
+            return minDataQualityPct;
+        }
+
+        public void setMinDataQualityPct(double minDataQualityPct) {
+            this.minDataQualityPct = minDataQualityPct;
+        }
+
+        public Set<String> getOperatorIdentityTypes() {
+            return operatorIdentityTypes;
+        }
+
+        public void setOperatorIdentityTypes(Set<String> operatorIdentityTypes) {
+            this.operatorIdentityTypes = operatorIdentityTypes == null
+                    ? Set.of()
+                    : Set.copyOf(operatorIdentityTypes);
         }
     }
 }
