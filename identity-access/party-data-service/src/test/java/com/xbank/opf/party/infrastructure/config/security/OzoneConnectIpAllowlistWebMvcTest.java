@@ -62,6 +62,7 @@ import org.yaml.snakeyaml.Yaml;
         OzoneConnectIpAllowlistWebMvcTest.TestBeans.class
 })
 @TestPropertySource(properties = {
+        "management.endpoint.health.probes.enabled=true",
         "opf.ozone-connect.enabled=true",
         "opf.ozone-connect.environment=PRE_PRODUCTION",
         "opf.ozone-connect.allowed-egress-ips[0]=20.233.146.165",
@@ -184,15 +185,38 @@ class OzoneConnectIpAllowlistWebMvcTest {
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("DIRECT_ORIGIN_ACCESS_BLOCKED"));
 
-        // 4. Connectivity-check endpoint from temporary tester IP without mTLS cert -> 403 MTLS_CLIENT_CERTIFICATE_REQUIRED
+        // 4. Connectivity-check endpoint from temporary tester IP without mTLS cert -> 403 CONNECTIVITY_CHECK_MTLS_REQUIRED
         mockMvc.perform(get("/ozone-connect/v1/connectivity-check")
                         .with(req -> {
                             req.setRemoteAddr("198.51.100.250");
                             return req;
                         })
-                        .header("X-Edge-Gateway-Verified", "kong-gateway"))
+                        .header("X-Edge-Gateway-Verified", KONG_SPIFFE))
                 .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.code").value("MTLS_CLIENT_CERTIFICATE_REQUIRED"));
+                .andExpect(jsonPath("$.code").value("CONNECTIVITY_CHECK_MTLS_REQUIRED"));
+
+        // 4b. Connectivity-check endpoint from API Hub egress IP WITH verified edge + C4 mTLS -> 200 OK
+        mockMvc.perform(get("/ozone-connect/v1/connectivity-check")
+                        .with(req -> {
+                            req.setRemoteAddr("20.233.146.165");
+                            return req;
+                        })
+                        .header(MtlsCertificateBindingValidator.FORWARDED_CLIENT_CERT_HEADER, xfcc)
+                        .with(aispTppJwt(thumbprint, "nebras-api-hub-c4")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("CONNECTED"))
+                .andExpect(jsonPath("$.mtlsEnforced").value(true));
+
+        // 4c. Unknown path under Ozone Connect Base URL from API Hub egress IP -> 404 UNKNOWN_OZONE_CONNECT_PATH_REJECTED
+        mockMvc.perform(get("/ozone-connect/v1/unknown-debug-endpoint")
+                        .with(req -> {
+                            req.setRemoteAddr("20.233.146.165");
+                            return req;
+                        })
+                        .header(MtlsCertificateBindingValidator.FORWARDED_CLIENT_CERT_HEADER, xfcc)
+                        .with(aispTppJwt(thumbprint, "nebras-api-hub-c4")))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("UNKNOWN_OZONE_CONNECT_PATH_REJECTED"));
 
         // 5. Internal actuator probe remains unaffected by Ozone Connect external route filter
         mockMvc.perform(get("/actuator/health")
@@ -266,6 +290,25 @@ class OzoneConnectIpAllowlistWebMvcTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.chainVerified").value(true))
                 .andExpect(jsonPath("$.entries").isArray());
+
+        // 6. Conflicting payload on same Idempotency-Key returns 409 IDEMPOTENCY_KEY_PAYLOAD_CONFLICT
+        mockMvc.perform(post("/internal/sca/ozone-connect/security-validation")
+                        .header("Idempotency-Key", "idem-http-141-1")
+                        .header(MtlsCertificateBindingValidator.CLIENT_CERT_THUMBPRINT_HEADER, thumbprint)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nonAllowlistedSourceIp\":\"203.0.113.99\"}")
+                        .with(internalOperatorJwt(thumbprint)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("IDEMPOTENCY_KEY_PAYLOAD_CONFLICT"));
+
+        // 7. Missing Idempotency-Key returns 400 MISSING_IDEMPOTENCY_KEY
+        mockMvc.perform(post("/internal/sca/ozone-connect/security-validation")
+                        .header(MtlsCertificateBindingValidator.CLIENT_CERT_THUMBPRINT_HEADER, thumbprint)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}")
+                        .with(internalOperatorJwt(thumbprint)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("MISSING_IDEMPOTENCY_KEY"));
     }
 
     @Test

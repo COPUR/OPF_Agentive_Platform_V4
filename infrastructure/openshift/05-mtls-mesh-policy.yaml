@@ -229,3 +229,29 @@ spec:
     when:
     - key: request.auth.claims[opf_identity_type]
       values: ["LFI", "INTERNAL_OPERATOR", "AGENT_FTE"]
+---
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: opf-ozone-connect-api-hub-ip-allowlist
+  namespace: opf-sandbox
+spec:
+  selector:
+    matchLabels:
+      app: istio-ingressgateway
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        remoteIpBlocks:
+        - "20.233.146.165/32"
+        - "20.233.220.125/32"
+    to:
+    - operation:
+        paths:
+        - "/open-banking/*"
+        - "/souq/*"
+        - "/ozone-connect/*"
+    when:
+    - key: request.auth.claims[opf_identity_type]
+      values: ["TPP", "CUSTOMER", "INTERNAL_OPERATOR", "LFI", "AGENT_FTE"]

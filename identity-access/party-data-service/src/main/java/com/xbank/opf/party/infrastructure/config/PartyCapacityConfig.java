@@ -2,6 +2,7 @@ package com.xbank.opf.party.infrastructure.config;
 
 import com.xbank.opf.party.application.port.in.BindPaymentInitiationConsentUseCase;
 import com.xbank.opf.party.application.port.in.EnforceConsentScopeUseCase;
+import com.xbank.opf.party.application.port.in.EvaluateOzoneConnectNetworkPolicyUseCase;
 import com.xbank.opf.party.application.port.in.ManageConsentUseCase;
 import com.xbank.opf.party.application.service.AispDataService;
 import com.xbank.opf.party.application.service.BulkPayrollService;
@@ -11,10 +12,12 @@ import com.xbank.opf.party.application.service.ConsentScopeEnforcementService;
 import com.xbank.opf.party.application.service.DashboardTelemetryService;
 import com.xbank.opf.party.application.service.FxRemittanceService;
 import com.xbank.opf.party.application.service.InsuranceOrchestrationService;
+import com.xbank.opf.party.application.service.OzoneConnectNetworkPolicyService;
 import com.xbank.opf.party.application.service.PaymentInitiationConsentBindingService;
 import com.xbank.opf.party.application.service.TrustFrameworkDcrService;
 import com.xbank.opf.party.application.service.VrpBillingService;
 import com.xbank.opf.party.application.service.WebhookNotificationService;
+import com.xbank.opf.party.domain.model.OzoneConnectAllowlistPolicy;
 import com.xbank.opf.party.domain.port.out.AispDataPort;
 import com.xbank.opf.party.domain.port.out.BulkBatchRepositoryPort;
 import com.xbank.opf.party.domain.port.out.ConfirmationOfPayeePort;
@@ -25,6 +28,8 @@ import com.xbank.opf.party.domain.port.out.DashboardTelemetryPort;
 import com.xbank.opf.party.domain.port.out.FxRepositoryPort;
 import com.xbank.opf.party.domain.port.out.InsurancePayloadCipherPort;
 import com.xbank.opf.party.domain.port.out.InsuranceRepositoryPort;
+import com.xbank.opf.party.domain.port.out.OzoneConnectAllowlistAuditPort;
+import com.xbank.opf.party.domain.port.out.OzoneConnectSecurityValidationStorePort;
 import com.xbank.opf.party.domain.port.out.PaymentConsentBindingAuditPort;
 import com.xbank.opf.party.domain.port.out.PaymentInitiationBindingPort;
 import com.xbank.opf.party.domain.port.out.SoftwareStatementVerifierPort;
@@ -34,6 +39,8 @@ import com.xbank.opf.party.domain.port.out.WebhookRepositoryPort;
 import com.xbank.opf.party.domain.port.out.WebhookSignerPort;
 import com.xbank.opf.party.domain.port.out.WebhookTransportPort;
 import java.time.Clock;
+import java.util.LinkedHashSet;
+import java.util.stream.Collectors;
 import org.springframework.boot.mongodb.autoconfigure.MongoClientSettingsBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -213,6 +220,38 @@ public class PartyCapacityConfig {
                 consentRepositoryPort,
                 aispDataPort,
                 consentScopeAuditPort,
+                Clock.systemUTC()
+        );
+    }
+
+    @Bean
+    public EvaluateOzoneConnectNetworkPolicyUseCase evaluateOzoneConnectNetworkPolicyUseCase(
+            PartyModuleProperties properties,
+            OzoneConnectAllowlistAuditPort auditPort,
+            OzoneConnectSecurityValidationStorePort validationStorePort
+    ) {
+        PartyModuleProperties.OzoneConnect oc = properties.getOzoneConnect();
+        OzoneConnectAllowlistPolicy policy = new OzoneConnectAllowlistPolicy(
+                oc.isEnabled(),
+                oc.getEnvironment(),
+                oc.getAllowedEgressIps().stream()
+                        .filter(ip -> ip != null && !ip.isBlank())
+                        .collect(Collectors.toCollection(LinkedHashSet::new)),
+                oc.getTemporaryTesterIps().stream()
+                        .filter(ip -> ip != null && !ip.isBlank())
+                        .collect(Collectors.toCollection(LinkedHashSet::new)),
+                oc.isRequireEdgeGatewayIsolation(),
+                properties.getSecurity().getAllowedMeshSpiffePrincipals(),
+                oc.isRequireApiHubPinning(),
+                new LinkedHashSet<>(oc.getPinnedApiHubSubjects()),
+                new LinkedHashSet<>(oc.getPinnedApiHubJwtSubjects()),
+                new LinkedHashSet<>(oc.getProtectedPathPrefixes()),
+                oc.getMaxAuditItems()
+        );
+        return new OzoneConnectNetworkPolicyService(
+                policy,
+                auditPort,
+                validationStorePort,
                 Clock.systemUTC()
         );
     }

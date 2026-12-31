@@ -1,5 +1,7 @@
 package com.xbank.opf.party.infrastructure.config;
 
+import com.xbank.opf.party.domain.model.OzoneConnectAllowlistPolicy;
+import com.xbank.opf.party.domain.model.OzoneConnectEnvironment;
 import com.xbank.opf.party.infrastructure.config.security.OpenFinanceSecurityProperties;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.AssertTrue;
@@ -9,6 +11,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
@@ -75,6 +79,10 @@ public class PartyModuleProperties {
     @Valid
     private final Conformance conformance = new Conformance();
 
+    @NotNull
+    @Valid
+    private final OzoneConnect ozoneConnect = new OzoneConnect();
+
     public OpenFinanceSecurityProperties getSecurity() {
         return security;
     }
@@ -129,6 +137,10 @@ public class PartyModuleProperties {
 
     public Conformance getConformance() {
         return conformance;
+    }
+
+    public OzoneConnect getOzoneConnect() {
+        return ozoneConnect;
     }
 
     @AssertTrue(message = "opf.keycloak.admin-base-url must not be blank when opf.idp.provider=keycloak")
@@ -467,6 +479,160 @@ public class PartyModuleProperties {
 
         public void setMaxItems(int maxItems) {
             this.maxItems = maxItems;
+        }
+    }
+
+    public static class OzoneConnect {
+        private boolean enabled = false;
+
+        @NotNull
+        private OzoneConnectEnvironment environment = OzoneConnectEnvironment.PRE_PRODUCTION;
+
+        @NotNull
+        private List<String> allowedEgressIps = new ArrayList<>(
+                List.of(OzoneConnectAllowlistPolicy.NEBRAS_PRE_PRODUCTION_EGRESS_IP)
+        );
+
+        @NotNull
+        private List<String> temporaryTesterIps = new ArrayList<>();
+
+        private boolean requireEdgeGatewayIsolation = false;
+
+        private boolean requireApiHubPinning = false;
+
+        @NotNull
+        private List<String> pinnedApiHubSubjects = new ArrayList<>(
+                List.of("CN=c4.apihub.nebras-open-finance.ae,O=Nebras Open Finance,C=AE")
+        );
+
+        @NotNull
+        private List<String> pinnedApiHubJwtSubjects = new ArrayList<>(
+                List.of("nebras-api-hub-c4")
+        );
+
+        @NotNull
+        private List<@NotBlank String> protectedPathPrefixes = new ArrayList<>(
+                List.of("/open-banking/", "/souq/", "/ozone-connect/")
+        );
+
+        @Min(1)
+        @Max(500)
+        private int maxAuditItems = 50;
+
+        @AssertTrue(message = "opf.ozone-connect.allowed-egress-ips must be non-empty valid host IPv4 addresses matching the configured environment")
+        public boolean isOzoneConnectAllowlistValid() {
+            if (!enabled) {
+                return allowedEgressIps.stream().allMatch(ip -> ip == null || ip.isBlank() || OzoneConnectAllowlistPolicy.isStrictHostIpv4(ip))
+                        && temporaryTesterIps.stream().allMatch(ip -> ip == null || ip.isBlank() || OzoneConnectAllowlistPolicy.isStrictHostIpv4(ip));
+            }
+            List<String> nonBlank = allowedEgressIps == null
+                    ? List.of()
+                    : allowedEgressIps.stream().filter(ip -> ip != null && !ip.isBlank()).toList();
+            if (nonBlank.isEmpty()) {
+                return false;
+            }
+            for (String ip : nonBlank) {
+                if (!OzoneConnectAllowlistPolicy.isStrictHostIpv4(ip)) {
+                    return false;
+                }
+            }
+            for (String testerIp : temporaryTesterIps) {
+                if (testerIp == null || testerIp.isBlank() || !OzoneConnectAllowlistPolicy.isStrictHostIpv4(testerIp)) {
+                    return false;
+                }
+            }
+            List<String> normalized = nonBlank.stream().map(OzoneConnectAllowlistPolicy::normalizeHostIpv4).toList();
+            if (environment == OzoneConnectEnvironment.PRODUCTION
+                    && normalized.contains(OzoneConnectAllowlistPolicy.NEBRAS_PRE_PRODUCTION_EGRESS_IP)
+                    && !normalized.contains(OzoneConnectAllowlistPolicy.NEBRAS_PRODUCTION_EGRESS_IP)) {
+                return false;
+            }
+            if (environment == OzoneConnectEnvironment.PRE_PRODUCTION
+                    && normalized.contains(OzoneConnectAllowlistPolicy.NEBRAS_PRODUCTION_EGRESS_IP)
+                    && !normalized.contains(OzoneConnectAllowlistPolicy.NEBRAS_PRE_PRODUCTION_EGRESS_IP)) {
+                return false;
+            }
+            return true;
+        }
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+
+        public OzoneConnectEnvironment getEnvironment() {
+            return environment;
+        }
+
+        public void setEnvironment(OzoneConnectEnvironment environment) {
+            this.environment = environment;
+        }
+
+        public List<String> getAllowedEgressIps() {
+            return allowedEgressIps;
+        }
+
+        public void setAllowedEgressIps(List<String> allowedEgressIps) {
+            this.allowedEgressIps = allowedEgressIps == null ? new ArrayList<>() : new ArrayList<>(allowedEgressIps);
+        }
+
+        public List<String> getTemporaryTesterIps() {
+            return temporaryTesterIps;
+        }
+
+        public void setTemporaryTesterIps(List<String> temporaryTesterIps) {
+            this.temporaryTesterIps = temporaryTesterIps == null ? new ArrayList<>() : new ArrayList<>(temporaryTesterIps);
+        }
+
+        public boolean isRequireEdgeGatewayIsolation() {
+            return requireEdgeGatewayIsolation;
+        }
+
+        public void setRequireEdgeGatewayIsolation(boolean requireEdgeGatewayIsolation) {
+            this.requireEdgeGatewayIsolation = requireEdgeGatewayIsolation;
+        }
+
+        public boolean isRequireApiHubPinning() {
+            return requireApiHubPinning;
+        }
+
+        public void setRequireApiHubPinning(boolean requireApiHubPinning) {
+            this.requireApiHubPinning = requireApiHubPinning;
+        }
+
+        public List<String> getPinnedApiHubSubjects() {
+            return pinnedApiHubSubjects;
+        }
+
+        public void setPinnedApiHubSubjects(List<String> pinnedApiHubSubjects) {
+            this.pinnedApiHubSubjects = pinnedApiHubSubjects == null ? new ArrayList<>() : new ArrayList<>(pinnedApiHubSubjects);
+        }
+
+        public List<String> getPinnedApiHubJwtSubjects() {
+            return pinnedApiHubJwtSubjects;
+        }
+
+        public void setPinnedApiHubJwtSubjects(List<String> pinnedApiHubJwtSubjects) {
+            this.pinnedApiHubJwtSubjects = pinnedApiHubJwtSubjects == null ? new ArrayList<>() : new ArrayList<>(pinnedApiHubJwtSubjects);
+        }
+
+        public List<String> getProtectedPathPrefixes() {
+            return protectedPathPrefixes;
+        }
+
+        public void setProtectedPathPrefixes(List<String> protectedPathPrefixes) {
+            this.protectedPathPrefixes = protectedPathPrefixes == null ? new ArrayList<>() : new ArrayList<>(protectedPathPrefixes);
+        }
+
+        public int getMaxAuditItems() {
+            return maxAuditItems;
+        }
+
+        public void setMaxAuditItems(int maxAuditItems) {
+            this.maxAuditItems = maxAuditItems;
         }
     }
 }

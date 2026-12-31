@@ -133,6 +133,42 @@ class OzoneConnectNetworkPolicyServiceTest {
         assertThat(prodDecision.allowed()).isTrue();
         assertThat(prodDecision.auditSequence()).isEqualTo(2L);
         assertThat(prodService.verifyAuditIntegrity()).isTrue();
+
+        // Policy guard and normalization edge coverage
+        assertThat(OzoneConnectAllowlistPolicy.isStrictHostIpv4(null)).isFalse();
+        assertThat(OzoneConnectAllowlistPolicy.isStrictHostIpv4("   ")).isFalse();
+        assertThat(OzoneConnectAllowlistPolicy.isStrictHostIpv4("0.0.0.0")).isFalse();
+        assertThat(OzoneConnectAllowlistPolicy.isStrictHostIpv4("255.255.255.255")).isFalse();
+        assertThat(OzoneConnectAllowlistPolicy.normalizeHostIpv4("20.233.146.165/32")).isEqualTo("20.233.146.165");
+        assertThatThrownBy(() -> OzoneConnectAllowlistPolicy.normalizeHostIpv4("0.0.0.0/0"))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new OzoneConnectAllowlistPolicy(
+                true, OzoneConnectEnvironment.PRODUCTION, Set.of("20.233.146.165"), Set.of(),
+                false, Set.of(), false, Set.of(), Set.of(), Set.of("/open-banking/"), 50
+        )).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new OzoneConnectAllowlistPolicy(
+                true, OzoneConnectEnvironment.PRE_PRODUCTION, Set.of("20.233.220.125"), Set.of(),
+                false, Set.of(), false, Set.of(), Set.of(), Set.of("/open-banking/"), 50
+        )).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new OzoneConnectAllowlistPolicy(
+                true, OzoneConnectEnvironment.SANDBOX, Set.of(), Set.of(),
+                false, Set.of(), false, Set.of(), Set.of(), Set.of("/open-banking/"), 50
+        )).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new OzoneConnectAllowlistPolicy(
+                false, OzoneConnectEnvironment.SANDBOX, Set.of(), Set.of(),
+                false, Set.of(), false, Set.of(), Set.of(), Set.of("/open-banking/"), 0
+        )).isInstanceOf(IllegalArgumentException.class);
+        OzoneConnectAllowlistPolicy jwtPinnedOnly = new OzoneConnectAllowlistPolicy(
+                true, OzoneConnectEnvironment.SANDBOX, Set.of("20.233.146.165"), Set.of(),
+                false, Set.of(), true, Set.of(), Set.of("nebras-api-hub-c4"), Set.of("/open-banking/"), 10
+        );
+        assertThat(jwtPinnedOnly.coversPath("")).isFalse();
+        assertThat(jwtPinnedOnly.isAllowlistedSourceIp(null)).isFalse();
+        assertThat(jwtPinnedOnly.isPrimaryApiHubEgressIp(null)).isFalse();
+        assertThat(jwtPinnedOnly.isTemporaryTesterIp(null)).isFalse();
+        assertThat(jwtPinnedOnly.isTrustedEdgePrincipal("any-gateway")).isTrue();
+        assertThat(jwtPinnedOnly.matchesPinnedApiHubIdentity(null, "nebras-api-hub-c4")).isTrue();
+        assertThat(jwtPinnedOnly.matchesPinnedApiHubIdentity(null, "wrong-subject")).isFalse();
     }
 
     @Test
@@ -236,13 +272,13 @@ class OzoneConnectNetworkPolicyServiceTest {
                 .extracting(ex -> ((OzoneConnectAccessDeniedException) ex).reasonCode())
                 .isEqualTo("DIRECT_ORIGIN_ACCESS_BLOCKED");
 
-        // 5. Allowlisted IP without mTLS certificate is rejected (401/403 fail-closed)
+        // 5. Allowlisted IP without mTLS certificate on Open Finance API is rejected (403 fail-closed)
         assertThatThrownBy(() -> service.evaluateAccess(new OzoneConnectAccessContext(
                 "20.233.146.165",
                 null,
                 null,
                 "GET",
-                "/ozone-connect/v1/connectivity-check",
+                "/open-banking/v3.1/aisp/accounts",
                 false,
                 null,
                 null,
@@ -437,7 +473,7 @@ class OzoneConnectNetworkPolicyServiceTest {
         CountDownLatch startLatch = new CountDownLatch(1);
         ExecutorService pool = Executors.newFixedThreadPool(workers);
         try {
-            List<Future<?>> futures = java.util.stream.IntStream.range(0, workers)
+            List<? extends Future<?>> futures = java.util.stream.IntStream.range(0, workers)
                     .mapToObj(idx -> pool.submit(() -> {
                         try {
                             startLatch.await();

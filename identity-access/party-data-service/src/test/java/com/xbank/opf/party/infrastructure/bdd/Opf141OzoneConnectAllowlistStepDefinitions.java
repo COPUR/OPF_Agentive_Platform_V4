@@ -111,7 +111,7 @@ public class Opf141OzoneConnectAllowlistStepDefinitions {
         replayedValidationReport = null;
     }
 
-    @Given("the repository COPUR\\/OPF_Agentive_Platform_V4 at main")
+    @Given("^the repository COPUR/OPF_Agentive_Platform_V4 at main$")
     public void givenRepositoryAtMain() {
         initPreProdService(true);
     }
@@ -149,8 +149,8 @@ public class Opf141OzoneConnectAllowlistStepDefinitions {
         initPreProdService(true);
         pendingContext = new OzoneConnectAccessContext(
                 "203.0.113.19",
-                "20.233.146.165",
-                "20.233.146.165",
+                null,
+                null,
                 "GET",
                 "/open-banking/v3.1/aisp/accounts",
                 true,
