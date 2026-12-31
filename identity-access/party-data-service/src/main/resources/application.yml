@@ -84,3 +84,10 @@ opf:
   conformance:
     enabled: ${OPF_CONFORMANCE_ENABLED:true}
     max-items: ${OPF_CONFORMANCE_MAX_ITEMS:50}
+  ozone-connect:
+    enabled: ${OPF_OZONE_CONNECT_ALLOWLIST_ENABLED:false}
+    environment: ${OPF_OZONE_CONNECT_ENVIRONMENT:PRE_PRODUCTION}
+    allowed-egress-ips: ${OPF_OZONE_CONNECT_ALLOWED_EGRESS_IPS:20.233.146.165}
+    require-edge-gateway-isolation: ${OPF_OZONE_CONNECT_REQUIRE_EDGE_ISOLATION:false}
+    require-api-hub-pinning: ${OPF_OZONE_CONNECT_REQUIRE_API_HUB_PINNING:false}
+    max-audit-items: ${OPF_OZONE_CONNECT_MAX_AUDIT_ITEMS:50}

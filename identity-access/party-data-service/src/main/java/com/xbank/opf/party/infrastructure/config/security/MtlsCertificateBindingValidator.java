@@ -173,8 +173,8 @@ public class MtlsCertificateBindingValidator {
     }
 
     private PresentedCertificate parseEnvoyXfccHeader(String xfccHeader) {
-        // Envoy may comma-separate multiple hop elements; inspect the first (peer) element.
-        String firstElement = xfccHeader.split(",", 2)[0].trim();
+        // Envoy may comma-separate multiple hop elements; inspect the first (peer) element outside quoted DN values.
+        String firstElement = splitFirstUnquotedElement(xfccHeader);
         Map<String, String> fields = new LinkedHashMap<>();
         for (String part : firstElement.split(";")) {
             int eq = part.indexOf('=');
@@ -234,6 +234,19 @@ public class MtlsCertificateBindingValidator {
         if (notBefore != null && now.isBefore(notBefore.toInstant())) {
             throw new MtlsValidationException("MTLS_CERT_NOT_YET_VALID", "Client X.509 certificate is not yet valid");
         }
+    }
+
+    private static String splitFirstUnquotedElement(String header) {
+        boolean inQuotes = false;
+        for (int i = 0; i < header.length(); i++) {
+            char ch = header.charAt(i);
+            if (ch == '"' && (i == 0 || header.charAt(i - 1) != '\\')) {
+                inQuotes = !inQuotes;
+            } else if (ch == ',' && !inQuotes) {
+                return header.substring(0, i).trim();
+            }
+        }
+        return header.trim();
     }
 
     private static String unquote(String value) {

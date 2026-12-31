@@ -1,8 +1,10 @@
 package com.xbank.opf.party.infrastructure.config.security;
 
+import com.xbank.opf.party.application.port.in.EvaluateOzoneConnectNetworkPolicyUseCase;
 import com.xbank.opf.party.infrastructure.config.PartyModuleProperties;
 import java.util.LinkedHashSet;
 import java.util.Set;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.security.oauth2.server.resource.autoconfigure.OAuth2ResourceServerProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -19,6 +21,7 @@ import org.springframework.security.oauth2.jwt.JwtDecoders;
 import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.security.oauth2.server.resource.web.authentication.BearerTokenAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
@@ -31,11 +34,20 @@ public class ApiSecurityConfig {
     }
 
     @Bean
+    @ConditionalOnMissingBean(OzoneConnectIpAllowlistFilter.class)
+    OzoneConnectIpAllowlistFilter ozoneConnectIpAllowlistFilter(
+            ObjectProvider<EvaluateOzoneConnectNetworkPolicyUseCase> policyUseCaseProvider
+    ) {
+        return new OzoneConnectIpAllowlistFilter(policyUseCaseProvider);
+    }
+
+    @Bean
     SecurityFilterChain apiSecurityFilterChain(
             HttpSecurity http,
             OpenFinanceSecurityProperties properties,
             OpenFinanceJwtAuthenticationConverter jwtAuthenticationConverter,
-            MtlsCertificateBindingValidator mtlsValidator
+            MtlsCertificateBindingValidator mtlsValidator,
+            OzoneConnectIpAllowlistFilter ozoneConnectIpAllowlistFilter
     ) throws Exception {
         Set<String> consentAuthorizeIdentityTypes = new LinkedHashSet<>(properties.getInternalIdentityTypes());
         consentAuthorizeIdentityTypes.addAll(properties.getCustomerIdentityTypes());
@@ -136,6 +148,7 @@ public class ApiSecurityConfig {
         return http
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .addFilterBefore(ozoneConnectIpAllowlistFilter, BearerTokenAuthenticationFilter.class)
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/actuator/health", "/actuator/health/**", "/error").permitAll()
                         .requestMatchers(HttpMethod.POST, "/internal/keycloak/provision")
@@ -164,6 +177,7 @@ public class ApiSecurityConfig {
                         .requestMatchers("/open-banking/v3.1/insurance/**").access(openFinanceInsuranceManager)
                         .requestMatchers("/open-banking/v3.1/fx/**").access(openFinanceFxManager)
                         .requestMatchers("/open-banking/v3.1/webhooks/**").access(openFinanceWebhooksManager)
+                        .requestMatchers("/ozone-connect/**").access(openFinanceAispManager)
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt
                         .jwtAuthenticationConverter(jwtAuthenticationConverter)))

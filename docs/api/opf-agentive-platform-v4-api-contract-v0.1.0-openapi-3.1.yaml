@@ -1421,6 +1421,92 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ConformanceRunListResponse'
+  /ozone-connect/v1/connectivity-check:
+    get:
+      tags:
+        - Open Finance AISP
+      summary: Verify Nebras Ozone Connect Base URL connectivity behind mandatory API Hub egress IP allowlist and mTLS
+      operationId: checkOzoneConnectConnectivity
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      responses:
+        '200':
+          description: Connectivity verified from allowlisted API Hub egress IP with valid mTLS client certificate.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OzoneConnectConnectivityResponse'
+        '403':
+          description: Rejected fail-closed when real source IP is not allowlisted, direct origin is called, or mTLS is missing.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /internal/sca/ozone-connect/security-validation:
+    post:
+      tags:
+        - Internal SCA
+      summary: Execute idempotent Nebras production Security Validation (penetration test) tests 1 to 4
+      operationId: runOzoneConnectSecurityValidation
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OzoneConnectSecurityValidationRequest'
+      responses:
+        '200':
+          description: Idempotent replay of previously executed Security Validation report.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OzoneConnectSecurityValidationReportResponse'
+        '201':
+          description: Security Validation tests 1 to 4 executed and SHA-256 audited.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OzoneConnectSecurityValidationReportResponse'
+        '409':
+          description: Idempotency-Key reused with mismatched payload.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /internal/sca/ozone-connect/audit-trail:
+    get:
+      tags:
+        - Internal SCA
+      summary: Query bounded SHA-256 hash-chained Ozone Connect IP allowlist and Security Validation audit trail
+      operationId: listOzoneConnectAllowlistAuditTrail
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 500
+      responses:
+        '200':
+          description: Verified SHA-256 hash-chained Ozone Connect audit ledger.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OzoneConnectAuditTrailResponse'
 components:
   securitySchemes:
     BearerAuth:
@@ -2909,3 +2995,159 @@ components:
             $ref: '#/components/schemas/ConformanceRunResponse'
         count:
           type: integer
+    OzoneConnectConnectivityResponse:
+      type: object
+      required:
+        - status
+        - environment
+        - mtlsEnforced
+        - ipAllowlistEnforced
+      properties:
+        status:
+          type: string
+        environment:
+          type: string
+          enum: [SANDBOX, PRE_PRODUCTION, PRODUCTION]
+        mtlsEnforced:
+          type: boolean
+        ipAllowlistEnforced:
+          type: boolean
+    OzoneConnectSecurityValidationRequest:
+      type: object
+      properties:
+        nonAllowlistedSourceIp:
+          type: string
+        temporarilyAllowlistedTesterIp:
+          type: string
+        apiHubCertSubject:
+          type: string
+        trustFrameworkCertSubject:
+          type: string
+    OzoneConnectSecurityValidationCaseResult:
+      type: object
+      required:
+        - testId
+        - description
+        - simulatedSourceIp
+        - targetPath
+        - httpStatus
+        - outcomeCode
+        - passed
+        - auditHash
+      properties:
+        testId:
+          type: string
+        description:
+          type: string
+        simulatedSourceIp:
+          type: string
+        targetPath:
+          type: string
+        httpStatus:
+          type: integer
+        outcomeCode:
+          type: string
+        passed:
+          type: boolean
+        auditHash:
+          type: string
+    OzoneConnectSecurityValidationReportResponse:
+      type: object
+      required:
+        - validationRunId
+        - idempotencyKey
+        - environment
+        - allTestsPassed
+        - idempotentReplay
+        - results
+        - headAuditHash
+        - executedAt
+      properties:
+        validationRunId:
+          type: string
+        idempotencyKey:
+          type: string
+        payloadFingerprint:
+          type: string
+        environment:
+          type: string
+          enum: [SANDBOX, PRE_PRODUCTION, PRODUCTION]
+        allTestsPassed:
+          type: boolean
+        idempotentReplay:
+          type: boolean
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/OzoneConnectSecurityValidationCaseResult'
+        headAuditHash:
+          type: string
+        executedAt:
+          type: string
+          format: date-time
+    OzoneConnectAuditTrailEntry:
+      type: object
+      required:
+        - sequence
+        - auditId
+        - environment
+        - outcome
+        - reasonCode
+        - previousHash
+        - entryHash
+        - recordedAt
+      properties:
+        sequence:
+          type: integer
+        auditId:
+          type: string
+        environment:
+          type: string
+        realSourceIp:
+          type: string
+        forwardedHeaderIgnored:
+          type: boolean
+        httpMethod:
+          type: string
+        requestPath:
+          type: string
+        mtlsPresented:
+          type: boolean
+        outcome:
+          type: string
+          enum: [ACCEPTED, BLOCKED]
+        reasonCode:
+          type: string
+        interactionId:
+          type: string
+        previousHash:
+          type: string
+        entryHash:
+          type: string
+        recordedAt:
+          type: string
+          format: date-time
+    OzoneConnectAuditTrailResponse:
+      type: object
+      required:
+        - environment
+        - chainVerified
+        - count
+        - headHash
+        - entries
+      properties:
+        environment:
+          type: string
+        chainVerified:
+          type: boolean
+        count:
+          type: integer
+        headHash:
+          type: string
+        queriedAt:
+          type: string
+          format: date-time
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/OzoneConnectAuditTrailEntry'
