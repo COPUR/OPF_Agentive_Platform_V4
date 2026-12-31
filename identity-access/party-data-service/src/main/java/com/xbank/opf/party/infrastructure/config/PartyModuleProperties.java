@@ -75,6 +75,10 @@ public class PartyModuleProperties {
     @Valid
     private final Conformance conformance = new Conformance();
 
+    @NotNull
+    @Valid
+    private final Caap caap = new Caap();
+
     public OpenFinanceSecurityProperties getSecurity() {
         return security;
     }
@@ -129,6 +133,10 @@ public class PartyModuleProperties {
 
     public Conformance getConformance() {
         return conformance;
+    }
+
+    public Caap getCaap() {
+        return caap;
     }
 
     @AssertTrue(message = "opf.keycloak.admin-base-url must not be blank when opf.idp.provider=keycloak")
@@ -467,6 +475,41 @@ public class PartyModuleProperties {
 
         public void setMaxItems(int maxItems) {
             this.maxItems = maxItems;
+        }
+    }
+
+    public static class Caap {
+        private boolean enabled = true;
+
+        @Min(1)
+        @Max(500)
+        private int maxItems = 50;
+
+        @Min(1)
+        private long challengeTtlSeconds = 300;
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+
+        public int getMaxItems() {
+            return maxItems;
+        }
+
+        public void setMaxItems(int maxItems) {
+            this.maxItems = maxItems;
+        }
+
+        public long getChallengeTtlSeconds() {
+            return challengeTtlSeconds;
+        }
+
+        public void setChallengeTtlSeconds(long challengeTtlSeconds) {
+            this.challengeTtlSeconds = challengeTtlSeconds;
         }
     }
 }

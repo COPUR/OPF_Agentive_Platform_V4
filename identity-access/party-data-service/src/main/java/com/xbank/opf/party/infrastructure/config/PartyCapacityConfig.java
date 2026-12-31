@@ -11,12 +11,15 @@ import com.xbank.opf.party.application.service.ConsentScopeEnforcementService;
 import com.xbank.opf.party.application.service.DashboardTelemetryService;
 import com.xbank.opf.party.application.service.FxRemittanceService;
 import com.xbank.opf.party.application.service.InsuranceOrchestrationService;
+import com.xbank.opf.party.application.service.OzoneConnectCaapService;
 import com.xbank.opf.party.application.service.PaymentInitiationConsentBindingService;
 import com.xbank.opf.party.application.service.TrustFrameworkDcrService;
 import com.xbank.opf.party.application.service.VrpBillingService;
 import com.xbank.opf.party.application.service.WebhookNotificationService;
 import com.xbank.opf.party.domain.port.out.AispDataPort;
 import com.xbank.opf.party.domain.port.out.BulkBatchRepositoryPort;
+import com.xbank.opf.party.domain.port.out.CaapPiiCipherPort;
+import com.xbank.opf.party.domain.port.out.CaapRepositoryPort;
 import com.xbank.opf.party.domain.port.out.ConfirmationOfPayeePort;
 import com.xbank.opf.party.domain.port.out.ConformanceRepositoryPort;
 import com.xbank.opf.party.domain.port.out.ConsentRepositoryPort;
@@ -214,6 +217,23 @@ public class PartyCapacityConfig {
                 aispDataPort,
                 consentScopeAuditPort,
                 Clock.systemUTC()
+        );
+    }
+
+    @Bean
+    public OzoneConnectCaapService ozoneConnectCaapService(
+            ConsentRepositoryPort consentRepositoryPort,
+            CaapRepositoryPort caapRepositoryPort,
+            CaapPiiCipherPort caapPiiCipherPort,
+            PartyModuleProperties properties
+    ) {
+        return new OzoneConnectCaapService(
+                consentRepositoryPort,
+                caapRepositoryPort,
+                caapPiiCipherPort,
+                properties.getCaap().getMaxItems(),
+                properties.getCaap().getChallengeTtlSeconds(),
+                properties.getCaap().isEnabled()
         );
     }
 }

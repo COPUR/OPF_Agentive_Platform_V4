@@ -17,6 +17,7 @@ tags:
   - name: Internal SCA
   - name: TPP Provisioning
   - name: Open Finance AISP
+  - name: Ozone Connect CAAP
 paths:
   /souq/tpps/apply:
     post:
@@ -1421,6 +1422,267 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ConformanceRunListResponse'
+  /internal/ozone-connect/caap/v2.1/registrations/initialise:
+    post:
+      tags:
+        - Ozone Connect CAAP
+      summary: Initialise customer CAAP registration on LFI Ozone Connect
+      operationId: initialiseCaapRegistration
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CaapRegisterInitialiseRequest'
+      responses:
+        '201':
+          description: CAAP registration initialised.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaapRegistrationResponse'
+        '400':
+          description: Invalid CAAP request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaapErrorResponse'
+  /internal/ozone-connect/caap/v2.1/registrations/{registrationId}/complete:
+    post:
+      tags:
+        - Ozone Connect CAAP
+      summary: Complete customer CAAP registration with national ID or biometric assurance
+      operationId: completeCaapRegistration
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: registrationId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CaapRegisterCompleteRequest'
+      responses:
+        '200':
+          description: CAAP registration completed and active.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaapRegistrationResponse'
+  /internal/ozone-connect/caap/v2.1/registrations/{registrationId}/deregister:
+    post:
+      tags:
+        - Ozone Connect CAAP
+      summary: Deregister customer CAAP enrolment on LFI Ozone Connect
+      operationId: deregisterCaapRegistration
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: registrationId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CaapDeregisterRequest'
+      responses:
+        '200':
+          description: CAAP registration deregistered.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaapRegistrationResponse'
+  /internal/ozone-connect/caap/v2.1/consents/{consentId}/augment:
+    post:
+      tags:
+        - Ozone Connect CAAP
+      summary: Augment consent with CAAP-selected customer accounts and policies
+      operationId: augmentCaapConsent
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: consentId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CaapConsentAugmentRequest'
+      responses:
+        '200':
+          description: Consent augmented for CAAP challenge approval.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaapAugmentedConsentResponse'
+  /internal/ozone-connect/caap/v2.1/consents/{consentId}/validate:
+    post:
+      tags:
+        - Ozone Connect CAAP
+      summary: Validate CAAP-authorised consent, active enrolment, and verified challenge
+      operationId: validateCaapConsent
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: consentId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CaapConsentValidateRequest'
+      responses:
+        '200':
+          description: CAAP consent validated as Authorised.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaapConsentValidationResponse'
+  /internal/ozone-connect/caap/v2.1/challenges/initialise:
+    post:
+      tags:
+        - Ozone Connect CAAP
+      summary: Initialise CAAP user authentication challenge
+      operationId: initialiseCaapChallenge
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CaapChallengeInitialiseRequest'
+      responses:
+        '201':
+          description: CAAP user challenge initialised.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaapChallengeResponse'
+  /internal/ozone-connect/caap/v2.1/challenges/{challengeId}:
+    get:
+      tags:
+        - Ozone Connect CAAP
+      summary: Query CAAP user challenge status and deterministic expiry
+      operationId: queryCaapChallenge
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: challengeId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Current CAAP user challenge record.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaapChallengeResponse'
+  /internal/ozone-connect/caap/v2.1/challenges/{challengeId}/complete:
+    post:
+      tags:
+        - Ozone Connect CAAP
+      summary: Complete CAAP user challenge and authorise bound consent fail-closed
+      operationId: completeCaapChallenge
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: challengeId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CaapChallengeCompleteRequest'
+      responses:
+        '200':
+          description: CAAP user challenge verified and consent authorised.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaapChallengeResponse'
+  /internal/ozone-connect/caap/v2.1/pii/decrypt:
+    post:
+      tags:
+        - Ozone Connect CAAP
+      summary: Decrypt AES-256-GCM compact JWE PII payload from Nebras CAAP
+      operationId: decryptCaapPii
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CaapPiiDecryptRequest'
+      responses:
+        '200':
+          description: Decrypted CAAP PII result.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaapPiiDecryptResponse'
+  /internal/ozone-connect/caap/v2.1/customers/{customerId}/holdings:
+    get:
+      tags:
+        - Ozone Connect CAAP
+      summary: List bounded customer accounts and insurance policies for CAAP selection
+      operationId: listCaapCustomerHoldings
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: customerId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Bounded customer accounts and policies list.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CaapHoldingsListResponse'
 components:
   securitySchemes:
     BearerAuth:
@@ -2909,3 +3171,273 @@ components:
             $ref: '#/components/schemas/ConformanceRunResponse'
         count:
           type: integer
+    CaapRegisterInitialiseRequest:
+      type: object
+      required:
+        - customerId
+        - lfiOrganisationId
+        - assuranceMethod
+      properties:
+        customerId:
+          type: string
+        lfiOrganisationId:
+          type: string
+        assuranceMethod:
+          type: string
+          enum: [UAE_PASS, BIOMETRIC]
+    CaapRegisterCompleteRequest:
+      type: object
+      required:
+        - assuranceReference
+      properties:
+        assuranceReference:
+          type: string
+    CaapDeregisterRequest:
+      type: object
+      required:
+        - reason
+      properties:
+        reason:
+          type: string
+    CaapRegistrationResponse:
+      type: object
+      required:
+        - registrationId
+        - customerId
+        - lfiOrganisationId
+        - assuranceMethod
+        - status
+        - createdAt
+        - updatedAt
+      properties:
+        registrationId:
+          type: string
+        customerId:
+          type: string
+        lfiOrganisationId:
+          type: string
+        assuranceMethod:
+          type: string
+        assuranceReference:
+          type: string
+        status:
+          type: string
+        deregisterReason:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    CaapConsentAugmentRequest:
+      type: object
+      required:
+        - customerId
+      properties:
+        customerId:
+          type: string
+        selectedAccountIds:
+          type: array
+          items:
+            type: string
+        selectedPolicyIds:
+          type: array
+          items:
+            type: string
+    CaapAugmentedConsentResponse:
+      type: object
+      required:
+        - consentId
+        - customerId
+        - registrationId
+        - selectedAccountIds
+        - selectedPolicyIds
+        - status
+        - augmentedAt
+      properties:
+        consentId:
+          type: string
+        customerId:
+          type: string
+        registrationId:
+          type: string
+        selectedAccountIds:
+          type: array
+          items:
+            type: string
+        selectedPolicyIds:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+        augmentedAt:
+          type: string
+          format: date-time
+    CaapConsentValidateRequest:
+      type: object
+      required:
+        - customerId
+      properties:
+        customerId:
+          type: string
+    CaapConsentValidationResponse:
+      type: object
+      required:
+        - consentId
+        - customerId
+        - valid
+        - consentStatus
+        - challengeId
+        - selectedAccountIds
+        - selectedPolicyIds
+        - validatedAt
+      properties:
+        consentId:
+          type: string
+        customerId:
+          type: string
+        valid:
+          type: boolean
+        consentStatus:
+          type: string
+        challengeId:
+          type: string
+        selectedAccountIds:
+          type: array
+          items:
+            type: string
+        selectedPolicyIds:
+          type: array
+          items:
+            type: string
+        validatedAt:
+          type: string
+          format: date-time
+    CaapChallengeInitialiseRequest:
+      type: object
+      required:
+        - consentId
+        - customerId
+        - challengeChannel
+      properties:
+        consentId:
+          type: string
+        customerId:
+          type: string
+        challengeChannel:
+          type: string
+          enum: [UAE_PASS_PUSH, BIOMETRIC_FIDO2]
+    CaapChallengeCompleteRequest:
+      type: object
+      required:
+        - outcome
+      properties:
+        outcome:
+          type: string
+          enum: [VERIFIED, FAILED]
+        verificationAssertion:
+          type: string
+    CaapChallengeResponse:
+      type: object
+      required:
+        - challengeId
+        - consentId
+        - customerId
+        - challengeChannel
+        - status
+        - createdAt
+        - expiresAt
+      properties:
+        challengeId:
+          type: string
+        consentId:
+          type: string
+        customerId:
+          type: string
+        challengeChannel:
+          type: string
+        status:
+          type: string
+        verificationAssertion:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+    CaapPiiDecryptRequest:
+      type: object
+      required:
+        - compactJwe
+        - purpose
+      properties:
+        compactJwe:
+          type: string
+        purpose:
+          type: string
+          enum: [IDENTITY_VERIFICATION, CONSENT_AUGMENTATION]
+    CaapPiiDecryptResponse:
+      type: object
+      required:
+        - purpose
+        - decryptedPayload
+        - decryptedAt
+      properties:
+        purpose:
+          type: string
+        decryptedPayload:
+          type: string
+        decryptedAt:
+          type: string
+          format: date-time
+    CaapCustomerHoldingItem:
+      type: object
+      required:
+        - holdingId
+        - customerId
+        - holdingType
+        - productName
+        - currency
+        - status
+      properties:
+        holdingId:
+          type: string
+        customerId:
+          type: string
+        holdingType:
+          type: string
+          enum: [ACCOUNT, POLICY]
+        productName:
+          type: string
+        currency:
+          type: string
+        status:
+          type: string
+    CaapHoldingsListResponse:
+      type: object
+      required:
+        - items
+        - count
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CaapCustomerHoldingItem'
+        count:
+          type: integer
+    CaapErrorResponse:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+        message:
+          type: string

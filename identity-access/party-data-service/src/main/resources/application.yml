@@ -84,3 +84,7 @@ opf:
   conformance:
     enabled: ${OPF_CONFORMANCE_ENABLED:true}
     max-items: ${OPF_CONFORMANCE_MAX_ITEMS:50}
+  caap:
+    enabled: ${OPF_CAAP_ENABLED:true}
+    max-items: ${OPF_CAAP_MAX_ITEMS:50}
+    challenge-ttl-seconds: ${OPF_CAAP_CHALLENGE_TTL_SECONDS:300}
