@@ -11,6 +11,7 @@ import com.xbank.opf.party.application.service.ConsentScopeEnforcementService;
 import com.xbank.opf.party.application.service.DashboardTelemetryService;
 import com.xbank.opf.party.application.service.FxRemittanceService;
 import com.xbank.opf.party.application.service.InsuranceOrchestrationService;
+import com.xbank.opf.party.application.service.OzoneConnectConnectivityService;
 import com.xbank.opf.party.application.service.PaymentInitiationConsentBindingService;
 import com.xbank.opf.party.application.service.TrustFrameworkDcrService;
 import com.xbank.opf.party.application.service.VrpBillingService;
@@ -214,6 +215,15 @@ public class PartyCapacityConfig {
                 aispDataPort,
                 consentScopeAuditPort,
                 Clock.systemUTC()
+        );
+    }
+
+    @Bean
+    public OzoneConnectConnectivityService ozoneConnectConnectivityService(PartyModuleProperties properties) {
+        return new OzoneConnectConnectivityService(
+                "party-data-service",
+                properties.getConnectivity().getResponseTimePolicyMs(),
+                properties.getConnectivity().isEnabled()
         );
     }
 }

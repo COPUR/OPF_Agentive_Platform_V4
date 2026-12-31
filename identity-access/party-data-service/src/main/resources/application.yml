@@ -84,3 +84,6 @@ opf:
   conformance:
     enabled: ${OPF_CONFORMANCE_ENABLED:true}
     max-items: ${OPF_CONFORMANCE_MAX_ITEMS:50}
+  connectivity:
+    enabled: ${OPF_CONNECTIVITY_ENABLED:true}
+    response-time-policy-ms: ${OPF_CONNECTIVITY_RESPONSE_TIME_POLICY_MS:250}

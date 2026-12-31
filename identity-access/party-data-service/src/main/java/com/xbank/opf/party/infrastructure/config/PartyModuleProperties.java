@@ -75,6 +75,10 @@ public class PartyModuleProperties {
     @Valid
     private final Conformance conformance = new Conformance();
 
+    @NotNull
+    @Valid
+    private final Connectivity connectivity = new Connectivity();
+
     public OpenFinanceSecurityProperties getSecurity() {
         return security;
     }
@@ -129,6 +133,10 @@ public class PartyModuleProperties {
 
     public Conformance getConformance() {
         return conformance;
+    }
+
+    public Connectivity getConnectivity() {
+        return connectivity;
     }
 
     @AssertTrue(message = "opf.keycloak.admin-base-url must not be blank when opf.idp.provider=keycloak")
@@ -467,6 +475,30 @@ public class PartyModuleProperties {
 
         public void setMaxItems(int maxItems) {
             this.maxItems = maxItems;
+        }
+    }
+
+    public static class Connectivity {
+        private boolean enabled = true;
+
+        @Min(1)
+        @Max(5000)
+        private long responseTimePolicyMs = 250;
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+
+        public long getResponseTimePolicyMs() {
+            return responseTimePolicyMs;
+        }
+
+        public void setResponseTimePolicyMs(long responseTimePolicyMs) {
+            this.responseTimePolicyMs = responseTimePolicyMs;
         }
     }
 }

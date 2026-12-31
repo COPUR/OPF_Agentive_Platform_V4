@@ -9,12 +9,17 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.xbank.opf.party.application.service.OzoneConnectConnectivityService;
 import com.xbank.opf.party.infrastructure.config.security.ApiSecurityConfig;
 import com.xbank.opf.party.infrastructure.config.security.MtlsCertificateBindingValidator;
+import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
+import java.security.cert.X509Certificate;
 import java.time.Instant;
+import java.util.Date;
 import java.util.HexFormat;
+import javax.security.auth.x500.X500Principal;
+import org.mockito.Mockito;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -155,6 +160,25 @@ class OzoneConnectConnectivityControllerWebMvcTest {
                 .andExpect(jsonPath("$.peerPrincipal").value("spiffe://cluster.local/ns/opf-sandbox/sa/kong-gateway"))
                 .andReturn().getResponse().getContentAsString();
         assertThat(echoJson).doesNotContain("PRIVATE KEY", "hub-connectivity-token", "password", "secret");
+
+        // 5b. Servlet X509Certificate attribute -> GET /echo-cert extracts public X.509 subject/issuer/serial/validity
+        X509Certificate x509 = Mockito.mock(X509Certificate.class);
+        given(x509.getEncoded()).willReturn(HUB_CERT_BYTES);
+        given(x509.getSubjectX500Principal()).willReturn(new X500Principal("CN=api-hub-x509,O=Nebras,C=AE"));
+        given(x509.getIssuerX500Principal()).willReturn(new X500Principal("CN=Nebras Root CA,C=AE"));
+        given(x509.getSerialNumber()).willReturn(BigInteger.valueOf(0x72ab));
+        given(x509.getNotBefore()).willReturn(Date.from(Instant.now().minusSeconds(3600)));
+        given(x509.getNotAfter()).willReturn(Date.from(Instant.now().plusSeconds(3600)));
+
+        mockMvc.perform(get("/echo-cert")
+                        .header("Authorization", "Bearer hub-connectivity-token")
+                        .requestAttr(MtlsCertificateBindingValidator.X509_REQUEST_ATTRIBUTE, new X509Certificate[]{x509}))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.verified").value(true))
+                .andExpect(jsonPath("$.certificateSource").value("SERVLET_X509"))
+                .andExpect(jsonPath("$.subjectDn").value("CN=api-hub-x509,O=Nebras,C=AE"))
+                .andExpect(jsonPath("$.issuerDn").value("CN=Nebras Root CA,C=AE"))
+                .andExpect(jsonPath("$.serialNumber").value("72ab"));
 
         // 6. OpenAPI 3.1 contract parity
         Path openApi = Path.of("../../docs/api/opf-agentive-platform-v4-api-contract-v0.1.0-openapi-3.1.yaml");

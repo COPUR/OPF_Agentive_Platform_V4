@@ -17,6 +17,7 @@ tags:
   - name: Internal SCA
   - name: TPP Provisioning
   - name: Open Finance AISP
+  - name: Ozone Connect Connectivity
 paths:
   /souq/tpps/apply:
     post:
@@ -1421,6 +1422,66 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ConformanceRunListResponse'
+  /hello:
+    get:
+      tags:
+        - Ozone Connect Connectivity
+      summary: Ozone Connect v2.1 authenticated LFI connectivity health probe
+      operationId: ozoneConnectHello
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      responses:
+        '200':
+          description: LFI connectivity probe succeeded within response-time policy.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OzoneConnectHelloResponse'
+  /hello-mtls:
+    get:
+      tags:
+        - Ozone Connect Connectivity
+      summary: Ozone Connect v2.1 mutual-TLS connectivity health probe (refuses clients without valid certificate)
+      operationId: ozoneConnectHelloMtls
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      responses:
+        '200':
+          description: LFI mutual-TLS connectivity verified within response-time policy.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OzoneConnectHelloResponse'
+        '403':
+          description: Client without valid mTLS certificate refused fail-closed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OzoneConnectConnectivityErrorResponse'
+  /echo-cert:
+    get:
+      tags:
+        - Ozone Connect Connectivity
+      summary: Ozone Connect v2.1 mutual-TLS public certificate echo (zero secrets exposed)
+      operationId: ozoneConnectEchoCert
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      responses:
+        '200':
+          description: Sanitized public client certificate details verified over mTLS.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OzoneConnectEchoCertResponse'
+        '403':
+          description: Client without valid mTLS certificate refused fail-closed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OzoneConnectConnectivityErrorResponse'
 components:
   securitySchemes:
     BearerAuth:
@@ -2909,3 +2970,71 @@ components:
             $ref: '#/components/schemas/ConformanceRunResponse'
         count:
           type: integer
+    OzoneConnectHelloResponse:
+      type: object
+      required:
+        - status
+        - service
+        - ozoneConnectVersion
+        - mtlsVerified
+        - responseTimePolicyMs
+        - timestamp
+      properties:
+        status:
+          type: string
+        service:
+          type: string
+        ozoneConnectVersion:
+          type: string
+        mtlsVerified:
+          type: boolean
+        responseTimePolicyMs:
+          type: integer
+        timestamp:
+          type: string
+          format: date-time
+    OzoneConnectEchoCertResponse:
+      type: object
+      required:
+        - verified
+        - thumbprintX5tS256
+        - certificateSource
+        - peerPrincipal
+        - responseTimePolicyMs
+        - timestamp
+      properties:
+        verified:
+          type: boolean
+        thumbprintX5tS256:
+          type: string
+        certificateSource:
+          type: string
+        peerPrincipal:
+          type: string
+        subjectDn:
+          type: string
+        issuerDn:
+          type: string
+        serialNumber:
+          type: string
+        notBefore:
+          type: string
+          format: date-time
+        notAfter:
+          type: string
+          format: date-time
+        responseTimePolicyMs:
+          type: integer
+        timestamp:
+          type: string
+          format: date-time
+    OzoneConnectConnectivityErrorResponse:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+        message:
+          type: string
