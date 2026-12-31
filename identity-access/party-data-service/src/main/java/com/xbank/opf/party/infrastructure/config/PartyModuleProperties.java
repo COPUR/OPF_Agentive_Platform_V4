@@ -6,9 +6,11 @@ import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import java.math.BigDecimal;
+import java.util.Set;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
@@ -75,6 +77,10 @@ public class PartyModuleProperties {
     @Valid
     private final Conformance conformance = new Conformance();
 
+    @NotNull
+    @Valid
+    private final MultiSegment multiSegment = new MultiSegment();
+
     public OpenFinanceSecurityProperties getSecurity() {
         return security;
     }
@@ -129,6 +135,10 @@ public class PartyModuleProperties {
 
     public Conformance getConformance() {
         return conformance;
+    }
+
+    public MultiSegment getMultiSegment() {
+        return multiSegment;
     }
 
     @AssertTrue(message = "opf.keycloak.admin-base-url must not be blank when opf.idp.provider=keycloak")
@@ -467,6 +477,103 @@ public class PartyModuleProperties {
 
         public void setMaxItems(int maxItems) {
             this.maxItems = maxItems;
+        }
+    }
+
+    public static class MultiSegment {
+        private boolean enabled = true;
+
+        @Min(1)
+        @Max(10)
+        private int maxTenantsPerLfi = 5;
+
+        @Min(1)
+        @Max(5000)
+        private int maxTotalTenants = 200;
+
+        @Min(1)
+        @Max(100000)
+        private int maxAccounts = 5000;
+
+        @Min(1)
+        @Max(100000)
+        private int maxConsents = 5000;
+
+        @Min(1)
+        @Max(200)
+        private int maxPageSize = 50;
+
+        @Min(1)
+        @Max(43200)
+        private long consentTtlMinutes = 30L;
+
+        @NotEmpty
+        private Set<@NotBlank String> operatorIdentityTypes = Set.of("INTERNAL_OPERATOR");
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+
+        public int getMaxTenantsPerLfi() {
+            return maxTenantsPerLfi;
+        }
+
+        public void setMaxTenantsPerLfi(int maxTenantsPerLfi) {
+            this.maxTenantsPerLfi = maxTenantsPerLfi;
+        }
+
+        public int getMaxTotalTenants() {
+            return maxTotalTenants;
+        }
+
+        public void setMaxTotalTenants(int maxTotalTenants) {
+            this.maxTotalTenants = maxTotalTenants;
+        }
+
+        public int getMaxAccounts() {
+            return maxAccounts;
+        }
+
+        public void setMaxAccounts(int maxAccounts) {
+            this.maxAccounts = maxAccounts;
+        }
+
+        public int getMaxConsents() {
+            return maxConsents;
+        }
+
+        public void setMaxConsents(int maxConsents) {
+            this.maxConsents = maxConsents;
+        }
+
+        public int getMaxPageSize() {
+            return maxPageSize;
+        }
+
+        public void setMaxPageSize(int maxPageSize) {
+            this.maxPageSize = maxPageSize;
+        }
+
+        public long getConsentTtlMinutes() {
+            return consentTtlMinutes;
+        }
+
+        public void setConsentTtlMinutes(long consentTtlMinutes) {
+            this.consentTtlMinutes = consentTtlMinutes;
+        }
+
+        public Set<String> getOperatorIdentityTypes() {
+            return operatorIdentityTypes;
+        }
+
+        public void setOperatorIdentityTypes(Set<String> operatorIdentityTypes) {
+            this.operatorIdentityTypes = operatorIdentityTypes == null
+                    ? Set.of()
+                    : Set.copyOf(operatorIdentityTypes);
         }
     }
 }

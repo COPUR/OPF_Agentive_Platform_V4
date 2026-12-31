@@ -84,3 +84,11 @@ opf:
   conformance:
     enabled: ${OPF_CONFORMANCE_ENABLED:true}
     max-items: ${OPF_CONFORMANCE_MAX_ITEMS:50}
+  multi-segment:
+    enabled: ${OPF_MULTI_SEGMENT_ENABLED:true}
+    max-tenants-per-lfi: ${OPF_MULTI_SEGMENT_MAX_TENANTS_PER_LFI:5}
+    max-total-tenants: ${OPF_MULTI_SEGMENT_MAX_TOTAL_TENANTS:200}
+    max-accounts: ${OPF_MULTI_SEGMENT_MAX_ACCOUNTS:5000}
+    max-consents: ${OPF_MULTI_SEGMENT_MAX_CONSENTS:5000}
+    max-page-size: ${OPF_MULTI_SEGMENT_MAX_PAGE_SIZE:50}
+    consent-ttl-minutes: ${OPF_MULTI_SEGMENT_CONSENT_TTL_MINUTES:30}

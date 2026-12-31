@@ -1421,6 +1421,151 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ConformanceRunListResponse'
+  /internal/sca/multi-segment/tenants:
+    post:
+      tags:
+        - Open Finance Directory
+      summary: Register an LFI customer-segment API Hub tenant (RETAIL, SME, or CORPORATE)
+      operationId: registerMultiSegmentLfiTenant
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterSegmentTenantRequest'
+      responses:
+        '201':
+          description: LFI segment tenant registered.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TenantRegistrationReceipt'
+        '200':
+          description: Idempotent duplicate LFI segment tenant registration returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TenantRegistrationReceipt'
+  /internal/sca/multi-segment/accounts:
+    post:
+      tags:
+        - Open Finance Directory
+      summary: Seed or register a segmented LFI bank account bound to a segment API Hub tenant
+      operationId: registerSegmentedLfiAccount
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SegmentedBankAccount'
+      responses:
+        '201':
+          description: Segmented account registered.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SegmentedBankAccount'
+  /internal/sca/multi-segment/consents:
+    post:
+      tags:
+        - Open Finance Directory
+      summary: Create an authorised segment-bound Open Finance consent scoped to one LFI customer segment
+      operationId: createSegmentBoundConsent
+      security:
+        - InternalBearerAuth: []
+          MTLS: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSegmentConsentRequest'
+      responses:
+        '201':
+          description: Segment-bound consent created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SegmentBoundConsent'
+  /open-banking/v3.1/discovery/tenants:
+    get:
+      tags:
+        - Open Finance Directory
+      summary: Discover Confirmation of Payee and AISP API Hub tenant endpoints across multi-segment LFI tenants
+      operationId: discoverMultiSegmentLfiTenant
+      security:
+        - BearerAuth: []
+          MTLS: []
+      parameters:
+        - name: lfiCode
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: iban
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: segmentHint
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [RETAIL, SME, CORPORATE]
+      responses:
+        '200':
+          description: Selected LFI segment tenant and Confirmation of Payee / AISP endpoints.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TenantDiscoveryResult'
+  /open-banking/v3.1/multi-segment/consents/{consentId}/accounts:
+    get:
+      tags:
+        - Open Finance Accounts
+      summary: Retrieve accounts strictly isolated to the consent's authorised LFI customer segment
+      operationId: listSegmentedConsentAccounts
+      security:
+        - BearerAuth: []
+          MTLS: []
+      parameters:
+        - name: consentId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: segment
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [RETAIL, SME, CORPORATE]
+      responses:
+        '200':
+          description: Strictly segment-isolated accounts for the authorised consent.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SegmentedAccountsQueryResult'
 components:
   securitySchemes:
     BearerAuth:
@@ -2909,3 +3054,215 @@ components:
             $ref: '#/components/schemas/ConformanceRunResponse'
         count:
           type: integer
+    RegisterSegmentTenantRequest:
+      type: object
+      required:
+        - tenantId
+        - lfiCode
+        - segment
+        - apiHubBaseUri
+      properties:
+        tenantId:
+          type: string
+        lfiCode:
+          type: string
+        segment:
+          type: string
+          enum: [RETAIL, SME, CORPORATE]
+        apiHubBaseUri:
+          type: string
+        copEndpointUri:
+          type: string
+        accountsEndpointUri:
+          type: string
+        active:
+          type: boolean
+    LfiSegmentTenant:
+      type: object
+      required:
+        - tenantId
+        - lfiCode
+        - segment
+        - apiHubBaseUri
+        - copEndpointUri
+        - accountsEndpointUri
+        - active
+        - registeredAt
+      properties:
+        tenantId:
+          type: string
+        lfiCode:
+          type: string
+        segment:
+          type: string
+          enum: [RETAIL, SME, CORPORATE]
+        apiHubBaseUri:
+          type: string
+        copEndpointUri:
+          type: string
+        accountsEndpointUri:
+          type: string
+        active:
+          type: boolean
+        registeredAt:
+          type: string
+          format: date-time
+    TenantRegistrationReceipt:
+      type: object
+      required:
+        - tenant
+        - duplicate
+        - hotPathQueryCount
+      properties:
+        tenant:
+          $ref: '#/components/schemas/LfiSegmentTenant'
+        duplicate:
+          type: boolean
+        hotPathQueryCount:
+          type: integer
+    SegmentedBankAccount:
+      type: object
+      required:
+        - accountId
+        - iban
+        - lfiCode
+        - tenantId
+        - segment
+        - psuId
+        - accountHolderName
+        - currency
+      properties:
+        accountId:
+          type: string
+        iban:
+          type: string
+        lfiCode:
+          type: string
+        tenantId:
+          type: string
+        segment:
+          type: string
+          enum: [RETAIL, SME, CORPORATE]
+        psuId:
+          type: string
+        accountHolderName:
+          type: string
+        currency:
+          type: string
+    CreateSegmentConsentRequest:
+      type: object
+      required:
+        - lfiCode
+        - segment
+        - psuId
+        - tppId
+      properties:
+        lfiCode:
+          type: string
+        segment:
+          type: string
+          enum: [RETAIL, SME, CORPORATE]
+        psuId:
+          type: string
+        tppId:
+          type: string
+    SegmentBoundConsent:
+      type: object
+      required:
+        - consentId
+        - lfiCode
+        - tenantId
+        - authorisedSegment
+        - psuId
+        - tppId
+        - state
+        - expiresAt
+        - createdAt
+      properties:
+        consentId:
+          type: string
+        lfiCode:
+          type: string
+        tenantId:
+          type: string
+        authorisedSegment:
+          type: string
+          enum: [RETAIL, SME, CORPORATE]
+        psuId:
+          type: string
+        tppId:
+          type: string
+        state:
+          type: string
+          enum: [AUTHORISED, REVOKED]
+        expiresAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+    TenantDiscoveryResult:
+      type: object
+      required:
+        - lfiCode
+        - iban
+        - strategy
+        - selectedTenant
+        - triedTenants
+        - matchedSegment
+        - copEndpointUri
+        - accountsEndpointUri
+        - hotPathQueryCount
+        - discoveredAt
+      properties:
+        lfiCode:
+          type: string
+        iban:
+          type: string
+        strategy:
+          type: string
+          enum: [DIRECT_SEGMENT_MATCH, MULTI_TENANT_FALLBACK_SCAN]
+        selectedTenant:
+          $ref: '#/components/schemas/LfiSegmentTenant'
+        triedTenants:
+          type: array
+          items:
+            type: string
+        matchedSegment:
+          type: string
+          enum: [RETAIL, SME, CORPORATE]
+        copEndpointUri:
+          type: string
+        accountsEndpointUri:
+          type: string
+        hotPathQueryCount:
+          type: integer
+        discoveredAt:
+          type: string
+          format: date-time
+    SegmentedAccountsQueryResult:
+      type: object
+      required:
+        - consentId
+        - tenantId
+        - authorisedSegment
+        - accounts
+        - hotPathQueryCount
+        - queriedAt
+      properties:
+        consentId:
+          type: string
+        tenantId:
+          type: string
+        authorisedSegment:
+          type: string
+          enum: [RETAIL, SME, CORPORATE]
+        accounts:
+          type: array
+          items:
+            $ref: '#/components/schemas/SegmentedBankAccount'
+        hotPathQueryCount:
+          type: integer
+        queriedAt:
+          type: string
+          format: date-time

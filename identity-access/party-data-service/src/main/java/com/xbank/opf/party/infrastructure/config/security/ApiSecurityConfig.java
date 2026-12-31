@@ -33,6 +33,7 @@ public class ApiSecurityConfig {
     @Bean
     SecurityFilterChain apiSecurityFilterChain(
             HttpSecurity http,
+            PartyModuleProperties moduleProperties,
             OpenFinanceSecurityProperties properties,
             OpenFinanceJwtAuthenticationConverter jwtAuthenticationConverter,
             MtlsCertificateBindingValidator mtlsValidator
@@ -132,6 +133,14 @@ public class ApiSecurityConfig {
                 java.time.Clock.systemUTC(),
                 mtlsValidator
         );
+        JwtClaimAuthorizationManager multiSegmentOperatorManager = new JwtClaimAuthorizationManager(
+                properties,
+                properties.getInternalAudience(),
+                moduleProperties.getMultiSegment().getOperatorIdentityTypes(),
+                Set.of("SCOPE_internal:tenant.manage"),
+                java.time.Clock.systemUTC(),
+                mtlsValidator
+        );
 
         return http
                 .csrf(AbstractHttpConfigurer::disable)
@@ -146,6 +155,8 @@ public class ApiSecurityConfig {
                         .access(humanQuoteAcceptManager)
                         .requestMatchers(HttpMethod.POST, "/internal/sca/fx/remittances/*/hitl-approve")
                         .access(humanQuoteAcceptManager)
+                        .requestMatchers("/internal/sca/multi-segment/**")
+                        .access(multiSegmentOperatorManager)
                         .requestMatchers("/internal/sca/**").access(consentManager)
                         .requestMatchers("/portal/sandbox/**").access(developerSandboxManager)
                         .requestMatchers(HttpMethod.POST, "/souq/tpps/**").access(developerPortalManager)
@@ -153,7 +164,9 @@ public class ApiSecurityConfig {
                         .requestMatchers(HttpMethod.GET,
                                 "/open-banking/v3.1/aisp/accounts",
                                 "/open-banking/v3.1/aisp/accounts/*/balances",
-                                "/open-banking/v3.1/aisp/accounts/*/transactions")
+                                "/open-banking/v3.1/aisp/accounts/*/transactions",
+                                "/open-banking/v3.1/discovery/tenants",
+                                "/open-banking/v3.1/multi-segment/consents/*/accounts")
                         .access(openFinanceAispManager)
                         .requestMatchers("/open-banking/v3.1/aisp/consents/**").access(openFinanceAispManager)
                         .requestMatchers("/open-banking/v3.1/vrp/**").access(openFinanceVrpManager)
