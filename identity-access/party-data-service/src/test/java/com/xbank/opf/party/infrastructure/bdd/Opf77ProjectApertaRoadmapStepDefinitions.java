@@ -113,14 +113,13 @@ public class Opf77ProjectApertaRoadmapStepDefinitions {
         );
     }
 
-    @Given("^the OPF repository COPUR/OPF_Agentive_Platform_V4 at main for OPF-77$")
-    public void givenOpfRepositoryAtMainForOpf77() {
+    @Given("the OPF Project Aperta roadmap governance service in announced specification mode")
+    public void givenApertaRoadmapGovernanceInAnnouncedMode() {
         initAnnouncedService();
     }
 
-    @When("the OPF-77 change for {string} is applied")
-    public void whenChangeForCardIsApplied(String cardTitle) {
-        assertTrue(cardTitle.contains("Project Aperta"));
+    @When("a complete Project Aperta cross-border design note is registered and evaluated in design-only refinement mode")
+    public void whenCompleteApertaDesignNoteRegisteredAndEvaluatedDesignOnly() {
         registeredNote = roadmapService.registerDesignNote(new ApertaDesignNoteCommand(
                 "idem-opf77-card-happy",
                 "OPF-77",
@@ -142,20 +141,19 @@ public class Opf77ProjectApertaRoadmapStepDefinitions {
         ));
     }
 
-    @Then("the acceptance checks for OPF-77 pass and a pull request to main is opened")
-    public void thenAcceptanceChecksForOpf77Pass() {
+    @Then("all 3 cross-border extension mappings are persisted with implementation held at {string} and verified SHA-256 audit chain")
+    public void thenAllThreeMappingsPersistedWithImplementationHeld(String expectedDecisionCode) {
         assertNotNull(registeredNote);
         assertEquals(3, registeredNote.mappings().size());
         assertFalse(registeredNote.implementationAuthorized());
         assertNotNull(lastReadinessDecision);
         assertFalse(lastReadinessDecision.implementationPermitted());
-        assertEquals("DESIGN_NOTE_ONLY_NO_PUBLIC_SPEC", lastReadinessDecision.decisionCode());
+        assertEquals(expectedDecisionCode, lastReadinessDecision.decisionCode());
         assertTrue(roadmapService.verifyAuditIntegrity());
     }
 
-    @Given("an OPF-77 input that violates the rules of {string}")
-    public void givenInputViolatingCard(String cardTitle) {
-        assertTrue(cardTitle.contains("Project Aperta"));
+    @Given("a Project Aperta refinement request attempting to start cross-border runtime implementation without a ratified specification")
+    public void givenApertaRefinementWithoutRatifiedSpec() {
         initAnnouncedService();
         pendingRefinementCommand = new ApertaRefinementCommand(
                 "idem-opf77-card-neg",
@@ -168,8 +166,8 @@ public class Opf77ProjectApertaRoadmapStepDefinitions {
         );
     }
 
-    @When("the OPF-77 change handles that input")
-    public void whenChangeHandlesInput() {
+    @When("the Project Aperta roadmap governance service evaluates that refinement request")
+    public void whenApertaGovernanceEvaluatesRefinementRequest() {
         try {
             roadmapService.evaluateRefinement(pendingRefinementCommand);
         } catch (ApertaRoadmapException ex) {
@@ -177,24 +175,24 @@ public class Opf77ProjectApertaRoadmapStepDefinitions {
         }
     }
 
-    @Then("the OPF-77 input is rejected with an explicit error and no partial state is written")
-    public void thenViolatingInputIsRejected() {
+    @Then("the refinement is rejected with {string} and HTTP 409 with zero persisted design-note state")
+    public void thenApertaRefinementRejectedWithZeroNoteState(String expectedErrorCode) {
         assertNotNull(lastRoadmapException);
-        assertEquals("SPECIFICATION_REQUIRED_BEFORE_IMPLEMENTATION", lastRoadmapException.errorCode());
+        assertEquals(expectedErrorCode, lastRoadmapException.errorCode());
         assertEquals(409, lastRoadmapException.httpStatus());
         assertTrue(noteStore.findAll(10).isEmpty());
         assertTrue(roadmapService.verifyAuditIntegrity());
     }
 
-    @Given("the change for OPF-77 was already applied")
-    public void givenChangeForOpf77AlreadyApplied() {
+    @Given("a Project Aperta design note for jurisdictions {string} and {string} was registered with idempotency key {string}")
+    public void givenApertaDesignNoteForTwoJurisdictionsRegistered(String j1, String j2, String idempotencyKey) {
         initAnnouncedService();
         registeredNote = roadmapService.registerDesignNote(new ApertaDesignNoteCommand(
-                "idem-opf77-card-idem",
+                idempotencyKey,
                 "OPF-77",
                 "Project Aperta Cross-Border Open Finance Interoperability Roadmap Design Note",
                 CBUAE_SOURCE_URL,
-                Set.of("AE-CBUAE", "HK-HKMA"),
+                Set.of(j1, j2),
                 canonicalMappings(),
                 "opf-chief",
                 "corr-opf77-idem-1"
@@ -202,10 +200,10 @@ public class Opf77ProjectApertaRoadmapStepDefinitions {
         auditCountAfterFirstWrite = roadmapService.getAuditTrail(50).size();
     }
 
-    @When("the same OPF-77 operation runs again")
-    public void whenSameOperationRunsAgainForOpf77() {
+    @When("the identical Project Aperta design note submission is replayed with {string}")
+    public void whenIdenticalApertaDesignNoteSubmissionReplayed(String idempotencyKey) {
         replayedNote = roadmapService.registerDesignNote(new ApertaDesignNoteCommand(
-                "idem-opf77-card-idem",
+                idempotencyKey,
                 "OPF-77",
                 "Project Aperta Cross-Border Open Finance Interoperability Roadmap Design Note",
                 CBUAE_SOURCE_URL,
@@ -216,8 +214,8 @@ public class Opf77ProjectApertaRoadmapStepDefinitions {
         ));
     }
 
-    @Then("the OPF-77 result is unchanged and no duplicate record, file or pull request is created")
-    public void thenResultUnchangedForOpf77() {
+    @Then("the original Project Aperta design note is returned as an idempotent replay with zero duplicate records or audit entries")
+    public void thenOriginalApertaDesignNoteReturnedAsReplay() {
         assertNotNull(registeredNote);
         assertNotNull(replayedNote);
         assertFalse(registeredNote.idempotentReplay());

@@ -5,22 +5,22 @@ Feature: [UAE-OF] Ozone Connect: mandatory IP allowlist for API Hub egress IPs +
   So that the queued card leaves the backlog with verified behaviour
 
   @happy @p0
-  Scenario: OPF-141 is implemented as described
-    Given the repository COPUR/OPF_Agentive_Platform_V4 at main
-    When the change for "[UAE-OF] Ozone Connect: mandatory IP allowlist for API Hub egress IPs + pen-test security validation" is applied
-    Then the acceptance checks for OPF-141 pass and a pull request to main is opened
+  Scenario: Ozone Connect edge accepts verified pre-production API Hub AISP traffic with SHA-256 audit proof
+    Given the OPF Ozone Connect edge policy in pre-production with origin isolation enabled
+    When an AISP accounts request arrives from allowlisted API Hub IP "20.233.146.165" via verified Kong SPIFFE edge with C4 certificate
+    Then the Ozone Connect edge admits the request with reason "ALLOWED_API_HUB_EGRESS" and a verified SHA-256 audit chain
 
   @negative @p0
-  Scenario: Invalid or incomplete input for OPF-141 fails closed
-    Given an input that violates the rules of "[UAE-OF] Ozone Connect: mandatory IP allowlist for API Hub egress IPs + pen-test security validation"
-    When the change handles that input
-    Then it is rejected with an explicit error and no partial state is written
+  Scenario: Ozone Connect edge rejects unallowlisted external source with zero validation state mutation
+    Given an external caller from unallowlisted IP "203.0.113.19" presenting a Trust Framework certificate to pre-production Ozone Connect
+    When the Ozone Connect edge policy evaluates the request
+    Then the request is rejected with "SOURCE_IP_NOT_ALLOWLISTED" and HTTP 403 while writing zero validation report state
 
   @idempotency @p0
-  Scenario: Re-running OPF-141 does not duplicate effects
-    Given the change for OPF-141 was already applied
-    When the same operation runs again
-    Then the result is unchanged and no duplicate record, file or pull request is created
+  Scenario: Replaying an Ozone Connect production Security Validation run returns the original report without duplicates
+    Given a production Ozone Connect Security Validation run already completed with idempotency key "idem-opf141-bdd-1"
+    When the identical production Security Validation run is replayed with "idem-opf141-bdd-1"
+    Then the original Security Validation report is returned as an idempotent replay with zero duplicate reports or audit entries
 
   @ozone-allowlist @happy
   Scenario: Pre-production Ozone Connect connection from API Hub egress IP with C4 certificate is accepted

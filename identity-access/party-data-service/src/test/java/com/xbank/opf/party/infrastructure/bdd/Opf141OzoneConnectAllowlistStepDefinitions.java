@@ -111,16 +111,15 @@ public class Opf141OzoneConnectAllowlistStepDefinitions {
         replayedValidationReport = null;
     }
 
-    @Given("^the repository COPUR/OPF_Agentive_Platform_V4 at main$")
-    public void givenRepositoryAtMain() {
+    @Given("the OPF Ozone Connect edge policy in pre-production with origin isolation enabled")
+    public void givenOzoneConnectEdgePreProdWithOriginIsolation() {
         initPreProdService(true);
     }
 
-    @When("the change for {string} is applied")
-    public void whenChangeForOpf141IsApplied(String cardTitle) {
-        assertTrue(cardTitle.contains("Ozone Connect"));
+    @When("an AISP accounts request arrives from allowlisted API Hub IP {string} via verified Kong SPIFFE edge with C4 certificate")
+    public void whenAispRequestArrivesFromAllowlistedApiHubIp(String sourceIp) {
         lastDecision = policyService.evaluateAccess(new OzoneConnectAccessContext(
-                "20.233.146.165",
+                sourceIp,
                 null,
                 null,
                 "GET",
@@ -134,21 +133,20 @@ public class Opf141OzoneConnectAllowlistStepDefinitions {
         ));
     }
 
-    @Then("the acceptance checks for OPF-141 pass and a pull request to main is opened")
-    public void thenAcceptanceChecksForOpf141Pass() {
+    @Then("the Ozone Connect edge admits the request with reason {string} and a verified SHA-256 audit chain")
+    public void thenOzoneConnectEdgeAdmitsRequestWithReason(String expectedReason) {
         assertNotNull(lastDecision);
         assertTrue(lastDecision.allowed());
-        assertEquals("ALLOWED_API_HUB_EGRESS", lastDecision.reasonCode());
+        assertEquals(expectedReason, lastDecision.reasonCode());
         assertTrue(policyService.verifyAuditIntegrity());
         assertEquals(1, policyService.getRecentAuditTrail(10).size());
     }
 
-    @Given("an input that violates the rules of {string}")
-    public void givenInputViolatingOpf141(String cardTitle) {
-        assertTrue(cardTitle.contains("Ozone Connect"));
+    @Given("an external caller from unallowlisted IP {string} presenting a Trust Framework certificate to pre-production Ozone Connect")
+    public void givenUnallowlistedExternalCallerWithTrustFrameworkCert(String sourceIp) {
         initPreProdService(true);
         pendingContext = new OzoneConnectAccessContext(
-                "203.0.113.19",
+                sourceIp,
                 null,
                 null,
                 "GET",
@@ -162,8 +160,8 @@ public class Opf141OzoneConnectAllowlistStepDefinitions {
         );
     }
 
-    @When("the change handles that input")
-    public void whenChangeHandlesViolatingInput() {
+    @When("the Ozone Connect edge policy evaluates the request")
+    public void whenOzoneConnectEdgePolicyEvaluatesRequest() {
         try {
             policyService.evaluateAccess(pendingContext);
         } catch (OzoneConnectAccessDeniedException ex) {
@@ -171,10 +169,10 @@ public class Opf141OzoneConnectAllowlistStepDefinitions {
         }
     }
 
-    @Then("it is rejected with an explicit error and no partial state is written")
-    public void thenViolatingInputRejectedFailClosed() {
+    @Then("the request is rejected with {string} and HTTP 403 while writing zero validation report state")
+    public void thenOzoneConnectRequestRejectedWithZeroReportState(String expectedReason) {
         assertNotNull(lastDeniedException);
-        assertEquals("SOURCE_IP_NOT_ALLOWLISTED", lastDeniedException.reasonCode());
+        assertEquals(expectedReason, lastDeniedException.reasonCode());
         assertEquals(403, lastDeniedException.httpStatus());
         assertTrue(reportStore.findAll(10).isEmpty());
         assertTrue(policyService.verifyAuditIntegrity());
@@ -183,11 +181,11 @@ public class Opf141OzoneConnectAllowlistStepDefinitions {
         assertEquals(OzoneConnectAllowlistAuditRecord.Outcome.BLOCKED, trail.getFirst().outcome());
     }
 
-    @Given("the change for OPF-141 was already applied")
-    public void givenChangeAlreadyApplied() {
+    @Given("a production Ozone Connect Security Validation run already completed with idempotency key {string}")
+    public void givenProductionSecurityValidationAlreadyCompleted(String idempotencyKey) {
         initProdService();
         firstValidationReport = policyService.runSecurityValidation(new OzoneConnectSecurityValidationRequest(
-                "idem-opf141-bdd-1",
+                idempotencyKey,
                 "198.51.100.44",
                 "198.51.100.250",
                 C4_SUBJECT,
@@ -197,10 +195,10 @@ public class Opf141OzoneConnectAllowlistStepDefinitions {
         auditCountAfterFirstRun = policyService.getRecentAuditTrail(50).size();
     }
 
-    @When("the same operation runs again")
-    public void whenSameOperationRunsAgain() {
+    @When("the identical production Security Validation run is replayed with {string}")
+    public void whenIdenticalProductionSecurityValidationReplayed(String idempotencyKey) {
         replayedValidationReport = policyService.runSecurityValidation(new OzoneConnectSecurityValidationRequest(
-                "idem-opf141-bdd-1",
+                idempotencyKey,
                 "198.51.100.44",
                 "198.51.100.250",
                 C4_SUBJECT,
@@ -209,8 +207,8 @@ public class Opf141OzoneConnectAllowlistStepDefinitions {
         ));
     }
 
-    @Then("the result is unchanged and no duplicate record, file or pull request is created")
-    public void thenIdempotentReplayProducesUnchangedResult() {
+    @Then("the original Security Validation report is returned as an idempotent replay with zero duplicate reports or audit entries")
+    public void thenOriginalSecurityValidationReportReturnedAsReplay() {
         assertNotNull(firstValidationReport);
         assertNotNull(replayedValidationReport);
         assertFalse(firstValidationReport.idempotentReplay());

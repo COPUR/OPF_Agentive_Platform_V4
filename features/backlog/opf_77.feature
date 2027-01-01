@@ -5,22 +5,22 @@ Feature: [UAE-OF] Project Aperta: cross-border open finance interoperability (ro
   So that the queued card leaves the backlog with verified behaviour
 
   @happy @p0
-  Scenario: OPF-77 is implemented as described
-    Given the OPF repository COPUR/OPF_Agentive_Platform_V4 at main for OPF-77
-    When the OPF-77 change for "[UAE-OF] Project Aperta: cross-border open finance interoperability (roadmap)" is applied
-    Then the acceptance checks for OPF-77 pass and a pull request to main is opened
+  Scenario: Project Aperta roadmap registers a complete cross-border design note and holds runtime implementation pending public spec
+    Given the OPF Project Aperta roadmap governance service in announced specification mode
+    When a complete Project Aperta cross-border design note is registered and evaluated in design-only refinement mode
+    Then all 3 cross-border extension mappings are persisted with implementation held at "DESIGN_NOTE_ONLY_NO_PUBLIC_SPEC" and verified SHA-256 audit chain
 
   @negative @p0
-  Scenario: Invalid or incomplete input for OPF-77 fails closed
-    Given an OPF-77 input that violates the rules of "[UAE-OF] Project Aperta: cross-border open finance interoperability (roadmap)"
-    When the OPF-77 change handles that input
-    Then the OPF-77 input is rejected with an explicit error and no partial state is written
+  Scenario: Project Aperta roadmap rejects an unratified cross-border implementation refinement with zero persisted note state
+    Given a Project Aperta refinement request attempting to start cross-border runtime implementation without a ratified specification
+    When the Project Aperta roadmap governance service evaluates that refinement request
+    Then the refinement is rejected with "SPECIFICATION_REQUIRED_BEFORE_IMPLEMENTATION" and HTTP 409 with zero persisted design-note state
 
   @idempotency @p0
-  Scenario: Re-running OPF-77 does not duplicate effects
-    Given the change for OPF-77 was already applied
-    When the same OPF-77 operation runs again
-    Then the OPF-77 result is unchanged and no duplicate record, file or pull request is created
+  Scenario: Replaying a Project Aperta design note submission for AE-CBUAE and HK-HKMA returns the original record without duplicates
+    Given a Project Aperta design note for jurisdictions "AE-CBUAE" and "HK-HKMA" was registered with idempotency key "idem-opf77-card-idem"
+    When the identical Project Aperta design note submission is replayed with "idem-opf77-card-idem"
+    Then the original Project Aperta design note is returned as an idempotent replay with zero duplicate records or audit entries
 
   @aperta-roadmap @design-note @happy
   Scenario: Published Project Aperta findings map cross-border consent, identity and payment-initiation differences to OPF extension points
