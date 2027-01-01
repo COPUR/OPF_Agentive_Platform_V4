@@ -230,7 +230,7 @@ public class Opf142TppSandboxLocalO3StepDefinitions {
         ));
     }
 
-    @Then("the PS256 Request Object JWT contains aud equal to issuer, valid iat\\/nbf\\/exp bounds, PKCE S256 challenge and embedded encrypted PII with zero hosted O3 calls")
+    @Then("the PS256 Request Object JWT contains aud equal to issuer, valid iat, nbf and exp bounds, PKCE S256 challenge and embedded encrypted PII with zero hosted O3 calls")
     public void thenParRequestObjectJwtMatchesNebrasTemplate() throws Exception {
         assertNotNull(preparedArtifacts);
         assertEquals(0, preparedArtifacts.hostedO3CallsCount());
@@ -477,7 +477,7 @@ public class Opf142TppSandboxLocalO3StepDefinitions {
         boundedQueryLatencyMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startNs);
     }
 
-    @Then("stored queries remain bounded at {int} items within the {int} ms latency budget with O\\(1\\) idempotency lookup and zero filesystem scans")
+    @Then("stored queries remain bounded at {int} items within the {int} ms latency budget with constant-time idempotency lookup and zero filesystem scans")
     public void thenQueriesRemainBoundedWithinLatencyBudgetAndZeroFsScans(int maxItems, int maxLatencyMs) throws IOException {
         assertNotNull(boundedQueryResults);
         assertEquals(maxItems, boundedQueryResults.size());

@@ -1,5 +1,8 @@
 package com.xbank.opf.party.infrastructure.conformance;
 
+import com.xbank.opf.party.domain.model.TppLocalO3PrepareCommand;
+import com.xbank.opf.party.domain.port.out.TppLocalO3CryptoPort;
+import com.xbank.opf.party.infrastructure.adapter.out.security.JcaTppLocalO3CryptoAdapter;
 import com.xbank.opf.party.infrastructure.config.security.MtlsCertificateBindingValidator;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
@@ -33,12 +36,51 @@ final class AlTareqConformanceHarness {
     private final MockMvc mockMvc;
     private final JwtDecoder jwtDecoder;
     private final String thumbprint;
+    private final JcaTppLocalO3CryptoAdapter localO3Crypto = new JcaTppLocalO3CryptoAdapter();
 
     AlTareqConformanceHarness(MockMvc mockMvc, JwtDecoder jwtDecoder, String certSeed) {
         this.mockMvc = mockMvc;
         this.jwtDecoder = jwtDecoder;
         this.thumbprint = MtlsCertificateBindingValidator.computeX5tS256(
                 certSeed.getBytes(StandardCharsets.UTF_8));
+    }
+
+    TppLocalO3CryptoPort.PreparedCryptoBundle prepareLocalO3ParAndClientAssertion(
+            String specRelease,
+            String clientId,
+            String consentId,
+            String creditorIban,
+            String userName,
+            String tradingName
+    ) {
+        return localO3Crypto.prepareAllLocalArtifacts(
+                new TppLocalO3PrepareCommand(
+                        "conf-o3-" + consentId,
+                        specRelease,
+                        clientId,
+                        ISSUER,
+                        "conf-tpp-sig-kid",
+                        "conf-lfi-enc-kid",
+                        "https://tpp.sandbox.example.test/callback",
+                        "openid accounts payments",
+                        "code",
+                        consentId,
+                        creditorIban,
+                        userName,
+                        tradingName,
+                        tradingName,
+                        "EcommerceGoods",
+                        "al_tareq_conformance_pkce_verifier_0123456789_abcdef",
+                        "state-" + consentId,
+                        "nonce-" + consentId,
+                        300,
+                        false,
+                        null,
+                        "TPP",
+                        "conf-o3-" + UUID.randomUUID()
+                ),
+                Instant.now()
+        );
     }
 
     String thumbprint() {

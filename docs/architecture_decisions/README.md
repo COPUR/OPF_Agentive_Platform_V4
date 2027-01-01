@@ -15,6 +15,7 @@ This registry is the durable decision index for OPF_Agentive_Platform_V4. Every 
 | [ADR-0015](../adr/ADR-0015-spring-boot-4-1-modernization-and-wave2.md) | Accepted | OPF Architecture Squad | Standardize all 6 JVM modules on Java 25 LTS (`--release 25`), Spring Boot `4.1.3`, Jackson 3 (`tools.jackson`), modular starters, Hibernate 7, Spring Kafka 4, and SHA-pinned CI + `maven-enforcer-plugin`. |
 | [ADR-0016](adr-0016-ozone-connect-api-hub-ip-allowlist-v4.md) | Accepted | OPF Architecture Squad | Enforce layered Nebras API Hub egress IP allowlisting (`20.233.146.165` pre-prod, `20.233.220.125` prod), real peer IP checks, origin isolation, API Hub C4 identity pinning, and idempotent Security Validation tests 1–4 (`OPF-141`). |
 | [ADR-0017](adr-0017-project-aperta-cross-border-interoperability-roadmap-v4.md) | Accepted | OPF Architecture Squad | Map BIS Innovation Hub & CBUAE Project Aperta cross-border consent, identity (GLEIF LEI/vLEI, OpenID Federation), and payment-initiation differences to OPF V4 hexagonal extension points while enforcing a fail-closed specification-before-implementation gate (`OPF-77`). |
+| [ADR-0018](adr-0018-tpp-sandbox-local-o3-postman-functions-v4.md) | Accepted | OPF Architecture Squad | Replace deprecated hosted Nebras O3 Utilities with local Java 25 JCA cryptographic functions (`PS256` PAR Request Object JWT, `private_key_jwt` Client Assertion, `RSA-OAEP-256` + `A256GCM` nested Encrypted PII), `opf-nebras-java-sdk` `NebrasLocalO3Toolkit`, and a secret-free local Postman collection (`OPF-142`). |
 
 ## ADR Template
 

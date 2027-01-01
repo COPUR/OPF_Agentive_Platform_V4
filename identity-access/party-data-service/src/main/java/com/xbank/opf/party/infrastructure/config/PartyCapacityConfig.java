@@ -5,6 +5,7 @@ import com.xbank.opf.party.application.port.in.EnforceConsentScopeUseCase;
 import com.xbank.opf.party.application.port.in.EvaluateOzoneConnectNetworkPolicyUseCase;
 import com.xbank.opf.party.application.port.in.ManageApertaInteroperabilityRoadmapUseCase;
 import com.xbank.opf.party.application.port.in.ManageConsentUseCase;
+import com.xbank.opf.party.application.port.in.ManageTppSandboxLocalO3UseCase;
 import com.xbank.opf.party.application.service.AispDataService;
 import com.xbank.opf.party.application.service.ApertaInteroperabilityRoadmapService;
 import com.xbank.opf.party.application.service.BulkPayrollService;
@@ -16,11 +17,13 @@ import com.xbank.opf.party.application.service.FxRemittanceService;
 import com.xbank.opf.party.application.service.InsuranceOrchestrationService;
 import com.xbank.opf.party.application.service.OzoneConnectNetworkPolicyService;
 import com.xbank.opf.party.application.service.PaymentInitiationConsentBindingService;
+import com.xbank.opf.party.application.service.TppSandboxLocalO3Service;
 import com.xbank.opf.party.application.service.TrustFrameworkDcrService;
 import com.xbank.opf.party.application.service.VrpBillingService;
 import com.xbank.opf.party.application.service.WebhookNotificationService;
 import com.xbank.opf.party.domain.model.ApertaRoadmapPolicy;
 import com.xbank.opf.party.domain.model.OzoneConnectAllowlistPolicy;
+import com.xbank.opf.party.domain.model.TppSandboxO3Policy;
 import com.xbank.opf.party.domain.port.out.AispDataPort;
 import com.xbank.opf.party.domain.port.out.ApertaDesignNoteStorePort;
 import com.xbank.opf.party.domain.port.out.ApertaRoadmapAuditPort;
@@ -38,6 +41,9 @@ import com.xbank.opf.party.domain.port.out.OzoneConnectSecurityValidationStorePo
 import com.xbank.opf.party.domain.port.out.PaymentConsentBindingAuditPort;
 import com.xbank.opf.party.domain.port.out.PaymentInitiationBindingPort;
 import com.xbank.opf.party.domain.port.out.SoftwareStatementVerifierPort;
+import com.xbank.opf.party.domain.port.out.TppLocalO3AuditPort;
+import com.xbank.opf.party.domain.port.out.TppLocalO3CryptoPort;
+import com.xbank.opf.party.domain.port.out.TppLocalO3PreparationStorePort;
 import com.xbank.opf.party.domain.port.out.TrustFrameworkRepositoryPort;
 import com.xbank.opf.party.domain.port.out.VrpRepositoryPort;
 import com.xbank.opf.party.domain.port.out.WebhookRepositoryPort;
@@ -280,6 +286,32 @@ public class PartyCapacityConfig {
         return new ApertaInteroperabilityRoadmapService(
                 policy,
                 noteStorePort,
+                auditPort,
+                Clock.systemUTC()
+        );
+    }
+
+    @Bean
+    public ManageTppSandboxLocalO3UseCase manageTppSandboxLocalO3UseCase(
+            PartyModuleProperties properties,
+            TppLocalO3CryptoPort cryptoPort,
+            TppLocalO3PreparationStorePort storePort,
+            TppLocalO3AuditPort auditPort
+    ) {
+        PartyModuleProperties.TppSandboxO3Local cfg = properties.getTppSandbox().getO3Local();
+        TppSandboxO3Policy policy = new TppSandboxO3Policy(
+                cfg.isEnabled(),
+                cfg.getExecutionMode(),
+                cfg.isRejectHostedO3Utils(),
+                cfg.getDefaultIssuer(),
+                new LinkedHashSet<>(cfg.getSupportedSpecReleases()),
+                cfg.getMaxJwtTtlSeconds(),
+                cfg.getMaxItems()
+        );
+        return new TppSandboxLocalO3Service(
+                policy,
+                cryptoPort,
+                storePort,
                 auditPort,
                 Clock.systemUTC()
         );

@@ -14,7 +14,7 @@ Feature: [UAE-OF] TPP sandbox local O3 functions replacing hosted O3 Utilities (
   Scenario: Prepare request object JWT for PAR endpoint signs PS256 claims with aud equal to issuer, bounded iat/nbf/exp window and embedded encrypted PII
     Given the OPF TPP sandbox local O3 toolkit configured for Nebras spec release "v2.1" with issuer "https://auth1.altareq1.sandbox.example.test"
     When the TPP prepares a local PAR Request Object JWT for client "tpp-nebras-sandbox-01" with consent "cns-uae-par-001" and creditor IBAN "AE260211000000230064016"
-    Then the PS256 Request Object JWT contains aud equal to issuer, valid iat/nbf/exp bounds, PKCE S256 challenge and embedded encrypted PII with zero hosted O3 calls
+    Then the PS256 Request Object JWT contains aud equal to issuer, valid iat, nbf and exp bounds, PKCE S256 challenge and embedded encrypted PII with zero hosted O3 calls
 
   @tpp-o3-local @client-assertion @happy @p0
   Scenario: Prepare Client Assertion signs private_key_jwt locally with PS256, iss matching sub and aud matching issuer
@@ -56,4 +56,4 @@ Feature: [UAE-OF] TPP sandbox local O3 functions replacing hosted O3 Utilities (
   Scenario: TPP sandbox local O3 store enforces bounded history, O(1) idempotency lookup, latency budget and zero filesystem scans
     Given the OPF TPP sandbox local O3 toolkit configured with max items cap 50
     When 60 unique local O3 bundle preparations are submitted and recent history is queried
-    Then stored queries remain bounded at 50 items within the 250 ms latency budget with O(1) idempotency lookup and zero filesystem scans
+    Then stored queries remain bounded at 50 items within the 250 ms latency budget with constant-time idempotency lookup and zero filesystem scans

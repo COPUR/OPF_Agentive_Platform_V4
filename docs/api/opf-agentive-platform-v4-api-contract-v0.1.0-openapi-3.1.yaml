@@ -1634,6 +1634,138 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApertaAuditTrailResponse'
+  /portal/sandbox/tpp/o3-local/templates:
+    get:
+      tags:
+        - Developer Portal
+      summary: Describe published Nebras local Postman pre-request step templates replacing hosted O3 Utilities
+      operationId: getTppSandboxLocalO3Templates
+      security:
+        - BearerAuth: []
+          MTLS: []
+      responses:
+        '200':
+          description: Local pre-request templates for Encrypted PII, PAR Request Object JWT, and Client Assertion.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TppLocalO3TemplatesResponse'
+  /portal/sandbox/tpp/o3-local/prepare:
+    post:
+      tags:
+        - Developer Portal
+      summary: Execute all three Nebras local O3 cryptographic steps (Encrypted PII, PAR Request Object JWT, Client Assertion) locally
+      operationId: prepareTppSandboxLocalO3Bundle
+      security:
+        - BearerAuth: []
+          MTLS: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TppLocalO3PrepareRequest'
+      responses:
+        '201':
+          description: Local O3 artifacts generated with zero hosted O3 Utility calls.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TppLocalO3ArtifactsResponse'
+        '200':
+          description: Idempotent replay returning previously prepared local O3 artifacts.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TppLocalO3ArtifactsResponse'
+        '400':
+          description: Rejected fail-closed (deprecated hosted O3 utility attempt, invalid UAE IBAN, missing UserName/TradingName, or invalid TTL).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Idempotency-Key payload conflict.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /portal/sandbox/tpp/o3-local/verify:
+    post:
+      tags:
+        - Developer Portal
+      summary: Cryptographically verify locally generated Encrypted PII JWE, PAR Request Object JWT, and private_key_jwt Client Assertion
+      operationId: verifyTppSandboxLocalO3Bundle
+      security:
+        - BearerAuth: []
+          MTLS: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TppLocalO3VerifyRequest'
+      responses:
+        '200':
+          description: Cryptographic verification report for all three local O3 artifacts.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TppLocalO3VerificationResponse'
+  /portal/sandbox/tpp/o3-local/preparations:
+    get:
+      tags:
+        - Developer Portal
+      summary: List bounded history of locally prepared TPP sandbox O3 bundles
+      operationId: listTppSandboxLocalO3Preparations
+      security:
+        - BearerAuth: []
+          MTLS: []
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 500
+      responses:
+        '200':
+          description: Bounded list of local O3 preparation records.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TppLocalO3PreparationListResponse'
+  /portal/sandbox/tpp/o3-local/audit-trail:
+    get:
+      tags:
+        - Developer Portal
+      summary: Query bounded SHA-256 hash-chained TPP sandbox local O3 audit trail
+      operationId: listTppSandboxLocalO3AuditTrail
+      security:
+        - BearerAuth: []
+          MTLS: []
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 500
+      responses:
+        '200':
+          description: Verified SHA-256 hash-chained local O3 audit ledger.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TppLocalO3AuditTrailResponse'
 components:
   securitySchemes:
     BearerAuth:
@@ -3498,3 +3630,325 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ApertaRoadmapAuditEntry'
+    TppLocalO3TemplateStep:
+      type: object
+      required:
+        - stepType
+        - postmanStepName
+        - cryptographicProfile
+        - requiredClaimsOrFields
+        - bodyTemplate
+      properties:
+        stepType:
+          type: string
+          enum: [PREPARE_ENCRYPTED_PII, PREPARE_PAR_REQUEST_OBJECT, PREPARE_CLIENT_ASSERTION]
+        postmanStepName:
+          type: string
+        cryptographicProfile:
+          type: string
+        requiredClaimsOrFields:
+          type: array
+          items:
+            type: string
+        bodyTemplate:
+          type: object
+    TppLocalO3TemplatesResponse:
+      type: object
+      required:
+        - executionMode
+        - hostedO3UtilitiesDeprecated
+        - defaultIssuer
+        - supportedSpecReleases
+        - maxJwtTtlSeconds
+        - steps
+      properties:
+        executionMode:
+          type: string
+          enum: [LOCAL_FUNCTIONS_ONLY, HOSTED_O3_UTILS_DEPRECATED]
+        hostedO3UtilitiesDeprecated:
+          type: boolean
+        defaultIssuer:
+          type: string
+          format: uri
+        supportedSpecReleases:
+          type: array
+          items:
+            type: string
+        maxJwtTtlSeconds:
+          type: integer
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/TppLocalO3TemplateStep'
+    TppLocalO3PrepareRequest:
+      type: object
+      required:
+        - specRelease
+        - clientId
+        - issuer
+        - signingKid
+        - lfiEncryptionKid
+        - redirectUri
+        - scope
+        - consentId
+        - creditorIban
+        - userName
+        - tradingName
+        - pkceCodeVerifier
+        - state
+        - nonce
+        - ttlSeconds
+      properties:
+        specRelease:
+          type: string
+        clientId:
+          type: string
+        issuer:
+          type: string
+          format: uri
+        signingKid:
+          type: string
+        lfiEncryptionKid:
+          type: string
+        redirectUri:
+          type: string
+          format: uri
+        scope:
+          type: string
+        responseType:
+          type: string
+        consentId:
+          type: string
+        creditorIban:
+          type: string
+        userName:
+          type: string
+        tradingName:
+          type: string
+        creditorName:
+          type: string
+        paymentContextCode:
+          type: string
+        pkceCodeVerifier:
+          type: string
+        state:
+          type: string
+        nonce:
+          type: string
+        ttlSeconds:
+          type: integer
+        useHostedO3Utils:
+          type: boolean
+        hostedO3EndpointOverride:
+          type: string
+    TppLocalO3ArtifactsResponse:
+      type: object
+      required:
+        - preparationId
+        - specRelease
+        - executionMode
+        - hostedO3CallsCount
+        - clientId
+        - issuer
+        - encryptedPiiJwe
+        - parRequestObjectJwt
+        - clientAssertionJwt
+        - executedSteps
+        - idempotentReplay
+        - auditHash
+        - preparedAt
+      properties:
+        preparationId:
+          type: string
+        idempotencyKey:
+          type: string
+        payloadFingerprint:
+          type: string
+        specRelease:
+          type: string
+        executionMode:
+          type: string
+          enum: [LOCAL_FUNCTIONS_ONLY, HOSTED_O3_UTILS_DEPRECATED]
+        hostedO3CallsCount:
+          type: integer
+        clientId:
+          type: string
+        issuer:
+          type: string
+          format: uri
+        signingKid:
+          type: string
+        lfiEncryptionKid:
+          type: string
+        consentId:
+          type: string
+        pkceCodeChallenge:
+          type: string
+        encryptedPiiJwe:
+          type: string
+        parRequestObjectJwt:
+          type: string
+        clientAssertionJwt:
+          type: string
+        executedSteps:
+          type: array
+          items:
+            type: string
+            enum: [PREPARE_ENCRYPTED_PII, PREPARE_PAR_REQUEST_OBJECT, PREPARE_CLIENT_ASSERTION]
+        idempotentReplay:
+          type: boolean
+        auditHash:
+          type: string
+        preparedAt:
+          type: string
+          format: date-time
+    TppLocalO3VerifyRequest:
+      type: object
+      required:
+        - expectedClientId
+        - expectedIssuer
+        - encryptedPiiJwe
+        - parRequestObjectJwt
+        - clientAssertionJwt
+      properties:
+        expectedClientId:
+          type: string
+        expectedIssuer:
+          type: string
+          format: uri
+        expectedCreditorIban:
+          type: string
+        expectedUserName:
+          type: string
+        expectedTradingName:
+          type: string
+        encryptedPiiJwe:
+          type: string
+        parRequestObjectJwt:
+          type: string
+        clientAssertionJwt:
+          type: string
+    TppLocalO3VerificationResponse:
+      type: object
+      required:
+        - verificationId
+        - allValid
+        - encryptedPiiValid
+        - parRequestObjectValid
+        - clientAssertionValid
+        - audMatchesIssuer
+        - timeClaimsValid
+        - creditorIbanValid
+        - userAndTradingNameValid
+        - hostedO3CallsCount
+        - auditHash
+        - verifiedAt
+      properties:
+        verificationId:
+          type: string
+        allValid:
+          type: boolean
+        encryptedPiiValid:
+          type: boolean
+        parRequestObjectValid:
+          type: boolean
+        clientAssertionValid:
+          type: boolean
+        audMatchesIssuer:
+          type: boolean
+        timeClaimsValid:
+          type: boolean
+        creditorIbanValid:
+          type: boolean
+        userAndTradingNameValid:
+          type: boolean
+        hostedO3CallsCount:
+          type: integer
+        failureReason:
+          type: string
+        auditHash:
+          type: string
+        verifiedAt:
+          type: string
+          format: date-time
+    TppLocalO3PreparationListResponse:
+      type: object
+      required:
+        - executionMode
+        - count
+        - items
+      properties:
+        executionMode:
+          type: string
+          enum: [LOCAL_FUNCTIONS_ONLY, HOSTED_O3_UTILS_DEPRECATED]
+        count:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TppLocalO3ArtifactsResponse'
+    TppLocalO3AuditEntry:
+      type: object
+      required:
+        - sequence
+        - auditId
+        - clientId
+        - action
+        - outcome
+        - reasonCode
+        - hostedO3CallsCount
+        - previousHash
+        - entryHash
+        - recordedAt
+      properties:
+        sequence:
+          type: integer
+        auditId:
+          type: string
+        clientId:
+          type: string
+        action:
+          type: string
+        outcome:
+          type: string
+          enum: [ACCEPTED, BLOCKED]
+        reasonCode:
+          type: string
+        hostedO3CallsCount:
+          type: integer
+        actorRole:
+          type: string
+        interactionId:
+          type: string
+        previousHash:
+          type: string
+        entryHash:
+          type: string
+        recordedAt:
+          type: string
+          format: date-time
+    TppLocalO3AuditTrailResponse:
+      type: object
+      required:
+        - executionMode
+        - chainVerified
+        - count
+        - headHash
+        - entries
+      properties:
+        executionMode:
+          type: string
+          enum: [LOCAL_FUNCTIONS_ONLY, HOSTED_O3_UTILS_DEPRECATED]
+        chainVerified:
+          type: boolean
+        count:
+          type: integer
+        headHash:
+          type: string
+        queriedAt:
+          type: string
+          format: date-time
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/TppLocalO3AuditEntry'

@@ -76,3 +76,9 @@ String status = watcher.waitForCompletion(intentId);
 Because the Nebras SDK abstracts away complex cryptographic signatures and consent tokenization, it is explicitly designed to be **Agent-Friendly**. 
 
 If your company employs AI agents, you can trivially wrap this SDK inside a **Model Context Protocol (MCP)** Server. By exposing `executeSalaryBatch()` and `initiateConsentFlow()` as MCP Tools, your internal LLM agents can autonomously reason about, approve, and securely execute payroll and loan operations against the Bank's API Souq, without writing custom DPoP or OAuth2 integration code!
+
+## 6. Local O3 Functions Replacing Hosted O3 Utilities (OPF-142, 28 Dec 2026)
+Per the 28 December 2026 Nebras Postman collection update (`replace o3 utils with local functions`) and TPP getting-started guides (`v2.1`, `v2.2-rc2`), hosted `/o3/v1.0/message-signature` and `/o3/v1.0/message-encryption` calls are retired. Use `com.xbank.opf.sdk.security.NebrasLocalO3Toolkit` (or the local Postman collection at [`infrastructure/sandbox/postman/nebras-tpp-local-o3-functions.postman_collection.json`](../infrastructure/sandbox/postman/nebras-tpp-local-o3-functions.postman_collection.json)) to execute all three steps locally:
+1. `NebrasLocalO3Toolkit.prepareEncryptedPii(...)` — Nested `PS256` JWS inside `RSA-OAEP-256` + `A256GCM` compact JWE with ISO 13616 Mod-97 UAE creditor IBAN, `UserName`, and `TradingName`.
+2. `NebrasLocalO3Toolkit.prepareParRequestObjectJwt(...)` — `PS256` PAR Request Object JWT (`aud = issuer`, bounded `iat`/`nbf`/`exp`, PKCE `S256`, embedded `PersonalIdentifiableInformation`).
+3. `NebrasLocalO3Toolkit.prepareClientAssertionJwt(...)` — `PS256` `private_key_jwt` Client Assertion (`iss = sub = clientId`, `aud = issuer`, bounded `iat`/`nbf`/`exp`, unique `jti`).

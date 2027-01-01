@@ -1,0 +1,161 @@
+{
+  "info": {
+    "_postman_id": "opf-142-nebras-tpp-local-o3-functions-v4",
+    "name": "OPF V4 - Nebras UAE Open Finance TPP Sandbox (Local O3 Pre-Request Functions)",
+    "description": "Local Postman collection aligned with Nebras-Open-Finance/postman (28 Dec 2026: replace hosted O3 Utilities with local pre-request functions) for UAE Open Finance v2.1 and v2.2-rc2. Executes Prepare Encrypted PII, Prepare request object JWT for PAR end-point, and Prepare Client Assertion (private_key_jwt) locally with zero calls to deprecated hosted O3 utility endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "https://api.example.xbank.test" },
+    { "key": "issuer", "value": "https://auth1.altareq1.sandbox.example.test" },
+    { "key": "clientId", "value": "tpp-nebras-sandbox-01" },
+    { "key": "signingKid", "value": "tpp-sig-kid-2026" },
+    { "key": "lfiEncryptionKid", "value": "lfi-enc-kid-2026" },
+    { "key": "redirectUri", "value": "https://tpp.sandbox.example.test/oauth/callback" },
+    { "key": "specRelease", "value": "v2.2-rc2" },
+    { "key": "consentId", "value": "cns-uae-sandbox-001" },
+    { "key": "creditorIban", "value": "AE070331234567890123456" },
+    { "key": "creditorName", "value": "Al Tariq Merchant Settlement" },
+    { "key": "userName", "value": "Al Tariq Treasury Ops" },
+    { "key": "tradingName", "value": "Al Tariq Retail LLC" },
+    { "key": "jwtTtlSeconds", "value": "300" }
+  ],
+  "item": [
+    {
+      "name": "1. Prepare Encrypted PII",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Local Nebras pre-request template: Prepare Encrypted PII (PS256 inner JWS + RSA-OAEP-256/A256GCM JWE)",
+              "const now = Math.floor(Date.now() / 1000);",
+              "const ttl = Math.min(300, Math.max(30, Number(pm.collectionVariables.get('jwtTtlSeconds') || 300)));",
+              "const piiBodyTemplate = {",
+              "  iss: pm.collectionVariables.get('clientId'),",
+              "  aud: pm.collectionVariables.get('issuer'),",
+              "  iat: now,",
+              "  nbf: now,",
+              "  exp: now + ttl,",
+              "  jti: pm.variables.replaceIn('{{$guid}}'),",
+              "  Initiation: {",
+              "    CreditorAccount: {",
+              "      SchemeName: 'IBAN',",
+              "      Identification: pm.collectionVariables.get('creditorIban'),",
+              "      Name: pm.collectionVariables.get('creditorName')",
+              "    },",
+              "    UserName: pm.collectionVariables.get('userName'),",
+              "    TradingName: pm.collectionVariables.get('tradingName')",
+              "  },",
+              "  Risk: { PaymentContextCode: 'EcommerceGoods' }",
+              "};",
+              "pm.environment.set('localPiiTemplateJson', JSON.stringify(piiBodyTemplate));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{sandboxAccessToken}}" },
+          { "key": "X-FAPI-Interaction-ID", "value": "{{$guid}}" }
+        ],
+        "url": "{{baseUrl}}/portal/sandbox/tpp/o3-local/templates"
+      }
+    },
+    {
+      "name": "2. Prepare request object JWT for PAR end-point",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Local Nebras pre-request template: Prepare request object JWT for PAR end-point (PS256, aud = issuer)",
+              "const now = Math.floor(Date.now() / 1000);",
+              "const ttl = Math.min(300, Math.max(30, Number(pm.collectionVariables.get('jwtTtlSeconds') || 300)));",
+              "const parRequestObjectTemplate = {",
+              "  iss: pm.collectionVariables.get('clientId'),",
+              "  aud: pm.collectionVariables.get('issuer'),",
+              "  client_id: pm.collectionVariables.get('clientId'),",
+              "  response_type: 'code',",
+              "  response_mode: 'jwt',",
+              "  redirect_uri: pm.collectionVariables.get('redirectUri'),",
+              "  scope: 'openid accounts payments',",
+              "  iat: now,",
+              "  nbf: now,",
+              "  exp: now + ttl,",
+              "  jti: pm.variables.replaceIn('{{$guid}}'),",
+              "  code_challenge_method: 'S256',",
+              "  authorization_details: [{",
+              "    type: 'urn:openfinanceuae:service-initiation-consent:v1.2',",
+              "    consent: {",
+              "      ConsentId: pm.collectionVariables.get('consentId'),",
+              "      PersonalIdentifiableInformation: '{{encryptedPiiJwe}}',",
+              "      UserName: pm.collectionVariables.get('userName'),",
+              "      TradingName: pm.collectionVariables.get('tradingName')",
+              "    }",
+              "  }]",
+              "};",
+              "pm.environment.set('localParTemplateJson', JSON.stringify(parRequestObjectTemplate));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{sandboxAccessToken}}" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Idempotency-Key", "value": "idem-postman-{{$guid}}" },
+          { "key": "X-FAPI-Interaction-ID", "value": "{{$guid}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"specRelease\": \"{{specRelease}}\",\n  \"clientId\": \"{{clientId}}\",\n  \"issuer\": \"{{issuer}}\",\n  \"signingKid\": \"{{signingKid}}\",\n  \"lfiEncryptionKid\": \"{{lfiEncryptionKid}}\",\n  \"redirectUri\": \"{{redirectUri}}\",\n  \"scope\": \"openid accounts payments\",\n  \"responseType\": \"code\",\n  \"consentId\": \"{{consentId}}\",\n  \"creditorIban\": \"{{creditorIban}}\",\n  \"userName\": \"{{userName}}\",\n  \"tradingName\": \"{{tradingName}}\",\n  \"creditorName\": \"{{creditorName}}\",\n  \"paymentContextCode\": \"EcommerceGoods\",\n  \"pkceCodeVerifier\": \"{{pkceCodeVerifier}}\",\n  \"state\": \"{{state}}\",\n  \"nonce\": \"{{nonce}}\",\n  \"ttlSeconds\": 300,\n  \"useHostedO3Utils\": false\n}"
+        },
+        "url": "{{baseUrl}}/portal/sandbox/tpp/o3-local/prepare"
+      }
+    },
+    {
+      "name": "3. Prepare Client Assertion",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Local Nebras pre-request template: Prepare Client Assertion (private_key_jwt, PS256, iss = sub = clientId, aud = issuer)",
+              "const now = Math.floor(Date.now() / 1000);",
+              "const ttl = Math.min(300, Math.max(30, Number(pm.collectionVariables.get('jwtTtlSeconds') || 300)));",
+              "const clientAssertionTemplate = {",
+              "  iss: pm.collectionVariables.get('clientId'),",
+              "  sub: pm.collectionVariables.get('clientId'),",
+              "  aud: pm.collectionVariables.get('issuer'),",
+              "  iat: now,",
+              "  nbf: now,",
+              "  exp: now + ttl,",
+              "  jti: pm.variables.replaceIn('{{$guid}}')",
+              "};",
+              "pm.environment.set('localClientAssertionTemplateJson', JSON.stringify(clientAssertionTemplate));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{sandboxAccessToken}}" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-FAPI-Interaction-ID", "value": "{{$guid}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"expectedClientId\": \"{{clientId}}\",\n  \"expectedIssuer\": \"{{issuer}}\",\n  \"expectedCreditorIban\": \"{{creditorIban}}\",\n  \"expectedUserName\": \"{{userName}}\",\n  \"expectedTradingName\": \"{{tradingName}}\",\n  \"encryptedPiiJwe\": \"{{encryptedPiiJwe}}\",\n  \"parRequestObjectJwt\": \"{{parRequestObjectJwt}}\",\n  \"clientAssertionJwt\": \"{{clientAssertionJwt}}\"\n}"
+        },
+        "url": "{{baseUrl}}/portal/sandbox/tpp/o3-local/verify"
+      }
+    }
+  ]
+}

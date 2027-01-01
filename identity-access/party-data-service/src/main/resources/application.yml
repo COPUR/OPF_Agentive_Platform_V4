@@ -99,3 +99,12 @@ opf:
     public-specification-sha256: ${OPF_APERTA_PUBLIC_SPEC_SHA256:}
     participating-jurisdictions: ${OPF_APERTA_JURISDICTIONS:AE-CBUAE,HK-HKMA,GB-FCA,BR-BCB}
     max-items: ${OPF_APERTA_MAX_ITEMS:50}
+  tpp-sandbox:
+    o3-local:
+      enabled: ${OPF_TPP_SANDBOX_O3_LOCAL_ENABLED:true}
+      execution-mode: ${OPF_TPP_SANDBOX_O3_EXECUTION_MODE:LOCAL_FUNCTIONS_ONLY}
+      reject-hosted-o3-utils: ${OPF_TPP_SANDBOX_REJECT_HOSTED_O3_UTILS:true}
+      default-issuer: ${OPF_TPP_SANDBOX_DEFAULT_ISSUER:https://idp.example.xbank.test/realms/opf-v4}
+      supported-spec-releases: ${OPF_TPP_SANDBOX_SPEC_RELEASES:v2.1,v2.2-rc2,v2.2}
+      max-jwt-ttl-seconds: ${OPF_TPP_SANDBOX_MAX_JWT_TTL_SECONDS:300}
+      max-items: ${OPF_TPP_SANDBOX_O3_MAX_ITEMS:50}

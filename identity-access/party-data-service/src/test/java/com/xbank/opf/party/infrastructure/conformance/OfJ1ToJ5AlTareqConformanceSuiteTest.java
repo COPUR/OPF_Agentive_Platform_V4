@@ -152,7 +152,7 @@ class OfJ1ToJ5AlTareqConformanceSuiteTest {
         String tppIns = harness.issueJwt("tok-conf-ins", "tpp-conf", "TPP", "opf-open-finance-api", "openfinance:insurance");
         String tppFx = harness.issueJwt("tok-conf-fx", "tpp-conf", "TPP", "opf-open-finance-api", "openfinance:fx");
 
-        // 0. Conformance profile endpoint (OPF-31 / OPF-37)
+        // 0. Conformance profile endpoint (OPF-31 / OPF-37) + Local O3 PAR/ClientAssertion/PII prep (OPF-142)
         mockMvc.perform(get("/portal/sandbox/conformance")
                         .header("Authorization", "Bearer " + sandboxToken)
                         .header(MtlsCertificateBindingValidator.CLIENT_CERT_THUMBPRINT_HEADER, harness.thumbprint()))
@@ -160,6 +160,18 @@ class OfJ1ToJ5AlTareqConformanceSuiteTest {
                 .andExpect(jsonPath("$.fapiProfile").value("FAPI-2.0-Security-Profile"))
                 .andExpect(jsonPath("$.journeys.length()").value(5))
                 .andExpect(jsonPath("$.specReleases.length()").value(3));
+
+        var localO3Bundle = harness.prepareLocalO3ParAndClientAssertion(
+                "v2.2-rc2",
+                "al-tareq-client-1",
+                "cns-conf-local-o3",
+                "AE070331234567890123456",
+                "Al Tareq Conformance Operator",
+                "Al Tareq Sandbox Merchant LLC"
+        );
+        assertThat(localO3Bundle.encryptedPiiJwe().split("\\.", -1)).hasSize(5);
+        assertThat(localO3Bundle.parRequestObjectJwt().split("\\.")).hasSize(3);
+        assertThat(localO3Bundle.clientAssertionJwt().split("\\.")).hasSize(3);
 
         // 1. OF-J1 (Onboarding + AIS + instant revocation)
         String aisConsent = harness.createAndAuthoriseConsent(operator1, customer, "accounts balances transactions");

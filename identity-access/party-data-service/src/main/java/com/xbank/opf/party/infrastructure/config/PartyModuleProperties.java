@@ -4,6 +4,8 @@ import com.xbank.opf.party.domain.model.ApertaRoadmapPolicy;
 import com.xbank.opf.party.domain.model.ApertaSpecificationStatus;
 import com.xbank.opf.party.domain.model.OzoneConnectAllowlistPolicy;
 import com.xbank.opf.party.domain.model.OzoneConnectEnvironment;
+import com.xbank.opf.party.domain.model.TppO3ExecutionMode;
+import com.xbank.opf.party.domain.model.TppSandboxO3Policy;
 import com.xbank.opf.party.infrastructure.config.security.OpenFinanceSecurityProperties;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.AssertTrue;
@@ -89,6 +91,10 @@ public class PartyModuleProperties {
     @Valid
     private final ApertaRoadmap apertaRoadmap = new ApertaRoadmap();
 
+    @NotNull
+    @Valid
+    private final TppSandbox tppSandbox = new TppSandbox();
+
     public OpenFinanceSecurityProperties getSecurity() {
         return security;
     }
@@ -151,6 +157,10 @@ public class PartyModuleProperties {
 
     public ApertaRoadmap getApertaRoadmap() {
         return apertaRoadmap;
+    }
+
+    public TppSandbox getTppSandbox() {
+        return tppSandbox;
     }
 
     @AssertTrue(message = "opf.keycloak.admin-base-url must not be blank when opf.idp.provider=keycloak")
@@ -733,6 +743,115 @@ public class PartyModuleProperties {
             this.participatingJurisdictions = participatingJurisdictions == null
                     ? new ArrayList<>()
                     : new ArrayList<>(participatingJurisdictions);
+        }
+
+        public int getMaxItems() {
+            return maxItems;
+        }
+
+        public void setMaxItems(int maxItems) {
+            this.maxItems = maxItems;
+        }
+    }
+
+    public static class TppSandbox {
+        @NotNull
+        @Valid
+        private final TppSandboxO3Local o3Local = new TppSandboxO3Local();
+
+        public TppSandboxO3Local getO3Local() {
+            return o3Local;
+        }
+    }
+
+    public static class TppSandboxO3Local {
+        private boolean enabled = true;
+
+        @NotNull
+        private TppO3ExecutionMode executionMode = TppO3ExecutionMode.LOCAL_FUNCTIONS_ONLY;
+
+        private boolean rejectHostedO3Utils = true;
+
+        @NotBlank
+        private String defaultIssuer = "https://idp.example.xbank.test/realms/opf-v4";
+
+        @NotNull
+        private List<@NotBlank String> supportedSpecReleases = new ArrayList<>(
+                List.of("v2.1", "v2.2-rc2", "v2.2")
+        );
+
+        @Min(30)
+        @Max(300)
+        private int maxJwtTtlSeconds = 300;
+
+        @Min(1)
+        @Max(500)
+        private int maxItems = 50;
+
+        @AssertTrue(message = "opf.tpp-sandbox.o3-local must enforce reject-hosted-o3-utils=true, LOCAL_FUNCTIONS_ONLY, valid HTTPS default-issuer without O3 util path, and non-empty supported-spec-releases")
+        public boolean isTppSandboxO3LocalConfigValid() {
+            if (supportedSpecReleases == null || supportedSpecReleases.isEmpty()) {
+                return false;
+            }
+            if (!TppSandboxO3Policy.isHttpsUri(defaultIssuer)
+                    || TppSandboxO3Policy.isDeprecatedHostedO3Reference(defaultIssuer)) {
+                return false;
+            }
+            if (enabled) {
+                return rejectHostedO3Utils
+                        && executionMode == TppO3ExecutionMode.LOCAL_FUNCTIONS_ONLY;
+            }
+            return true;
+        }
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+
+        public TppO3ExecutionMode getExecutionMode() {
+            return executionMode;
+        }
+
+        public void setExecutionMode(TppO3ExecutionMode executionMode) {
+            this.executionMode = executionMode;
+        }
+
+        public boolean isRejectHostedO3Utils() {
+            return rejectHostedO3Utils;
+        }
+
+        public void setRejectHostedO3Utils(boolean rejectHostedO3Utils) {
+            this.rejectHostedO3Utils = rejectHostedO3Utils;
+        }
+
+        public String getDefaultIssuer() {
+            return defaultIssuer;
+        }
+
+        public void setDefaultIssuer(String defaultIssuer) {
+            this.defaultIssuer = defaultIssuer == null ? "" : defaultIssuer;
+        }
+
+        public List<String> getSupportedSpecReleases() {
+            return supportedSpecReleases;
+        }
+
+        public void setSupportedSpecReleases(List<String> supportedSpecReleases) {
+            this.supportedSpecReleases = supportedSpecReleases == null
+                    ? new ArrayList<>()
+                    : new ArrayList<>(supportedSpecReleases);
+        }
+
+        public int getMaxJwtTtlSeconds() {
+            return maxJwtTtlSeconds;
+        }
+
+        public void setMaxJwtTtlSeconds(int maxJwtTtlSeconds) {
+            this.maxJwtTtlSeconds = maxJwtTtlSeconds;
         }
 
         public int getMaxItems() {
