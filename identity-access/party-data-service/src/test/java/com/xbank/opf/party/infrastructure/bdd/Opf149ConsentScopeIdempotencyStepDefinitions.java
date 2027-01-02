@@ -88,13 +88,15 @@ public class Opf149ConsentScopeIdempotencyStepDefinitions {
     private int ioTotalRequests;
     private long ioElapsedMillis;
 
+    private Instant scenarioBaseTime;
+
     @Given("an idempotent Open Finance consent service with max entries {int} and TTL {long} seconds")
     public void givenIdempotentConsentService(int maxEntries, long ttlSeconds) {
         configuredMaxEntries = maxEntries;
         configuredTtlSeconds = ttlSeconds;
-        Clock fixedClock = Clock.fixed(BASE_TIME, ZoneOffset.UTC);
+        scenarioBaseTime = Instant.now();
         consentRepository = new InMemoryConsentRepository();
-        consentService = new ConsentManagementService(consentRepository, fixedClock, Duration.ofMinutes(30));
+        consentService = new ConsentManagementService(consentRepository, 30L);
         auditAdapter = new InMemoryConsentScopeAuditAdapter();
         observabilityAdapter = new InMemoryConsentScopeObservabilityAdapter();
         idempotencyAdapter = new InMemoryConsentScopeIdempotencyAdapter(maxEntries);
@@ -104,6 +106,11 @@ public class Opf149ConsentScopeIdempotencyStepDefinitions {
             @Override
             public List<AispAccount> findAccounts(int limit) {
                 return delegateAisp.findAccounts(limit);
+            }
+
+            @Override
+            public Optional<AispAccount> findAccountById(String accountId) {
+                return delegateAisp.findAccountById(accountId);
             }
 
             @Override
@@ -123,7 +130,7 @@ public class Opf149ConsentScopeIdempotencyStepDefinitions {
                 auditAdapter,
                 observabilityAdapter,
                 idempotencyAdapter,
-                fixedClock,
+                Clock.fixed(scenarioBaseTime, ZoneOffset.UTC),
                 true,
                 50,
                 0.25d,
@@ -140,14 +147,14 @@ public class Opf149ConsentScopeIdempotencyStepDefinitions {
                 "tpp-opf-149-alpha",
                 Set.of("openfinance:accounts.read", "accounts", "balances"),
                 consentOne.consentId(),
-                BASE_TIME.plus(Duration.ofHours(4)),
+                scenarioBaseTime.plus(Duration.ofHours(4)),
                 true
         );
         tppTwoToken = ConsentTokenContext.authenticated(
                 "tpp-opf-149-beta",
                 Set.of("openfinance:accounts.read", "accounts", "balances"),
                 consentOne.consentId(),
-                BASE_TIME.plus(Duration.ofHours(4)),
+                scenarioBaseTime.plus(Duration.ofHours(4)),
                 true
         );
         scopeConflictEx = null;
@@ -221,7 +228,7 @@ public class Opf149ConsentScopeIdempotencyStepDefinitions {
         assertEquals(ConsentStatus.AUTHORISED, unchanged.status());
         assertEquals(1L, unchanged.version());
         assertEquals("balances", idempotencyAdapter
-                .find("tpp-opf-149-alpha", committedConflictKey, BASE_TIME)
+                .find("tpp-opf-149-alpha", committedConflictKey, scenarioBaseTime)
                 .orElseThrow()
                 .requestedScope());
         assertTrue(enforcementService.verifyAuditIntegrity());
@@ -254,7 +261,7 @@ public class Opf149ConsentScopeIdempotencyStepDefinitions {
                 "tpp-opf-149-alpha",
                 Set.of("openfinance:accounts.read", "accounts", "balances"),
                 consentTwo.consentId(),
-                BASE_TIME.plus(Duration.ofHours(4)),
+                scenarioBaseTime.plus(Duration.ofHours(4)),
                 true
         );
         postTtlFirstResult = enforcementService.enforceScope(
@@ -265,7 +272,7 @@ public class Opf149ConsentScopeIdempotencyStepDefinitions {
                 auditAdapter,
                 observabilityAdapter,
                 idempotencyAdapter,
-                Clock.fixed(BASE_TIME.plusSeconds(configuredTtlSeconds + 5L), ZoneOffset.UTC),
+                Clock.fixed(scenarioBaseTime.plusSeconds(configuredTtlSeconds + 5L), ZoneOffset.UTC),
                 true,
                 50,
                 0.25d,
@@ -316,7 +323,7 @@ public class Opf149ConsentScopeIdempotencyStepDefinitions {
                 auditAdapter,
                 observabilityAdapter,
                 idempotencyAdapter,
-                Clock.fixed(BASE_TIME, ZoneOffset.UTC),
+                Clock.fixed(scenarioBaseTime, ZoneOffset.UTC),
                 true,
                 50,
                 0.90d,
@@ -337,7 +344,7 @@ public class Opf149ConsentScopeIdempotencyStepDefinitions {
                 "tpp-opf-149-alpha",
                 Set.of("openfinance:accounts.read", "accounts", "balances"),
                 consentTwo.consentId(),
-                BASE_TIME.plus(Duration.ofHours(4)),
+                scenarioBaseTime.plus(Duration.ofHours(4)),
                 true
         );
         CountDownLatch gate = new CountDownLatch(1);

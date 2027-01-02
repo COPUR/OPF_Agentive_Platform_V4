@@ -502,6 +502,211 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /open-banking/v3.1/aisp/consents/{consentId}/enforce:
+    post:
+      tags:
+        - Open Finance AISP
+      summary: Validate consent scope fail-closed with optional CAS version and client-scoped Idempotency-Key (OPF-134, OPF-139, OPF-147, OPF-149)
+      operationId: enforceConsentScope
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      x-required-audience: opf-open-finance-api
+      x-required-scopes:
+        - openfinance:accounts.read
+      x-allowed-identity-types:
+        - TPP
+      x-client-binding: required
+      parameters:
+        - name: consentId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: X-FAPI-Interaction-ID
+          in: header
+          required: false
+          schema:
+            type: string
+        - name: If-Match
+          in: header
+          required: false
+          schema:
+            type: string
+        - name: traceparent
+          in: header
+          required: false
+          schema:
+            type: string
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsentScopeEnforcementRequest'
+      responses:
+        '200':
+          description: Consent scope enforcement granted or safely replayed with idempotency evidence and SHA-256 audit hash.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentScopeEnforcementResponse'
+        '403':
+          description: Fail-closed token, scope, state, or Idempotency-Key validation denial.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Optimistic CAS version conflict or Idempotency-Key payload/in-progress conflict.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentScopeIdempotencyConflictErrorResponse'
+        '503':
+          description: Consent scope idempotency kill switch disabled while Idempotency-Key was supplied.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /open-banking/v3.1/aisp/consents/{consentId}/revoke:
+    post:
+      tags:
+        - Open Finance AISP
+      summary: Atomically revoke an Open Finance consent with CAS versioning and client-scoped idempotent retry protection (OPF-139, OPF-149)
+      operationId: revokeConsentAtomically
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      x-required-audience: opf-open-finance-api
+      x-required-scopes:
+        - openfinance:accounts.read
+      x-allowed-identity-types:
+        - TPP
+      x-client-binding: required
+      parameters:
+        - name: consentId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: X-FAPI-Interaction-ID
+          in: header
+          required: false
+          schema:
+            type: string
+        - name: If-Match
+          in: header
+          required: false
+          schema:
+            type: string
+        - name: traceparent
+          in: header
+          required: false
+          schema:
+            type: string
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+      responses:
+        '200':
+          description: Consent atomically revoked or safely replayed under matching Idempotency-Key without duplicate mutation.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentScopeRevocationResponse'
+        '403':
+          description: Fail-closed token, already-revoked state, or Idempotency-Key validation denial.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Optimistic CAS version conflict or Idempotency-Key payload/in-progress conflict.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentScopeIdempotencyConflictErrorResponse'
+        '503':
+          description: Consent scope idempotency kill switch disabled while Idempotency-Key was supplied.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /open-banking/v3.1/aisp/consents/{consentId}/idempotency/{idempotencyKey}:
+    get:
+      tags:
+        - Open Finance AISP
+      summary: Retrieve client-isolated idempotency ledger evidence for a consent scope enforcement or revocation key (OPF-149)
+      operationId: getConsentScopeIdempotencyRecord
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      x-required-audience: opf-open-finance-api
+      x-required-scopes:
+        - openfinance:accounts.read
+      x-allowed-identity-types:
+        - TPP
+      x-client-binding: required
+      parameters:
+        - name: consentId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: idempotencyKey
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+        - name: X-FAPI-Interaction-ID
+          in: header
+          required: false
+          schema:
+            type: string
+        - name: traceparent
+          in: header
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Active client-scoped idempotency record for the requested consent and key.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentScopeIdempotencyRecordResponse'
+        '401':
+          description: Missing or invalid OAuth2 token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: No active idempotency record found for the caller client and consent.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Consent scope idempotency kill switch disabled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /open-banking/v3.1/pisp/consents/diagnostics:
     get:
       tags:
@@ -3740,7 +3945,7 @@ components:
           type: string
         failureCategory:
           type: string
-          enum: [NONE, AUTH_FAILURE, CONSENT_STATE_FAILURE, SCOPE_VIOLATION, CONCURRENCY_CONFLICT, VALIDATION_FAILURE, RESOURCE_NOT_FOUND, SYSTEM_FAILURE]
+          enum: [NONE, AUTH_FAILURE, CONSENT_STATE_FAILURE, SCOPE_VIOLATION, CONCURRENCY_CONFLICT, IDEMPOTENCY_CONFLICT, VALIDATION_FAILURE, RESOURCE_NOT_FOUND, SYSTEM_FAILURE]
         retryable:
           type: boolean
         httpStatus:
@@ -3953,3 +4158,167 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PaymentBindingTelemetryEvent'
+    ConsentScopeEnforcementRequest:
+      type: object
+      properties:
+        requestedScope:
+          type: string
+        expectedVersion:
+          type: integer
+    ConsentScopeEnforcementResponse:
+      type: object
+      required:
+        - outcome
+        - reasonCode
+        - consentId
+        - consentVersion
+        - auditId
+        - auditSequence
+        - auditHash
+        - idempotentReplay
+        - originalAuditId
+      properties:
+        outcome:
+          type: string
+          enum: [GRANTED, DENIED]
+        reasonCode:
+          type: string
+        consentId:
+          type: string
+        requestedScope:
+          type: string
+        grantedScope:
+          type: string
+        consentVersion:
+          type: integer
+        auditId:
+          type: string
+        auditSequence:
+          type: integer
+        auditHash:
+          type: string
+        idempotentReplay:
+          type: boolean
+        idempotencyKey:
+          type: string
+        originalAuditId:
+          type: string
+    ConsentScopeRevocationResponse:
+      type: object
+      required:
+        - consentId
+        - status
+        - consentVersion
+        - auditId
+        - auditSequence
+        - auditHash
+        - idempotentReplay
+        - originalAuditId
+      properties:
+        consentId:
+          type: string
+        status:
+          type: string
+        consentVersion:
+          type: integer
+        auditId:
+          type: string
+        auditSequence:
+          type: integer
+        auditHash:
+          type: string
+        idempotentReplay:
+          type: boolean
+        idempotencyKey:
+          type: string
+        originalAuditId:
+          type: string
+    ConsentScopeIdempotencyRecordResponse:
+      type: object
+      required:
+        - idempotencyKey
+        - operation
+        - consentId
+        - payloadFingerprint
+        - outcome
+        - reasonCode
+        - consentVersion
+        - originalAuditId
+        - originalAuditHash
+        - replayCount
+        - createdAt
+        - expiresAt
+      properties:
+        idempotencyKey:
+          type: string
+        operation:
+          type: string
+        consentId:
+          type: string
+        requestedScope:
+          type: string
+        accountId:
+          type: string
+        expectedVersion:
+          type: integer
+        payloadFingerprint:
+          type: string
+        outcome:
+          type: string
+          enum: [GRANTED, DENIED]
+        reasonCode:
+          type: string
+        consentVersion:
+          type: integer
+        originalAuditId:
+          type: string
+        originalAuditHash:
+          type: string
+        replayCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        lastReplayedAt:
+          type: string
+          format: date-time
+    ConsentScopeIdempotencyConflictErrorResponse:
+      type: object
+      required:
+        - code
+        - message
+        - idempotencyKey
+        - expectedFingerprint
+        - actualFingerprint
+        - auditId
+        - auditHash
+        - failureCategory
+        - retryable
+        - traceId
+        - traceparent
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        idempotencyKey:
+          type: string
+        expectedFingerprint:
+          type: string
+        actualFingerprint:
+          type: string
+        auditId:
+          type: string
+        auditHash:
+          type: string
+        failureCategory:
+          type: string
+        retryable:
+          type: boolean
+        traceId:
+          type: string
+        traceparent:
+          type: string

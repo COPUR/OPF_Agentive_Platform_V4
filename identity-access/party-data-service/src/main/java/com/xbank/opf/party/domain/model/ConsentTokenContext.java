@@ -41,12 +41,20 @@ public record ConsentTokenContext(
         if (requestedScope == null || requestedScope.isBlank()) {
             return false;
         }
-        String target = requestedScope.trim().toLowerCase(Locale.ROOT);
-        for (String s : scopes) {
-            if (s != null && s.trim().toLowerCase(Locale.ROOT).equals(target)) {
-                return true;
+        String[] requiredTokens = requestedScope.trim().split("\\s+");
+        for (String required : requiredTokens) {
+            String target = required.trim().toLowerCase(Locale.ROOT);
+            boolean matched = false;
+            for (String s : scopes) {
+                if (s != null && s.trim().toLowerCase(Locale.ROOT).equals(target)) {
+                    matched = true;
+                    break;
+                }
+            }
+            if (!matched) {
+                return false;
             }
         }
-        return false;
+        return true;
     }
 }

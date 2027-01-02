@@ -93,6 +93,11 @@ class ConsentScopeIdempotencyTest {
             }
 
             @Override
+            public Optional<AispAccount> findAccountById(String accountId) {
+                return delegateAisp.findAccountById(accountId);
+            }
+
+            @Override
             public List<AispBalance> findBalances(String accountId, int limit) {
                 balanceFetches.incrementAndGet();
                 return delegateAisp.findBalances(accountId, limit);
@@ -214,9 +219,32 @@ class ConsentScopeIdempotencyTest {
         ConsentIdempotencyRecordNotFoundException nfEx = new ConsentIdempotencyRecordNotFoundException("not found");
         assertEquals("IDEMPOTENCY_RECORD_NOT_FOUND", nfEx.reasonCode());
 
-        // Adapter bounds & noop port
+        // Adapter bounds, default constructor, expiry pruning & noop port
         assertThrows(IllegalArgumentException.class, () -> new InMemoryConsentScopeIdempotencyAdapter(0));
         assertThrows(IllegalArgumentException.class, () -> new InMemoryConsentScopeIdempotencyAdapter(100_001));
+        InMemoryConsentScopeIdempotencyAdapter defaultAdapter = new InMemoryConsentScopeIdempotencyAdapter();
+        assertEquals(0, defaultAdapter.size());
+        assertTrue(defaultAdapter.recordReplay("tpp-1", "missing-key", BASE_TIME).isEmpty());
+        ConsentScopeIdempotencyPort.ReserveResult rInit = defaultAdapter.tryReserve("tpp-1", "k-exp", fp1, BASE_TIME);
+        defaultAdapter.commit("tpp-1", "k-exp", rInit.reservationToken(), rec);
+        defaultAdapter.commit("tpp-1", "k-exp", rInit.reservationToken(), rec);
+        assertEquals(1, defaultAdapter.size());
+        assertTrue(defaultAdapter.recordReplay("tpp-1", "k-exp", BASE_TIME.plusSeconds(120)).isEmpty());
+        assertEquals(0, defaultAdapter.size());
+        ConsentScopeIdempotencyPort.ReserveResult rExp2 = defaultAdapter.tryReserve("tpp-1", "k-exp2", fp1, BASE_TIME);
+        defaultAdapter.commit("tpp-1", "k-exp2", rExp2.reservationToken(), rec);
+        assertTrue(defaultAdapter.find("tpp-1", "k-exp2", BASE_TIME.plusSeconds(120)).isEmpty());
+        assertEquals(0, defaultAdapter.size());
+
+        // Blank scope fingerprint and backward-compatible 4-arg RevocationResult constructor
+        assertEquals(64, ConsentScopeIdempotencyRecord.computePayloadFingerprint(
+                "REVOKE_CONSENT", "c-1", "   ", null, null).length());
+        EnforceConsentScopeUseCase.RevocationResult legacyRev =
+                new EnforceConsentScopeUseCase.RevocationResult("c-1", ConsentStatus.REVOKED, 2L, null);
+        assertFalse(legacyRev.idempotentReplay());
+        assertNull(legacyRev.idempotencyKey());
+        assertNull(legacyRev.originalAuditId());
+
         ConsentScopeIdempotencyPort noop = ConsentScopeIdempotencyPort.noop();
         ConsentScopeIdempotencyPort.ReserveResult noopRes = noop.tryReserve("tpp-1", "k1", fp1, BASE_TIME);
         assertEquals(ConsentScopeIdempotencyPort.ReserveStatus.RESERVED, noopRes.status());
@@ -358,13 +386,41 @@ class ConsentScopeIdempotencyTest {
         assertEquals("IDEMPOTENCY_PAYLOAD_CONFLICT", inProgressDiffEx.reasonCode());
         idempotencyAdapter.releaseReservation("tpp-alpha", "idem-inflight", held.reservationToken());
 
-        // 5. requireIdempotencyKeyForRevocation=true rejects revocation without key
+        // 4b. Balance and revocation blank-input / payload-conflict / in-progress / invalid-lookup edge cases
+        assertEquals("INVALID_SCOPE_REQUEST", assertThrows(ConsentScopeEnforcementException.class, () ->
+                service.enforceAndReadBalances(c1.consentId(), "  ", tpp1C1, "ix-bal-blank", 1L, VALID_TRACEPARENT, "idem-bal-blank")).reasonCode());
+        assertEquals("IDEMPOTENCY_PAYLOAD_CONFLICT", assertThrows(ConsentScopeIdempotencyConflictException.class, () ->
+                service.enforceAndReadBalances(c1.consentId(), "OPF-ACC-001", tpp1C1, "ix-bal-conf", 1L, VALID_TRACEPARENT, "idem-c-1")).reasonCode());
+        String balFp = ConsentScopeIdempotencyRecord.computePayloadFingerprint(
+                "ENFORCE_BALANCES", c1.consentId(), "balances", "OPF-ACC-001", 1L);
+        ConsentScopeIdempotencyPort.ReserveResult heldBal = idempotencyAdapter.tryReserve("tpp-alpha", "idem-bal-inflight", balFp, BASE_TIME);
+        assertEquals("IDEMPOTENCY_IN_PROGRESS", assertThrows(ConsentScopeIdempotencyConflictException.class, () ->
+                service.enforceAndReadBalances(c1.consentId(), "OPF-ACC-001", tpp1C1, "ix-bal-ip", 1L, VALID_TRACEPARENT, "idem-bal-inflight")).reasonCode());
+        idempotencyAdapter.releaseReservation("tpp-alpha", "idem-bal-inflight", heldBal.reservationToken());
+
+        String revFp = ConsentScopeIdempotencyRecord.computePayloadFingerprint(
+                "REVOKE_CONSENT", c1.consentId(), "revoke", null, 1L);
+        ConsentScopeIdempotencyPort.ReserveResult heldRev = idempotencyAdapter.tryReserve("tpp-alpha", "idem-rev-inflight", revFp, BASE_TIME);
+        assertEquals("IDEMPOTENCY_IN_PROGRESS", assertThrows(ConsentScopeIdempotencyConflictException.class, () ->
+                service.revokeConsent(c1.consentId(), 1L, tpp1C1, "ix-rev-ip", VALID_TRACEPARENT, "idem-rev-inflight")).reasonCode());
+        idempotencyAdapter.releaseReservation("tpp-alpha", "idem-rev-inflight", heldRev.reservationToken());
+
+        assertEquals("INVALID_IDEMPOTENCY_KEY", assertThrows(ConsentScopeEnforcementException.class, () ->
+                service.getIdempotencyRecord(c1.consentId(), "bad key!", tpp1C1)).reasonCode());
+
+        // 5. requireIdempotencyKeyForRevocation=true rejects revocation without key (and 503 if kill switch off)
         ConsentScopeEnforcementService strictRevokeService = new ConsentScopeEnforcementService(
                 consentRepository, new InMemoryAispDataAdapter(), auditAdapter, observabilityAdapter, idempotencyAdapter,
                 Clock.fixed(BASE_TIME, ZoneOffset.UTC), true, 50, 0.50d, 4, true, Duration.ofMinutes(30), true);
         ConsentScopeEnforcementException missingRevokeKey = assertThrows(ConsentScopeEnforcementException.class, () ->
                 strictRevokeService.revokeConsent(c2.consentId(), 1L, tpp1C2, "ix-no-key", VALID_TRACEPARENT, null));
         assertEquals("IDEMPOTENCY_KEY_REQUIRED", missingRevokeKey.reasonCode());
+
+        ConsentScopeEnforcementService strictDisabledService = new ConsentScopeEnforcementService(
+                consentRepository, new InMemoryAispDataAdapter(), auditAdapter, observabilityAdapter, idempotencyAdapter,
+                Clock.fixed(BASE_TIME, ZoneOffset.UTC), true, 50, 0.50d, 4, false, Duration.ofMinutes(30), true);
+        assertThrows(ConsentIdempotencyDisabledException.class, () ->
+                strictDisabledService.revokeConsent(c2.consentId(), 1L, tpp1C2, "ix-no-key-dis", VALID_TRACEPARENT, null));
 
         // 6. Kill switch disabled: calls without key succeed; calls with key or lookup fail closed 503
         ConsentScopeEnforcementService disabledService = new ConsentScopeEnforcementService(

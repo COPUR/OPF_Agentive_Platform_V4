@@ -95,6 +95,10 @@ public class PartyModuleProperties {
 
     @NotNull
     @Valid
+    private final ConsentIdempotency consentIdempotency = new ConsentIdempotency();
+
+    @NotNull
+    @Valid
     private final PaymentBindingObservability paymentBindingObservability = new PaymentBindingObservability();
 
     public OpenFinanceSecurityProperties getSecurity() {
@@ -163,6 +167,10 @@ public class PartyModuleProperties {
 
     public ConsentObservability getConsentObservability() {
         return consentObservability;
+    }
+
+    public ConsentIdempotency getConsentIdempotency() {
+        return consentIdempotency;
     }
 
     public PaymentBindingObservability getPaymentBindingObservability() {
@@ -810,6 +818,52 @@ public class PartyModuleProperties {
 
         public void setMinAlertSamples(int minAlertSamples) {
             this.minAlertSamples = minAlertSamples;
+        }
+    }
+
+    public static class ConsentIdempotency {
+        private boolean enabled = true;
+
+        @Min(1)
+        @Max(100000)
+        private int maxEntries = 10000;
+
+        @Min(1)
+        @Max(604800)
+        private long ttlSeconds = 86400L;
+
+        private boolean requireKeyForRevocation = false;
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+
+        public int getMaxEntries() {
+            return maxEntries;
+        }
+
+        public void setMaxEntries(int maxEntries) {
+            this.maxEntries = maxEntries;
+        }
+
+        public long getTtlSeconds() {
+            return ttlSeconds;
+        }
+
+        public void setTtlSeconds(long ttlSeconds) {
+            this.ttlSeconds = ttlSeconds;
+        }
+
+        public boolean isRequireKeyForRevocation() {
+            return requireKeyForRevocation;
+        }
+
+        public void setRequireKeyForRevocation(boolean requireKeyForRevocation) {
+            this.requireKeyForRevocation = requireKeyForRevocation;
         }
     }
 

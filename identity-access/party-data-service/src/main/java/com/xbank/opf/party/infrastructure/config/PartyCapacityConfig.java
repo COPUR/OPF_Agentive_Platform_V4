@@ -29,6 +29,7 @@ import com.xbank.opf.party.domain.port.out.ConfirmationOfPayeePort;
 import com.xbank.opf.party.domain.port.out.ConformanceRepositoryPort;
 import com.xbank.opf.party.domain.port.out.ConsentRepositoryPort;
 import com.xbank.opf.party.domain.port.out.ConsentScopeAuditPort;
+import com.xbank.opf.party.domain.port.out.ConsentScopeIdempotencyPort;
 import com.xbank.opf.party.domain.port.out.ConsentScopeObservabilityPort;
 import com.xbank.opf.party.domain.port.out.DashboardTelemetryPort;
 import com.xbank.opf.party.domain.port.out.FxRepositoryPort;
@@ -45,7 +46,9 @@ import com.xbank.opf.party.domain.port.out.VrpRepositoryPort;
 import com.xbank.opf.party.domain.port.out.WebhookRepositoryPort;
 import com.xbank.opf.party.domain.port.out.WebhookSignerPort;
 import com.xbank.opf.party.domain.port.out.WebhookTransportPort;
+import com.xbank.opf.party.infrastructure.adapter.out.persistence.InMemoryConsentScopeIdempotencyAdapter;
 import java.time.Clock;
+import java.time.Duration;
 import java.util.LinkedHashSet;
 import java.util.stream.Collectors;
 import org.springframework.boot.mongodb.autoconfigure.MongoClientSettingsBuilderCustomizer;
@@ -226,6 +229,10 @@ public class PartyCapacityConfig {
     }
 
     @Bean
+    public ConsentScopeIdempotencyPort consentScopeIdempotencyPort(PartyModuleProperties properties) {
+        return new InMemoryConsentScopeIdempotencyAdapter(properties.getConsentIdempotency().getMaxEntries());
+    }
+
     public EnforceConsentScopeUseCase enforceConsentScopeUseCase(
             ConsentRepositoryPort consentRepositoryPort,
             AispDataPort aispDataPort,
@@ -233,17 +240,41 @@ public class PartyCapacityConfig {
             ConsentScopeObservabilityPort consentScopeObservabilityPort,
             PartyModuleProperties properties
     ) {
+        return enforceConsentScopeUseCase(
+                consentRepositoryPort,
+                aispDataPort,
+                consentScopeAuditPort,
+                consentScopeObservabilityPort,
+                consentScopeIdempotencyPort(properties),
+                properties
+        );
+    }
+
+    @Bean
+    public EnforceConsentScopeUseCase enforceConsentScopeUseCase(
+            ConsentRepositoryPort consentRepositoryPort,
+            AispDataPort aispDataPort,
+            ConsentScopeAuditPort consentScopeAuditPort,
+            ConsentScopeObservabilityPort consentScopeObservabilityPort,
+            ConsentScopeIdempotencyPort consentScopeIdempotencyPort,
+            PartyModuleProperties properties
+    ) {
         PartyModuleProperties.ConsentObservability obs = properties.getConsentObservability();
+        PartyModuleProperties.ConsentIdempotency idem = properties.getConsentIdempotency();
         return new ConsentScopeEnforcementService(
                 consentRepositoryPort,
                 aispDataPort,
                 consentScopeAuditPort,
                 consentScopeObservabilityPort,
+                consentScopeIdempotencyPort,
                 Clock.systemUTC(),
                 obs.isEnabled(),
                 obs.getMaxRecentFailures(),
                 obs.getAlertDenialRateThreshold(),
-                obs.getMinAlertSamples()
+                obs.getMinAlertSamples(),
+                idem.isEnabled(),
+                Duration.ofSeconds(idem.getTtlSeconds()),
+                idem.isRequireKeyForRevocation()
         );
     }
 

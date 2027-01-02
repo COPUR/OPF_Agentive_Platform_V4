@@ -104,6 +104,11 @@ opf:
     max-recent-failures: ${OPF_CONSENT_OBS_MAX_RECENT_FAILURES:50}
     alert-denial-rate-threshold: ${OPF_CONSENT_OBS_ALERT_DENIAL_RATE:0.25}
     min-alert-samples: ${OPF_CONSENT_OBS_MIN_ALERT_SAMPLES:4}
+  consent-idempotency:
+    enabled: ${OPF_CONSENT_IDEMPOTENCY_ENABLED:true}
+    max-entries: ${OPF_CONSENT_IDEMPOTENCY_MAX_ENTRIES:10000}
+    ttl-seconds: ${OPF_CONSENT_IDEMPOTENCY_TTL_SECONDS:86400}
+    require-key-for-revocation: ${OPF_CONSENT_IDEMPOTENCY_REQUIRE_KEY_FOR_REVOCATION:false}
   payment-binding-observability:
     enabled: ${OPF_PAYMENT_OBS_ENABLED:true}
     max-recent-failures: ${OPF_PAYMENT_OBS_MAX_RECENT_FAILURES:50}

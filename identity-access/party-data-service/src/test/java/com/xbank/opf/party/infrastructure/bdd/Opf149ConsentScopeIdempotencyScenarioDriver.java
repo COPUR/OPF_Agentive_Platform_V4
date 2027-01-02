@@ -73,6 +73,11 @@ final class Opf149ConsentScopeIdempotencyScenarioDriver {
             }
 
             @Override
+            public java.util.Optional<com.xbank.opf.party.domain.model.AispAccount> findAccountById(String accountId) {
+                return delegateAisp.findAccountById(accountId);
+            }
+
+            @Override
             public List<AispBalance> findBalances(String accountId, int limit) {
                 balanceFetchCount.incrementAndGet();
                 return delegateAisp.findBalances(accountId, limit);
