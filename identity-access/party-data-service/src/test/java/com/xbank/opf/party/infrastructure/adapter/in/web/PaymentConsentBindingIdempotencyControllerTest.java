@@ -205,11 +205,11 @@ class PaymentConsentBindingIdempotencyControllerTest {
                         .expiresAt(Instant.now().plusSeconds(600))
                         .claim("client_id", clientId)
                         .claim("identity_type", "TPP")
-                        .claim("scope", "openfinance:payments.write payments")
+                        .claim("scope", "openfinance:payments payments")
                         .claim("consent_id", consentId)
                         .claim("cnf", Map.of("x5t#S256", "thumbprint-151")))
                 .authorities(
-                        new SimpleGrantedAuthority("SCOPE_openfinance:payments.write"),
+                        new SimpleGrantedAuthority("SCOPE_openfinance:payments"),
                         new SimpleGrantedAuthority("IDENTITY_TPP"));
     }
 

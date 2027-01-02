@@ -101,6 +101,10 @@ public class PartyModuleProperties {
     @Valid
     private final PaymentBindingObservability paymentBindingObservability = new PaymentBindingObservability();
 
+    @NotNull
+    @Valid
+    private final PaymentBindingIdempotency paymentBindingIdempotency = new PaymentBindingIdempotency();
+
     public OpenFinanceSecurityProperties getSecurity() {
         return security;
     }
@@ -175,6 +179,10 @@ public class PartyModuleProperties {
 
     public PaymentBindingObservability getPaymentBindingObservability() {
         return paymentBindingObservability;
+    }
+
+    public PaymentBindingIdempotency getPaymentBindingIdempotency() {
+        return paymentBindingIdempotency;
     }
 
     @AssertTrue(message = "opf.keycloak.admin-base-url must not be blank when opf.idp.provider=keycloak")
@@ -917,6 +925,42 @@ public class PartyModuleProperties {
 
         public void setMinAlertSamples(int minAlertSamples) {
             this.minAlertSamples = minAlertSamples;
+        }
+    }
+
+    public static class PaymentBindingIdempotency {
+        private boolean enabled = true;
+
+        @Min(1)
+        @Max(100000)
+        private int maxEntries = 10000;
+
+        @Min(1)
+        @Max(604800)
+        private long ttlSeconds = 86400L;
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+
+        public int getMaxEntries() {
+            return maxEntries;
+        }
+
+        public void setMaxEntries(int maxEntries) {
+            this.maxEntries = maxEntries;
+        }
+
+        public long getTtlSeconds() {
+            return ttlSeconds;
+        }
+
+        public void setTtlSeconds(long ttlSeconds) {
+            this.ttlSeconds = ttlSeconds;
         }
     }
 }

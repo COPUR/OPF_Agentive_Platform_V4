@@ -39,6 +39,7 @@ import com.xbank.opf.party.domain.port.out.OzoneConnectAllowlistAuditPort;
 import com.xbank.opf.party.domain.port.out.OzoneConnectSecurityValidationStorePort;
 import com.xbank.opf.party.domain.port.out.PaymentBindingObservabilityPort;
 import com.xbank.opf.party.domain.port.out.PaymentConsentBindingAuditPort;
+import com.xbank.opf.party.domain.port.out.PaymentIdempotencyPort;
 import com.xbank.opf.party.domain.port.out.PaymentInitiationBindingPort;
 import com.xbank.opf.party.domain.port.out.SoftwareStatementVerifierPort;
 import com.xbank.opf.party.domain.port.out.TrustFrameworkRepositoryPort;
@@ -47,6 +48,7 @@ import com.xbank.opf.party.domain.port.out.WebhookRepositoryPort;
 import com.xbank.opf.party.domain.port.out.WebhookSignerPort;
 import com.xbank.opf.party.domain.port.out.WebhookTransportPort;
 import com.xbank.opf.party.infrastructure.adapter.out.persistence.InMemoryConsentScopeIdempotencyAdapter;
+import com.xbank.opf.party.infrastructure.adapter.out.persistence.InMemoryPaymentIdempotencyAdapter;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.LinkedHashSet;
@@ -207,6 +209,10 @@ public class PartyCapacityConfig {
     }
 
     @Bean
+    public PaymentIdempotencyPort paymentIdempotencyPort(PartyModuleProperties properties) {
+        return new InMemoryPaymentIdempotencyAdapter(properties.getPaymentBindingIdempotency().getMaxEntries());
+    }
+
     public BindPaymentInitiationConsentUseCase bindPaymentInitiationConsentUseCase(
             ConsentRepositoryPort consentRepositoryPort,
             PaymentInitiationBindingPort paymentInitiationBindingPort,
@@ -214,17 +220,40 @@ public class PartyCapacityConfig {
             PaymentBindingObservabilityPort paymentBindingObservabilityPort,
             PartyModuleProperties properties
     ) {
+        return bindPaymentInitiationConsentUseCase(
+                consentRepositoryPort,
+                paymentInitiationBindingPort,
+                paymentConsentBindingAuditPort,
+                paymentBindingObservabilityPort,
+                paymentIdempotencyPort(properties),
+                properties
+        );
+    }
+
+    @Bean
+    public BindPaymentInitiationConsentUseCase bindPaymentInitiationConsentUseCase(
+            ConsentRepositoryPort consentRepositoryPort,
+            PaymentInitiationBindingPort paymentInitiationBindingPort,
+            PaymentConsentBindingAuditPort paymentConsentBindingAuditPort,
+            PaymentBindingObservabilityPort paymentBindingObservabilityPort,
+            PaymentIdempotencyPort paymentIdempotencyPort,
+            PartyModuleProperties properties
+    ) {
         PartyModuleProperties.PaymentBindingObservability obs = properties.getPaymentBindingObservability();
+        PartyModuleProperties.PaymentBindingIdempotency idem = properties.getPaymentBindingIdempotency();
         return new PaymentInitiationConsentBindingService(
                 consentRepositoryPort,
                 paymentInitiationBindingPort,
                 paymentConsentBindingAuditPort,
                 paymentBindingObservabilityPort,
+                paymentIdempotencyPort,
                 Clock.systemUTC(),
                 obs.isEnabled(),
                 obs.getMaxRecentFailures(),
                 obs.getAlertDenialRateThreshold(),
-                obs.getMinAlertSamples()
+                obs.getMinAlertSamples(),
+                idem.isEnabled(),
+                Duration.ofSeconds(idem.getTtlSeconds())
         );
     }
 

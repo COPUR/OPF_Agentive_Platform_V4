@@ -810,6 +810,75 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /open-banking/v3.1/pisp/consents/{consentId}/idempotency/{idempotencyKey}:
+    get:
+      tags:
+        - Open Finance PISP
+      summary: Retrieve client-isolated and consent-bound idempotency ledger evidence for a PISP payment initiation key (OPF-151)
+      operationId: getPaymentBindingIdempotencyRecord
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      x-required-audience: opf-open-finance-api
+      x-required-scopes:
+        - openfinance:payments
+      x-allowed-identity-types:
+        - TPP
+      x-client-binding: required
+      parameters:
+        - name: consentId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: idempotencyKey
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+        - name: X-FAPI-Interaction-ID
+          in: header
+          required: false
+          schema:
+            type: string
+        - name: traceparent
+          in: header
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Active client-scoped payment initiation idempotency record for the requested consent and key.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentIdempotencyRecordResponse'
+        '401':
+          description: Missing or invalid OAuth2 token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Fail-closed token consent_id binding mismatch or invalid Idempotency-Key.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: No active payment idempotency record found for the caller client and consent.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Payment initiation idempotency kill switch disabled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /open-banking/v3.1/vrp/mandates:
     post:
       summary: Register server-enforced VRP billing mandate caps and allow-listed creditors (OF-J2)
@@ -4070,7 +4139,7 @@ components:
           type: string
         failureCategory:
           type: string
-          enum: [NONE, AUTH_FAILURE, CONSENT_STATE_FAILURE, SCOPE_VIOLATION, REPLAY_VIOLATION, IDEMPOTENCY_CONFLICT, VALIDATION_FAILURE, SYSTEM_FAILURE]
+          enum: [NONE, AUTH_FAILURE, CONSENT_STATE_FAILURE, SCOPE_VIOLATION, REPLAY_VIOLATION, CONCURRENCY_CONFLICT, IDEMPOTENCY_CONFLICT, VALIDATION_FAILURE, RESOURCE_NOT_FOUND, SYSTEM_FAILURE]
         retryable:
           type: boolean
         httpStatus:
@@ -4322,3 +4391,51 @@ components:
           type: string
         traceparent:
           type: string
+    PaymentIdempotencyRecordResponse:
+      type: object
+      required:
+        - idempotencyKey
+        - consentId
+        - paymentId
+        - payloadFingerprint
+        - creditorAccount
+        - amount
+        - currency
+        - status
+        - originalAuditId
+        - originalAuditHash
+        - replayCount
+        - createdAt
+        - expiresAt
+      properties:
+        idempotencyKey:
+          type: string
+        consentId:
+          type: string
+        paymentId:
+          type: string
+        payloadFingerprint:
+          type: string
+        creditorAccount:
+          type: string
+        amount:
+          type: number
+        currency:
+          type: string
+        status:
+          type: string
+        originalAuditId:
+          type: string
+        originalAuditHash:
+          type: string
+        replayCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        lastReplayedAt:
+          type: string
+          format: date-time

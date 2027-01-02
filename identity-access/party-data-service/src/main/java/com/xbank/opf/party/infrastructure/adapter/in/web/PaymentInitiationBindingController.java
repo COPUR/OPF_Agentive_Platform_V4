@@ -7,6 +7,9 @@ import com.xbank.opf.party.domain.model.PaymentBindingObservabilitySnapshot;
 import com.xbank.opf.party.domain.model.PaymentBindingTelemetryEvent;
 import com.xbank.opf.party.domain.model.PaymentConsentBindingAuditRecord;
 import com.xbank.opf.party.domain.model.PaymentConsentBindingException;
+import com.xbank.opf.party.domain.model.PaymentIdempotencyDisabledException;
+import com.xbank.opf.party.domain.model.PaymentIdempotencyRecord;
+import com.xbank.opf.party.domain.model.PaymentIdempotencyRecordNotFoundException;
 import com.xbank.opf.party.domain.model.PaymentInitiationBindingRequest;
 import com.xbank.opf.party.domain.model.PaymentInitiationReceipt;
 import java.math.BigDecimal;
@@ -39,6 +42,7 @@ public class PaymentInitiationBindingController {
 
     private static final String INTERACTION_HEADER = "X-FAPI-Interaction-ID";
     private static final String REPLAY_HEADER = "X-Idempotent-Replay";
+    private static final String IDEMPOTENCY_KEY_RESPONSE_HEADER = "X-Idempotency-Key";
     private static final String AUDIT_HASH_HEADER = "X-Audit-Chain-Hash";
     private static final String TRACEPARENT_HEADER = "traceparent";
     private static final String FAILURE_CATEGORY_HEADER = "X-Payment-Failure-Category";
@@ -84,8 +88,33 @@ public class PaymentInitiationBindingController {
                 .header(INTERACTION_HEADER, resolvedInteraction)
                 .header(TRACEPARENT_HEADER, resolvedTraceparent)
                 .header(REPLAY_HEADER, Boolean.toString(receipt.idempotentReplay()))
+                .header(IDEMPOTENCY_KEY_RESPONSE_HEADER, receipt.idempotencyKey())
                 .header(AUDIT_HASH_HEADER, receipt.auditHash())
                 .body(PaymentReceiptResponse.from(receipt));
+    }
+
+    @GetMapping("/{consentId}/idempotency/{idempotencyKey}")
+    public ResponseEntity<PaymentIdempotencyRecordResponse> getIdempotencyRecord(
+            @PathVariable String consentId,
+            @PathVariable String idempotencyKey,
+            @RequestHeader(value = INTERACTION_HEADER, required = false) String interactionId,
+            @RequestHeader(value = TRACEPARENT_HEADER, required = false) String traceparent,
+            Authentication authentication
+    ) {
+        String resolvedInteraction = resolveInteractionId(interactionId);
+        String resolvedTraceparent = PaymentBindingTelemetryEvent.normalizeOrGenerateTraceparent(traceparent);
+        Jwt jwt = extractJwt(authentication);
+        String clientId = extractClientId(jwt);
+        String boundConsentId = jwt == null ? null : jwt.getClaimAsString("consent_id");
+        PaymentIdempotencyRecord record = useCase
+                .getIdempotencyRecord(consentId, idempotencyKey, clientId, boundConsentId, resolvedInteraction, resolvedTraceparent)
+                .orElseThrow(() -> new PaymentIdempotencyRecordNotFoundException(
+                        "No active payment idempotency record found for consent " + consentId, resolvedTraceparent));
+        return ResponseEntity.ok()
+                .header(INTERACTION_HEADER, resolvedInteraction)
+                .header(TRACEPARENT_HEADER, resolvedTraceparent)
+                .header(IDEMPOTENCY_KEY_RESPONSE_HEADER, record.idempotencyKey())
+                .body(PaymentIdempotencyRecordResponse.from(record));
     }
 
     @GetMapping("/{consentId}/audit-trail")
@@ -189,6 +218,52 @@ public class PaymentInitiationBindingController {
                 ));
     }
 
+    @ExceptionHandler(PaymentIdempotencyRecordNotFoundException.class)
+    public ResponseEntity<BindingErrorResponse> handleIdempotencyRecordNotFound(
+            PaymentIdempotencyRecordNotFoundException ex
+    ) {
+        String resolvedTraceparent = PaymentBindingTelemetryEvent.normalizeOrGenerateTraceparent(ex.traceparent());
+        String traceId = PaymentBindingTelemetryEvent.extractTraceId(resolvedTraceparent);
+        PaymentBindingFailureCategory category = PaymentBindingFailureCategory.RESOURCE_NOT_FOUND;
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .header(TRACEPARENT_HEADER, resolvedTraceparent)
+                .header(FAILURE_CATEGORY_HEADER, category.name())
+                .header(RETRYABLE_HEADER, Boolean.toString(category.retryable()))
+                .body(new BindingErrorResponse(
+                        ex.reasonCode(),
+                        ex.getMessage(),
+                        "",
+                        "",
+                        category.name(),
+                        category.retryable(),
+                        traceId,
+                        resolvedTraceparent
+                ));
+    }
+
+    @ExceptionHandler(PaymentIdempotencyDisabledException.class)
+    public ResponseEntity<BindingErrorResponse> handleIdempotencyDisabled(
+            PaymentIdempotencyDisabledException ex
+    ) {
+        String resolvedTraceparent = PaymentBindingTelemetryEvent.normalizeOrGenerateTraceparent(ex.traceparent());
+        String traceId = PaymentBindingTelemetryEvent.extractTraceId(resolvedTraceparent);
+        PaymentBindingFailureCategory category = PaymentBindingFailureCategory.SYSTEM_FAILURE;
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .header(TRACEPARENT_HEADER, resolvedTraceparent)
+                .header(FAILURE_CATEGORY_HEADER, category.name())
+                .header(RETRYABLE_HEADER, Boolean.toString(category.retryable()))
+                .body(new BindingErrorResponse(
+                        ex.reasonCode(),
+                        ex.getMessage(),
+                        "",
+                        "",
+                        category.name(),
+                        category.retryable(),
+                        traceId,
+                        resolvedTraceparent
+                ));
+    }
+
     @ExceptionHandler(PaymentBindingObservabilityDisabledException.class)
     public ResponseEntity<BindingErrorResponse> handleObservabilityDisabled(
             PaymentBindingObservabilityDisabledException ex
@@ -271,6 +346,42 @@ public class PaymentInitiationBindingController {
                     receipt.auditSequence(),
                     receipt.auditHash(),
                     receipt.initiatedAt()
+            );
+        }
+    }
+
+    public record PaymentIdempotencyRecordResponse(
+            String idempotencyKey,
+            String consentId,
+            String paymentId,
+            String payloadFingerprint,
+            String creditorAccount,
+            BigDecimal amount,
+            String currency,
+            String status,
+            String originalAuditId,
+            String originalAuditHash,
+            long replayCount,
+            Instant createdAt,
+            Instant expiresAt,
+            Instant lastReplayedAt
+    ) {
+        static PaymentIdempotencyRecordResponse from(PaymentIdempotencyRecord record) {
+            return new PaymentIdempotencyRecordResponse(
+                    record.idempotencyKey(),
+                    record.consentId(),
+                    record.paymentId(),
+                    record.payloadFingerprint(),
+                    record.creditorAccount(),
+                    record.amount(),
+                    record.currency(),
+                    record.status(),
+                    record.originalAuditId(),
+                    record.originalAuditHash(),
+                    record.replayCount(),
+                    record.createdAt(),
+                    record.expiresAt(),
+                    record.lastReplayedAt()
             );
         }
     }

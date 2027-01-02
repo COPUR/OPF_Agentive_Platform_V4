@@ -2,7 +2,7 @@ package com.xbank.opf.party.domain.model;
 
 /**
  * Deterministic failure taxonomy for Open Finance payment initiation consent binding,
- * idempotency verification, and single-use replay protection observability (OPF-148).
+ * idempotency verification, and single-use replay protection observability (OPF-148 / OPF-151).
  */
 public enum PaymentBindingFailureCategory {
     NONE(200, false),
@@ -10,8 +10,10 @@ public enum PaymentBindingFailureCategory {
     CONSENT_STATE_FAILURE(403, false),
     SCOPE_VIOLATION(403, false),
     REPLAY_VIOLATION(403, false),
+    CONCURRENCY_CONFLICT(409, true),
     IDEMPOTENCY_CONFLICT(409, false),
     VALIDATION_FAILURE(403, false),
+    RESOURCE_NOT_FOUND(404, false),
     SYSTEM_FAILURE(503, true);
 
     private final int httpStatus;
@@ -43,10 +45,13 @@ public enum PaymentBindingFailureCategory {
                  "CONSENT_NOT_AUTHORISED" -> CONSENT_STATE_FAILURE;
             case "CONSENT_SCOPE_INSUFFICIENT" -> SCOPE_VIOLATION;
             case "CONSENT_ALREADY_CONSUMED" -> REPLAY_VIOLATION;
+            case "IDEMPOTENCY_IN_PROGRESS" -> CONCURRENCY_CONFLICT;
             case "IDEMPOTENCY_PAYLOAD_CONFLICT" -> IDEMPOTENCY_CONFLICT;
             case "IDEMPOTENCY_KEY_REQUIRED",
+                 "INVALID_IDEMPOTENCY_KEY",
                  "INVALID_PAYMENT_REQUEST",
                  "INVALID_DIAGNOSTIC_LIMIT" -> VALIDATION_FAILURE;
+            case "IDEMPOTENCY_RECORD_NOT_FOUND" -> RESOURCE_NOT_FOUND;
             default -> SYSTEM_FAILURE;
         };
     }

@@ -114,3 +114,7 @@ opf:
     max-recent-failures: ${OPF_PAYMENT_OBS_MAX_RECENT_FAILURES:50}
     alert-denial-rate-threshold: ${OPF_PAYMENT_OBS_ALERT_DENIAL_RATE:0.25}
     min-alert-samples: ${OPF_PAYMENT_OBS_MIN_ALERT_SAMPLES:4}
+  payment-binding-idempotency:
+    enabled: ${OPF_PAYMENT_IDEMPOTENCY_ENABLED:true}
+    max-entries: ${OPF_PAYMENT_IDEMPOTENCY_MAX_ENTRIES:10000}
+    ttl-seconds: ${OPF_PAYMENT_IDEMPOTENCY_TTL_SECONDS:86400}
