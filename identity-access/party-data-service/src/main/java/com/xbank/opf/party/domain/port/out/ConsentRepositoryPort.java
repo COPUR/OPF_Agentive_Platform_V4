@@ -12,6 +12,9 @@ public interface ConsentRepositoryPort {
      * Atomically replaces the stored consent only if its current version equals {@code expectedVersion}.
      */
     default boolean compareAndSet(Consent updated, long expectedVersion) {
+        if (updated == null) {
+            throw new IllegalArgumentException("Updated consent is required");
+        }
         Optional<Consent> existing = findById(updated.consentId());
         if (existing.isEmpty() || existing.get().version() != expectedVersion) {
             return false;

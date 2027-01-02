@@ -1,0 +1,3 @@
+# Verified false positive in historical RED commit 25f30e4 (WebMvc test correlation header X-FAPI-Interaction-ID).
+# Remediated in HEAD to "ix-139-02" (zero findings under gitleaks --no-git); non-force branch push policy preserves commit 25f30e4 until squash-merge.
+25f30e42b4b442e3854e05ddbc700001e6b81b99:identity-access/party-data-service/src/test/java/com/xbank/opf/party/infrastructure/adapter/in/web/ConsentScopeConcurrencyControllerTest.java:generic-api-key:70

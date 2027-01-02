@@ -28,6 +28,9 @@ public class InMemoryConsentRepository implements ConsentRepositoryPort {
 
     @Override
     public boolean compareAndSet(Consent updated, long expectedVersion) {
+        if (updated == null) {
+            throw new IllegalArgumentException("Updated consent is required");
+        }
         AtomicBoolean swapped = new AtomicBoolean(false);
         consents.compute(updated.consentId(), (id, existing) -> {
             if (existing == null || existing.version() != expectedVersion) {
