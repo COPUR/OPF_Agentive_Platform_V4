@@ -15,3 +15,21 @@ Feature: Open Finance consent scope validation and fail-closed token enforcement
     Given a malformed or out-of-policy request for "OPF-139"
     When the OPF domain validates the request
     Then it fails closed with an explicit error and zero state corruption
+
+  @concurrency @linearizable
+  Scenario: Concurrent AISP balance scope enforcements racing against atomic consent revocation remain strictly linearizable
+    Given an authorised Open Finance consent at version 1 with scopes "accounts balances"
+    When 16 concurrent scope enforcement calls race against an atomic revocation at version 1
+    Then the consent reaches version 2 in status "REVOKED" with zero post-revocation grants and a verified SHA-256 audit chain
+
+  @concurrency @cas-conflict
+  Scenario: Stale optimistic concurrency version fails closed with conflict and preserves committed consent state
+    Given an authorised Open Finance consent at version 1 with scopes "accounts balances"
+    When a scope enforcement request arrives with stale expected version 0
+    Then the request is rejected fail-closed with conflict reason "CONSENT_VERSION_CONFLICT" and version 1 stays intact
+
+  @concurrency @io-budget
+  Scenario: Concurrent consent scope enforcement satisfies bounded IO budget gates with zero filesystem scans and no N+1 queries
+    Given an authorised Open Finance consent at version 1 with scopes "accounts balances"
+    When 32 concurrent balance scope checks execute under the bounded repository IO probe
+    Then each request performs at most 1 repository read with zero filesystem scans and completes within 500 ms

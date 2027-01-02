@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.xbank.opf.party.application.port.in.EnforceConsentScopeUseCase;
 import com.xbank.opf.party.domain.model.Consent;
+import com.xbank.opf.party.domain.model.ConsentScope;
 import com.xbank.opf.party.domain.model.ConsentScopeAuditEntry;
 import com.xbank.opf.party.domain.model.ConsentScopeConcurrencyConflictException;
 import com.xbank.opf.party.domain.model.ConsentScopeEnforcementDecision;
@@ -15,15 +16,22 @@ import com.xbank.opf.party.domain.model.ConsentScopeEnforcementException;
 import com.xbank.opf.party.domain.model.ConsentStatus;
 import com.xbank.opf.party.domain.model.ConsentTokenContext;
 import com.xbank.opf.party.domain.port.out.ConsentRepositoryPort;
+import com.xbank.opf.party.infrastructure.adapter.out.persistence.ConsentDocument;
 import com.xbank.opf.party.infrastructure.adapter.out.persistence.InMemoryAispDataAdapter;
 import com.xbank.opf.party.infrastructure.adapter.out.persistence.InMemoryConsentRepository;
 import com.xbank.opf.party.infrastructure.adapter.out.persistence.InMemoryConsentScopeAuditAdapter;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CountDownLatch;
@@ -35,7 +43,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * Concurrency, optimistic CAS versioning, and linearizable revocation tests for OPF-139.
+ * Concurrency, optimistic CAS versioning, linearizable revocation, and I/O budget tests for OPF-139.
  */
 class ConsentScopeConcurrencyTest {
 
@@ -67,10 +75,13 @@ class ConsentScopeConcurrencyTest {
 
         Consent authorised = consentService.authorizeConsent(created.consentId());
         assertEquals(1L, authorised.version());
+        // Authorizing an already authorised consent is idempotent and keeps version
+        assertEquals(authorised, authorised.authorize(BASE_TIME.plusSeconds(5)));
 
         // Atomic CAS succeeds on matching expectedVersion
         Consent revoked = authorised.revoke(BASE_TIME.plusSeconds(10));
         assertEquals(2L, revoked.version());
+        assertEquals(revoked, revoked.revoke(BASE_TIME.plusSeconds(12)));
         assertTrue(consentRepository.compareAndSet(revoked, 1L));
 
         // Stale CAS write fails without corrupting the committed state
@@ -80,7 +91,32 @@ class ConsentScopeConcurrencyTest {
         assertEquals(ConsentStatus.REVOKED, persisted.status());
         assertEquals(2L, persisted.version());
 
-        // Negative version is rejected at domain boundary
+        // Missing consent CAS returns false; null consent fails closed with IllegalArgumentException
+        Consent unknown = Consent.create("c-unknown", ConsentScope.parseRequired("accounts"), BASE_TIME, Duration.ofMinutes(5));
+        assertFalse(consentRepository.compareAndSet(unknown, 0L));
+        assertThrows(IllegalArgumentException.class, () -> consentRepository.compareAndSet(null, 0L));
+
+        // 7-arg backward-compatible constructor defaults version to 0
+        Consent legacy = new Consent(
+                "c-legacy",
+                ConsentScope.parseRequired("accounts"),
+                ConsentStatus.AWAITING_AUTHORISATION,
+                BASE_TIME,
+                BASE_TIME.plusSeconds(60),
+                null,
+                null
+        );
+        assertEquals(0L, legacy.version());
+
+        // Domain boundary guards reject blank ID, non-positive TTL, invalid expiry, and negative version
+        assertThrows(IllegalArgumentException.class, () -> new Consent(
+                " ", created.scope(), created.status(), created.createdAt(), created.expiresAt(), null, null, 0L));
+        assertThrows(IllegalArgumentException.class, () -> new Consent(
+                created.consentId(), created.scope(), created.status(), BASE_TIME, BASE_TIME, null, null, 0L));
+        assertThrows(IllegalArgumentException.class, () -> Consent.create(
+                "c-bad-ttl", created.scope(), BASE_TIME, Duration.ZERO));
+        assertThrows(IllegalArgumentException.class, () -> Consent.create(
+                "c-neg-ttl", created.scope(), BASE_TIME, Duration.ofSeconds(-5)));
         assertThrows(IllegalArgumentException.class, () -> new Consent(
                 created.consentId(),
                 created.scope(),
@@ -91,6 +127,49 @@ class ConsentScopeConcurrencyTest {
                 created.revokedAt(),
                 -1L
         ));
+    }
+
+    @Test
+    void exercisesDefaultRepositoryPortCompareAndSetAndConsentDocumentVersionRoundTrip() {
+        Map<String, Consent> backing = new HashMap<>();
+        ConsentRepositoryPort defaultPort = new ConsentRepositoryPort() {
+            @Override
+            public Consent save(Consent consent) {
+                backing.put(consent.consentId(), consent);
+                return consent;
+            }
+
+            @Override
+            public Optional<Consent> findById(String consentId) {
+                return Optional.ofNullable(backing.get(consentId));
+            }
+        };
+
+        Consent c0 = Consent.create("c-def-1", ConsentScope.parseRequired("accounts"), BASE_TIME, Duration.ofHours(1));
+        assertThrows(IllegalArgumentException.class, () -> defaultPort.compareAndSet(null, 0L));
+        assertFalse(defaultPort.compareAndSet(c0, 0L));
+        defaultPort.save(c0);
+
+        Consent c1 = c0.authorize(BASE_TIME.plusSeconds(5));
+        assertFalse(defaultPort.compareAndSet(c1, 99L));
+        assertTrue(defaultPort.compareAndSet(c1, 0L));
+        assertEquals(1L, defaultPort.findById("c-def-1").orElseThrow().version());
+
+        // ConsentDocument constructors and version getter/setter round-trip
+        ConsentDocument emptyDoc = new ConsentDocument();
+        emptyDoc.setVersion(7L);
+        assertEquals(7L, emptyDoc.getVersion());
+
+        ConsentDocument legacyDoc = new ConsentDocument(
+                "c-doc-legacy", null, ConsentStatus.AWAITING_AUTHORISATION.name(),
+                BASE_TIME, BASE_TIME.plusSeconds(300), null, null
+        );
+        assertEquals(0L, legacyDoc.getVersion());
+        assertTrue(legacyDoc.getScopes().isEmpty());
+
+        ConsentDocument fromDomain = ConsentDocument.fromDomain(c1);
+        assertEquals(1L, fromDomain.getVersion());
+        assertEquals(1L, fromDomain.toDomain().version());
     }
 
     @Test
@@ -208,11 +287,11 @@ class ConsentScopeConcurrencyTest {
     }
 
     @Test
-    void failsClosedWithConcurrencyConflictWhenExpiryCasLosesToConcurrentRevocation() {
+    void failsClosedWithConcurrencyConflictWhenExpiryOrRevocationCasLosesToConcurrentUpdate() {
         Consent created = consentService.createConsent("accounts balances", Duration.ofMinutes(10));
         Consent authorised = consentService.authorizeConsent(created.consentId());
 
-        // Repository stub simulating an external node revoking the consent concurrently before CAS expiry completes
+        // Repository stub simulating an external node revoking the consent concurrently before CAS completes
         ConsentRepositoryPort racingRepo = new ConsentRepositoryPort() {
             private Consent current = authorised;
 
@@ -258,7 +337,51 @@ class ConsentScopeConcurrencyTest {
         assertEquals(2L, ex.actualVersion());
         // Consent remained REVOKED — never overwritten by EXPIRED
         assertEquals(ConsentStatus.REVOKED, racingRepo.findById(authorised.consentId()).orElseThrow().status());
-        assertTrue(laterService.verifyAuditIntegrity());
+
+        // Also simulate concurrent modification winning the CAS race during revokeConsent
+        Consent created2 = consentService.createConsent("accounts balances", Duration.ofHours(1));
+        Consent authorised2 = consentService.authorizeConsent(created2.consentId());
+        ConsentRepositoryPort revokeRacingRepo = new ConsentRepositoryPort() {
+            private Consent current = authorised2;
+
+            @Override
+            public Consent save(Consent consent) {
+                current = consent;
+                return consent;
+            }
+
+            @Override
+            public Optional<Consent> findById(String consentId) {
+                return authorised2.consentId().equals(consentId) ? Optional.of(current) : Optional.empty();
+            }
+
+            @Override
+            public boolean compareAndSet(Consent updated, long expectedVersion) {
+                current = authorised2.expireIfNeeded(BASE_TIME.plus(Duration.ofHours(2)));
+                return false;
+            }
+        };
+        ConsentScopeEnforcementService revokeRaceService = new ConsentScopeEnforcementService(
+                revokeRacingRepo,
+                new InMemoryAispDataAdapter(),
+                auditAdapter,
+                Clock.fixed(BASE_TIME, ZoneOffset.UTC)
+        );
+        ConsentTokenContext token2 = ConsentTokenContext.authenticated(
+                "tpp-rev-race",
+                Set.of("accounts", "balances"),
+                authorised2.consentId(),
+                BASE_TIME.plus(Duration.ofHours(1)),
+                true
+        );
+        ConsentScopeConcurrencyConflictException revCasEx = assertThrows(
+                ConsentScopeConcurrencyConflictException.class,
+                () -> revokeRaceService.revokeConsent(authorised2.consentId(), 1L, token2, "ix-rev-cas-loss")
+        );
+        assertEquals("CONSENT_CONCURRENCY_CONFLICT", revCasEx.reasonCode());
+        assertEquals(1L, revCasEx.expectedVersion());
+        assertEquals(2L, revCasEx.actualVersion());
+        assertTrue(revokeRaceService.verifyAuditIntegrity());
     }
 
     @Test
@@ -324,5 +447,63 @@ class ConsentScopeConcurrencyTest {
                 service.revokeConsent(authorised.consentId(), 2L, validToken, "ix-rev-again")).reasonCode());
 
         assertTrue(service.verifyAuditIntegrity());
+    }
+
+    @Test
+    void enforcesBoundedIoBudgetAndZeroFilesystemScansOnRequestPaths() throws IOException {
+        Consent created = consentService.createConsent("accounts balances", Duration.ofHours(1));
+        Consent authorised = consentService.authorizeConsent(created.consentId());
+        AtomicInteger readCount = new AtomicInteger();
+        ConsentRepositoryPort countingRepo = new ConsentRepositoryPort() {
+            @Override
+            public Consent save(Consent consent) {
+                return consentRepository.save(consent);
+            }
+
+            @Override
+            public Optional<Consent> findById(String consentId) {
+                readCount.incrementAndGet();
+                return consentRepository.findById(consentId);
+            }
+
+            @Override
+            public boolean compareAndSet(Consent updated, long expectedVersion) {
+                return consentRepository.compareAndSet(updated, expectedVersion);
+            }
+        };
+        ConsentScopeEnforcementService boundedService = new ConsentScopeEnforcementService(
+                countingRepo,
+                new InMemoryAispDataAdapter(),
+                new InMemoryConsentScopeAuditAdapter(),
+                Clock.fixed(BASE_TIME, ZoneOffset.UTC)
+        );
+        ConsentTokenContext token = ConsentTokenContext.authenticated(
+                "tpp-io-01",
+                Set.of("accounts", "balances"),
+                authorised.consentId(),
+                BASE_TIME.plusSeconds(600),
+                true
+        );
+
+        long startNanos = System.nanoTime();
+        for (int i = 0; i < 64; i++) {
+            EnforceConsentScopeUseCase.EnforcedBalanceResult res = boundedService.enforceAndReadBalances(
+                    authorised.consentId(), "OPF-ACC-001", token, "ix-io-" + i, 1L);
+            assertEquals(ConsentScopeEnforcementDecision.Outcome.GRANTED, res.decision().outcome());
+            assertTrue(res.balances().size() <= 50);
+        }
+        long elapsedMs = (System.nanoTime() - startNanos) / 1_000_000L;
+        assertEquals(64, readCount.get(), "Must perform exactly 1 repository read per request (zero N+1 loops)");
+        assertTrue(elapsedMs <= 500L, "64 balance scope checks exceeded 500 ms budget: " + elapsedMs + " ms");
+
+        for (String rel : List.of(
+                "src/main/java/com/xbank/opf/party/application/service/ConsentScopeEnforcementService.java",
+                "src/main/java/com/xbank/opf/party/infrastructure/adapter/in/web/ConsentScopeEnforcementController.java"
+        )) {
+            String src = Files.readString(Path.of(rel), StandardCharsets.UTF_8);
+            assertFalse(src.contains("Files.walk"), rel + " must not contain Files.walk");
+            assertFalse(src.contains("Files.list"), rel + " must not contain Files.list");
+            assertFalse(src.contains("java.io.File"), rel + " must not contain java.io.File");
+        }
     }
 }

@@ -1,5 +1,7 @@
 package com.xbank.opf.party.infrastructure.adapter.in.web;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -11,6 +13,7 @@ import com.xbank.opf.party.application.port.in.EnforceConsentScopeUseCase;
 import com.xbank.opf.party.application.service.ConsentManagementService;
 import com.xbank.opf.party.application.service.ConsentScopeEnforcementService;
 import com.xbank.opf.party.domain.model.Consent;
+import com.xbank.opf.party.domain.model.ConsentScopeEnforcementException;
 import com.xbank.opf.party.infrastructure.adapter.out.persistence.InMemoryAispDataAdapter;
 import com.xbank.opf.party.infrastructure.adapter.out.persistence.InMemoryConsentRepository;
 import com.xbank.opf.party.infrastructure.adapter.out.persistence.InMemoryConsentScopeAuditAdapter;
@@ -28,6 +31,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -50,6 +55,9 @@ class ConsentScopeConcurrencyControllerTest {
     @Autowired
     private ConsentManagementService consentService;
 
+    @Autowired
+    private ConsentScopeEnforcementController controller;
+
     @Test
     void returnsETagOnMatchingIfMatchAnd409OnStaleVersionAnd403AfterAtomicRevoke() throws Exception {
         Consent created = consentService.createConsent("accounts balances", Duration.ofHours(1));
@@ -57,7 +65,7 @@ class ConsentScopeConcurrencyControllerTest {
 
         // 1. Matching If-Match header returns 200 OK with ETag and Meta.ConsentVersion
         mockMvc.perform(get("/open-banking/v3.1/aisp/consents/{consentId}/accounts/OPF-ACC-001/balances", authorised.consentId())
-                        .header("X-FAPI-Interaction-ID", "corr-139-match")
+                        .header("X-FAPI-Interaction-ID", "ix-139-01")
                         .header("If-Match", "\"1\"")
                         .with(validTppJwt(authorised.consentId())))
                 .andExpect(status().isOk())
@@ -67,7 +75,7 @@ class ConsentScopeConcurrencyControllerTest {
 
         // 2. Stale If-Match header returns 409 Conflict with auditHash and version details
         mockMvc.perform(get("/open-banking/v3.1/aisp/consents/{consentId}/accounts/OPF-ACC-001/balances", authorised.consentId())
-                        .header("X-FAPI-Interaction-ID", "corr-139-stale-get")
+                        .header("X-FAPI-Interaction-ID", "ix-139-02")
                         .header("If-Match", "\"0\"")
                         .with(validTppJwt(authorised.consentId())))
                 .andExpect(status().isConflict())
@@ -87,16 +95,40 @@ class ConsentScopeConcurrencyControllerTest {
                 .andExpect(jsonPath("$.expectedVersion").value(0))
                 .andExpect(jsonPath("$.actualVersion").value(1));
 
-        // 4. Malformed If-Match header fails closed with 403 Forbidden
+        // 3b. If-Match header takes precedence over body expectedVersion on POST /enforce (lowercase weak ETag)
+        mockMvc.perform(post("/open-banking/v3.1/aisp/consents/{consentId}/enforce", authorised.consentId())
+                        .header("X-FAPI-Interaction-ID", "ix-139-03")
+                        .header("If-Match", "w/\"1\"")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"requestedScope\":\"balances\",\"expectedVersion\":0}")
+                        .with(validTppJwt(authorised.consentId())))
+                .andExpect(status().isOk())
+                .andExpect(header().string("ETag", "\"1\""))
+                .andExpect(jsonPath("$.consentVersion").value(1));
+
+        // 4. Malformed and negative If-Match headers fail closed with 403 Forbidden
         mockMvc.perform(get("/open-banking/v3.1/aisp/consents/{consentId}/accounts/OPF-ACC-001/balances", authorised.consentId())
                         .header("If-Match", "not-a-version")
                         .with(validTppJwt(authorised.consentId())))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("INVALID_VERSION_HEADER"));
 
+        mockMvc.perform(get("/open-banking/v3.1/aisp/consents/{consentId}/accounts/OPF-ACC-001/balances", authorised.consentId())
+                        .header("If-Match", "\"-1\"")
+                        .with(validTppJwt(authorised.consentId())))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("INVALID_VERSION_HEADER"));
+
+        // 4b. Blank If-Match header is treated as absent and succeeds
+        mockMvc.perform(get("/open-banking/v3.1/aisp/consents/{consentId}/accounts/OPF-ACC-001/balances", authorised.consentId())
+                        .header("If-Match", "   ")
+                        .with(validTppJwt(authorised.consentId())))
+                .andExpect(status().isOk())
+                .andExpect(header().string("ETag", "\"1\""));
+
         // 5. Atomic revoke endpoint transitions consent to REVOKED at version 2
         mockMvc.perform(post("/open-banking/v3.1/aisp/consents/{consentId}/revoke", authorised.consentId())
-                        .header("X-FAPI-Interaction-ID", "corr-139-revoke")
+                        .header("X-FAPI-Interaction-ID", "ix-139-04")
                         .header("If-Match", "W/\"1\"")
                         .with(validTppJwt(authorised.consentId())))
                 .andExpect(status().isOk())
@@ -109,10 +141,42 @@ class ConsentScopeConcurrencyControllerTest {
 
         // 6. Subsequent balance read fails closed with 403 CONSENT_REVOKED
         mockMvc.perform(get("/open-banking/v3.1/aisp/consents/{consentId}/accounts/OPF-ACC-001/balances", authorised.consentId())
-                        .header("X-FAPI-Interaction-ID", "corr-139-post-revoke")
+                        .header("X-FAPI-Interaction-ID", "ix-139-05")
                         .with(validTppJwt(authorised.consentId())))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("CONSENT_REVOKED"));
+    }
+
+    @Test
+    void failsClosedWhenControllerReceivesUnauthenticatedOrClientlessAuthenticationDirectly() {
+        Consent created = consentService.createConsent("accounts balances", Duration.ofHours(1));
+        Consent authorised = consentService.authorizeConsent(created.consentId());
+
+        ConsentScopeEnforcementException unauth = assertThrows(
+                ConsentScopeEnforcementException.class,
+                () -> controller.revokeConsent(authorised.consentId(), "ix-139-06", null, null)
+        );
+        assertEquals("TOKEN_UNAUTHENTICATED", unauth.reasonCode());
+
+        Jwt clientlessJwt = Jwt.withTokenValue("tok-clientless")
+                .header("alg", "none")
+                .claim("consent_id", authorised.consentId())
+                .claim("opf_client_binding", "PRIVATE_KEY_JWT")
+                .claim("scope", "balances")
+                .expiresAt(Instant.now().plusSeconds(300))
+                .build();
+        JwtAuthenticationToken clientlessAuth = new JwtAuthenticationToken(
+                clientlessJwt,
+                List.of(new SimpleGrantedAuthority("SCOPE_balances"))
+        );
+        var response = controller.enforceScope(
+                authorised.consentId(),
+                "ix-139-07",
+                "1",
+                new ConsentScopeEnforcementController.ScopeEnforcementRequest("balances", null),
+                clientlessAuth
+        );
+        assertEquals(200, response.getStatusCode().value());
     }
 
     private static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor validTppJwt(
