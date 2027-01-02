@@ -126,6 +126,45 @@ class PartyConfigValidationAndMigrationTest {
                 });
     }
 
+    @Test
+    void startupFailsFastWhenConsentRecoveryPolicyConfigIsInvalidAndBindsValidRecoveryProperties() {
+        new ApplicationContextRunner()
+                .withConfiguration(AutoConfigurations.of(ValidationAutoConfiguration.class))
+                .withUserConfiguration(PropertiesValidationConfig.class)
+                .withPropertyValues(
+                        "opf.consent.recovery.max-attempts=0",
+                        "opf.consent.recovery.circuit-failure-threshold=0",
+                        "opf.consent.recovery.circuit-open-seconds=0",
+                        "opf.consent.recovery.half-open-max-probes=0"
+                )
+                .run(context -> {
+                    assertNotNull(context.getStartupFailure(), "Expected startup failure for invalid recovery config");
+                    assertInstanceOf(
+                            BindValidationException.class,
+                            rootCause(context.getStartupFailure()),
+                            () -> "Expected BindValidationException root cause, got: " + context.getStartupFailure()
+                    );
+                });
+
+        new ApplicationContextRunner()
+                .withConfiguration(AutoConfigurations.of(ValidationAutoConfiguration.class))
+                .withUserConfiguration(PropertiesValidationConfig.class)
+                .withPropertyValues(
+                        "opf.consent.recovery.max-attempts=4",
+                        "opf.consent.recovery.circuit-failure-threshold=5",
+                        "opf.consent.recovery.circuit-open-seconds=45",
+                        "opf.consent.recovery.half-open-max-probes=2"
+                )
+                .run(context -> {
+                    assertNull(context.getStartupFailure());
+                    PartyModuleProperties props = context.getBean(PartyModuleProperties.class);
+                    assertEquals(4, props.getConsent().getRecovery().getMaxAttempts());
+                    assertEquals(5, props.getConsent().getRecovery().getCircuitFailureThreshold());
+                    assertEquals(45L, props.getConsent().getRecovery().getCircuitOpenSeconds());
+                    assertEquals(2, props.getConsent().getRecovery().getHalfOpenMaxProbes());
+                });
+    }
+
     private static Throwable rootCause(Throwable throwable) {
         Throwable cursor = throwable;
         while (cursor.getCause() != null) {
