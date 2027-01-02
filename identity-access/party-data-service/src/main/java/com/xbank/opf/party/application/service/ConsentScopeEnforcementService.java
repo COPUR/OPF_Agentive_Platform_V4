@@ -5,6 +5,7 @@ import com.xbank.opf.party.domain.model.AispAccountNotFoundException;
 import com.xbank.opf.party.domain.model.AispBalance;
 import com.xbank.opf.party.domain.model.Consent;
 import com.xbank.opf.party.domain.model.ConsentEnforcementFailureCategory;
+import com.xbank.opf.party.domain.model.ConsentIdempotencyDisabledException;
 import com.xbank.opf.party.domain.model.ConsentObservabilityDisabledException;
 import com.xbank.opf.party.domain.model.ConsentObservabilitySnapshot;
 import com.xbank.opf.party.domain.model.ConsentScope;
@@ -12,6 +13,8 @@ import com.xbank.opf.party.domain.model.ConsentScopeAuditEntry;
 import com.xbank.opf.party.domain.model.ConsentScopeConcurrencyConflictException;
 import com.xbank.opf.party.domain.model.ConsentScopeEnforcementDecision;
 import com.xbank.opf.party.domain.model.ConsentScopeEnforcementException;
+import com.xbank.opf.party.domain.model.ConsentScopeIdempotencyConflictException;
+import com.xbank.opf.party.domain.model.ConsentScopeIdempotencyRecord;
 import com.xbank.opf.party.domain.model.ConsentScopeTelemetryEvent;
 import com.xbank.opf.party.domain.model.ConsentStatus;
 import com.xbank.opf.party.domain.model.ConsentTokenContext;
@@ -19,11 +22,14 @@ import com.xbank.opf.party.domain.model.InvalidConsentScopeException;
 import com.xbank.opf.party.domain.port.out.AispDataPort;
 import com.xbank.opf.party.domain.port.out.ConsentRepositoryPort;
 import com.xbank.opf.party.domain.port.out.ConsentScopeAuditPort;
+import com.xbank.opf.party.domain.port.out.ConsentScopeIdempotencyPort;
 import com.xbank.opf.party.domain.port.out.ConsentScopeObservabilityPort;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.locks.ReentrantLock;
@@ -31,8 +37,9 @@ import java.util.concurrent.locks.ReentrantLock;
 /**
  * Single-domain hexagonal application service validating Open Finance consent scopes fail-closed,
  * serializing per-consent critical sections with bounded striped locks and optimistic CAS versioning,
- * appending every transition into a tamper-evident hash-chained audit trail, and emitting bounded
- * operational observability telemetry with fail-safe sink isolation (OPF-134, OPF-139, OPF-147).
+ * appending every transition into a tamper-evident hash-chained audit trail, emitting bounded
+ * operational observability telemetry with fail-safe sink isolation, and enforcing client-scoped
+ * idempotency with canonical payload fingerprinting (OPF-134, OPF-139, OPF-147, OPF-149).
  */
 public class ConsentScopeEnforcementService implements EnforceConsentScopeUseCase {
 
@@ -41,16 +48,22 @@ public class ConsentScopeEnforcementService implements EnforceConsentScopeUseCas
     private static final int HARD_MAX_RECENT_FAILURES = 500;
     private static final double DEFAULT_ALERT_DENIAL_RATE = 0.25d;
     private static final int DEFAULT_MIN_ALERT_SAMPLES = 4;
+    private static final Duration DEFAULT_IDEMPOTENCY_TTL = Duration.ofHours(24);
+    private static final String ANONYMOUS_CLIENT = "anonymous-client";
 
     private final ConsentRepositoryPort consentRepository;
     private final AispDataPort aispDataPort;
     private final ConsentScopeAuditPort auditPort;
     private final ConsentScopeObservabilityPort observabilityPort;
+    private final ConsentScopeIdempotencyPort idempotencyPort;
     private final Clock clock;
     private final boolean observabilityEnabled;
     private final int maxRecentFailures;
     private final double alertDenialRateThreshold;
     private final int minAlertSamples;
+    private final boolean idempotencyEnabled;
+    private final Duration idempotencyTtl;
+    private final boolean requireIdempotencyKeyForRevocation;
     private final ReentrantLock[] consentLocks;
     private final AtomicLong sinkFailureCount = new AtomicLong();
 
@@ -65,11 +78,15 @@ public class ConsentScopeEnforcementService implements EnforceConsentScopeUseCas
                 aispDataPort,
                 auditPort,
                 ConsentScopeObservabilityPort.noop(),
+                ConsentScopeIdempotencyPort.noop(),
                 clock,
                 true,
                 DEFAULT_MAX_RECENT_FAILURES,
                 DEFAULT_ALERT_DENIAL_RATE,
-                DEFAULT_MIN_ALERT_SAMPLES
+                DEFAULT_MIN_ALERT_SAMPLES,
+                true,
+                DEFAULT_IDEMPOTENCY_TTL,
+                false
         );
     }
 
@@ -85,11 +102,15 @@ public class ConsentScopeEnforcementService implements EnforceConsentScopeUseCas
                 aispDataPort,
                 auditPort,
                 observabilityPort,
+                ConsentScopeIdempotencyPort.noop(),
                 clock,
                 true,
                 DEFAULT_MAX_RECENT_FAILURES,
                 DEFAULT_ALERT_DENIAL_RATE,
-                DEFAULT_MIN_ALERT_SAMPLES
+                DEFAULT_MIN_ALERT_SAMPLES,
+                true,
+                DEFAULT_IDEMPOTENCY_TTL,
+                false
         );
     }
 
@@ -104,10 +125,43 @@ public class ConsentScopeEnforcementService implements EnforceConsentScopeUseCas
             double alertDenialRateThreshold,
             int minAlertSamples
     ) {
+        this(
+                consentRepository,
+                aispDataPort,
+                auditPort,
+                observabilityPort,
+                ConsentScopeIdempotencyPort.noop(),
+                clock,
+                observabilityEnabled,
+                maxRecentFailures,
+                alertDenialRateThreshold,
+                minAlertSamples,
+                true,
+                DEFAULT_IDEMPOTENCY_TTL,
+                false
+        );
+    }
+
+    public ConsentScopeEnforcementService(
+            ConsentRepositoryPort consentRepository,
+            AispDataPort aispDataPort,
+            ConsentScopeAuditPort auditPort,
+            ConsentScopeObservabilityPort observabilityPort,
+            ConsentScopeIdempotencyPort idempotencyPort,
+            Clock clock,
+            boolean observabilityEnabled,
+            int maxRecentFailures,
+            double alertDenialRateThreshold,
+            int minAlertSamples,
+            boolean idempotencyEnabled,
+            Duration idempotencyTtl,
+            boolean requireIdempotencyKeyForRevocation
+    ) {
         this.consentRepository = Objects.requireNonNull(consentRepository, "consentRepository is required");
         this.aispDataPort = Objects.requireNonNull(aispDataPort, "aispDataPort is required");
         this.auditPort = Objects.requireNonNull(auditPort, "auditPort is required");
         this.observabilityPort = Objects.requireNonNull(observabilityPort, "observabilityPort is required");
+        this.idempotencyPort = Objects.requireNonNull(idempotencyPort, "idempotencyPort is required");
         this.clock = Objects.requireNonNull(clock, "clock is required");
         if (maxRecentFailures < 1 || maxRecentFailures > HARD_MAX_RECENT_FAILURES) {
             throw new IllegalArgumentException(
@@ -121,10 +175,16 @@ public class ConsentScopeEnforcementService implements EnforceConsentScopeUseCas
         if (minAlertSamples < 1) {
             throw new IllegalArgumentException("minAlertSamples must be >= 1");
         }
+        if (idempotencyTtl == null || idempotencyTtl.isZero() || idempotencyTtl.isNegative()) {
+            throw new IllegalArgumentException("idempotencyTtl must be strictly positive");
+        }
         this.observabilityEnabled = observabilityEnabled;
         this.maxRecentFailures = maxRecentFailures;
         this.alertDenialRateThreshold = alertDenialRateThreshold;
         this.minAlertSamples = minAlertSamples;
+        this.idempotencyEnabled = idempotencyEnabled;
+        this.idempotencyTtl = idempotencyTtl;
+        this.requireIdempotencyKeyForRevocation = requireIdempotencyKeyForRevocation;
         this.consentLocks = new ReentrantLock[LOCK_STRIPES];
         for (int i = 0; i < LOCK_STRIPES; i++) {
             this.consentLocks[i] = new ReentrantLock();
@@ -138,7 +198,8 @@ public class ConsentScopeEnforcementService implements EnforceConsentScopeUseCas
             ConsentTokenContext tokenContext,
             String interactionId,
             Long expectedVersion,
-            String traceparent
+            String traceparent,
+            String idempotencyKey
     ) {
         long startNanos = System.nanoTime();
         Instant now = clock.instant();
@@ -167,61 +228,163 @@ public class ConsentScopeEnforcementService implements EnforceConsentScopeUseCas
                     "INVALID_SCOPE_REQUEST", ex.getMessage(), normalizedTraceparent, startNanos, now);
         }
 
+        String validatedKey = validateOptionalIdempotencyKey(
+                "ENFORCE_SCOPE", trimmedConsentId, clientId, interactionId, trimmedScope,
+                idempotencyKey, normalizedTraceparent, startNanos, now);
+        String effectiveClientId = resolveEffectiveClientId(clientId);
+
         ReentrantLock stripeLock = lockFor(trimmedConsentId);
         stripeLock.lock();
         try {
-            Consent consent = consentRepository.findById(trimmedConsentId).orElse(null);
-            if (consent == null) {
-                throw deny("ENFORCE_SCOPE", trimmedConsentId, clientId, interactionId, trimmedScope, null,
-                        "CONSENT_NOT_FOUND", "Consent not found: " + trimmedConsentId,
-                        normalizedTraceparent, startNanos, now);
+            if (validatedKey != null) {
+                String fingerprint = ConsentScopeIdempotencyRecord.computePayloadFingerprint(
+                        "ENFORCE_SCOPE", trimmedConsentId, parsedRequested.asOAuthScope(), null, expectedVersion);
+                ConsentScopeIdempotencyPort.ReserveResult reserve =
+                        idempotencyPort.tryReserve(effectiveClientId, validatedKey, fingerprint, now);
+                if (reserve.status() == ConsentScopeIdempotencyPort.ReserveStatus.PAYLOAD_CONFLICT) {
+                    throw denyIdempotencyConflict(
+                            "ENFORCE_SCOPE", trimmedConsentId, clientId, interactionId, trimmedScope,
+                            reserve.existingRecord() == null ? null : reserve.existingRecord().grantedScope(),
+                            "IDEMPOTENCY_PAYLOAD_CONFLICT",
+                            "Idempotency-Key was already used with a different consent scope enforcement request",
+                            validatedKey, reserve.existingFingerprint(), fingerprint,
+                            normalizedTraceparent, startNanos, now);
+                }
+                if (reserve.status() == ConsentScopeIdempotencyPort.ReserveStatus.IN_PROGRESS_CONFLICT) {
+                    throw denyIdempotencyConflict(
+                            "ENFORCE_SCOPE", trimmedConsentId, clientId, interactionId, trimmedScope, null,
+                            "IDEMPOTENCY_IN_PROGRESS",
+                            "An identical idempotent consent scope enforcement request is currently in progress",
+                            validatedKey, fingerprint, fingerprint,
+                            normalizedTraceparent, startNanos, now);
+                }
+                if (reserve.status() == ConsentScopeIdempotencyPort.ReserveStatus.REPLAY_MATCH) {
+                    ConsentScopeIdempotencyRecord existing = reserve.existingRecord();
+                    // Fail-closed live consent verification: revoked or expired consent never grants on replay.
+                    Consent refreshed = validateLiveConsentForScope(
+                            "ENFORCE_SCOPE", trimmedConsentId, trimmedScope, parsedRequested,
+                            tokenContext, clientId, interactionId, null,
+                            normalizedTraceparent, startNanos, now);
+                    idempotencyPort.recordReplay(effectiveClientId, validatedKey, now);
+                    String replayAuditId = "aud-scope-" + UUID.randomUUID();
+                    ConsentScopeAuditEntry replayEntry = auditPort.append(
+                            replayAuditId,
+                            trimmedConsentId,
+                            clientId,
+                            interactionId,
+                            ConsentScopeEnforcementDecision.Outcome.GRANTED,
+                            "CONSENT_SCOPE_IDEMPOTENT_REPLAY",
+                            trimmedScope,
+                            refreshed.scope().asOAuthScope(),
+                            now
+                    );
+                    ConsentScopeEnforcementDecision decision = new ConsentScopeEnforcementDecision(
+                            ConsentScopeEnforcementDecision.Outcome.GRANTED,
+                            "CONSENT_SCOPE_IDEMPOTENT_REPLAY",
+                            trimmedConsentId,
+                            existing.requestedScope(),
+                            existing.grantedScope(),
+                            clientId,
+                            interactionId,
+                            existing.createdAt()
+                    );
+                    emitTelemetry(
+                            "ENFORCE_SCOPE",
+                            trimmedConsentId,
+                            clientId,
+                            interactionId,
+                            normalizedTraceparent,
+                            ConsentScopeEnforcementDecision.Outcome.GRANTED,
+                            "CONSENT_SCOPE_IDEMPOTENT_REPLAY",
+                            elapsedMicros(startNanos),
+                            replayAuditId,
+                            replayEntry.entryHash(),
+                            now
+                    );
+                    return new EnforcedScopeResult(
+                            decision, replayEntry, existing.consentVersion(), true, validatedKey, existing.originalAuditId());
+                }
+
+                boolean committed = false;
+                try {
+                    Consent refreshed = validateLiveConsentForScope(
+                            "ENFORCE_SCOPE", trimmedConsentId, trimmedScope, parsedRequested,
+                            tokenContext, clientId, interactionId, expectedVersion,
+                            normalizedTraceparent, startNanos, now);
+                    String grantedScope = refreshed.scope().asOAuthScope();
+                    String auditId = "aud-scope-" + UUID.randomUUID();
+                    ConsentScopeAuditEntry entry = auditPort.append(
+                            auditId,
+                            trimmedConsentId,
+                            clientId,
+                            interactionId,
+                            ConsentScopeEnforcementDecision.Outcome.GRANTED,
+                            "CONSENT_SCOPE_GRANTED",
+                            trimmedScope,
+                            grantedScope,
+                            now
+                    );
+                    ConsentScopeIdempotencyRecord record = new ConsentScopeIdempotencyRecord(
+                            effectiveClientId,
+                            validatedKey,
+                            "ENFORCE_SCOPE",
+                            trimmedConsentId,
+                            trimmedScope,
+                            grantedScope,
+                            null,
+                            expectedVersion,
+                            fingerprint,
+                            ConsentScopeEnforcementDecision.Outcome.GRANTED,
+                            "CONSENT_SCOPE_GRANTED",
+                            refreshed.status(),
+                            refreshed.version(),
+                            auditId,
+                            entry.entryHash(),
+                            List.of(),
+                            0L,
+                            now,
+                            now.plus(idempotencyTtl),
+                            null
+                    );
+                    idempotencyPort.commit(effectiveClientId, validatedKey, reserve.reservationToken(), record);
+                    committed = true;
+
+                    ConsentScopeEnforcementDecision decision = new ConsentScopeEnforcementDecision(
+                            ConsentScopeEnforcementDecision.Outcome.GRANTED,
+                            "CONSENT_SCOPE_GRANTED",
+                            trimmedConsentId,
+                            trimmedScope,
+                            grantedScope,
+                            clientId,
+                            interactionId,
+                            now
+                    );
+                    emitTelemetry(
+                            "ENFORCE_SCOPE",
+                            trimmedConsentId,
+                            clientId,
+                            interactionId,
+                            normalizedTraceparent,
+                            ConsentScopeEnforcementDecision.Outcome.GRANTED,
+                            "CONSENT_SCOPE_GRANTED",
+                            elapsedMicros(startNanos),
+                            auditId,
+                            entry.entryHash(),
+                            now
+                    );
+                    return new EnforcedScopeResult(decision, entry, refreshed.version(), false, validatedKey, auditId);
+                } finally {
+                    if (!committed) {
+                        idempotencyPort.releaseReservation(effectiveClientId, validatedKey, reserve.reservationToken());
+                    }
+                }
             }
 
-            Consent refreshed = consent.expireIfNeeded(now);
-            if (!refreshed.equals(consent) && !consentRepository.compareAndSet(refreshed, consent.version())) {
-                long actualVersion = consentRepository.findById(trimmedConsentId)
-                        .map(Consent::version)
-                        .orElse(consent.version());
-                throw denyConflict("ENFORCE_SCOPE", trimmedConsentId, clientId, interactionId, trimmedScope,
-                        consent.scope().asOAuthScope(), "CONSENT_CONCURRENCY_CONFLICT",
-                        "Concurrent consent state modification detected during expiry evaluation",
-                        consent.version(), actualVersion, normalizedTraceparent, startNanos, now);
-            }
-
+            Consent refreshed = validateLiveConsentForScope(
+                    "ENFORCE_SCOPE", trimmedConsentId, trimmedScope, parsedRequested,
+                    tokenContext, clientId, interactionId, expectedVersion,
+                    normalizedTraceparent, startNanos, now);
             String grantedScope = refreshed.scope().asOAuthScope();
-            if (expectedVersion != null && refreshed.version() != expectedVersion) {
-                throw denyConflict("ENFORCE_SCOPE", trimmedConsentId, clientId, interactionId, trimmedScope,
-                        grantedScope, "CONSENT_VERSION_CONFLICT",
-                        "Stale consent version: expected " + expectedVersion + " but current is " + refreshed.version(),
-                        expectedVersion, refreshed.version(), normalizedTraceparent, startNanos, now);
-            }
-
-            if (refreshed.status() == ConsentStatus.EXPIRED) {
-                throw deny("ENFORCE_SCOPE", trimmedConsentId, clientId, interactionId, trimmedScope, grantedScope,
-                        "CONSENT_EXPIRED", "Consent has expired; re-authentication is required",
-                        normalizedTraceparent, startNanos, now);
-            }
-            if (refreshed.status() == ConsentStatus.REVOKED) {
-                throw deny("ENFORCE_SCOPE", trimmedConsentId, clientId, interactionId, trimmedScope, grantedScope,
-                        "CONSENT_REVOKED", "Consent has been revoked",
-                        normalizedTraceparent, startNanos, now);
-            }
-            if (refreshed.status() != ConsentStatus.AUTHORISED) {
-                throw deny("ENFORCE_SCOPE", trimmedConsentId, clientId, interactionId, trimmedScope, grantedScope,
-                        "CONSENT_NOT_AUTHORISED", "Consent is not authorised",
-                        normalizedTraceparent, startNanos, now);
-            }
-            if (!refreshed.scope().includes(parsedRequested)) {
-                throw deny("ENFORCE_SCOPE", trimmedConsentId, clientId, interactionId, trimmedScope, grantedScope,
-                        "CONSENT_SCOPE_INSUFFICIENT", "Requested scope exceeds authorised consent scope",
-                        normalizedTraceparent, startNanos, now);
-            }
-            if (!tokenContext.hasScope(trimmedScope)) {
-                throw deny("ENFORCE_SCOPE", trimmedConsentId, clientId, interactionId, trimmedScope, grantedScope,
-                        "TOKEN_SCOPE_INSUFFICIENT", "Access token does not include requested scope",
-                        normalizedTraceparent, startNanos, now);
-            }
-
             String auditId = "aud-scope-" + UUID.randomUUID();
             ConsentScopeAuditEntry entry = auditPort.append(
                     auditId,
@@ -270,30 +433,231 @@ public class ConsentScopeEnforcementService implements EnforceConsentScopeUseCas
             ConsentTokenContext tokenContext,
             String interactionId,
             Long expectedVersion,
-            String traceparent
+            String traceparent,
+            String idempotencyKey
     ) {
         long startNanos = System.nanoTime();
         String normalizedTraceparent = ConsentScopeTelemetryEvent.normalizeOrGenerateTraceparent(traceparent);
-        EnforcedScopeResult enforced = enforceScope(
-                consentId, "balances", tokenContext, interactionId, expectedVersion, normalizedTraceparent);
-        List<AispBalance> balances = aispDataPort.findBalances(accountId, 50);
-        if (balances.isEmpty()) {
-            emitTelemetry(
-                    "ENFORCE_BALANCES",
-                    trimOrNull(consentId),
-                    tokenContext == null ? null : tokenContext.clientId(),
-                    interactionId,
-                    normalizedTraceparent,
-                    ConsentScopeEnforcementDecision.Outcome.DENIED,
-                    "ACCOUNT_NOT_FOUND",
-                    elapsedMicros(startNanos),
-                    enforced.auditEntry().auditId(),
-                    enforced.auditEntry().entryHash(),
-                    clock.instant()
-            );
-            throw new AispAccountNotFoundException("Account balances not found for account: " + accountId);
+        if (idempotencyKey == null) {
+            EnforcedScopeResult enforced = enforceScope(
+                    consentId, "balances", tokenContext, interactionId, expectedVersion, normalizedTraceparent, null);
+            List<AispBalance> balances = aispDataPort.findBalances(accountId, 50);
+            if (balances.isEmpty()) {
+                emitTelemetry(
+                        "ENFORCE_BALANCES",
+                        trimOrNull(consentId),
+                        tokenContext == null ? null : tokenContext.clientId(),
+                        interactionId,
+                        normalizedTraceparent,
+                        ConsentScopeEnforcementDecision.Outcome.DENIED,
+                        "ACCOUNT_NOT_FOUND",
+                        elapsedMicros(startNanos),
+                        enforced.auditEntry().auditId(),
+                        enforced.auditEntry().entryHash(),
+                        clock.instant()
+                );
+                throw new AispAccountNotFoundException("Account balances not found for account: " + accountId);
+            }
+            return new EnforcedBalanceResult(
+                    enforced.decision(), balances, enforced.auditEntry(), enforced.consentVersion());
         }
-        return new EnforcedBalanceResult(enforced.decision(), balances, enforced.auditEntry(), enforced.consentVersion());
+
+        Instant now = clock.instant();
+        String clientId = tokenContext == null ? null : tokenContext.clientId();
+        String trimmedConsentId = trimOrNull(consentId);
+        String trimmedAccountId = trimOrNull(accountId);
+
+        validateTokenPreconditions(
+                "ENFORCE_BALANCES", trimmedConsentId, clientId, interactionId, "balances",
+                tokenContext, normalizedTraceparent, startNanos, now);
+        if (trimmedConsentId == null || trimmedAccountId == null) {
+            throw deny("ENFORCE_BALANCES", trimmedConsentId, clientId, interactionId, "balances", null,
+                    "INVALID_SCOPE_REQUEST", "Consent ID and account ID are required",
+                    normalizedTraceparent, startNanos, now);
+        }
+        validateTokenConsentBinding(
+                "ENFORCE_BALANCES", trimmedConsentId, clientId, interactionId, "balances",
+                tokenContext, normalizedTraceparent, startNanos, now);
+        String validatedKey = validateOptionalIdempotencyKey(
+                "ENFORCE_BALANCES", trimmedConsentId, clientId, interactionId, "balances",
+                idempotencyKey, normalizedTraceparent, startNanos, now);
+
+        String effectiveClientId = resolveEffectiveClientId(clientId);
+        ConsentScope balancesScope = ConsentScope.parseRequired("balances");
+        String fingerprint = ConsentScopeIdempotencyRecord.computePayloadFingerprint(
+                "ENFORCE_BALANCES", trimmedConsentId, "balances", trimmedAccountId, expectedVersion);
+
+        ReentrantLock stripeLock = lockFor(trimmedConsentId);
+        stripeLock.lock();
+        try {
+            ConsentScopeIdempotencyPort.ReserveResult reserve =
+                    idempotencyPort.tryReserve(effectiveClientId, validatedKey, fingerprint, now);
+            if (reserve.status() == ConsentScopeIdempotencyPort.ReserveStatus.PAYLOAD_CONFLICT) {
+                throw denyIdempotencyConflict(
+                        "ENFORCE_BALANCES", trimmedConsentId, clientId, interactionId, "balances",
+                        reserve.existingRecord() == null ? null : reserve.existingRecord().grantedScope(),
+                        "IDEMPOTENCY_PAYLOAD_CONFLICT",
+                        "Idempotency-Key was already used with a different balance enforcement request",
+                        validatedKey, reserve.existingFingerprint(), fingerprint,
+                        normalizedTraceparent, startNanos, now);
+            }
+            if (reserve.status() == ConsentScopeIdempotencyPort.ReserveStatus.IN_PROGRESS_CONFLICT) {
+                throw denyIdempotencyConflict(
+                        "ENFORCE_BALANCES", trimmedConsentId, clientId, interactionId, "balances", null,
+                        "IDEMPOTENCY_IN_PROGRESS",
+                        "An identical idempotent balance enforcement request is currently in progress",
+                        validatedKey, fingerprint, fingerprint,
+                        normalizedTraceparent, startNanos, now);
+            }
+            if (reserve.status() == ConsentScopeIdempotencyPort.ReserveStatus.REPLAY_MATCH) {
+                ConsentScopeIdempotencyRecord existing = reserve.existingRecord();
+                // Fail-closed live consent check: never return cached balances after consent revocation or expiry.
+                Consent refreshed = validateLiveConsentForScope(
+                        "ENFORCE_BALANCES", trimmedConsentId, "balances", balancesScope,
+                        tokenContext, clientId, interactionId, null,
+                        normalizedTraceparent, startNanos, now);
+                idempotencyPort.recordReplay(effectiveClientId, validatedKey, now);
+                String replayAuditId = "aud-scope-" + UUID.randomUUID();
+                ConsentScopeAuditEntry replayEntry = auditPort.append(
+                        replayAuditId,
+                        trimmedConsentId,
+                        clientId,
+                        interactionId,
+                        ConsentScopeEnforcementDecision.Outcome.GRANTED,
+                        "CONSENT_SCOPE_IDEMPOTENT_REPLAY",
+                        "balances",
+                        refreshed.scope().asOAuthScope(),
+                        now
+                );
+                ConsentScopeEnforcementDecision decision = new ConsentScopeEnforcementDecision(
+                        ConsentScopeEnforcementDecision.Outcome.GRANTED,
+                        "CONSENT_SCOPE_IDEMPOTENT_REPLAY",
+                        trimmedConsentId,
+                        "balances",
+                        existing.grantedScope(),
+                        clientId,
+                        interactionId,
+                        existing.createdAt()
+                );
+                emitTelemetry(
+                        "ENFORCE_BALANCES",
+                        trimmedConsentId,
+                        clientId,
+                        interactionId,
+                        normalizedTraceparent,
+                        ConsentScopeEnforcementDecision.Outcome.GRANTED,
+                        "CONSENT_SCOPE_IDEMPOTENT_REPLAY",
+                        elapsedMicros(startNanos),
+                        replayAuditId,
+                        replayEntry.entryHash(),
+                        now
+                );
+                return new EnforcedBalanceResult(
+                        decision,
+                        existing.cachedBalances(),
+                        replayEntry,
+                        existing.consentVersion(),
+                        true,
+                        validatedKey,
+                        existing.originalAuditId()
+                );
+            }
+
+            boolean committed = false;
+            try {
+                Consent refreshed = validateLiveConsentForScope(
+                        "ENFORCE_BALANCES", trimmedConsentId, "balances", balancesScope,
+                        tokenContext, clientId, interactionId, expectedVersion,
+                        normalizedTraceparent, startNanos, now);
+                List<AispBalance> balances = aispDataPort.findBalances(trimmedAccountId, 50);
+                if (balances.isEmpty()) {
+                    emitTelemetry(
+                            "ENFORCE_BALANCES",
+                            trimmedConsentId,
+                            clientId,
+                            interactionId,
+                            normalizedTraceparent,
+                            ConsentScopeEnforcementDecision.Outcome.DENIED,
+                            "ACCOUNT_NOT_FOUND",
+                            elapsedMicros(startNanos),
+                            "",
+                            "",
+                            now
+                    );
+                    throw new AispAccountNotFoundException("Account balances not found for account: " + accountId);
+                }
+
+                String grantedScope = refreshed.scope().asOAuthScope();
+                String auditId = "aud-scope-" + UUID.randomUUID();
+                ConsentScopeAuditEntry entry = auditPort.append(
+                        auditId,
+                        trimmedConsentId,
+                        clientId,
+                        interactionId,
+                        ConsentScopeEnforcementDecision.Outcome.GRANTED,
+                        "CONSENT_SCOPE_GRANTED",
+                        "balances",
+                        grantedScope,
+                        now
+                );
+                ConsentScopeIdempotencyRecord record = new ConsentScopeIdempotencyRecord(
+                        effectiveClientId,
+                        validatedKey,
+                        "ENFORCE_BALANCES",
+                        trimmedConsentId,
+                        "balances",
+                        grantedScope,
+                        trimmedAccountId,
+                        expectedVersion,
+                        fingerprint,
+                        ConsentScopeEnforcementDecision.Outcome.GRANTED,
+                        "CONSENT_SCOPE_GRANTED",
+                        refreshed.status(),
+                        refreshed.version(),
+                        auditId,
+                        entry.entryHash(),
+                        balances,
+                        0L,
+                        now,
+                        now.plus(idempotencyTtl),
+                        null
+                );
+                idempotencyPort.commit(effectiveClientId, validatedKey, reserve.reservationToken(), record);
+                committed = true;
+
+                ConsentScopeEnforcementDecision decision = new ConsentScopeEnforcementDecision(
+                        ConsentScopeEnforcementDecision.Outcome.GRANTED,
+                        "CONSENT_SCOPE_GRANTED",
+                        trimmedConsentId,
+                        "balances",
+                        grantedScope,
+                        clientId,
+                        interactionId,
+                        now
+                );
+                emitTelemetry(
+                        "ENFORCE_BALANCES",
+                        trimmedConsentId,
+                        clientId,
+                        interactionId,
+                        normalizedTraceparent,
+                        ConsentScopeEnforcementDecision.Outcome.GRANTED,
+                        "CONSENT_SCOPE_GRANTED",
+                        elapsedMicros(startNanos),
+                        auditId,
+                        entry.entryHash(),
+                        now
+                );
+                return new EnforcedBalanceResult(
+                        decision, balances, entry, refreshed.version(), false, validatedKey, auditId);
+            } finally {
+                if (!committed) {
+                    idempotencyPort.releaseReservation(effectiveClientId, validatedKey, reserve.reservationToken());
+                }
+            }
+        } finally {
+            stripeLock.unlock();
+        }
     }
 
     @Override
@@ -302,7 +666,8 @@ public class ConsentScopeEnforcementService implements EnforceConsentScopeUseCas
             Long expectedVersion,
             ConsentTokenContext tokenContext,
             String interactionId,
-            String traceparent
+            String traceparent,
+            String idempotencyKey
     ) {
         long startNanos = System.nanoTime();
         Instant now = clock.instant();
@@ -322,68 +687,154 @@ public class ConsentScopeEnforcementService implements EnforceConsentScopeUseCas
                 "REVOKE_CONSENT", trimmedConsentId, clientId, interactionId, "revoke",
                 tokenContext, normalizedTraceparent, startNanos, now);
 
+        if (idempotencyKey == null && requireIdempotencyKeyForRevocation) {
+            if (!idempotencyEnabled) {
+                throw new ConsentIdempotencyDisabledException("Consent scope idempotency is disabled");
+            }
+            throw deny("REVOKE_CONSENT", trimmedConsentId, clientId, interactionId, "revoke", null,
+                    "IDEMPOTENCY_KEY_REQUIRED", "Idempotency-Key header is required for atomic consent revocation",
+                    normalizedTraceparent, startNanos, now);
+        }
+        String validatedKey = validateOptionalIdempotencyKey(
+                "REVOKE_CONSENT", trimmedConsentId, clientId, interactionId, "revoke",
+                idempotencyKey, normalizedTraceparent, startNanos, now);
+        String effectiveClientId = resolveEffectiveClientId(clientId);
+
         ReentrantLock stripeLock = lockFor(trimmedConsentId);
         stripeLock.lock();
         try {
-            Consent consent = consentRepository.findById(trimmedConsentId).orElse(null);
-            if (consent == null) {
-                throw deny("REVOKE_CONSENT", trimmedConsentId, clientId, interactionId, "revoke", null,
-                        "CONSENT_NOT_FOUND", "Consent not found: " + trimmedConsentId,
-                        normalizedTraceparent, startNanos, now);
-            }
-            String grantedScope = consent.scope().asOAuthScope();
-            if (consent.status() == ConsentStatus.REVOKED) {
-                throw deny("REVOKE_CONSENT", trimmedConsentId, clientId, interactionId, "revoke", grantedScope,
-                        "CONSENT_REVOKED", "Consent has already been revoked",
-                        normalizedTraceparent, startNanos, now);
-            }
-            if (expectedVersion != null && consent.version() != expectedVersion) {
-                throw denyConflict("REVOKE_CONSENT", trimmedConsentId, clientId, interactionId, "revoke", grantedScope,
-                        "CONSENT_VERSION_CONFLICT",
-                        "Stale consent version for revocation: expected " + expectedVersion + " but current is " + consent.version(),
-                        expectedVersion, consent.version(), normalizedTraceparent, startNanos, now);
+            if (validatedKey != null) {
+                String fingerprint = ConsentScopeIdempotencyRecord.computePayloadFingerprint(
+                        "REVOKE_CONSENT", trimmedConsentId, "revoke", null, expectedVersion);
+                ConsentScopeIdempotencyPort.ReserveResult reserve =
+                        idempotencyPort.tryReserve(effectiveClientId, validatedKey, fingerprint, now);
+                if (reserve.status() == ConsentScopeIdempotencyPort.ReserveStatus.PAYLOAD_CONFLICT) {
+                    throw denyIdempotencyConflict(
+                            "REVOKE_CONSENT", trimmedConsentId, clientId, interactionId, "revoke",
+                            reserve.existingRecord() == null ? null : reserve.existingRecord().grantedScope(),
+                            "IDEMPOTENCY_PAYLOAD_CONFLICT",
+                            "Idempotency-Key was already used with a different consent operation",
+                            validatedKey, reserve.existingFingerprint(), fingerprint,
+                            normalizedTraceparent, startNanos, now);
+                }
+                if (reserve.status() == ConsentScopeIdempotencyPort.ReserveStatus.IN_PROGRESS_CONFLICT) {
+                    throw denyIdempotencyConflict(
+                            "REVOKE_CONSENT", trimmedConsentId, clientId, interactionId, "revoke", null,
+                            "IDEMPOTENCY_IN_PROGRESS",
+                            "An identical idempotent revocation request is currently in progress",
+                            validatedKey, fingerprint, fingerprint,
+                            normalizedTraceparent, startNanos, now);
+                }
+                if (reserve.status() == ConsentScopeIdempotencyPort.ReserveStatus.REPLAY_MATCH) {
+                    ConsentScopeIdempotencyRecord existing = reserve.existingRecord();
+                    idempotencyPort.recordReplay(effectiveClientId, validatedKey, now);
+                    String replayAuditId = "aud-scope-" + UUID.randomUUID();
+                    ConsentScopeAuditEntry replayEntry = auditPort.append(
+                            replayAuditId,
+                            trimmedConsentId,
+                            clientId,
+                            interactionId,
+                            ConsentScopeEnforcementDecision.Outcome.GRANTED,
+                            "CONSENT_REVOCATION_IDEMPOTENT_REPLAY",
+                            "revoke",
+                            existing.grantedScope(),
+                            now
+                    );
+                    emitTelemetry(
+                            "REVOKE_CONSENT",
+                            trimmedConsentId,
+                            clientId,
+                            interactionId,
+                            normalizedTraceparent,
+                            ConsentScopeEnforcementDecision.Outcome.GRANTED,
+                            "CONSENT_REVOCATION_IDEMPOTENT_REPLAY",
+                            elapsedMicros(startNanos),
+                            replayAuditId,
+                            replayEntry.entryHash(),
+                            now
+                    );
+                    return new RevocationResult(
+                            trimmedConsentId,
+                            ConsentStatus.REVOKED,
+                            existing.consentVersion(),
+                            replayEntry,
+                            true,
+                            validatedKey,
+                            existing.originalAuditId()
+                    );
+                }
+
+                boolean committed = false;
+                try {
+                    RevocationResult executed = executeAtomicRevocation(
+                            trimmedConsentId, expectedVersion, clientId, interactionId,
+                            normalizedTraceparent, startNanos, now, validatedKey);
+                    ConsentScopeIdempotencyRecord record = new ConsentScopeIdempotencyRecord(
+                            effectiveClientId,
+                            validatedKey,
+                            "REVOKE_CONSENT",
+                            trimmedConsentId,
+                            "revoke",
+                            executed.auditEntry().grantedScope(),
+                            null,
+                            expectedVersion,
+                            fingerprint,
+                            ConsentScopeEnforcementDecision.Outcome.GRANTED,
+                            "CONSENT_REVOKED_ATOMIC",
+                            executed.status(),
+                            executed.consentVersion(),
+                            executed.auditEntry().auditId(),
+                            executed.auditEntry().entryHash(),
+                            List.of(),
+                            0L,
+                            now,
+                            now.plus(idempotencyTtl),
+                            null
+                    );
+                    idempotencyPort.commit(effectiveClientId, validatedKey, reserve.reservationToken(), record);
+                    committed = true;
+                    return executed;
+                } finally {
+                    if (!committed) {
+                        idempotencyPort.releaseReservation(effectiveClientId, validatedKey, reserve.reservationToken());
+                    }
+                }
             }
 
-            Consent revoked = consent.revoke(now);
-            if (!consentRepository.compareAndSet(revoked, consent.version())) {
-                long actualVersion = consentRepository.findById(trimmedConsentId)
-                        .map(Consent::version)
-                        .orElse(consent.version());
-                throw denyConflict("REVOKE_CONSENT", trimmedConsentId, clientId, interactionId, "revoke", grantedScope,
-                        "CONSENT_CONCURRENCY_CONFLICT",
-                        "Concurrent consent modification detected during revocation",
-                        consent.version(), actualVersion, normalizedTraceparent, startNanos, now);
-            }
-
-            String auditId = "aud-scope-" + UUID.randomUUID();
-            ConsentScopeAuditEntry entry = auditPort.append(
-                    auditId,
-                    trimmedConsentId,
-                    clientId,
-                    interactionId,
-                    ConsentScopeEnforcementDecision.Outcome.GRANTED,
-                    "CONSENT_REVOKED_ATOMIC",
-                    "revoke",
-                    grantedScope,
-                    now
-            );
-            emitTelemetry(
-                    "REVOKE_CONSENT",
-                    trimmedConsentId,
-                    clientId,
-                    interactionId,
-                    normalizedTraceparent,
-                    ConsentScopeEnforcementDecision.Outcome.GRANTED,
-                    "CONSENT_REVOKED_ATOMIC",
-                    elapsedMicros(startNanos),
-                    auditId,
-                    entry.entryHash(),
-                    now
-            );
-            return new RevocationResult(trimmedConsentId, revoked.status(), revoked.version(), entry);
+            return executeAtomicRevocation(
+                    trimmedConsentId, expectedVersion, clientId, interactionId,
+                    normalizedTraceparent, startNanos, now, null);
         } finally {
             stripeLock.unlock();
         }
+    }
+
+    @Override
+    public Optional<ConsentScopeIdempotencyRecord> getIdempotencyRecord(
+            String consentId,
+            String idempotencyKey,
+            ConsentTokenContext tokenContext
+    ) {
+        if (!idempotencyEnabled) {
+            throw new ConsentIdempotencyDisabledException("Consent scope idempotency is disabled");
+        }
+        long startNanos = System.nanoTime();
+        Instant now = clock.instant();
+        String normalizedTraceparent = ConsentScopeTelemetryEvent.normalizeOrGenerateTraceparent(null);
+        String clientId = tokenContext == null ? null : tokenContext.clientId();
+        String trimmedConsentId = trimOrNull(consentId);
+
+        validateTokenPreconditions(
+                "LOOKUP_IDEMPOTENCY", trimmedConsentId, clientId, null, "idempotency",
+                tokenContext, normalizedTraceparent, startNanos, now);
+        if (trimmedConsentId == null || !ConsentScopeIdempotencyRecord.isValidKey(idempotencyKey)) {
+            throw deny("LOOKUP_IDEMPOTENCY", trimmedConsentId, clientId, null, "idempotency", null,
+                    "INVALID_IDEMPOTENCY_KEY", "Consent ID and valid Idempotency-Key are required",
+                    normalizedTraceparent, startNanos, now);
+        }
+        String effectiveClientId = resolveEffectiveClientId(clientId);
+        return idempotencyPort.find(effectiveClientId, idempotencyKey, now)
+                .filter(rec -> trimmedConsentId.equals(rec.consentId()));
     }
 
     @Override
@@ -425,6 +876,168 @@ public class ConsentScopeEnforcementService implements EnforceConsentScopeUseCas
             throw new IllegalArgumentException("limit must be between 1 and " + maxRecentFailures);
         }
         return observabilityPort.recentFailuresForConsent(trimmedConsentId, maxItems);
+    }
+
+    private Consent validateLiveConsentForScope(
+            String operation,
+            String trimmedConsentId,
+            String trimmedScope,
+            ConsentScope parsedRequested,
+            ConsentTokenContext tokenContext,
+            String clientId,
+            String interactionId,
+            Long expectedVersion,
+            String normalizedTraceparent,
+            long startNanos,
+            Instant now
+    ) {
+        Consent consent = consentRepository.findById(trimmedConsentId).orElse(null);
+        if (consent == null) {
+            throw deny(operation, trimmedConsentId, clientId, interactionId, trimmedScope, null,
+                    "CONSENT_NOT_FOUND", "Consent not found: " + trimmedConsentId,
+                    normalizedTraceparent, startNanos, now);
+        }
+
+        Consent refreshed = consent.expireIfNeeded(now);
+        if (!refreshed.equals(consent) && !consentRepository.compareAndSet(refreshed, consent.version())) {
+            long actualVersion = consentRepository.findById(trimmedConsentId)
+                    .map(Consent::version)
+                    .orElse(consent.version());
+            throw denyConflict(operation, trimmedConsentId, clientId, interactionId, trimmedScope,
+                    consent.scope().asOAuthScope(), "CONSENT_CONCURRENCY_CONFLICT",
+                    "Concurrent consent state modification detected during expiry evaluation",
+                    consent.version(), actualVersion, normalizedTraceparent, startNanos, now);
+        }
+
+        String grantedScope = refreshed.scope().asOAuthScope();
+        if (expectedVersion != null && refreshed.version() != expectedVersion) {
+            throw denyConflict(operation, trimmedConsentId, clientId, interactionId, trimmedScope,
+                    grantedScope, "CONSENT_VERSION_CONFLICT",
+                    "Stale consent version: expected " + expectedVersion + " but current is " + refreshed.version(),
+                    expectedVersion, refreshed.version(), normalizedTraceparent, startNanos, now);
+        }
+
+        if (refreshed.status() == ConsentStatus.EXPIRED) {
+            throw deny(operation, trimmedConsentId, clientId, interactionId, trimmedScope, grantedScope,
+                    "CONSENT_EXPIRED", "Consent has expired; re-authentication is required",
+                    normalizedTraceparent, startNanos, now);
+        }
+        if (refreshed.status() == ConsentStatus.REVOKED) {
+            throw deny(operation, trimmedConsentId, clientId, interactionId, trimmedScope, grantedScope,
+                    "CONSENT_REVOKED", "Consent has been revoked",
+                    normalizedTraceparent, startNanos, now);
+        }
+        if (refreshed.status() != ConsentStatus.AUTHORISED) {
+            throw deny(operation, trimmedConsentId, clientId, interactionId, trimmedScope, grantedScope,
+                    "CONSENT_NOT_AUTHORISED", "Consent is not authorised",
+                    normalizedTraceparent, startNanos, now);
+        }
+        if (!refreshed.scope().includes(parsedRequested)) {
+            throw deny(operation, trimmedConsentId, clientId, interactionId, trimmedScope, grantedScope,
+                    "CONSENT_SCOPE_INSUFFICIENT", "Requested scope exceeds authorised consent scope",
+                    normalizedTraceparent, startNanos, now);
+        }
+        if (!tokenContext.hasScope(trimmedScope)) {
+            throw deny(operation, trimmedConsentId, clientId, interactionId, trimmedScope, grantedScope,
+                    "TOKEN_SCOPE_INSUFFICIENT", "Access token does not include requested scope",
+                    normalizedTraceparent, startNanos, now);
+        }
+        return refreshed;
+    }
+
+    private RevocationResult executeAtomicRevocation(
+            String trimmedConsentId,
+            Long expectedVersion,
+            String clientId,
+            String interactionId,
+            String normalizedTraceparent,
+            long startNanos,
+            Instant now,
+            String validatedKey
+    ) {
+        Consent consent = consentRepository.findById(trimmedConsentId).orElse(null);
+        if (consent == null) {
+            throw deny("REVOKE_CONSENT", trimmedConsentId, clientId, interactionId, "revoke", null,
+                    "CONSENT_NOT_FOUND", "Consent not found: " + trimmedConsentId,
+                    normalizedTraceparent, startNanos, now);
+        }
+        String grantedScope = consent.scope().asOAuthScope();
+        if (consent.status() == ConsentStatus.REVOKED) {
+            throw deny("REVOKE_CONSENT", trimmedConsentId, clientId, interactionId, "revoke", grantedScope,
+                    "CONSENT_REVOKED", "Consent has already been revoked",
+                    normalizedTraceparent, startNanos, now);
+        }
+        if (expectedVersion != null && consent.version() != expectedVersion) {
+            throw denyConflict("REVOKE_CONSENT", trimmedConsentId, clientId, interactionId, "revoke", grantedScope,
+                    "CONSENT_VERSION_CONFLICT",
+                    "Stale consent version for revocation: expected " + expectedVersion + " but current is " + consent.version(),
+                    expectedVersion, consent.version(), normalizedTraceparent, startNanos, now);
+        }
+
+        Consent revoked = consent.revoke(now);
+        if (!consentRepository.compareAndSet(revoked, consent.version())) {
+            long actualVersion = consentRepository.findById(trimmedConsentId)
+                    .map(Consent::version)
+                    .orElse(consent.version());
+            throw denyConflict("REVOKE_CONSENT", trimmedConsentId, clientId, interactionId, "revoke", grantedScope,
+                    "CONSENT_CONCURRENCY_CONFLICT",
+                    "Concurrent consent modification detected during revocation",
+                    consent.version(), actualVersion, normalizedTraceparent, startNanos, now);
+        }
+
+        String auditId = "aud-scope-" + UUID.randomUUID();
+        ConsentScopeAuditEntry entry = auditPort.append(
+                auditId,
+                trimmedConsentId,
+                clientId,
+                interactionId,
+                ConsentScopeEnforcementDecision.Outcome.GRANTED,
+                "CONSENT_REVOKED_ATOMIC",
+                "revoke",
+                grantedScope,
+                now
+        );
+        emitTelemetry(
+                "REVOKE_CONSENT",
+                trimmedConsentId,
+                clientId,
+                interactionId,
+                normalizedTraceparent,
+                ConsentScopeEnforcementDecision.Outcome.GRANTED,
+                "CONSENT_REVOKED_ATOMIC",
+                elapsedMicros(startNanos),
+                auditId,
+                entry.entryHash(),
+                now
+        );
+        return new RevocationResult(
+                trimmedConsentId, revoked.status(), revoked.version(), entry, false, validatedKey, auditId);
+    }
+
+    private String validateOptionalIdempotencyKey(
+            String operation,
+            String trimmedConsentId,
+            String clientId,
+            String interactionId,
+            String requestedScope,
+            String idempotencyKey,
+            String traceparent,
+            long startNanos,
+            Instant now
+    ) {
+        if (idempotencyKey == null) {
+            return null;
+        }
+        if (!idempotencyEnabled) {
+            throw new ConsentIdempotencyDisabledException("Consent scope idempotency is disabled");
+        }
+        if (!ConsentScopeIdempotencyRecord.isValidKey(idempotencyKey)) {
+            throw deny(operation, trimmedConsentId, clientId, interactionId, requestedScope, null,
+                    "INVALID_IDEMPOTENCY_KEY",
+                    "Idempotency-Key must be 1..128 safe ASCII characters [A-Za-z0-9._:-]",
+                    traceparent, startNanos, now);
+        }
+        return idempotencyKey;
     }
 
     private void validateTokenPreconditions(
@@ -562,6 +1175,59 @@ public class ConsentScopeEnforcementService implements EnforceConsentScopeUseCas
                 reasonCode, message, auditId, entry.entryHash(), expectedVersion, actualVersion, traceparent);
     }
 
+    private ConsentScopeIdempotencyConflictException denyIdempotencyConflict(
+            String operation,
+            String consentId,
+            String clientId,
+            String interactionId,
+            String requestedScope,
+            String grantedScope,
+            String reasonCode,
+            String message,
+            String idempotencyKey,
+            String expectedFingerprint,
+            String actualFingerprint,
+            String traceparent,
+            long startNanos,
+            Instant now
+    ) {
+        String auditId = "aud-scope-" + UUID.randomUUID();
+        ConsentScopeAuditEntry entry = auditPort.append(
+                auditId,
+                consentId,
+                clientId,
+                interactionId,
+                ConsentScopeEnforcementDecision.Outcome.DENIED,
+                reasonCode,
+                requestedScope,
+                grantedScope,
+                now
+        );
+        emitTelemetry(
+                operation,
+                consentId,
+                clientId,
+                interactionId,
+                traceparent,
+                ConsentScopeEnforcementDecision.Outcome.DENIED,
+                reasonCode,
+                elapsedMicros(startNanos),
+                auditId,
+                entry.entryHash(),
+                now
+        );
+        return new ConsentScopeIdempotencyConflictException(
+                reasonCode,
+                message,
+                auditId,
+                entry.entryHash(),
+                idempotencyKey,
+                expectedFingerprint,
+                actualFingerprint,
+                traceparent
+        );
+    }
+
     private void emitTelemetry(
             String operation,
             String consentId,
@@ -603,6 +1269,10 @@ public class ConsentScopeEnforcementService implements EnforceConsentScopeUseCas
             // Fail-safe sink isolation: telemetry export failure must never bypass or break consent enforcement.
             sinkFailureCount.incrementAndGet();
         }
+    }
+
+    private static String resolveEffectiveClientId(String clientId) {
+        return clientId == null || clientId.isBlank() ? ANONYMOUS_CLIENT : clientId.trim();
     }
 
     private static long elapsedMicros(long startNanos) {
