@@ -2,7 +2,7 @@ package com.xbank.opf.party.domain.model;
 
 /**
  * Fail-closed optimistic concurrency conflict exception raised when a consent version or CAS
- * transition fails under concurrent access (OPF-139).
+ * transition fails under concurrent access (OPF-139, OPF-147).
  */
 public class ConsentScopeConcurrencyConflictException extends ConsentScopeEnforcementException {
 
@@ -17,7 +17,19 @@ public class ConsentScopeConcurrencyConflictException extends ConsentScopeEnforc
             long expectedVersion,
             long actualVersion
     ) {
-        super(reasonCode, message, auditId, entryHash);
+        this(reasonCode, message, auditId, entryHash, expectedVersion, actualVersion, null);
+    }
+
+    public ConsentScopeConcurrencyConflictException(
+            String reasonCode,
+            String message,
+            String auditId,
+            String entryHash,
+            long expectedVersion,
+            long actualVersion,
+            String traceparent
+    ) {
+        super(reasonCode, message, auditId, entryHash, traceparent);
         this.expectedVersion = expectedVersion;
         this.actualVersion = actualVersion;
     }

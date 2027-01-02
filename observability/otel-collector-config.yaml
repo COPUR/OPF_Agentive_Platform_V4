@@ -15,6 +15,10 @@ processors:
         action: delete
       - key: dpop
         action: delete
+      - key: x-client-cert
+        action: delete
+      - key: cookie
+        action: delete
 exporters:
   otlp/tempo:
     endpoint: tempo.observability.svc.cluster.local:4317

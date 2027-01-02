@@ -34,7 +34,6 @@ import java.util.Set;
 final class Opf147ConsentScopeObservabilityScenarioDriver {
 
     private static final String VALID_TRACEPARENT = "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01";
-    private static final Instant BASE_TIME = Instant.parse("2027-01-02T10:00:00Z");
 
     private InMemoryConsentRepository consentRepository;
     private ConsentManagementService consentService;
@@ -47,9 +46,8 @@ final class Opf147ConsentScopeObservabilityScenarioDriver {
     private ConsentScopeEnforcementException expiredConsentException;
 
     void prepareHappyScenario() {
-        Clock clock = Clock.fixed(BASE_TIME, ZoneOffset.UTC);
         consentRepository = new InMemoryConsentRepository();
-        consentService = new ConsentManagementService(consentRepository, clock, Duration.ofMinutes(30));
+        consentService = new ConsentManagementService(consentRepository, 30L);
         auditAdapter = new InMemoryConsentScopeAuditAdapter();
         observabilityAdapter = new InMemoryConsentScopeObservabilityAdapter();
         enforcementService = new ConsentScopeEnforcementService(
@@ -57,7 +55,7 @@ final class Opf147ConsentScopeObservabilityScenarioDriver {
                 new InMemoryAispDataAdapter(),
                 auditAdapter,
                 observabilityAdapter,
-                clock,
+                Clock.systemUTC(),
                 true,
                 50,
                 0.25d,
@@ -75,7 +73,7 @@ final class Opf147ConsentScopeObservabilityScenarioDriver {
                 "tpp-bdd-147",
                 Set.of("openfinance:accounts.read", "balances"),
                 activeConsent.consentId(),
-                BASE_TIME.plusSeconds(600),
+                Instant.now().plusSeconds(600),
                 true
         );
         happyResult = enforcementService.enforceAndReadBalances(
@@ -105,9 +103,8 @@ final class Opf147ConsentScopeObservabilityScenarioDriver {
     }
 
     void prepareOutOfPolicyScenario() {
-        Clock clock = Clock.fixed(BASE_TIME, ZoneOffset.UTC);
         consentRepository = new InMemoryConsentRepository();
-        consentService = new ConsentManagementService(consentRepository, clock, Duration.ofMinutes(10));
+        consentService = new ConsentManagementService(consentRepository, 10L);
         auditAdapter = new InMemoryConsentScopeAuditAdapter();
         observabilityAdapter = new InMemoryConsentScopeObservabilityAdapter();
         enforcementService = new ConsentScopeEnforcementService(
@@ -115,7 +112,7 @@ final class Opf147ConsentScopeObservabilityScenarioDriver {
                 new InMemoryAispDataAdapter(),
                 auditAdapter,
                 observabilityAdapter,
-                clock,
+                Clock.systemUTC(),
                 true,
                 50,
                 0.25d,
@@ -132,7 +129,7 @@ final class Opf147ConsentScopeObservabilityScenarioDriver {
                 "tpp-bdd-147",
                 Set.of("openfinance:accounts.read", "accounts", "balances"),
                 activeConsent.consentId(),
-                BASE_TIME.plus(Duration.ofHours(1)),
+                Instant.now().plus(Duration.ofHours(2)),
                 true
         );
         try {
@@ -153,7 +150,7 @@ final class Opf147ConsentScopeObservabilityScenarioDriver {
                 new InMemoryAispDataAdapter(),
                 auditAdapter,
                 observabilityAdapter,
-                Clock.fixed(BASE_TIME.plus(Duration.ofMinutes(20)), ZoneOffset.UTC),
+                Clock.fixed(Instant.now().plus(Duration.ofMinutes(20)), ZoneOffset.UTC),
                 true,
                 50,
                 0.25d,

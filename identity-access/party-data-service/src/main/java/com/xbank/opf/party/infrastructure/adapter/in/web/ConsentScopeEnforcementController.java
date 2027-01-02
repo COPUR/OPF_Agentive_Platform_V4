@@ -3,9 +3,13 @@ package com.xbank.opf.party.infrastructure.adapter.in.web;
 import com.xbank.opf.party.application.port.in.EnforceConsentScopeUseCase;
 import com.xbank.opf.party.domain.model.AispAccountNotFoundException;
 import com.xbank.opf.party.domain.model.AispBalance;
+import com.xbank.opf.party.domain.model.ConsentEnforcementFailureCategory;
+import com.xbank.opf.party.domain.model.ConsentObservabilityDisabledException;
+import com.xbank.opf.party.domain.model.ConsentObservabilitySnapshot;
 import com.xbank.opf.party.domain.model.ConsentScopeAuditEntry;
 import com.xbank.opf.party.domain.model.ConsentScopeConcurrencyConflictException;
 import com.xbank.opf.party.domain.model.ConsentScopeEnforcementException;
+import com.xbank.opf.party.domain.model.ConsentScopeTelemetryEvent;
 import com.xbank.opf.party.domain.model.ConsentTokenContext;
 import java.util.Collection;
 import java.util.LinkedHashSet;
@@ -27,12 +31,13 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Fail-closed Open Finance consent scope enforcement, optimistic CAS concurrency control,
- * atomic revocation, and tamper-evident audit trail controller (OPF-134, OPF-139).
+ * atomic revocation, tamper-evident audit trail, and operational observability diagnostics controller
+ * (OPF-134, OPF-139, OPF-147).
  */
 @RestController
 @RequestMapping("/open-banking/v3.1/aisp/consents")
@@ -40,6 +45,10 @@ public class ConsentScopeEnforcementController {
 
     private static final String INTERACTION_HEADER = "X-FAPI-Interaction-ID";
     private static final String AUDIT_HASH_HEADER = "X-Audit-Chain-Hash";
+    private static final String TRACEPARENT_HEADER = "traceparent";
+    private static final String FAILURE_CATEGORY_HEADER = "X-Consent-Failure-Category";
+    private static final String RETRYABLE_HEADER = "X-Consent-Retryable";
+    private static final String OBSERVABILITY_HEALTH_HEADER = "X-Observability-Health";
 
     private final EnforceConsentScopeUseCase enforceConsentScopeUseCase;
 
@@ -53,17 +62,20 @@ public class ConsentScopeEnforcementController {
             @PathVariable String accountId,
             @RequestHeader(value = INTERACTION_HEADER, required = false) String interactionId,
             @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) String ifMatch,
+            @RequestHeader(value = TRACEPARENT_HEADER, required = false) String traceparent,
             Authentication authentication
     ) {
         String resolvedInteraction = resolveInteractionId(interactionId);
-        Long expectedVersion = parseIfMatchVersion(ifMatch);
+        String resolvedTraceparent = ConsentScopeTelemetryEvent.normalizeOrGenerateTraceparent(traceparent);
+        Long expectedVersion = parseIfMatchVersion(ifMatch, resolvedTraceparent);
         ConsentTokenContext tokenContext = extractTokenContext(authentication);
         EnforceConsentScopeUseCase.EnforcedBalanceResult result = enforceConsentScopeUseCase.enforceAndReadBalances(
                 consentId,
                 accountId,
                 tokenContext,
                 resolvedInteraction,
-                expectedVersion
+                expectedVersion,
+                resolvedTraceparent
         );
         List<Map<String, Object>> balances = result.balances().stream()
                 .map(ConsentScopeEnforcementController::toBalanceDto)
@@ -71,6 +83,7 @@ public class ConsentScopeEnforcementController {
         ConsentScopeAuditEntry audit = result.auditEntry();
         return ResponseEntity.ok()
                 .header(INTERACTION_HEADER, resolvedInteraction)
+                .header(TRACEPARENT_HEADER, resolvedTraceparent)
                 .header(AUDIT_HASH_HEADER, audit.entryHash())
                 .header(HttpHeaders.ETAG, formatEtag(result.consentVersion()))
                 .body(Map.of(
@@ -81,9 +94,20 @@ public class ConsentScopeEnforcementController {
                                 "ConsentVersion", result.consentVersion(),
                                 "AuditId", audit.auditId(),
                                 "AuditSequence", audit.sequence(),
-                                "AuditHash", audit.entryHash()
+                                "AuditHash", audit.entryHash(),
+                                "TraceId", ConsentScopeTelemetryEvent.extractTraceId(resolvedTraceparent)
                         )
                 ));
+    }
+
+    public ResponseEntity<EnforcementResponse> enforceScope(
+            String consentId,
+            String interactionId,
+            String ifMatch,
+            ScopeEnforcementRequest request,
+            Authentication authentication
+    ) {
+        return enforceScope(consentId, interactionId, ifMatch, null, request, authentication);
     }
 
     @PostMapping("/{consentId}/enforce")
@@ -91,11 +115,13 @@ public class ConsentScopeEnforcementController {
             @PathVariable String consentId,
             @RequestHeader(value = INTERACTION_HEADER, required = false) String interactionId,
             @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) String ifMatch,
+            @RequestHeader(value = TRACEPARENT_HEADER, required = false) String traceparent,
             @RequestBody(required = false) ScopeEnforcementRequest request,
             Authentication authentication
     ) {
         String resolvedInteraction = resolveInteractionId(interactionId);
-        Long headerVersion = parseIfMatchVersion(ifMatch);
+        String resolvedTraceparent = ConsentScopeTelemetryEvent.normalizeOrGenerateTraceparent(traceparent);
+        Long headerVersion = parseIfMatchVersion(ifMatch, resolvedTraceparent);
         Long expectedVersion = headerVersion != null
                 ? headerVersion
                 : (request == null ? null : request.expectedVersion());
@@ -106,11 +132,13 @@ public class ConsentScopeEnforcementController {
                 requestedScope,
                 tokenContext,
                 resolvedInteraction,
-                expectedVersion
+                expectedVersion,
+                resolvedTraceparent
         );
         ConsentScopeAuditEntry audit = result.auditEntry();
         return ResponseEntity.ok()
                 .header(INTERACTION_HEADER, resolvedInteraction)
+                .header(TRACEPARENT_HEADER, resolvedTraceparent)
                 .header(AUDIT_HASH_HEADER, audit.entryHash())
                 .header(HttpHeaders.ETAG, formatEtag(result.consentVersion()))
                 .body(new EnforcementResponse(
@@ -126,25 +154,38 @@ public class ConsentScopeEnforcementController {
                 ));
     }
 
+    public ResponseEntity<RevocationResponse> revokeConsent(
+            String consentId,
+            String interactionId,
+            String ifMatch,
+            Authentication authentication
+    ) {
+        return revokeConsent(consentId, interactionId, ifMatch, null, authentication);
+    }
+
     @PostMapping("/{consentId}/revoke")
     public ResponseEntity<RevocationResponse> revokeConsent(
             @PathVariable String consentId,
             @RequestHeader(value = INTERACTION_HEADER, required = false) String interactionId,
             @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) String ifMatch,
+            @RequestHeader(value = TRACEPARENT_HEADER, required = false) String traceparent,
             Authentication authentication
     ) {
         String resolvedInteraction = resolveInteractionId(interactionId);
-        Long expectedVersion = parseIfMatchVersion(ifMatch);
+        String resolvedTraceparent = ConsentScopeTelemetryEvent.normalizeOrGenerateTraceparent(traceparent);
+        Long expectedVersion = parseIfMatchVersion(ifMatch, resolvedTraceparent);
         ConsentTokenContext tokenContext = extractTokenContext(authentication);
         EnforceConsentScopeUseCase.RevocationResult result = enforceConsentScopeUseCase.revokeConsent(
                 consentId,
                 expectedVersion,
                 tokenContext,
-                resolvedInteraction
+                resolvedInteraction,
+                resolvedTraceparent
         );
         ConsentScopeAuditEntry audit = result.auditEntry();
         return ResponseEntity.ok()
                 .header(INTERACTION_HEADER, resolvedInteraction)
+                .header(TRACEPARENT_HEADER, resolvedTraceparent)
                 .header(AUDIT_HASH_HEADER, audit.entryHash())
                 .header(HttpHeaders.ETAG, formatEtag(result.consentVersion()))
                 .body(new RevocationResponse(
@@ -160,42 +201,170 @@ public class ConsentScopeEnforcementController {
     @GetMapping("/{consentId}/audit-trail")
     public ResponseEntity<AuditTrailResponse> getAuditTrail(
             @PathVariable String consentId,
-            @RequestHeader(value = INTERACTION_HEADER, required = false) String interactionId
+            @RequestHeader(value = INTERACTION_HEADER, required = false) String interactionId,
+            @RequestHeader(value = TRACEPARENT_HEADER, required = false) String traceparent
     ) {
         String resolvedInteraction = resolveInteractionId(interactionId);
+        String resolvedTraceparent = ConsentScopeTelemetryEvent.normalizeOrGenerateTraceparent(traceparent);
         List<ConsentScopeAuditEntry> entries = enforceConsentScopeUseCase.getAuditTrail(consentId);
         boolean chainVerified = enforceConsentScopeUseCase.verifyAuditIntegrity();
         return ResponseEntity.ok()
                 .header(INTERACTION_HEADER, resolvedInteraction)
+                .header(TRACEPARENT_HEADER, resolvedTraceparent)
                 .body(new AuditTrailResponse(consentId, chainVerified, entries.size(), entries));
     }
 
+    @GetMapping("/diagnostics")
+    public ResponseEntity<ConsentObservabilitySnapshot> getObservabilityDiagnostics(
+            @RequestHeader(value = INTERACTION_HEADER, required = false) String interactionId,
+            @RequestHeader(value = TRACEPARENT_HEADER, required = false) String traceparent
+    ) {
+        String resolvedInteraction = resolveInteractionId(interactionId);
+        String resolvedTraceparent = ConsentScopeTelemetryEvent.normalizeOrGenerateTraceparent(traceparent);
+        ConsentObservabilitySnapshot snapshot = enforceConsentScopeUseCase.getObservabilityDiagnostics();
+        return ResponseEntity.ok()
+                .header(INTERACTION_HEADER, resolvedInteraction)
+                .header(TRACEPARENT_HEADER, resolvedTraceparent)
+                .header(OBSERVABILITY_HEALTH_HEADER, snapshot.healthStatus())
+                .body(snapshot);
+    }
+
+    @GetMapping("/{consentId}/diagnostics/failures")
+    public ResponseEntity<ConsentFailureDiagnosticsResponse> getConsentFailureDiagnostics(
+            @PathVariable String consentId,
+            @RequestParam(name = "limit", defaultValue = "20") int limit,
+            @RequestHeader(value = INTERACTION_HEADER, required = false) String interactionId,
+            @RequestHeader(value = TRACEPARENT_HEADER, required = false) String traceparent
+    ) {
+        String resolvedInteraction = resolveInteractionId(interactionId);
+        String resolvedTraceparent = ConsentScopeTelemetryEvent.normalizeOrGenerateTraceparent(traceparent);
+        List<ConsentScopeTelemetryEvent> failures = enforceConsentScopeUseCase.getRecentFailures(consentId, limit);
+        return ResponseEntity.ok()
+                .header(INTERACTION_HEADER, resolvedInteraction)
+                .header(TRACEPARENT_HEADER, resolvedTraceparent)
+                .body(new ConsentFailureDiagnosticsResponse(consentId, limit, failures.size(), failures));
+    }
+
     @ExceptionHandler(ConsentScopeConcurrencyConflictException.class)
-    @ResponseStatus(HttpStatus.CONFLICT)
-    public ConcurrencyConflictErrorResponse handleConcurrencyConflict(ConsentScopeConcurrencyConflictException ex) {
-        return new ConcurrencyConflictErrorResponse(
+    public ResponseEntity<ConcurrencyConflictErrorResponse> handleConcurrencyConflict(
+            ConsentScopeConcurrencyConflictException ex
+    ) {
+        String resolvedTraceparent = resolveExceptionTraceparent(ex.traceparent());
+        String traceId = ConsentScopeTelemetryEvent.extractTraceId(resolvedTraceparent);
+        ResponseEntity.BodyBuilder builder = ResponseEntity.status(HttpStatus.CONFLICT)
+                .header(TRACEPARENT_HEADER, resolvedTraceparent)
+                .header(FAILURE_CATEGORY_HEADER, ex.failureCategory().name())
+                .header(RETRYABLE_HEADER, Boolean.toString(ex.retryable()));
+        if (ex.entryHash() != null && !ex.entryHash().isBlank()) {
+            builder.header(AUDIT_HASH_HEADER, ex.entryHash());
+        }
+        return builder.body(new ConcurrencyConflictErrorResponse(
                 ex.reasonCode(),
                 ex.getMessage(),
                 ex.auditId(),
                 ex.entryHash(),
                 ex.expectedVersion(),
-                ex.actualVersion()
-        );
+                ex.actualVersion(),
+                ex.failureCategory().name(),
+                ex.retryable(),
+                traceId,
+                resolvedTraceparent
+        ));
     }
 
     @ExceptionHandler(ConsentScopeEnforcementException.class)
-    @ResponseStatus(HttpStatus.FORBIDDEN)
-    public EnforcementErrorResponse handleEnforcementDenied(ConsentScopeEnforcementException ex) {
-        return new EnforcementErrorResponse(ex.reasonCode(), ex.getMessage(), ex.auditId(), ex.entryHash());
+    public ResponseEntity<EnforcementErrorResponse> handleEnforcementDenied(ConsentScopeEnforcementException ex) {
+        String resolvedTraceparent = resolveExceptionTraceparent(ex.traceparent());
+        String traceId = ConsentScopeTelemetryEvent.extractTraceId(resolvedTraceparent);
+        ResponseEntity.BodyBuilder builder = ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .header(TRACEPARENT_HEADER, resolvedTraceparent)
+                .header(FAILURE_CATEGORY_HEADER, ex.failureCategory().name())
+                .header(RETRYABLE_HEADER, Boolean.toString(ex.retryable()));
+        if (ex.entryHash() != null && !ex.entryHash().isBlank()) {
+            builder.header(AUDIT_HASH_HEADER, ex.entryHash());
+        }
+        return builder.body(new EnforcementErrorResponse(
+                ex.reasonCode(),
+                ex.getMessage(),
+                ex.auditId(),
+                ex.entryHash(),
+                ex.failureCategory().name(),
+                ex.retryable(),
+                traceId,
+                resolvedTraceparent
+        ));
     }
 
     @ExceptionHandler(AispAccountNotFoundException.class)
-    @ResponseStatus(HttpStatus.NOT_FOUND)
-    public EnforcementErrorResponse handleAccountNotFound(AispAccountNotFoundException ex) {
-        return new EnforcementErrorResponse("ACCOUNT_NOT_FOUND", ex.getMessage(), "", "");
+    public ResponseEntity<EnforcementErrorResponse> handleAccountNotFound(AispAccountNotFoundException ex) {
+        String resolvedTraceparent = ConsentScopeTelemetryEvent.normalizeOrGenerateTraceparent(null);
+        String traceId = ConsentScopeTelemetryEvent.extractTraceId(resolvedTraceparent);
+        ConsentEnforcementFailureCategory category = ConsentEnforcementFailureCategory.RESOURCE_NOT_FOUND;
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .header(TRACEPARENT_HEADER, resolvedTraceparent)
+                .header(FAILURE_CATEGORY_HEADER, category.name())
+                .header(RETRYABLE_HEADER, Boolean.toString(category.retryable()))
+                .body(new EnforcementErrorResponse(
+                        "ACCOUNT_NOT_FOUND",
+                        ex.getMessage(),
+                        "",
+                        "",
+                        category.name(),
+                        category.retryable(),
+                        traceId,
+                        resolvedTraceparent
+                ));
     }
 
-    private static Long parseIfMatchVersion(String ifMatch) {
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<EnforcementErrorResponse> handleInvalidDiagnosticArgument(IllegalArgumentException ex) {
+        String resolvedTraceparent = ConsentScopeTelemetryEvent.normalizeOrGenerateTraceparent(null);
+        String traceId = ConsentScopeTelemetryEvent.extractTraceId(resolvedTraceparent);
+        ConsentEnforcementFailureCategory category = ConsentEnforcementFailureCategory.VALIDATION_FAILURE;
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .header(TRACEPARENT_HEADER, resolvedTraceparent)
+                .header(FAILURE_CATEGORY_HEADER, category.name())
+                .header(RETRYABLE_HEADER, Boolean.toString(category.retryable()))
+                .body(new EnforcementErrorResponse(
+                        "INVALID_DIAGNOSTIC_LIMIT",
+                        ex.getMessage(),
+                        "",
+                        "",
+                        category.name(),
+                        category.retryable(),
+                        traceId,
+                        resolvedTraceparent
+                ));
+    }
+
+    @ExceptionHandler(ConsentObservabilityDisabledException.class)
+    public ResponseEntity<EnforcementErrorResponse> handleObservabilityDisabled(
+            ConsentObservabilityDisabledException ex
+    ) {
+        String resolvedTraceparent = ConsentScopeTelemetryEvent.normalizeOrGenerateTraceparent(null);
+        String traceId = ConsentScopeTelemetryEvent.extractTraceId(resolvedTraceparent);
+        ConsentEnforcementFailureCategory category = ConsentEnforcementFailureCategory.SYSTEM_FAILURE;
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .header(TRACEPARENT_HEADER, resolvedTraceparent)
+                .header(FAILURE_CATEGORY_HEADER, category.name())
+                .header(RETRYABLE_HEADER, Boolean.toString(category.retryable()))
+                .body(new EnforcementErrorResponse(
+                        ex.reasonCode(),
+                        ex.getMessage(),
+                        "",
+                        "",
+                        category.name(),
+                        category.retryable(),
+                        traceId,
+                        resolvedTraceparent
+                ));
+    }
+
+    private static String resolveExceptionTraceparent(String traceparent) {
+        return ConsentScopeTelemetryEvent.normalizeOrGenerateTraceparent(traceparent);
+    }
+
+    private static Long parseIfMatchVersion(String ifMatch, String traceparent) {
         if (ifMatch == null || ifMatch.isBlank()) {
             return null;
         }
@@ -210,12 +379,12 @@ public class ConsentScopeEnforcementController {
             long version = Long.parseLong(candidate);
             if (version < 0L) {
                 throw new ConsentScopeEnforcementException(
-                        "INVALID_VERSION_HEADER", "If-Match version must be non-negative", "", "");
+                        "INVALID_VERSION_HEADER", "If-Match version must be non-negative", "", "", traceparent);
             }
             return version;
         } catch (NumberFormatException ex) {
             throw new ConsentScopeEnforcementException(
-                    "INVALID_VERSION_HEADER", "Malformed If-Match consent version header", "", "");
+                    "INVALID_VERSION_HEADER", "Malformed If-Match consent version header", "", "", traceparent);
         }
     }
 
@@ -337,7 +506,24 @@ public class ConsentScopeEnforcementController {
     ) {
     }
 
-    public record EnforcementErrorResponse(String code, String message, String auditId, String auditHash) {
+    public record ConsentFailureDiagnosticsResponse(
+            String consentId,
+            int limit,
+            int count,
+            List<ConsentScopeTelemetryEvent> failures
+    ) {
+    }
+
+    public record EnforcementErrorResponse(
+            String code,
+            String message,
+            String auditId,
+            String auditHash,
+            String failureCategory,
+            boolean retryable,
+            String traceId,
+            String traceparent
+    ) {
     }
 
     public record ConcurrencyConflictErrorResponse(
@@ -346,7 +532,11 @@ public class ConsentScopeEnforcementController {
             String auditId,
             String auditHash,
             long expectedVersion,
-            long actualVersion
+            long actualVersion,
+            String failureCategory,
+            boolean retryable,
+            String traceId,
+            String traceparent
     ) {
     }
 }

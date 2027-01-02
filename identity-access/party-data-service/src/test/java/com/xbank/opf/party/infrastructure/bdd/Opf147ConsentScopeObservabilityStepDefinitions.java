@@ -67,11 +67,10 @@ public class Opf147ConsentScopeObservabilityStepDefinitions {
 
     @Given("an observable Open Finance consent service with alert denial threshold {double} and max recent failures {int}")
     public void givenObservableConsentService(double alertThreshold, int maxRecentFailures) {
-        Clock clock = Clock.fixed(BASE_TIME, ZoneOffset.UTC);
         configuredAlertThreshold = alertThreshold;
         configuredMaxRecentFailures = maxRecentFailures;
         consentRepository = new InMemoryConsentRepository();
-        consentService = new ConsentManagementService(consentRepository, clock, Duration.ofMinutes(30));
+        consentService = new ConsentManagementService(consentRepository, 30L);
         auditAdapter = new InMemoryConsentScopeAuditAdapter();
         observabilityAdapter = new InMemoryConsentScopeObservabilityAdapter();
         enforcementService = new ConsentScopeEnforcementService(
@@ -79,7 +78,7 @@ public class Opf147ConsentScopeObservabilityStepDefinitions {
                 new InMemoryAispDataAdapter(),
                 auditAdapter,
                 observabilityAdapter,
-                clock,
+                Clock.systemUTC(),
                 true,
                 maxRecentFailures,
                 alertThreshold,
@@ -93,7 +92,7 @@ public class Opf147ConsentScopeObservabilityStepDefinitions {
                 "tpp-opf-147",
                 Set.of("openfinance:accounts.read", "accounts", "balances", "payments"),
                 authorisedConsent.consentId(),
-                BASE_TIME.plus(Duration.ofHours(1)),
+                Instant.now().plus(Duration.ofHours(2)),
                 true
         );
         sinkDeniedException = null;
@@ -116,7 +115,7 @@ public class Opf147ConsentScopeObservabilityStepDefinitions {
                 "Bearer sensitive-client-header-probe",
                 Set.of("openfinance:accounts.read", "payments"),
                 authorisedConsent.consentId(),
-                BASE_TIME.plus(Duration.ofHours(1)),
+                Instant.now().plus(Duration.ofHours(2)),
                 true
         );
         try {
@@ -166,7 +165,7 @@ public class Opf147ConsentScopeObservabilityStepDefinitions {
                 "tpp-opf-147",
                 Set.of("accounts", "balances"),
                 narrowConsent.consentId(),
-                BASE_TIME.plus(Duration.ofHours(1)),
+                Instant.now().plus(Duration.ofHours(2)),
                 true
         );
         try {
@@ -191,7 +190,7 @@ public class Opf147ConsentScopeObservabilityStepDefinitions {
                 new InMemoryAispDataAdapter(),
                 auditAdapter,
                 observabilityAdapter,
-                Clock.fixed(BASE_TIME.plus(Duration.ofMinutes(20)), ZoneOffset.UTC),
+                Clock.fixed(Instant.now().plus(Duration.ofMinutes(20)), ZoneOffset.UTC),
                 true,
                 configuredMaxRecentFailures,
                 configuredAlertThreshold,
@@ -228,9 +227,8 @@ public class Opf147ConsentScopeObservabilityStepDefinitions {
 
     @Given("an observable Open Finance consent service whose telemetry sink fails on record")
     public void givenFailingTelemetrySinkService() {
-        Clock clock = Clock.fixed(BASE_TIME, ZoneOffset.UTC);
         consentRepository = new InMemoryConsentRepository();
-        consentService = new ConsentManagementService(consentRepository, clock, Duration.ofMinutes(30));
+        consentService = new ConsentManagementService(consentRepository, 30L);
         auditAdapter = new InMemoryConsentScopeAuditAdapter();
         observabilityAdapter = new InMemoryConsentScopeObservabilityAdapter();
         ConsentScopeObservabilityPort failingPort = new ConsentScopeObservabilityPort() {
@@ -263,7 +261,7 @@ public class Opf147ConsentScopeObservabilityStepDefinitions {
                 new InMemoryAispDataAdapter(),
                 auditAdapter,
                 failingPort,
-                clock,
+                Clock.systemUTC(),
                 true,
                 50,
                 0.25d,
@@ -275,7 +273,7 @@ public class Opf147ConsentScopeObservabilityStepDefinitions {
                 "tpp-opf-147-sink",
                 Set.of("accounts", "balances", "payments"),
                 authorisedConsent.consentId(),
-                BASE_TIME.plus(Duration.ofHours(1)),
+                Instant.now().plus(Duration.ofHours(2)),
                 true
         );
     }
@@ -335,7 +333,7 @@ public class Opf147ConsentScopeObservabilityStepDefinitions {
                 new InMemoryAispDataAdapter(),
                 auditAdapter,
                 observabilityAdapter,
-                Clock.fixed(BASE_TIME, ZoneOffset.UTC),
+                Clock.systemUTC(),
                 true,
                 configuredMaxRecentFailures,
                 configuredAlertThreshold,

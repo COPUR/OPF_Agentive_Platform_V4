@@ -144,8 +144,33 @@ class ConsentScopeObservabilityTest {
         assertEquals("[REDACTED]", ConsentScopeTelemetryEvent.redactSensitive("eyJhbGciOiJSUzI1NiJ9.payload.sig"));
         assertEquals("[REDACTED]", ConsentScopeTelemetryEvent.redactSensitive("DPoP proof-val"));
         assertEquals("[REDACTED]", ConsentScopeTelemetryEvent.redactSensitive("client-with-token=abc"));
+        assertEquals("[REDACTED]", ConsentScopeTelemetryEvent.redactSensitive("client-with-secret=abc"));
         assertEquals("[REDACTED]", ConsentScopeTelemetryEvent.redactSensitive("x".repeat(130)));
         assertEquals("tpp-safe-01", ConsentScopeTelemetryEvent.redactSensitive(" tpp-safe-01 "));
+
+        // Backward-compatible exception constructors and defensive snapshot/adapter guards
+        ConsentScopeEnforcementException legacyEx = new ConsentScopeEnforcementException(
+                "CONSENT_EXPIRED", "Expired", "aud-leg", "hash-leg");
+        assertEquals("", legacyEx.traceparent());
+        assertEquals("", legacyEx.traceId());
+        assertEquals(ConsentEnforcementFailureCategory.CONSENT_STATE_FAILURE, legacyEx.failureCategory());
+
+        ConsentScopeConcurrencyConflictException legacyConflict = new ConsentScopeConcurrencyConflictException(
+                "CONSENT_VERSION_CONFLICT", "Stale", "aud-c", "hash-c", 1L, 2L);
+        assertEquals(1L, legacyConflict.expectedVersion());
+        assertEquals(2L, legacyConflict.actualVersion());
+        assertEquals("", legacyConflict.traceparent());
+        assertTrue(legacyConflict.retryable());
+
+        ConsentObservabilitySnapshot emptyCollections = new ConsentObservabilitySnapshot(
+                ConsentObservabilitySnapshot.HEALTH_HEALTHY, true, 0L, 0L, 0L, 0L, 0L,
+                0.0d, 0L, 0L, 0L, null, null, null, BASE_TIME);
+        assertTrue(emptyCollections.reasonCodeCounts().isEmpty());
+        assertTrue(emptyCollections.failureCategoryCounts().isEmpty());
+        assertTrue(emptyCollections.recentFailures().isEmpty());
+
+        assertThrows(IllegalArgumentException.class, () -> new InMemoryConsentScopeObservabilityAdapter(0));
+        assertThrows(IllegalArgumentException.class, () -> new InMemoryConsentScopeObservabilityAdapter(501));
 
         // Negative latency fails closed
         assertThrows(IllegalArgumentException.class, () -> new ConsentScopeTelemetryEvent(
@@ -381,17 +406,18 @@ class ConsentScopeObservabilityTest {
         assertTrue(elapsedMs <= 500L, "Burst exceeded 500 ms budget: " + elapsedMs + " ms");
         assertEquals(10, boundedService.getObservabilityDiagnostics().recentFailures().size());
 
-        // Push > 1050 telemetry events to verify circular latency buffer wraps without error
+        // Push > 1050 deterministic telemetry events into a fresh adapter to verify circular latency buffer wrap
+        InMemoryConsentScopeObservabilityAdapter wrapObs = new InMemoryConsentScopeObservabilityAdapter(10);
         for (int i = 0; i < 1050; i++) {
-            boundedObs.record(new ConsentScopeTelemetryEvent(
+            wrapObs.record(new ConsentScopeTelemetryEvent(
                     "evt-wrap-" + i, "ENFORCE_SCOPE", consent.consentId(), "tpp-wrap", "ix-wrap",
                     VALID_TRACEPARENT, "", ConsentScopeEnforcementDecision.Outcome.GRANTED,
                     "CONSENT_SCOPE_GRANTED", ConsentEnforcementFailureCategory.NONE, false, 200,
                     i + 1L, "aud-" + i, "hash-" + i, BASE_TIME
             ));
         }
-        ConsentObservabilitySnapshot wrapped = boundedService.getObservabilityDiagnostics();
-        assertTrue(wrapped.p95LatencyMicros() >= 950L);
+        ConsentObservabilitySnapshot wrapped = wrapObs.snapshot(10, true, 0.90d, 4, 0L, BASE_TIME);
+        assertTrue(wrapped.p95LatencyMicros() >= 995L);
         assertEquals(1050L, wrapped.maxLatencyMicros());
 
         // Static check: zero filesystem scans in request paths
