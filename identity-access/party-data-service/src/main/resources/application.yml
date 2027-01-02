@@ -99,3 +99,8 @@ opf:
     public-specification-sha256: ${OPF_APERTA_PUBLIC_SPEC_SHA256:}
     participating-jurisdictions: ${OPF_APERTA_JURISDICTIONS:AE-CBUAE,HK-HKMA,GB-FCA,BR-BCB}
     max-items: ${OPF_APERTA_MAX_ITEMS:50}
+  consent-observability:
+    enabled: ${OPF_CONSENT_OBSERVABILITY_ENABLED:true}
+    max-recent-failures: ${OPF_CONSENT_OBS_MAX_RECENT_FAILURES:50}
+    alert-denial-rate-threshold: ${OPF_CONSENT_OBS_ALERT_DENIAL_RATE:0.25}
+    min-alert-samples: ${OPF_CONSENT_OBS_MIN_ALERT_SAMPLES:4}

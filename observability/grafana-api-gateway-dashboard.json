@@ -20,6 +20,12 @@
       "title": "Kafka Outbox Lag & Dead-Letter Count",
       "type": "stat",
       "targets": [{"expr": "sum(kafka_consumer_group_lag)"}]
+    },
+    {
+      "id": 4,
+      "title": "Consent Scope Enforcement Denials & CAS Conflicts (403/409)",
+      "type": "timeseries",
+      "targets": [{"expr": "sum(rate(http_server_requests_seconds_count{uri=~\"/open-banking/v3.1/aisp/consents/.*\",status=~\"403|409\"}[5m])) by (status, uri)"}]
     }
   ]
 }
