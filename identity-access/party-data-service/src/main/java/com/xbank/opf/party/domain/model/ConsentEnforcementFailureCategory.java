@@ -56,6 +56,7 @@ public enum ConsentEnforcementFailureCategory {
             case "INVALID_SCOPE_REQUEST",
                  "INVALID_VERSION_HEADER",
                  "INVALID_DIAGNOSTIC_LIMIT",
+                 "INVALID_AUDIT_QUERY",
                  "INVALID_IDEMPOTENCY_KEY",
                  "IDEMPOTENCY_KEY_REQUIRED" -> VALIDATION_FAILURE;
             case "ACCOUNT_NOT_FOUND",

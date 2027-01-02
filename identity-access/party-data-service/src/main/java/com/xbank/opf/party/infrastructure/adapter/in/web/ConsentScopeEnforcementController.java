@@ -3,13 +3,18 @@ package com.xbank.opf.party.infrastructure.adapter.in.web;
 import com.xbank.opf.party.application.port.in.EnforceConsentScopeUseCase;
 import com.xbank.opf.party.domain.model.AispAccountNotFoundException;
 import com.xbank.opf.party.domain.model.AispBalance;
+import com.xbank.opf.party.domain.model.ConsentAuditQueryDisabledException;
 import com.xbank.opf.party.domain.model.ConsentEnforcementFailureCategory;
 import com.xbank.opf.party.domain.model.ConsentIdempotencyDisabledException;
 import com.xbank.opf.party.domain.model.ConsentIdempotencyRecordNotFoundException;
 import com.xbank.opf.party.domain.model.ConsentObservabilityDisabledException;
 import com.xbank.opf.party.domain.model.ConsentObservabilitySnapshot;
 import com.xbank.opf.party.domain.model.ConsentScopeAuditEntry;
+import com.xbank.opf.party.domain.model.ConsentScopeAuditPage;
+import com.xbank.opf.party.domain.model.ConsentScopeAuditQuery;
+import com.xbank.opf.party.domain.model.ConsentScopeAuditVerificationReport;
 import com.xbank.opf.party.domain.model.ConsentScopeConcurrencyConflictException;
+import com.xbank.opf.party.domain.model.ConsentScopeEnforcementDecision;
 import com.xbank.opf.party.domain.model.ConsentScopeEnforcementException;
 import com.xbank.opf.party.domain.model.ConsentScopeIdempotencyConflictException;
 import com.xbank.opf.party.domain.model.ConsentScopeIdempotencyRecord;
@@ -51,6 +56,7 @@ public class ConsentScopeEnforcementController {
 
     private static final String INTERACTION_HEADER = "X-FAPI-Interaction-ID";
     private static final String AUDIT_HASH_HEADER = "X-Audit-Chain-Hash";
+    private static final String AUDIT_VERIFIED_HEADER = "X-Audit-Chain-Verified";
     private static final String TRACEPARENT_HEADER = "traceparent";
     private static final String FAILURE_CATEGORY_HEADER = "X-Consent-Failure-Category";
     private static final String RETRYABLE_HEADER = "X-Consent-Retryable";
@@ -261,17 +267,78 @@ public class ConsentScopeEnforcementController {
     @GetMapping("/{consentId}/audit-trail")
     public ResponseEntity<AuditTrailResponse> getAuditTrail(
             @PathVariable String consentId,
+            @RequestParam(name = "limit", required = false) Integer limit,
+            @RequestParam(name = "outcome", required = false) String outcome,
+            @RequestParam(name = "interactionId", required = false) String filterInteractionId,
+            @RequestParam(name = "afterSequence", required = false) Long afterSequence,
             @RequestHeader(value = INTERACTION_HEADER, required = false) String interactionId,
             @RequestHeader(value = TRACEPARENT_HEADER, required = false) String traceparent
     ) {
         String resolvedInteraction = resolveInteractionId(interactionId);
         String resolvedTraceparent = ConsentScopeTelemetryEvent.normalizeOrGenerateTraceparent(traceparent);
-        List<ConsentScopeAuditEntry> entries = enforceConsentScopeUseCase.getAuditTrail(consentId);
-        boolean chainVerified = enforceConsentScopeUseCase.verifyAuditIntegrity();
+        int defaultLimit = enforceConsentScopeUseCase.maxAuditQueryItems();
+        if (limit == null && outcome == null && filterInteractionId == null && afterSequence == null) {
+            ConsentScopeAuditPage page = enforceConsentScopeUseCase.queryAuditTrail(
+                    new ConsentScopeAuditQuery(consentId, null, null, null, defaultLimit),
+                    resolvedTraceparent
+            );
+            return ResponseEntity.ok()
+                    .header(INTERACTION_HEADER, resolvedInteraction)
+                    .header(TRACEPARENT_HEADER, resolvedTraceparent)
+                    .header(AUDIT_HASH_HEADER, page.headHash())
+                    .header(AUDIT_VERIFIED_HEADER, Boolean.toString(page.chainVerified()))
+                    .body(new AuditTrailResponse(
+                            consentId,
+                            page.chainVerified(),
+                            page.entries().size(),
+                            page.entries(),
+                            page.totalMatching(),
+                            page.truncated(),
+                            page.anchorSequence(),
+                            page.headSequence(),
+                            page.headHash()
+                    ));
+        }
+        ConsentScopeEnforcementDecision.Outcome parsedOutcome = parseOutcomeFilter(outcome);
+        int effectiveLimit = limit == null ? defaultLimit : limit;
+        ConsentScopeAuditPage page = enforceConsentScopeUseCase.queryAuditTrail(
+                new ConsentScopeAuditQuery(consentId, parsedOutcome, filterInteractionId, afterSequence, effectiveLimit),
+                resolvedTraceparent
+        );
         return ResponseEntity.ok()
                 .header(INTERACTION_HEADER, resolvedInteraction)
                 .header(TRACEPARENT_HEADER, resolvedTraceparent)
-                .body(new AuditTrailResponse(consentId, chainVerified, entries.size(), entries));
+                .header(AUDIT_HASH_HEADER, page.headHash())
+                .header(AUDIT_VERIFIED_HEADER, Boolean.toString(page.chainVerified()))
+                .body(new AuditTrailResponse(
+                        consentId,
+                        page.chainVerified(),
+                        page.entries().size(),
+                        page.entries(),
+                        page.totalMatching(),
+                        page.truncated(),
+                        page.anchorSequence(),
+                        page.headSequence(),
+                        page.headHash()
+                ));
+    }
+
+    @GetMapping("/{consentId}/audit-trail/verify")
+    public ResponseEntity<ConsentScopeAuditVerificationReport> verifyAuditTrail(
+            @PathVariable String consentId,
+            @RequestHeader(value = INTERACTION_HEADER, required = false) String interactionId,
+            @RequestHeader(value = TRACEPARENT_HEADER, required = false) String traceparent
+    ) {
+        String resolvedInteraction = resolveInteractionId(interactionId);
+        String resolvedTraceparent = ConsentScopeTelemetryEvent.normalizeOrGenerateTraceparent(traceparent);
+        ConsentScopeAuditVerificationReport report =
+                enforceConsentScopeUseCase.verifyAuditTrail(consentId, resolvedTraceparent);
+        return ResponseEntity.ok()
+                .header(INTERACTION_HEADER, resolvedInteraction)
+                .header(TRACEPARENT_HEADER, resolvedTraceparent)
+                .header(AUDIT_HASH_HEADER, report.headHash())
+                .header(AUDIT_VERIFIED_HEADER, Boolean.toString(report.chainVerified()))
+                .body(report);
     }
 
     @GetMapping("/diagnostics")
@@ -497,6 +564,40 @@ public class ConsentScopeEnforcementController {
                 ));
     }
 
+    @ExceptionHandler(ConsentAuditQueryDisabledException.class)
+    public ResponseEntity<EnforcementErrorResponse> handleAuditQueryDisabled(
+            ConsentAuditQueryDisabledException ex
+    ) {
+        String resolvedTraceparent = resolveExceptionTraceparent(ex.traceparent());
+        String traceId = ConsentScopeTelemetryEvent.extractTraceId(resolvedTraceparent);
+        ConsentEnforcementFailureCategory category = ConsentEnforcementFailureCategory.SYSTEM_FAILURE;
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .header(TRACEPARENT_HEADER, resolvedTraceparent)
+                .header(FAILURE_CATEGORY_HEADER, category.name())
+                .header(RETRYABLE_HEADER, Boolean.toString(category.retryable()))
+                .body(new EnforcementErrorResponse(
+                        ex.reasonCode(),
+                        ex.getMessage(),
+                        "",
+                        "",
+                        category.name(),
+                        category.retryable(),
+                        traceId,
+                        resolvedTraceparent
+                ));
+    }
+
+    private static ConsentScopeEnforcementDecision.Outcome parseOutcomeFilter(String outcome) {
+        if (outcome == null || outcome.isBlank()) {
+            return null;
+        }
+        try {
+            return ConsentScopeEnforcementDecision.Outcome.valueOf(outcome.trim().toUpperCase(java.util.Locale.ROOT));
+        } catch (IllegalArgumentException ex) {
+            throw new IllegalArgumentException("outcome filter must be GRANTED or DENIED");
+        }
+    }
+
     private static String resolveExceptionTraceparent(String traceparent) {
         return ConsentScopeTelemetryEvent.normalizeOrGenerateTraceparent(traceparent);
     }
@@ -685,8 +786,21 @@ public class ConsentScopeEnforcementController {
             String consentId,
             boolean chainVerified,
             int count,
-            List<ConsentScopeAuditEntry> entries
+            List<ConsentScopeAuditEntry> entries,
+            int totalMatching,
+            boolean truncated,
+            long anchorSequence,
+            long headSequence,
+            String headHash
     ) {
+        public AuditTrailResponse(
+                String consentId,
+                boolean chainVerified,
+                int count,
+                List<ConsentScopeAuditEntry> entries
+        ) {
+            this(consentId, chainVerified, count, entries, count, false, 0L, 0L, ConsentScopeAuditEntry.GENESIS_HASH);
+        }
     }
 
     public record ConsentFailureDiagnosticsResponse(

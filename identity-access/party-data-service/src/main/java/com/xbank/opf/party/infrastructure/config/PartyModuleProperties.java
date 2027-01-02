@@ -99,6 +99,10 @@ public class PartyModuleProperties {
 
     @NotNull
     @Valid
+    private final ConsentAudit consentAudit = new ConsentAudit();
+
+    @NotNull
+    @Valid
     private final PaymentBindingObservability paymentBindingObservability = new PaymentBindingObservability();
 
     public OpenFinanceSecurityProperties getSecurity() {
@@ -171,6 +175,10 @@ public class PartyModuleProperties {
 
     public ConsentIdempotency getConsentIdempotency() {
         return consentIdempotency;
+    }
+
+    public ConsentAudit getConsentAudit() {
+        return consentAudit;
     }
 
     public PaymentBindingObservability getPaymentBindingObservability() {
@@ -864,6 +872,42 @@ public class PartyModuleProperties {
 
         public void setRequireKeyForRevocation(boolean requireKeyForRevocation) {
             this.requireKeyForRevocation = requireKeyForRevocation;
+        }
+    }
+
+    public static class ConsentAudit {
+        private boolean queryEnabled = true;
+
+        @Min(1)
+        @Max(100000)
+        private int maxEntries = 10000;
+
+        @Min(1)
+        @Max(500)
+        private int maxQueryItems = 50;
+
+        public boolean isQueryEnabled() {
+            return queryEnabled;
+        }
+
+        public void setQueryEnabled(boolean queryEnabled) {
+            this.queryEnabled = queryEnabled;
+        }
+
+        public int getMaxEntries() {
+            return maxEntries;
+        }
+
+        public void setMaxEntries(int maxEntries) {
+            this.maxEntries = maxEntries;
+        }
+
+        public int getMaxQueryItems() {
+            return maxQueryItems;
+        }
+
+        public void setMaxQueryItems(int maxQueryItems) {
+            this.maxQueryItems = maxQueryItems;
         }
     }
 

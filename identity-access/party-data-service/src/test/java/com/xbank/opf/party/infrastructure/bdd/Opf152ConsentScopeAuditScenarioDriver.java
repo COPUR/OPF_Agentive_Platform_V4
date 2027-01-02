@@ -192,7 +192,7 @@ final class Opf152ConsentScopeAuditScenarioDriver {
         );
         try {
             expiredViewService.enforceScope(
-                    activeConsent.consentId(), "accounts", token, "ix-152-neg-2", 1L, VALID_TRACEPARENT, null);
+                    activeConsent.consentId(), "accounts", token, "ix-152-neg-2", null, VALID_TRACEPARENT, null);
         } catch (ConsentScopeEnforcementException ex) {
             expiredConsentException = ex;
         }

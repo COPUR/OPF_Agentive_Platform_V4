@@ -109,6 +109,10 @@ opf:
     max-entries: ${OPF_CONSENT_IDEMPOTENCY_MAX_ENTRIES:10000}
     ttl-seconds: ${OPF_CONSENT_IDEMPOTENCY_TTL_SECONDS:86400}
     require-key-for-revocation: ${OPF_CONSENT_IDEMPOTENCY_REQUIRE_KEY_FOR_REVOCATION:false}
+  consent-audit:
+    query-enabled: ${OPF_CONSENT_AUDIT_QUERY_ENABLED:true}
+    max-entries: ${OPF_CONSENT_AUDIT_MAX_ENTRIES:10000}
+    max-query-items: ${OPF_CONSENT_AUDIT_MAX_QUERY_ITEMS:50}
   payment-binding-observability:
     enabled: ${OPF_PAYMENT_OBS_ENABLED:true}
     max-recent-failures: ${OPF_PAYMENT_OBS_MAX_RECENT_FAILURES:50}

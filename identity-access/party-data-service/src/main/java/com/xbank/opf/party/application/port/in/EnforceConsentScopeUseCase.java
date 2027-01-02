@@ -3,6 +3,9 @@ package com.xbank.opf.party.application.port.in;
 import com.xbank.opf.party.domain.model.AispBalance;
 import com.xbank.opf.party.domain.model.ConsentObservabilitySnapshot;
 import com.xbank.opf.party.domain.model.ConsentScopeAuditEntry;
+import com.xbank.opf.party.domain.model.ConsentScopeAuditPage;
+import com.xbank.opf.party.domain.model.ConsentScopeAuditQuery;
+import com.xbank.opf.party.domain.model.ConsentScopeAuditVerificationReport;
 import com.xbank.opf.party.domain.model.ConsentScopeEnforcementDecision;
 import com.xbank.opf.party.domain.model.ConsentScopeIdempotencyRecord;
 import com.xbank.opf.party.domain.model.ConsentScopeTelemetryEvent;
@@ -205,6 +208,22 @@ public interface EnforceConsentScopeUseCase {
     );
 
     List<ConsentScopeAuditEntry> getAuditTrail(String consentId);
+
+    default ConsentScopeAuditPage queryAuditTrail(ConsentScopeAuditQuery query) {
+        return queryAuditTrail(query, null);
+    }
+
+    ConsentScopeAuditPage queryAuditTrail(ConsentScopeAuditQuery query, String traceparent);
+
+    default ConsentScopeAuditVerificationReport verifyAuditTrail(String consentId) {
+        return verifyAuditTrail(consentId, null);
+    }
+
+    ConsentScopeAuditVerificationReport verifyAuditTrail(String consentId, String traceparent);
+
+    default int maxAuditQueryItems() {
+        return ConsentScopeAuditQuery.DEFAULT_LIMIT;
+    }
 
     boolean verifyAuditIntegrity();
 

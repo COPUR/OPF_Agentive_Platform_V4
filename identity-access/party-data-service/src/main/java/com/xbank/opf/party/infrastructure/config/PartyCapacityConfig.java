@@ -46,6 +46,7 @@ import com.xbank.opf.party.domain.port.out.VrpRepositoryPort;
 import com.xbank.opf.party.domain.port.out.WebhookRepositoryPort;
 import com.xbank.opf.party.domain.port.out.WebhookSignerPort;
 import com.xbank.opf.party.domain.port.out.WebhookTransportPort;
+import com.xbank.opf.party.infrastructure.adapter.out.persistence.InMemoryConsentScopeAuditAdapter;
 import com.xbank.opf.party.infrastructure.adapter.out.persistence.InMemoryConsentScopeIdempotencyAdapter;
 import java.time.Clock;
 import java.time.Duration;
@@ -229,6 +230,11 @@ public class PartyCapacityConfig {
     }
 
     @Bean
+    public ConsentScopeAuditPort consentScopeAuditPort(PartyModuleProperties properties) {
+        return new InMemoryConsentScopeAuditAdapter(properties.getConsentAudit().getMaxEntries());
+    }
+
+    @Bean
     public ConsentScopeIdempotencyPort consentScopeIdempotencyPort(PartyModuleProperties properties) {
         return new InMemoryConsentScopeIdempotencyAdapter(properties.getConsentIdempotency().getMaxEntries());
     }
@@ -261,6 +267,7 @@ public class PartyCapacityConfig {
     ) {
         PartyModuleProperties.ConsentObservability obs = properties.getConsentObservability();
         PartyModuleProperties.ConsentIdempotency idem = properties.getConsentIdempotency();
+        PartyModuleProperties.ConsentAudit audit = properties.getConsentAudit();
         return new ConsentScopeEnforcementService(
                 consentRepositoryPort,
                 aispDataPort,
@@ -274,7 +281,9 @@ public class PartyCapacityConfig {
                 obs.getMinAlertSamples(),
                 idem.isEnabled(),
                 Duration.ofSeconds(idem.getTtlSeconds()),
-                idem.isRequireKeyForRevocation()
+                idem.isRequireKeyForRevocation(),
+                audit.isQueryEnabled(),
+                audit.getMaxQueryItems()
         );
     }
 

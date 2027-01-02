@@ -707,6 +707,136 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /open-banking/v3.1/aisp/consents/{consentId}/audit-trail:
+    get:
+      tags:
+        - Open Finance AISP
+      summary: Query bounded, filtered, cursor-paginated SHA-256 hash-chained audit trail for an Open Finance consent (OPF-134, OPF-152)
+      operationId: getConsentScopeAuditTrail
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      x-required-audience: opf-open-finance-api
+      x-required-scopes:
+        - openfinance:accounts.read
+      x-allowed-identity-types:
+        - TPP
+      x-client-binding: required
+      parameters:
+        - name: consentId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 500
+        - name: outcome
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [GRANTED, DENIED]
+        - name: interactionId
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: afterSequence
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+        - name: X-FAPI-Interaction-ID
+          in: header
+          required: false
+          schema:
+            type: string
+        - name: traceparent
+          in: header
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Bounded filtered consent scope audit trail page with hash-chain anchor and head verification metadata.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentScopeAuditTrailResponse'
+        '400':
+          description: Invalid outcome filter, negative cursor, or out-of-bounds query limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Missing or invalid OAuth2 token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Consent scope audit trail query kill switch disabled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /open-banking/v3.1/aisp/consents/{consentId}/audit-trail/verify:
+    get:
+      tags:
+        - Open Finance AISP
+      summary: Verify SHA-256 hash-chain integrity across anchored consent scope audit trail and pinpoint any tampered sequence (OPF-152)
+      operationId: verifyConsentScopeAuditTrail
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      x-required-audience: opf-open-finance-api
+      x-required-scopes:
+        - openfinance:accounts.read
+      x-allowed-identity-types:
+        - TPP
+      x-client-binding: required
+      parameters:
+        - name: consentId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: X-FAPI-Interaction-ID
+          in: header
+          required: false
+          schema:
+            type: string
+        - name: traceparent
+          in: header
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Cryptographic hash-chain verification report including anchor/head hashes and first broken sequence if tampered.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentScopeAuditVerificationReport'
+        '401':
+          description: Missing or invalid OAuth2 token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Consent scope audit trail verification kill switch disabled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /open-banking/v3.1/pisp/consents/diagnostics:
     get:
       tags:
@@ -4322,3 +4452,115 @@ components:
           type: string
         traceparent:
           type: string
+    ConsentScopeAuditEntry:
+      type: object
+      required:
+        - sequence
+        - auditId
+        - outcome
+        - reasonCode
+        - previousHash
+        - entryHash
+        - recordedAt
+      properties:
+        sequence:
+          type: integer
+        auditId:
+          type: string
+        consentId:
+          type: string
+        clientId:
+          type: string
+        interactionId:
+          type: string
+        outcome:
+          type: string
+          enum: [GRANTED, DENIED]
+        reasonCode:
+          type: string
+        requestedScope:
+          type: string
+        grantedScope:
+          type: string
+        previousHash:
+          type: string
+        entryHash:
+          type: string
+        recordedAt:
+          type: string
+          format: date-time
+    ConsentScopeAuditTrailResponse:
+      type: object
+      required:
+        - consentId
+        - chainVerified
+        - count
+        - entries
+        - totalMatching
+        - truncated
+        - anchorSequence
+        - headSequence
+        - headHash
+      properties:
+        consentId:
+          type: string
+        chainVerified:
+          type: boolean
+        count:
+          type: integer
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConsentScopeAuditEntry'
+        totalMatching:
+          type: integer
+        truncated:
+          type: boolean
+        anchorSequence:
+          type: integer
+        headSequence:
+          type: integer
+        headHash:
+          type: string
+    ConsentScopeAuditVerificationReport:
+      type: object
+      required:
+        - chainVerified
+        - totalEntriesVerified
+        - consentEntryCount
+        - grantedCount
+        - deniedCount
+        - anchorSequence
+        - anchorPreviousHash
+        - headSequence
+        - headHash
+        - failureDetail
+        - verifiedAt
+      properties:
+        consentId:
+          type: string
+        chainVerified:
+          type: boolean
+        totalEntriesVerified:
+          type: integer
+        consentEntryCount:
+          type: integer
+        grantedCount:
+          type: integer
+        deniedCount:
+          type: integer
+        anchorSequence:
+          type: integer
+        anchorPreviousHash:
+          type: string
+        headSequence:
+          type: integer
+        headHash:
+          type: string
+        firstBrokenSequence:
+          type: integer
+        failureDetail:
+          type: string
+        verifiedAt:
+          type: string
+          format: date-time

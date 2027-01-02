@@ -180,6 +180,10 @@ class ConsentScopeAuditTrailFollowupControllerTest {
                 .andExpect(jsonPath("$.code").value("CONSENT_AUDIT_QUERY_DISABLED"))
                 .andExpect(jsonPath("$.traceId").value(TRACE_ID))
                 .andExpect(jsonPath("$.traceparent").value(TRACEPARENT));
+
+        ConsentScopeEnforcementController.AuditTrailResponse legacyResponse =
+                new ConsentScopeEnforcementController.AuditTrailResponse(consent.consentId(), true, 0, List.of());
+        org.junit.jupiter.api.Assertions.assertEquals(0, legacyResponse.totalMatching());
     }
 
     private static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor validTppJwt(

@@ -4,12 +4,16 @@ import com.xbank.opf.party.application.port.in.EnforceConsentScopeUseCase;
 import com.xbank.opf.party.domain.model.AispAccountNotFoundException;
 import com.xbank.opf.party.domain.model.AispBalance;
 import com.xbank.opf.party.domain.model.Consent;
+import com.xbank.opf.party.domain.model.ConsentAuditQueryDisabledException;
 import com.xbank.opf.party.domain.model.ConsentEnforcementFailureCategory;
 import com.xbank.opf.party.domain.model.ConsentIdempotencyDisabledException;
 import com.xbank.opf.party.domain.model.ConsentObservabilityDisabledException;
 import com.xbank.opf.party.domain.model.ConsentObservabilitySnapshot;
 import com.xbank.opf.party.domain.model.ConsentScope;
 import com.xbank.opf.party.domain.model.ConsentScopeAuditEntry;
+import com.xbank.opf.party.domain.model.ConsentScopeAuditPage;
+import com.xbank.opf.party.domain.model.ConsentScopeAuditQuery;
+import com.xbank.opf.party.domain.model.ConsentScopeAuditVerificationReport;
 import com.xbank.opf.party.domain.model.ConsentScopeConcurrencyConflictException;
 import com.xbank.opf.party.domain.model.ConsentScopeEnforcementDecision;
 import com.xbank.opf.party.domain.model.ConsentScopeEnforcementException;
@@ -49,6 +53,8 @@ public class ConsentScopeEnforcementService implements EnforceConsentScopeUseCas
     private static final double DEFAULT_ALERT_DENIAL_RATE = 0.25d;
     private static final int DEFAULT_MIN_ALERT_SAMPLES = 4;
     private static final Duration DEFAULT_IDEMPOTENCY_TTL = Duration.ofHours(24);
+    private static final int DEFAULT_MAX_AUDIT_QUERY_ITEMS = ConsentScopeAuditQuery.DEFAULT_LIMIT;
+    private static final int HARD_MAX_AUDIT_QUERY_ITEMS = ConsentScopeAuditQuery.HARD_MAX_LIMIT;
     private static final String ANONYMOUS_CLIENT = "anonymous-client";
 
     private final ConsentRepositoryPort consentRepository;
@@ -64,6 +70,8 @@ public class ConsentScopeEnforcementService implements EnforceConsentScopeUseCas
     private final boolean idempotencyEnabled;
     private final Duration idempotencyTtl;
     private final boolean requireIdempotencyKeyForRevocation;
+    private final boolean auditQueryEnabled;
+    private final int maxAuditQueryItems;
     private final ReentrantLock[] consentLocks;
     private final AtomicLong sinkFailureCount = new AtomicLong();
 
@@ -157,6 +165,42 @@ public class ConsentScopeEnforcementService implements EnforceConsentScopeUseCas
             Duration idempotencyTtl,
             boolean requireIdempotencyKeyForRevocation
     ) {
+        this(
+                consentRepository,
+                aispDataPort,
+                auditPort,
+                observabilityPort,
+                idempotencyPort,
+                clock,
+                observabilityEnabled,
+                maxRecentFailures,
+                alertDenialRateThreshold,
+                minAlertSamples,
+                idempotencyEnabled,
+                idempotencyTtl,
+                requireIdempotencyKeyForRevocation,
+                true,
+                DEFAULT_MAX_AUDIT_QUERY_ITEMS
+        );
+    }
+
+    public ConsentScopeEnforcementService(
+            ConsentRepositoryPort consentRepository,
+            AispDataPort aispDataPort,
+            ConsentScopeAuditPort auditPort,
+            ConsentScopeObservabilityPort observabilityPort,
+            ConsentScopeIdempotencyPort idempotencyPort,
+            Clock clock,
+            boolean observabilityEnabled,
+            int maxRecentFailures,
+            double alertDenialRateThreshold,
+            int minAlertSamples,
+            boolean idempotencyEnabled,
+            Duration idempotencyTtl,
+            boolean requireIdempotencyKeyForRevocation,
+            boolean auditQueryEnabled,
+            int maxAuditQueryItems
+    ) {
         this.consentRepository = Objects.requireNonNull(consentRepository, "consentRepository is required");
         this.aispDataPort = Objects.requireNonNull(aispDataPort, "aispDataPort is required");
         this.auditPort = Objects.requireNonNull(auditPort, "auditPort is required");
@@ -178,6 +222,10 @@ public class ConsentScopeEnforcementService implements EnforceConsentScopeUseCas
         if (idempotencyTtl == null || idempotencyTtl.isZero() || idempotencyTtl.isNegative()) {
             throw new IllegalArgumentException("idempotencyTtl must be strictly positive");
         }
+        if (maxAuditQueryItems < 1 || maxAuditQueryItems > HARD_MAX_AUDIT_QUERY_ITEMS) {
+            throw new IllegalArgumentException(
+                    "maxAuditQueryItems must be between 1 and " + HARD_MAX_AUDIT_QUERY_ITEMS);
+        }
         this.observabilityEnabled = observabilityEnabled;
         this.maxRecentFailures = maxRecentFailures;
         this.alertDenialRateThreshold = alertDenialRateThreshold;
@@ -185,6 +233,8 @@ public class ConsentScopeEnforcementService implements EnforceConsentScopeUseCas
         this.idempotencyEnabled = idempotencyEnabled;
         this.idempotencyTtl = idempotencyTtl;
         this.requireIdempotencyKeyForRevocation = requireIdempotencyKeyForRevocation;
+        this.auditQueryEnabled = auditQueryEnabled;
+        this.maxAuditQueryItems = maxAuditQueryItems;
         this.consentLocks = new ReentrantLock[LOCK_STRIPES];
         for (int i = 0; i < LOCK_STRIPES; i++) {
             this.consentLocks[i] = new ReentrantLock();
@@ -840,6 +890,37 @@ public class ConsentScopeEnforcementService implements EnforceConsentScopeUseCas
     @Override
     public List<ConsentScopeAuditEntry> getAuditTrail(String consentId) {
         return auditPort.findByConsentId(consentId);
+    }
+
+    @Override
+    public ConsentScopeAuditPage queryAuditTrail(ConsentScopeAuditQuery query, String traceparent) {
+        String normalizedTraceparent = ConsentScopeTelemetryEvent.normalizeOrGenerateTraceparent(traceparent);
+        if (!auditQueryEnabled) {
+            throw new ConsentAuditQueryDisabledException(
+                    "Consent scope audit trail query endpoints are disabled", normalizedTraceparent);
+        }
+        if (query == null) {
+            throw new IllegalArgumentException("Audit query criteria are required");
+        }
+        if (query.limit() > maxAuditQueryItems) {
+            throw new IllegalArgumentException("limit must be between 1 and " + maxAuditQueryItems);
+        }
+        return auditPort.query(query, clock.instant());
+    }
+
+    @Override
+    public ConsentScopeAuditVerificationReport verifyAuditTrail(String consentId, String traceparent) {
+        String normalizedTraceparent = ConsentScopeTelemetryEvent.normalizeOrGenerateTraceparent(traceparent);
+        if (!auditQueryEnabled) {
+            throw new ConsentAuditQueryDisabledException(
+                    "Consent scope audit trail verification endpoints are disabled", normalizedTraceparent);
+        }
+        return auditPort.verifyIntegrityReport(trimOrNull(consentId), clock.instant());
+    }
+
+    @Override
+    public int maxAuditQueryItems() {
+        return maxAuditQueryItems;
     }
 
     @Override
