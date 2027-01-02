@@ -6,13 +6,13 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.xbank.opf.party.application.port.in.EnforceConsentScopeUseCase;
-import com.xbank.opf.party.application.service.ConsentManagementService;
 import com.xbank.opf.party.application.service.ConsentScopeEnforcementService;
 import com.xbank.opf.party.domain.model.AispAccount;
 import com.xbank.opf.party.domain.model.AispBalance;
 import com.xbank.opf.party.domain.model.AispTransaction;
 import com.xbank.opf.party.domain.model.Consent;
 import com.xbank.opf.party.domain.model.ConsentRecoveryPolicy;
+import com.xbank.opf.party.domain.model.ConsentScope;
 import com.xbank.opf.party.domain.model.ConsentScopeAuditEntry;
 import com.xbank.opf.party.domain.model.ConsentScopeEnforcementDecision;
 import com.xbank.opf.party.domain.model.ConsentScopeRecoveryUnavailableException;
@@ -55,7 +55,6 @@ public class Opf145ConsentScopeRecoveryStepDefinitions {
     private InMemoryConsentRepository backingRepo;
     private InMemoryAispDataAdapter backingAisp;
     private InMemoryConsentScopeAuditAdapter backingAudit;
-    private ConsentManagementService consentService;
     private ConsentScopeEnforcementService enforcementService;
     private ConsentRecoveryPolicy recoveryPolicy;
     private Consent authorisedConsent;
@@ -88,7 +87,6 @@ public class Opf145ConsentScopeRecoveryStepDefinitions {
         backingRepo = new InMemoryConsentRepository();
         backingAisp = new InMemoryAispDataAdapter();
         backingAudit = new InMemoryConsentScopeAuditAdapter();
-        consentService = new ConsentManagementService(backingRepo, clock, Duration.ofMinutes(30));
         recoveryPolicy = new ConsentRecoveryPolicy(maxAttempts, threshold, Duration.ofSeconds(openSeconds), 1);
 
         repoTransientFailures = new AtomicInteger(0);
@@ -105,8 +103,13 @@ public class Opf145ConsentScopeRecoveryStepDefinitions {
         maxObservedAttemptsPerRequest = 0;
         ioElapsedMillis = 0L;
 
-        Consent created = consentService.createConsent(scopes, Duration.ofMinutes(30));
-        authorisedConsent = consentService.authorizeConsent(created.consentId());
+        Consent created = Consent.create(
+                "consent-bdd-145",
+                ConsentScope.parseRequired(scopes),
+                clock.instant(),
+                Duration.ofMinutes(30)
+        );
+        authorisedConsent = backingRepo.save(created.authorize(clock.instant()));
         validToken = ConsentTokenContext.authenticated(
                 "tpp-opf-145",
                 Set.of("openfinance:accounts.read", "accounts", "balances"),

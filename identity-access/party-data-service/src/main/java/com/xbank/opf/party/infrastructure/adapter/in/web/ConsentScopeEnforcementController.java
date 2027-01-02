@@ -6,7 +6,10 @@ import com.xbank.opf.party.domain.model.AispBalance;
 import com.xbank.opf.party.domain.model.ConsentScopeAuditEntry;
 import com.xbank.opf.party.domain.model.ConsentScopeConcurrencyConflictException;
 import com.xbank.opf.party.domain.model.ConsentScopeEnforcementException;
+import com.xbank.opf.party.domain.model.ConsentScopeRecoveryUnavailableException;
 import com.xbank.opf.party.domain.model.ConsentTokenContext;
+import com.xbank.opf.party.domain.model.DownstreamRecoveryStatus;
+import com.xbank.opf.party.domain.model.RecoveryCircuitState;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -168,6 +171,37 @@ public class ConsentScopeEnforcementController {
         return ResponseEntity.ok()
                 .header(INTERACTION_HEADER, resolvedInteraction)
                 .body(new AuditTrailResponse(consentId, chainVerified, entries.size(), entries));
+    }
+
+    @GetMapping("/recovery-status")
+    public ResponseEntity<RecoveryStatusResponse> getRecoveryStatus(
+            @RequestHeader(value = INTERACTION_HEADER, required = false) String interactionId
+    ) {
+        String resolvedInteraction = resolveInteractionId(interactionId);
+        List<DownstreamRecoveryStatus> dependencies = enforceConsentScopeUseCase.getAllRecoveryStatuses();
+        boolean allClosed = dependencies.stream()
+                .allMatch(dep -> dep.circuitState() == RecoveryCircuitState.CLOSED);
+        return ResponseEntity.ok()
+                .header(INTERACTION_HEADER, resolvedInteraction)
+                .body(new RecoveryStatusResponse(allClosed, dependencies));
+    }
+
+    @ExceptionHandler(ConsentScopeRecoveryUnavailableException.class)
+    public ResponseEntity<RecoveryUnavailableErrorResponse> handleRecoveryUnavailable(
+            ConsentScopeRecoveryUnavailableException ex
+    ) {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .header(HttpHeaders.RETRY_AFTER, String.valueOf(ex.retryAfterSeconds()))
+                .body(new RecoveryUnavailableErrorResponse(
+                        ex.reasonCode(),
+                        ex.getMessage(),
+                        ex.dependencyName(),
+                        ex.attemptsExecuted(),
+                        ex.circuitState().name(),
+                        ex.retryAfterSeconds(),
+                        ex.auditId(),
+                        ex.entryHash()
+                ));
     }
 
     @ExceptionHandler(ConsentScopeConcurrencyConflictException.class)
@@ -347,6 +381,24 @@ public class ConsentScopeEnforcementController {
             String auditHash,
             long expectedVersion,
             long actualVersion
+    ) {
+    }
+
+    public record RecoveryUnavailableErrorResponse(
+            String code,
+            String message,
+            String dependency,
+            int attemptsExecuted,
+            String circuitState,
+            long retryAfterSeconds,
+            String auditId,
+            String auditHash
+    ) {
+    }
+
+    public record RecoveryStatusResponse(
+            boolean allClosed,
+            List<DownstreamRecoveryStatus> dependencies
     ) {
     }
 }

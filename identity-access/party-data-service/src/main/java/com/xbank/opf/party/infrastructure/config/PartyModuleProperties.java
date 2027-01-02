@@ -186,12 +186,70 @@ public class PartyModuleProperties {
         @Min(1)
         private long defaultTtlMinutes = 15;
 
+        @NotNull
+        @Valid
+        private final Recovery recovery = new Recovery();
+
         public long getDefaultTtlMinutes() {
             return defaultTtlMinutes;
         }
 
         public void setDefaultTtlMinutes(long defaultTtlMinutes) {
             this.defaultTtlMinutes = defaultTtlMinutes;
+        }
+
+        public Recovery getRecovery() {
+            return recovery;
+        }
+
+        public static class Recovery {
+            @Min(1)
+            @Max(5)
+            private int maxAttempts = 3;
+
+            @Min(1)
+            @Max(20)
+            private int circuitFailureThreshold = 3;
+
+            @Min(1)
+            @Max(300)
+            private long circuitOpenSeconds = 30;
+
+            @Min(1)
+            @Max(5)
+            private int halfOpenMaxProbes = 1;
+
+            public int getMaxAttempts() {
+                return maxAttempts;
+            }
+
+            public void setMaxAttempts(int maxAttempts) {
+                this.maxAttempts = maxAttempts;
+            }
+
+            public int getCircuitFailureThreshold() {
+                return circuitFailureThreshold;
+            }
+
+            public void setCircuitFailureThreshold(int circuitFailureThreshold) {
+                this.circuitFailureThreshold = circuitFailureThreshold;
+            }
+
+            public long getCircuitOpenSeconds() {
+                return circuitOpenSeconds;
+            }
+
+            public void setCircuitOpenSeconds(long circuitOpenSeconds) {
+                this.circuitOpenSeconds = circuitOpenSeconds;
+            }
+
+            public int getHalfOpenMaxProbes() {
+                return halfOpenMaxProbes;
+            }
+
+            public void setHalfOpenMaxProbes(int halfOpenMaxProbes) {
+                this.halfOpenMaxProbes = halfOpenMaxProbes;
+            }
         }
     }
 

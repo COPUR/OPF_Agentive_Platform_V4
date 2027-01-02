@@ -109,6 +109,24 @@ class ConsentScopeRecoveryTest {
                 new TransientDownstreamFailureException(" ", "blank dep"));
         assertThrows(IllegalArgumentException.class, () ->
                 new TransientDownstreamFailureException(null, "null dep"));
+
+        // DownstreamRecoveryStatus and ConsentScopeRecoveryUnavailableException validation guards
+        assertThrows(IllegalArgumentException.class, () ->
+                new DownstreamRecoveryStatus(" ", RecoveryCircuitState.CLOSED, 0, 0, 0, null, null));
+        assertThrows(IllegalArgumentException.class, () ->
+                new DownstreamRecoveryStatus(null, RecoveryCircuitState.CLOSED, 0, 0, 0, null, null));
+        assertThrows(IllegalArgumentException.class, () ->
+                new DownstreamRecoveryStatus("CONSENT_REPOSITORY", RecoveryCircuitState.CLOSED, -1, 0, 0, null, null));
+        assertThrows(IllegalArgumentException.class, () ->
+                new DownstreamRecoveryStatus("CONSENT_REPOSITORY", RecoveryCircuitState.CLOSED, 0, -1, 0, null, null));
+        assertThrows(IllegalArgumentException.class, () ->
+                new DownstreamRecoveryStatus("CONSENT_REPOSITORY", RecoveryCircuitState.CLOSED, 0, 0, -1, null, null));
+        assertThrows(IllegalArgumentException.class, () ->
+                new ConsentScopeRecoveryUnavailableException(
+                        "DOWNSTREAM_RECOVERY_EXHAUSTED", "msg", "", "", " ", 1, RecoveryCircuitState.OPEN, 30L));
+        assertThrows(IllegalArgumentException.class, () ->
+                new ConsentScopeRecoveryUnavailableException(
+                        "DOWNSTREAM_RECOVERY_EXHAUSTED", "msg", "", "", null, 1, RecoveryCircuitState.OPEN, 30L));
     }
 
     @Test
@@ -434,6 +452,113 @@ class ConsentScopeRecoveryTest {
 
         // 5. Unknown dependency query fails closed with IllegalArgumentException
         assertThrows(IllegalArgumentException.class, () -> healthyService.getRecoveryStatus("UNKNOWN_DEP"));
+        assertThrows(IllegalArgumentException.class, () -> healthyService.getRecoveryStatus(null));
+
+        // 6. Audit port circuit opens after threshold failures and fast-fails with 0 attempts; non-transient audit error rethrows
+        AtomicBoolean auditTransient = new AtomicBoolean(true);
+        AtomicBoolean auditNonTransient = new AtomicBoolean(false);
+        AtomicInteger auditCalls = new AtomicInteger();
+        ConsentScopeEnforcementService auditCircuitService = new ConsentScopeEnforcementService(
+                backingRepo,
+                backingAisp,
+                new ConsentScopeAuditPort() {
+                    @Override
+                    public ConsentScopeAuditEntry append(
+                            String auditId, String consentId, String clientId, String interactionId,
+                            ConsentScopeEnforcementDecision.Outcome outcome, String reasonCode,
+                            String requestedScope, String grantedScope, Instant recordedAt
+                    ) {
+                        auditCalls.incrementAndGet();
+                        if (auditNonTransient.get()) {
+                            throw new IllegalStateException("fatal serialization error");
+                        }
+                        if (auditTransient.get()) {
+                            throw new TransientDownstreamFailureException("CONSENT_AUDIT_PORT", "audit outage");
+                        }
+                        return backingAudit.append(
+                                auditId, consentId, clientId, interactionId,
+                                outcome, reasonCode, requestedScope, grantedScope, recordedAt);
+                    }
+
+                    @Override
+                    public List<ConsentScopeAuditEntry> findByConsentId(String consentId) {
+                        return backingAudit.findByConsentId(consentId);
+                    }
+
+                    @Override
+                    public List<ConsentScopeAuditEntry> findAll() {
+                        return backingAudit.findAll();
+                    }
+
+                    @Override
+                    public boolean verifyChainIntegrity() {
+                        return backingAudit.verifyChainIntegrity();
+                    }
+                },
+                clock,
+                new ConsentRecoveryPolicy(1, 1, Duration.ofSeconds(15), 1)
+        );
+        ConsentScopeRecoveryUnavailableException tripAudit = assertThrows(
+                ConsentScopeRecoveryUnavailableException.class,
+                () -> auditCircuitService.enforceScope(fullAuth.consentId(), "balances", validToken(fullAuth.consentId()), "ix-aud-trip", 1L)
+        );
+        assertEquals("AUDIT_PERSISTENCE_UNAVAILABLE", tripAudit.reasonCode());
+        assertEquals(RecoveryCircuitState.OPEN, tripAudit.circuitState());
+        assertEquals(1, auditCalls.get());
+
+        // Second call while audit circuit is OPEN fast-fails with 0 attempts
+        ConsentScopeRecoveryUnavailableException openAudit = assertThrows(
+                ConsentScopeRecoveryUnavailableException.class,
+                () -> auditCircuitService.enforceScope(fullAuth.consentId(), "balances", validToken(fullAuth.consentId()), "ix-aud-open", 1L)
+        );
+        assertEquals("AUDIT_PERSISTENCE_UNAVAILABLE", openAudit.reasonCode());
+        assertEquals(0, openAudit.attemptsExecuted());
+        assertEquals(1, auditCalls.get());
+
+        // Advance past cooldown; non-transient error during HALF_OPEN rethrows immediately and resets HALF_OPEN
+        clock.advanceSeconds(16);
+        auditTransient.set(false);
+        auditNonTransient.set(true);
+        assertThrows(IllegalStateException.class, () ->
+                auditCircuitService.enforceScope(fullAuth.consentId(), "balances", validToken(fullAuth.consentId()), "ix-aud-nt", 1L));
+        assertEquals(RecoveryCircuitState.CLOSED,
+                auditCircuitService.getRecoveryStatus("CONSENT_AUDIT_PORT").circuitState());
+
+        // 7. Non-transient exception from repository during HALF_OPEN rethrows and closes circuit
+        AtomicBoolean repoTransientFlag = new AtomicBoolean(true);
+        AtomicBoolean repoNonTransientFlag = new AtomicBoolean(false);
+        ConsentScopeEnforcementService repoNonTransientService = new ConsentScopeEnforcementService(
+                new ConsentRepositoryPort() {
+                    @Override
+                    public Consent save(Consent consent) {
+                        return backingRepo.save(consent);
+                    }
+
+                    @Override
+                    public Optional<Consent> findById(String consentId) {
+                        if (repoNonTransientFlag.get()) {
+                            throw new IllegalStateException("corrupt query syntax");
+                        }
+                        if (repoTransientFlag.get()) {
+                            throw new TransientDownstreamFailureException("CONSENT_REPOSITORY", "timeout");
+                        }
+                        return backingRepo.findById(consentId);
+                    }
+                },
+                backingAisp,
+                backingAudit,
+                clock,
+                new ConsentRecoveryPolicy(1, 1, Duration.ofSeconds(10), 2)
+        );
+        assertThrows(ConsentScopeRecoveryUnavailableException.class, () ->
+                repoNonTransientService.enforceScope(fullAuth.consentId(), "balances", validToken(fullAuth.consentId()), "ix-rnt-1", 1L));
+        clock.advanceSeconds(11);
+        repoTransientFlag.set(false);
+        repoNonTransientFlag.set(true);
+        assertThrows(IllegalStateException.class, () ->
+                repoNonTransientService.enforceScope(fullAuth.consentId(), "balances", validToken(fullAuth.consentId()), "ix-rnt-2", 1L));
+        assertEquals(RecoveryCircuitState.CLOSED,
+                repoNonTransientService.getRecoveryStatus("CONSENT_REPOSITORY").circuitState());
     }
 
     @Test

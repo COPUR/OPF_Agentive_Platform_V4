@@ -5,11 +5,13 @@ import com.xbank.opf.party.domain.model.ConsentScopeAuditEntry;
 import com.xbank.opf.party.domain.model.ConsentScopeEnforcementDecision;
 import com.xbank.opf.party.domain.model.ConsentStatus;
 import com.xbank.opf.party.domain.model.ConsentTokenContext;
+import com.xbank.opf.party.domain.model.DownstreamRecoveryStatus;
 import java.util.List;
 
 /**
  * Inbound use case for Open Finance consent scope validation, fail-closed token enforcement,
- * optimistic concurrency control, atomic revocation, and tamper-evident audit trail inspection (OPF-134, OPF-139).
+ * optimistic concurrency control, atomic revocation, transient failure recovery, and tamper-evident
+ * audit trail inspection (OPF-134, OPF-139, OPF-145).
  */
 public interface EnforceConsentScopeUseCase {
 
@@ -80,4 +82,8 @@ public interface EnforceConsentScopeUseCase {
     List<ConsentScopeAuditEntry> getAuditTrail(String consentId);
 
     boolean verifyAuditIntegrity();
+
+    DownstreamRecoveryStatus getRecoveryStatus(String dependencyName);
+
+    List<DownstreamRecoveryStatus> getAllRecoveryStatuses();
 }

@@ -162,6 +162,15 @@ class PartyConfigValidationAndMigrationTest {
                     assertEquals(5, props.getConsent().getRecovery().getCircuitFailureThreshold());
                     assertEquals(45L, props.getConsent().getRecovery().getCircuitOpenSeconds());
                     assertEquals(2, props.getConsent().getRecovery().getHalfOpenMaxProbes());
+
+                    PartyCapacityConfig capacityConfig = new PartyCapacityConfig();
+                    var useCase = capacityConfig.enforceConsentScopeUseCase(
+                            new com.xbank.opf.party.infrastructure.adapter.out.persistence.InMemoryConsentRepository(),
+                            new com.xbank.opf.party.infrastructure.adapter.out.persistence.InMemoryAispDataAdapter(),
+                            new com.xbank.opf.party.infrastructure.adapter.out.persistence.InMemoryConsentScopeAuditAdapter(),
+                            props
+                    );
+                    assertEquals(3, useCase.getAllRecoveryStatuses().size());
                 });
     }
 

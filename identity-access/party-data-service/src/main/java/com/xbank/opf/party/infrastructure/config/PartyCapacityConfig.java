@@ -20,6 +20,7 @@ import com.xbank.opf.party.application.service.TrustFrameworkDcrService;
 import com.xbank.opf.party.application.service.VrpBillingService;
 import com.xbank.opf.party.application.service.WebhookNotificationService;
 import com.xbank.opf.party.domain.model.ApertaRoadmapPolicy;
+import com.xbank.opf.party.domain.model.ConsentRecoveryPolicy;
 import com.xbank.opf.party.domain.model.OzoneConnectAllowlistPolicy;
 import com.xbank.opf.party.domain.port.out.AispDataPort;
 import com.xbank.opf.party.domain.port.out.ApertaDesignNoteStorePort;
@@ -44,6 +45,7 @@ import com.xbank.opf.party.domain.port.out.WebhookRepositoryPort;
 import com.xbank.opf.party.domain.port.out.WebhookSignerPort;
 import com.xbank.opf.party.domain.port.out.WebhookTransportPort;
 import java.time.Clock;
+import java.time.Duration;
 import java.util.LinkedHashSet;
 import java.util.stream.Collectors;
 import org.springframework.boot.mongodb.autoconfigure.MongoClientSettingsBuilderCustomizer;
@@ -219,13 +221,22 @@ public class PartyCapacityConfig {
     public EnforceConsentScopeUseCase enforceConsentScopeUseCase(
             ConsentRepositoryPort consentRepositoryPort,
             AispDataPort aispDataPort,
-            ConsentScopeAuditPort consentScopeAuditPort
+            ConsentScopeAuditPort consentScopeAuditPort,
+            PartyModuleProperties properties
     ) {
+        PartyModuleProperties.Consent.Recovery recovery = properties.getConsent().getRecovery();
+        ConsentRecoveryPolicy policy = new ConsentRecoveryPolicy(
+                recovery.getMaxAttempts(),
+                recovery.getCircuitFailureThreshold(),
+                Duration.ofSeconds(recovery.getCircuitOpenSeconds()),
+                recovery.getHalfOpenMaxProbes()
+        );
         return new ConsentScopeEnforcementService(
                 consentRepositoryPort,
                 aispDataPort,
                 consentScopeAuditPort,
-                Clock.systemUTC()
+                Clock.systemUTC(),
+                policy
         );
     }
 
