@@ -450,6 +450,13 @@ services:
             config:
               allowed_payload_size: 1
     plugins:
+      - name: ip-restriction
+        config:
+          allow:
+            - 20.233.146.165/32
+            - 20.233.220.125/32
+          status: 403
+          message: "Ozone Connect Base URL accepts external connections only from Nebras API Hub egress IPs"
       - name: mtls-auth
         config:
           ca_certificates:
