@@ -21,6 +21,7 @@ import com.xbank.opf.party.application.service.VrpBillingService;
 import com.xbank.opf.party.application.service.WebhookNotificationService;
 import com.xbank.opf.party.domain.model.ApertaRoadmapPolicy;
 import com.xbank.opf.party.domain.model.OzoneConnectAllowlistPolicy;
+import com.xbank.opf.party.domain.model.PaymentInputValidationPolicy;
 import com.xbank.opf.party.domain.port.out.AispDataPort;
 import com.xbank.opf.party.domain.port.out.ApertaDesignNoteStorePort;
 import com.xbank.opf.party.domain.port.out.ApertaRoadmapAuditPort;
@@ -215,6 +216,18 @@ public class PartyCapacityConfig {
             PartyModuleProperties properties
     ) {
         PartyModuleProperties.PaymentBindingObservability obs = properties.getPaymentBindingObservability();
+        PartyModuleProperties.PaymentInputValidation val = properties.getPaymentInputValidation();
+        PaymentInputValidationPolicy inputPolicy = new PaymentInputValidationPolicy(
+                val.isEnabled(),
+                val.getMaxConsentIdLength(),
+                val.getMaxIdempotencyKeyLength(),
+                val.getMaxInteractionIdLength(),
+                val.getMaxPaymentAmount(),
+                val.getMaxAmountScale(),
+                val.isRequireIbanChecksum(),
+                new LinkedHashSet<>(val.getAllowedCurrencies()),
+                val.isStrictTraceparent()
+        );
         return new PaymentInitiationConsentBindingService(
                 consentRepositoryPort,
                 paymentInitiationBindingPort,
@@ -224,7 +237,8 @@ public class PartyCapacityConfig {
                 obs.isEnabled(),
                 obs.getMaxRecentFailures(),
                 obs.getAlertDenialRateThreshold(),
-                obs.getMinAlertSamples()
+                obs.getMinAlertSamples(),
+                inputPolicy
         );
     }
 

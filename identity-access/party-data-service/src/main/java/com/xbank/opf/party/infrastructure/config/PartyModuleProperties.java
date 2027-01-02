@@ -4,6 +4,7 @@ import com.xbank.opf.party.domain.model.ApertaRoadmapPolicy;
 import com.xbank.opf.party.domain.model.ApertaSpecificationStatus;
 import com.xbank.opf.party.domain.model.OzoneConnectAllowlistPolicy;
 import com.xbank.opf.party.domain.model.OzoneConnectEnvironment;
+import com.xbank.opf.party.domain.model.PaymentInputValidationPolicy;
 import com.xbank.opf.party.infrastructure.config.security.OpenFinanceSecurityProperties;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.AssertTrue;
@@ -101,6 +102,10 @@ public class PartyModuleProperties {
     @Valid
     private final PaymentBindingObservability paymentBindingObservability = new PaymentBindingObservability();
 
+    @NotNull
+    @Valid
+    private final PaymentInputValidation paymentInputValidation = new PaymentInputValidation();
+
     public OpenFinanceSecurityProperties getSecurity() {
         return security;
     }
@@ -175,6 +180,10 @@ public class PartyModuleProperties {
 
     public PaymentBindingObservability getPaymentBindingObservability() {
         return paymentBindingObservability;
+    }
+
+    public PaymentInputValidation getPaymentInputValidation() {
+        return paymentInputValidation;
     }
 
     @AssertTrue(message = "opf.keycloak.admin-base-url must not be blank when opf.idp.provider=keycloak")
@@ -917,6 +926,130 @@ public class PartyModuleProperties {
 
         public void setMinAlertSamples(int minAlertSamples) {
             this.minAlertSamples = minAlertSamples;
+        }
+    }
+
+    public static class PaymentInputValidation {
+        private boolean enabled = true;
+
+        @Min(16)
+        @Max(256)
+        private int maxConsentIdLength = 128;
+
+        @Min(16)
+        @Max(256)
+        private int maxIdempotencyKeyLength = 128;
+
+        @Min(16)
+        @Max(256)
+        private int maxInteractionIdLength = 128;
+
+        @NotNull
+        private BigDecimal maxPaymentAmount = new BigDecimal("1000000.00");
+
+        @Min(0)
+        @Max(4)
+        private int maxAmountScale = 2;
+
+        private boolean requireIbanChecksum = true;
+
+        @NotNull
+        private List<String> allowedCurrencies = new ArrayList<>(
+                List.of("AED", "USD", "EUR", "GBP", "SAR", "BHD", "KWD", "OMR", "QAR")
+        );
+
+        private boolean strictTraceparent = false;
+
+        @AssertTrue(message = "opf.payment-input-validation.max-payment-amount must be > 0 and <= 100000000.00 and allowed-currencies must contain valid 3-letter ISO 4217 codes")
+        public boolean isPaymentInputPolicyValid() {
+            if (maxPaymentAmount == null
+                    || maxPaymentAmount.compareTo(BigDecimal.ZERO) <= 0
+                    || maxPaymentAmount.compareTo(PaymentInputValidationPolicy.HARD_MAX_PAYMENT_AMOUNT) > 0) {
+                return false;
+            }
+            if (allowedCurrencies == null || allowedCurrencies.isEmpty()) {
+                return false;
+            }
+            for (String currency : allowedCurrencies) {
+                if (!PaymentInputValidationPolicy.isAsciiIso4217Code(currency)) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+
+        public int getMaxConsentIdLength() {
+            return maxConsentIdLength;
+        }
+
+        public void setMaxConsentIdLength(int maxConsentIdLength) {
+            this.maxConsentIdLength = maxConsentIdLength;
+        }
+
+        public int getMaxIdempotencyKeyLength() {
+            return maxIdempotencyKeyLength;
+        }
+
+        public void setMaxIdempotencyKeyLength(int maxIdempotencyKeyLength) {
+            this.maxIdempotencyKeyLength = maxIdempotencyKeyLength;
+        }
+
+        public int getMaxInteractionIdLength() {
+            return maxInteractionIdLength;
+        }
+
+        public void setMaxInteractionIdLength(int maxInteractionIdLength) {
+            this.maxInteractionIdLength = maxInteractionIdLength;
+        }
+
+        public BigDecimal getMaxPaymentAmount() {
+            return maxPaymentAmount;
+        }
+
+        public void setMaxPaymentAmount(BigDecimal maxPaymentAmount) {
+            this.maxPaymentAmount = maxPaymentAmount;
+        }
+
+        public int getMaxAmountScale() {
+            return maxAmountScale;
+        }
+
+        public void setMaxAmountScale(int maxAmountScale) {
+            this.maxAmountScale = maxAmountScale;
+        }
+
+        public boolean isRequireIbanChecksum() {
+            return requireIbanChecksum;
+        }
+
+        public void setRequireIbanChecksum(boolean requireIbanChecksum) {
+            this.requireIbanChecksum = requireIbanChecksum;
+        }
+
+        public List<String> getAllowedCurrencies() {
+            return allowedCurrencies;
+        }
+
+        public void setAllowedCurrencies(List<String> allowedCurrencies) {
+            this.allowedCurrencies = allowedCurrencies == null
+                    ? new ArrayList<>()
+                    : new ArrayList<>(allowedCurrencies);
+        }
+
+        public boolean isStrictTraceparent() {
+            return strictTraceparent;
+        }
+
+        public void setStrictTraceparent(boolean strictTraceparent) {
+            this.strictTraceparent = strictTraceparent;
         }
     }
 }

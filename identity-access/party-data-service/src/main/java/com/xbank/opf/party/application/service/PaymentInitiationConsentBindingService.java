@@ -12,6 +12,11 @@ import com.xbank.opf.party.domain.model.PaymentConsentBindingAuditRecord;
 import com.xbank.opf.party.domain.model.PaymentConsentBindingException;
 import com.xbank.opf.party.domain.model.PaymentInitiationBindingRequest;
 import com.xbank.opf.party.domain.model.PaymentInitiationReceipt;
+import com.xbank.opf.party.domain.model.PaymentInputValidationDisabledException;
+import com.xbank.opf.party.domain.model.PaymentInputValidationPolicy;
+import com.xbank.opf.party.domain.model.PaymentInputValidationReport;
+import com.xbank.opf.party.domain.model.PaymentInputValidator;
+import com.xbank.opf.party.domain.model.PaymentInputViolation;
 import com.xbank.opf.party.domain.port.out.ConsentRepositoryPort;
 import com.xbank.opf.party.domain.port.out.PaymentBindingObservabilityPort;
 import com.xbank.opf.party.domain.port.out.PaymentConsentBindingAuditPort;
@@ -28,8 +33,8 @@ import java.util.concurrent.atomic.AtomicLong;
 /**
  * Single-domain hexagonal application service enforcing Open Finance single-use payment consent binding,
  * client-scoped idempotency replay/conflict detection, tamper-evident SHA-256 hash-chained
- * state-transition compliance auditing, and bounded operational observability telemetry with fail-safe
- * sink isolation (OPF-131 / OPF-136 / OPF-148).
+ * state-transition compliance auditing, bounded operational observability telemetry with fail-safe
+ * sink isolation, and O(n) pre-I/O payment input validation (OPF-131 / OPF-136 / OPF-148 / OPF-155).
  */
 public class PaymentInitiationConsentBindingService implements BindPaymentInitiationConsentUseCase {
 
@@ -38,6 +43,7 @@ public class PaymentInitiationConsentBindingService implements BindPaymentInitia
     private static final String STATE_AUTHORISED = ConsentStatus.AUTHORISED.name();
     private static final String STATE_CONSUMED = "CONSUMED";
     private static final String OPERATION_INITIATE_PAYMENT = "INITIATE_PAYMENT";
+    private static final String OPERATION_VALIDATE_INPUT = "VALIDATE_PAYMENT_INPUT";
     private static final int DEFAULT_MAX_RECENT_FAILURES = 50;
     private static final int HARD_MAX_RECENT_FAILURES = 500;
     private static final double DEFAULT_ALERT_DENIAL_RATE = 0.25d;
@@ -52,6 +58,8 @@ public class PaymentInitiationConsentBindingService implements BindPaymentInitia
     private final int maxRecentFailures;
     private final double alertDenialRateThreshold;
     private final int minAlertSamples;
+    private final PaymentInputValidationPolicy inputValidationPolicy;
+    private final PaymentInputValidator inputValidator;
     private final AtomicLong sinkFailureCount = new AtomicLong();
 
     public PaymentInitiationConsentBindingService(
@@ -104,11 +112,39 @@ public class PaymentInitiationConsentBindingService implements BindPaymentInitia
             double alertDenialRateThreshold,
             int minAlertSamples
     ) {
+        this(
+                consentRepository,
+                bindingPort,
+                auditPort,
+                observabilityPort,
+                clock,
+                observabilityEnabled,
+                maxRecentFailures,
+                alertDenialRateThreshold,
+                minAlertSamples,
+                PaymentInputValidationPolicy.defaults()
+        );
+    }
+
+    public PaymentInitiationConsentBindingService(
+            ConsentRepositoryPort consentRepository,
+            PaymentInitiationBindingPort bindingPort,
+            PaymentConsentBindingAuditPort auditPort,
+            PaymentBindingObservabilityPort observabilityPort,
+            Clock clock,
+            boolean observabilityEnabled,
+            int maxRecentFailures,
+            double alertDenialRateThreshold,
+            int minAlertSamples,
+            PaymentInputValidationPolicy inputValidationPolicy
+    ) {
         this.consentRepository = Objects.requireNonNull(consentRepository, "consentRepository is required");
         this.bindingPort = Objects.requireNonNull(bindingPort, "bindingPort is required");
         this.auditPort = Objects.requireNonNull(auditPort, "auditPort is required");
         this.observabilityPort = Objects.requireNonNull(observabilityPort, "observabilityPort is required");
         this.clock = Objects.requireNonNull(clock, "clock is required");
+        this.inputValidationPolicy = Objects.requireNonNull(inputValidationPolicy, "inputValidationPolicy is required");
+        this.inputValidator = new PaymentInputValidator(this.inputValidationPolicy);
         if (maxRecentFailures < 1 || maxRecentFailures > HARD_MAX_RECENT_FAILURES) {
             throw new IllegalArgumentException(
                     "maxRecentFailures must be between 1 and " + HARD_MAX_RECENT_FAILURES);
@@ -153,7 +189,10 @@ public class PaymentInitiationConsentBindingService implements BindPaymentInitia
                     "IDEMPOTENCY_KEY_REQUIRED", "Idempotency-Key header is required for payment initiation",
                     false, normalizedTraceparent, startNanos, now);
         }
-        if (consentId == null
+        if (inputValidationPolicy.enabled()) {
+            validateInitiateInputsOrDeny(request, consentId, idempotencyKey, clientId, interactionId,
+                    fingerprint, normalizedTraceparent, startNanos, now);
+        } else if (consentId == null
                 || creditorAccount == null
                 || clientId == null
                 || request.amount() == null
@@ -210,7 +249,7 @@ public class PaymentInitiationConsentBindingService implements BindPaymentInitia
                 idempotencyKey,
                 clientId,
                 fingerprint,
-                creditorAccount,
+                creditorAccount.toUpperCase(Locale.ROOT),
                 request.amount(),
                 currency.toUpperCase(Locale.ROOT),
                 "INITIATED",
@@ -294,12 +333,24 @@ public class PaymentInitiationConsentBindingService implements BindPaymentInitia
 
     @Override
     public List<PaymentConsentBindingAuditRecord> getAuditTrail(String consentId) {
-        return auditPort.findByConsentId(consentId);
+        if (inputValidationPolicy.enabled()) {
+            PaymentInputViolation violation = inputValidator.validateConsentId(consentId, false).orElse(null);
+            if (violation != null) {
+                throw new IllegalArgumentException(violation.message());
+            }
+        }
+        return auditPort.findByConsentId(trimOrNull(consentId));
     }
 
     @Override
     public List<PaymentConsentBindingAuditRecord> getAuditTrailByIdempotencyKey(String idempotencyKey) {
-        return auditPort.findByIdempotencyKey(idempotencyKey);
+        if (inputValidationPolicy.enabled()) {
+            PaymentInputViolation violation = inputValidator.validateIdempotencyKey(idempotencyKey, false).orElse(null);
+            if (violation != null) {
+                throw new IllegalArgumentException(violation.message());
+            }
+        }
+        return auditPort.findByIdempotencyKey(trimOrNull(idempotencyKey));
     }
 
     @Override
@@ -331,13 +382,179 @@ public class PaymentInitiationConsentBindingService implements BindPaymentInitia
                     "Payment initiation consent binding observability diagnostics are disabled");
         }
         String trimmedConsentId = trimOrNull(consentId);
-        if (trimmedConsentId == null) {
+        if (inputValidationPolicy.enabled()) {
+            PaymentInputViolation violation = inputValidator.validateConsentId(consentId, false).orElse(null);
+            if (violation != null) {
+                throw new IllegalArgumentException(violation.message());
+            }
+        } else if (trimmedConsentId == null) {
             throw new IllegalArgumentException("consentId is required");
         }
         if (maxItems < 1 || maxItems > maxRecentFailures) {
             throw new IllegalArgumentException("limit must be between 1 and " + maxRecentFailures);
         }
         return observabilityPort.recentFailuresForConsent(trimmedConsentId, maxItems);
+    }
+
+    @Override
+    public PaymentInputValidationReport validatePaymentInput(PaymentInitiationBindingRequest request) {
+        if (!inputValidationPolicy.enabled()) {
+            throw new PaymentInputValidationDisabledException(
+                    "Payment initiation input validation preflight is disabled");
+        }
+        long startNanos = System.nanoTime();
+        Instant now = clock.instant();
+        String normalizedTraceparent = PaymentBindingTelemetryEvent.normalizeOrGenerateTraceparent(
+                request == null ? null : request.traceparent());
+        if (request == null) {
+            throw deny(null, null, null, null, "", STATE_UNKNOWN,
+                    "INVALID_PAYMENT_REQUEST", "Payment binding request is required",
+                    false, normalizedTraceparent, startNanos, now);
+        }
+        String consentId = trimOrNull(request.consentId());
+        String idempotencyKey = trimOrNull(request.idempotencyKey());
+        String clientId = trimOrNull(request.clientId());
+        String boundConsentId = trimOrNull(request.tokenBoundConsentId());
+        String interactionId = trimOrNull(request.interactionId());
+        String fingerprint = request.payloadFingerprint();
+
+        List<PaymentInputViolation> violations = inputValidator.validatePreflight(request);
+        boolean consentIdValid = violations.stream().noneMatch(v -> "consentId".equals(v.field()));
+        if (consentIdValid && (boundConsentId == null || !consentId.equals(boundConsentId))) {
+            throw deny(consentId, idempotencyKey, clientId, interactionId, fingerprint, STATE_UNKNOWN,
+                    "CONSENT_TOKEN_MISMATCH", "Access token consent_id binding does not match requested consent",
+                    false, normalizedTraceparent, startNanos, now);
+        }
+
+        String safeConsentId = PaymentInputValidator.sanitizeForAudit(consentId);
+        String safeIdemKey = PaymentInputValidator.sanitizeForAudit(idempotencyKey);
+        String safeInteractionId = PaymentInputValidator.sanitizeForAudit(interactionId);
+
+        if (!violations.isEmpty()) {
+            String primaryCode = violations.get(0).code();
+            String auditId = "aud-pisp-" + UUID.randomUUID();
+            PaymentConsentBindingAuditRecord entry = auditPort.append(
+                    auditId,
+                    safeConsentId,
+                    null,
+                    safeIdemKey,
+                    clientId,
+                    safeInteractionId,
+                    PaymentConsentBindingAuditRecord.Outcome.DENIED,
+                    STATE_UNKNOWN,
+                    STATE_UNKNOWN,
+                    primaryCode,
+                    fingerprint,
+                    now
+            );
+            emitTelemetry(
+                    OPERATION_VALIDATE_INPUT,
+                    safeConsentId,
+                    null,
+                    safeIdemKey,
+                    clientId,
+                    safeInteractionId,
+                    normalizedTraceparent,
+                    PaymentConsentBindingAuditRecord.Outcome.DENIED,
+                    primaryCode,
+                    400,
+                    elapsedMicros(startNanos),
+                    entry.auditId(),
+                    entry.entryHash(),
+                    now
+            );
+            return PaymentInputValidationReport.invalid(
+                    consentId,
+                    violations,
+                    entry.auditId(),
+                    entry.entryHash(),
+                    normalizedTraceparent,
+                    now
+            );
+        }
+
+        String maskedIban = PaymentInputValidator.maskIban(request.creditorAccount());
+        String normalizedCurrency = request.currency().trim().toUpperCase(Locale.ROOT);
+        String auditId = "aud-pisp-" + UUID.randomUUID();
+        PaymentConsentBindingAuditRecord entry = auditPort.append(
+                auditId,
+                consentId,
+                null,
+                idempotencyKey,
+                clientId,
+                safeInteractionId,
+                PaymentConsentBindingAuditRecord.Outcome.GRANTED,
+                STATE_UNKNOWN,
+                STATE_UNKNOWN,
+                "PAYMENT_INPUT_VALID",
+                fingerprint,
+                now
+        );
+        emitTelemetry(
+                OPERATION_VALIDATE_INPUT,
+                consentId,
+                null,
+                idempotencyKey,
+                clientId,
+                safeInteractionId,
+                normalizedTraceparent,
+                PaymentConsentBindingAuditRecord.Outcome.GRANTED,
+                "PAYMENT_INPUT_VALID",
+                200,
+                elapsedMicros(startNanos),
+                entry.auditId(),
+                entry.entryHash(),
+                now
+        );
+        return PaymentInputValidationReport.valid(
+                consentId,
+                maskedIban,
+                normalizedCurrency,
+                fingerprint,
+                entry.auditId(),
+                entry.entryHash(),
+                normalizedTraceparent,
+                now
+        );
+    }
+
+    private void validateInitiateInputsOrDeny(
+            PaymentInitiationBindingRequest request,
+            String trimmedConsentId,
+            String trimmedIdemKey,
+            String clientId,
+            String interactionId,
+            String fingerprint,
+            String normalizedTraceparent,
+            long startNanos,
+            Instant now
+    ) {
+        PaymentInputViolation v = inputValidator.validateIdempotencyKey(request.idempotencyKey(), true).orElse(null);
+        if (v == null) {
+            v = inputValidator.validateConsentId(request.consentId(), true).orElse(null);
+        }
+        if (v == null && clientId == null) {
+            v = new PaymentInputViolation("clientId", "INVALID_PAYMENT_REQUEST", "Authenticated client ID is required");
+        }
+        if (v == null) {
+            v = inputValidator.validateCreditorAccount(request.creditorAccount(), true).orElse(null);
+        }
+        if (v == null) {
+            v = inputValidator.validateAmount(request.amount(), true).orElse(null);
+        }
+        if (v == null) {
+            v = inputValidator.validateCurrency(request.currency(), true).orElse(null);
+        }
+        if (v == null) {
+            v = inputValidator.validateInteractionId(request.interactionId()).orElse(null);
+        }
+        if (v == null) {
+            v = inputValidator.validateTraceparent(request.traceparent()).orElse(null);
+        }
+        if (v != null) {
+            throw deny(trimmedConsentId, trimmedIdemKey, clientId, interactionId, fingerprint, STATE_UNKNOWN,
+                    v.code(), v.message(), false, normalizedTraceparent, startNanos, now);
+        }
     }
 
     private PaymentConsentBindingException deny(
@@ -354,14 +571,17 @@ public class PaymentInitiationConsentBindingService implements BindPaymentInitia
             long startNanos,
             Instant now
     ) {
+        String safeConsentId = PaymentInputValidator.sanitizeForAudit(consentId);
+        String safeIdemKey = PaymentInputValidator.sanitizeForAudit(idempotencyKey);
+        String safeInteractionId = PaymentInputValidator.sanitizeForAudit(interactionId);
         String auditId = "aud-pisp-" + UUID.randomUUID();
         PaymentConsentBindingAuditRecord entry = auditPort.append(
                 auditId,
-                consentId,
+                safeConsentId,
                 null,
-                idempotencyKey,
+                safeIdemKey,
                 clientId,
-                interactionId,
+                safeInteractionId,
                 PaymentConsentBindingAuditRecord.Outcome.DENIED,
                 preservedState,
                 preservedState,
@@ -370,11 +590,12 @@ public class PaymentInitiationConsentBindingService implements BindPaymentInitia
                 now
         );
         emitTelemetry(
-                consentId,
+                OPERATION_INITIATE_PAYMENT,
+                safeConsentId,
                 null,
-                idempotencyKey,
+                safeIdemKey,
                 clientId,
-                interactionId,
+                safeInteractionId,
                 traceparent,
                 PaymentConsentBindingAuditRecord.Outcome.DENIED,
                 reasonCode,
@@ -402,13 +623,47 @@ public class PaymentInitiationConsentBindingService implements BindPaymentInitia
             String auditHash,
             Instant recordedAt
     ) {
+        emitTelemetry(
+                OPERATION_INITIATE_PAYMENT,
+                consentId,
+                paymentId,
+                idempotencyKey,
+                clientId,
+                interactionId,
+                traceparent,
+                outcome,
+                reasonCode,
+                httpStatus,
+                latencyMicros,
+                auditId,
+                auditHash,
+                recordedAt
+        );
+    }
+
+    private void emitTelemetry(
+            String operation,
+            String consentId,
+            String paymentId,
+            String idempotencyKey,
+            String clientId,
+            String interactionId,
+            String traceparent,
+            PaymentConsentBindingAuditRecord.Outcome outcome,
+            String reasonCode,
+            int httpStatus,
+            long latencyMicros,
+            String auditId,
+            String auditHash,
+            Instant recordedAt
+    ) {
         if (!observabilityEnabled) {
             return;
         }
         PaymentBindingFailureCategory category = PaymentBindingFailureCategory.classify(reasonCode);
         PaymentBindingTelemetryEvent event = new PaymentBindingTelemetryEvent(
                 "tel-pisp-" + UUID.randomUUID(),
-                OPERATION_INITIATE_PAYMENT,
+                operation,
                 consentId,
                 paymentId,
                 idempotencyKey,

@@ -35,9 +35,17 @@ public record PaymentInitiationBindingRequest(
         this(consentId, idempotencyKey, creditorAccount, amount, currency, clientId, tokenBoundConsentId, interactionId, null);
     }
     public String payloadFingerprint() {
-        String canonicalAmount = amount == null ? "" : amount.stripTrailingZeros().toPlainString();
+        String canonicalAmount;
+        if (amount == null) {
+            canonicalAmount = "";
+        } else if (PaymentInputValidator.isWithinSafeExponentBounds(amount)) {
+            canonicalAmount = amount.stripTrailingZeros().toPlainString();
+        } else {
+            canonicalAmount = amount.toString();
+        }
         String canonicalCurrency = currency == null ? "" : currency.trim().toUpperCase(Locale.ROOT);
-        String canonical = safe(consentId) + "|" + safe(creditorAccount) + "|" + canonicalAmount + "|" + canonicalCurrency;
+        String canonicalCreditor = creditorAccount == null ? "" : creditorAccount.trim().toUpperCase(Locale.ROOT);
+        String canonical = safe(consentId) + "|" + canonicalCreditor + "|" + canonicalAmount + "|" + canonicalCurrency;
         return sha256Hex(canonical);
     }
 

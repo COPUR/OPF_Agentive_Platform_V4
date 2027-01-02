@@ -2,7 +2,8 @@ package com.xbank.opf.party.domain.model;
 
 /**
  * Deterministic failure taxonomy for Open Finance payment initiation consent binding,
- * idempotency verification, and single-use replay protection observability (OPF-148).
+ * idempotency verification, single-use replay protection observability, and bounded input
+ * validation (OPF-148, OPF-155).
  */
 public enum PaymentBindingFailureCategory {
     NONE(200, false),
@@ -35,7 +36,9 @@ public enum PaymentBindingFailureCategory {
             return VALIDATION_FAILURE;
         }
         return switch (reasonCode.trim()) {
-            case "PAYMENT_CONSENT_BOUND", "IDEMPOTENT_REPLAY_RETURNED" -> NONE;
+            case "PAYMENT_CONSENT_BOUND",
+                 "IDEMPOTENT_REPLAY_RETURNED",
+                 "PAYMENT_INPUT_VALID" -> NONE;
             case "CONSENT_TOKEN_MISMATCH" -> AUTH_FAILURE;
             case "CONSENT_NOT_FOUND",
                  "CONSENT_EXPIRED",
@@ -46,7 +49,16 @@ public enum PaymentBindingFailureCategory {
             case "IDEMPOTENCY_PAYLOAD_CONFLICT" -> IDEMPOTENCY_CONFLICT;
             case "IDEMPOTENCY_KEY_REQUIRED",
                  "INVALID_PAYMENT_REQUEST",
-                 "INVALID_DIAGNOSTIC_LIMIT" -> VALIDATION_FAILURE;
+                 "INVALID_DIAGNOSTIC_LIMIT",
+                 "INVALID_CONSENT_ID",
+                 "INVALID_IDEMPOTENCY_KEY",
+                 "INVALID_CREDITOR_ACCOUNT",
+                 "INVALID_PAYMENT_AMOUNT",
+                 "INVALID_CURRENCY",
+                 "INVALID_INTERACTION_ID",
+                 "INVALID_TRACEPARENT",
+                 "MALFORMED_REQUEST_PAYLOAD",
+                 "INVALID_QUERY_PARAMETER" -> VALIDATION_FAILURE;
             default -> SYSTEM_FAILURE;
         };
     }

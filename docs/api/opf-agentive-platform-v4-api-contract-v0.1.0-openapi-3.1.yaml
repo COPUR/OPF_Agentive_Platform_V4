@@ -810,6 +810,170 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /open-banking/v3.1/pisp/consents/{consentId}/payments:
+    post:
+      tags:
+        - Open Finance PISP
+      summary: Bind single-use payment initiation consent with idempotency, replay protection, and bounded input validation (OPF-131, OPF-136, OPF-148, OPF-155)
+      operationId: initiatePaymentConsentBinding
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      x-required-audience: opf-open-finance-api
+      x-required-scopes:
+        - openfinance:payments
+      x-allowed-identity-types:
+        - TPP
+      x-client-binding: required
+      parameters:
+        - name: consentId
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 256
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 256
+        - name: X-FAPI-Interaction-ID
+          in: header
+          required: false
+          schema:
+            type: string
+            maxLength: 256
+        - name: traceparent
+          in: header
+          required: false
+          schema:
+            type: string
+            maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentInitiationPayload'
+      responses:
+        '200':
+          description: Deterministic idempotent replay returning original payment receipt with SHA-256 audit hash.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentReceiptResponse'
+        '201':
+          description: Single-use payment consent bound atomically with SHA-256 audit hash.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentReceiptResponse'
+        '400':
+          description: Malformed JSON payload or invalid field type (MALFORMED_REQUEST_PAYLOAD).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Missing or invalid OAuth2 token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Fail-closed validation (IBAN, currency, amount, identifier, header), token mismatch, consent state, or single-use replay denial.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Idempotency-Key reused with mutated payment payload (IDEMPOTENCY_PAYLOAD_CONFLICT).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /open-banking/v3.1/pisp/consents/{consentId}/validate-input:
+    post:
+      tags:
+        - Open Finance PISP
+      summary: Dry-run bounded input validation for Open Finance payment initiation consent binding with zero repository I/O (OPF-155)
+      operationId: validatePaymentInitiationBindingInput
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      x-required-audience: opf-open-finance-api
+      x-required-scopes:
+        - openfinance:payments
+      x-allowed-identity-types:
+        - TPP
+      x-client-binding: required
+      parameters:
+        - name: consentId
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 256
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 256
+        - name: X-FAPI-Interaction-ID
+          in: header
+          required: false
+          schema:
+            type: string
+            maxLength: 256
+        - name: traceparent
+          in: header
+          required: false
+          schema:
+            type: string
+            maxLength: 128
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentInitiationPayload'
+      responses:
+        '200':
+          description: Payment input validation succeeded with masked IBAN, normalized currency, canonical SHA-256 fingerprint, and audit evidence.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentInputValidationReport'
+        '400':
+          description: Payment input validation failed with aggregated deterministic field violations or malformed JSON payload.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentInputValidationReport'
+        '401':
+          description: Missing or invalid OAuth2 token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Fail-closed token or consent_id binding mismatch denial.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Payment input validation kill switch disabled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /open-banking/v3.1/vrp/mandates:
     post:
       summary: Register server-enforced VRP billing mandate caps and allow-listed creditors (OF-J2)
@@ -4322,3 +4486,122 @@ components:
           type: string
         traceparent:
           type: string
+    PaymentInitiationPayload:
+      type: object
+      required:
+        - creditorAccount
+        - amount
+        - currency
+      properties:
+        creditorAccount:
+          type: string
+          minLength: 15
+          maxLength: 34
+        amount:
+          type: number
+          minimum: 0.01
+          maximum: 100000000
+        currency:
+          type: string
+          minLength: 3
+          maxLength: 3
+    PaymentReceiptResponse:
+      type: object
+      required:
+        - paymentId
+        - consentId
+        - idempotencyKey
+        - creditorAccount
+        - amount
+        - currency
+        - status
+        - idempotentReplay
+        - auditId
+        - auditSequence
+        - auditHash
+        - initiatedAt
+      properties:
+        paymentId:
+          type: string
+        consentId:
+          type: string
+        idempotencyKey:
+          type: string
+        creditorAccount:
+          type: string
+        amount:
+          type: number
+        currency:
+          type: string
+        status:
+          type: string
+        idempotentReplay:
+          type: boolean
+        auditId:
+          type: string
+        auditSequence:
+          type: integer
+        auditHash:
+          type: string
+        initiatedAt:
+          type: string
+          format: date-time
+    PaymentInputViolation:
+      type: object
+      required:
+        - field
+        - code
+        - message
+      properties:
+        field:
+          type: string
+        code:
+          type: string
+        message:
+          type: string
+    PaymentInputValidationReport:
+      type: object
+      required:
+        - valid
+        - maskedCreditorAccount
+        - normalizedCurrency
+        - payloadFingerprint
+        - violationCount
+        - violations
+        - primaryReasonCode
+        - auditId
+        - auditHash
+        - traceId
+        - traceparent
+        - evaluatedAt
+      properties:
+        valid:
+          type: boolean
+        consentId:
+          type: string
+        maskedCreditorAccount:
+          type: string
+        normalizedCurrency:
+          type: string
+        payloadFingerprint:
+          type: string
+        violationCount:
+          type: integer
+          minimum: 0
+        violations:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaymentInputViolation'
+        primaryReasonCode:
+          type: string
+        auditId:
+          type: string
+        auditHash:
+          type: string
+        traceId:
+          type: string
+        traceparent:
+          type: string
+        evaluatedAt:
+          type: string
+          format: date-time

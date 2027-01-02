@@ -114,3 +114,13 @@ opf:
     max-recent-failures: ${OPF_PAYMENT_OBS_MAX_RECENT_FAILURES:50}
     alert-denial-rate-threshold: ${OPF_PAYMENT_OBS_ALERT_DENIAL_RATE:0.25}
     min-alert-samples: ${OPF_PAYMENT_OBS_MIN_ALERT_SAMPLES:4}
+  payment-input-validation:
+    enabled: ${OPF_PAYMENT_INPUT_VALIDATION_ENABLED:true}
+    max-consent-id-length: ${OPF_PAYMENT_INPUT_MAX_CONSENT_ID_LENGTH:128}
+    max-idempotency-key-length: ${OPF_PAYMENT_INPUT_MAX_IDEMPOTENCY_KEY_LENGTH:128}
+    max-interaction-id-length: ${OPF_PAYMENT_INPUT_MAX_INTERACTION_ID_LENGTH:128}
+    max-payment-amount: ${OPF_PAYMENT_INPUT_MAX_AMOUNT:1000000.00}
+    max-amount-scale: ${OPF_PAYMENT_INPUT_MAX_AMOUNT_SCALE:2}
+    require-iban-checksum: ${OPF_PAYMENT_INPUT_REQUIRE_IBAN_CHECKSUM:true}
+    allowed-currencies: ${OPF_PAYMENT_INPUT_ALLOWED_CURRENCIES:AED,USD,EUR,GBP,SAR,BHD,KWD,OMR,QAR}
+    strict-traceparent: ${OPF_PAYMENT_INPUT_STRICT_TRACEPARENT:false}
