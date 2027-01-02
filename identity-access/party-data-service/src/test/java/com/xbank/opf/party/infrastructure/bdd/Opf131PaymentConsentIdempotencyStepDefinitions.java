@@ -24,12 +24,13 @@ import java.time.Duration;
 import java.util.List;
 
 /**
- * Executable step definitions backing OPF-131, OPF-134, and OPF-136 Open Finance domain feature scenarios.
+ * Executable step definitions backing OPF-131, OPF-134, OPF-136, and OPF-139 Open Finance domain feature scenarios.
  */
 public class Opf131PaymentConsentIdempotencyStepDefinitions {
 
     private final Opf134ConsentScopeAuditScenarioDriver opf134Driver = new Opf134ConsentScopeAuditScenarioDriver();
     private final Opf136PaymentConsentAuditScenarioDriver opf136Driver = new Opf136PaymentConsentAuditScenarioDriver();
+    private final Opf139ConsentScopeConcurrencyScenarioDriver opf139Driver = new Opf139ConsentScopeConcurrencyScenarioDriver();
     private String activeCardId;
     private InMemoryConsentRepository consentRepository;
     private ConsentManagementService consentService;
@@ -63,6 +64,7 @@ public class Opf131PaymentConsentIdempotencyStepDefinitions {
         deniedException = null;
         opf134Driver.prepareHappyScenario();
         opf136Driver.prepareHappyScenario();
+        opf139Driver.prepareHappyScenario();
     }
 
     @When("a valid domain request for {string} is processed")
@@ -74,6 +76,10 @@ public class Opf131PaymentConsentIdempotencyStepDefinitions {
         }
         if ("OPF-136".equals(cardId)) {
             opf136Driver.processValidDomainRequest();
+            return;
+        }
+        if ("OPF-139".equals(cardId)) {
+            opf139Driver.processValidDomainRequest();
             return;
         }
         assertEquals("OPF-131", cardId);
@@ -111,6 +117,10 @@ public class Opf131PaymentConsentIdempotencyStepDefinitions {
             opf136Driver.assertHappyOutcomeAudited();
             return;
         }
+        if ("OPF-139".equals(activeCardId)) {
+            opf139Driver.assertHappyOutcomeAudited();
+            return;
+        }
         assertNotNull(firstReceipt);
         assertNotNull(replayedReceipt);
         assertEquals("INITIATED", firstReceipt.status());
@@ -133,6 +143,10 @@ public class Opf131PaymentConsentIdempotencyStepDefinitions {
         }
         if ("OPF-136".equals(cardId)) {
             opf136Driver.prepareOutOfPolicyScenario();
+            return;
+        }
+        if ("OPF-139".equals(cardId)) {
+            opf139Driver.prepareOutOfPolicyScenario();
             return;
         }
         assertEquals("OPF-131", cardId);
@@ -171,6 +185,10 @@ public class Opf131PaymentConsentIdempotencyStepDefinitions {
             opf136Driver.validateOutOfPolicyRequest();
             return;
         }
+        if ("OPF-139".equals(activeCardId)) {
+            opf139Driver.validateOutOfPolicyRequest();
+            return;
+        }
         try {
             bindingService.initiatePayment(new PaymentInitiationBindingRequest(
                     activeConsent.consentId(),
@@ -195,6 +213,10 @@ public class Opf131PaymentConsentIdempotencyStepDefinitions {
         }
         if ("OPF-136".equals(activeCardId)) {
             opf136Driver.assertDeniedFailClosedWithZeroCorruption();
+            return;
+        }
+        if ("OPF-139".equals(activeCardId)) {
+            opf139Driver.assertDeniedFailClosedWithZeroCorruption();
             return;
         }
         assertNotNull(deniedException, "Replayed single-use consent must fail closed");

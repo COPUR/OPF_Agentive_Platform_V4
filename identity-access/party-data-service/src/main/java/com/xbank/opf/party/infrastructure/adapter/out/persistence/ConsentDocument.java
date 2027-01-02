@@ -28,6 +28,7 @@ public class ConsentDocument {
 
     private Instant authorisedAt;
     private Instant revokedAt;
+    private long version;
 
     public ConsentDocument() {
     }
@@ -41,6 +42,19 @@ public class ConsentDocument {
             Instant authorisedAt,
             Instant revokedAt
     ) {
+        this(consentId, scopes, status, createdAt, expiresAt, authorisedAt, revokedAt, 0L);
+    }
+
+    public ConsentDocument(
+            String consentId,
+            Set<String> scopes,
+            String status,
+            Instant createdAt,
+            Instant expiresAt,
+            Instant authorisedAt,
+            Instant revokedAt,
+            long version
+    ) {
         this.consentId = consentId;
         this.scopes = scopes == null ? new LinkedHashSet<>() : new LinkedHashSet<>(scopes);
         this.status = status;
@@ -48,6 +62,7 @@ public class ConsentDocument {
         this.expiresAt = expiresAt;
         this.authorisedAt = authorisedAt;
         this.revokedAt = revokedAt;
+        this.version = version;
     }
 
     public static ConsentDocument fromDomain(Consent consent) {
@@ -58,7 +73,8 @@ public class ConsentDocument {
                 consent.createdAt(),
                 consent.expiresAt(),
                 consent.authorisedAt(),
-                consent.revokedAt()
+                consent.revokedAt(),
+                consent.version()
         );
     }
 
@@ -70,7 +86,8 @@ public class ConsentDocument {
                 createdAt,
                 expiresAt,
                 authorisedAt,
-                revokedAt
+                revokedAt,
+                version
         );
     }
 
@@ -128,5 +145,13 @@ public class ConsentDocument {
 
     public void setRevokedAt(Instant revokedAt) {
         this.revokedAt = revokedAt;
+    }
+
+    public long getVersion() {
+        return version;
+    }
+
+    public void setVersion(long version) {
+        this.version = version;
     }
 }

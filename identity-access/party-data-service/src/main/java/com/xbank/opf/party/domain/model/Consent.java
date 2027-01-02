@@ -11,8 +11,21 @@ public record Consent(
         Instant createdAt,
         Instant expiresAt,
         Instant authorisedAt,
-        Instant revokedAt
+        Instant revokedAt,
+        long version
 ) {
+    public Consent(
+            String consentId,
+            ConsentScope scope,
+            ConsentStatus status,
+            Instant createdAt,
+            Instant expiresAt,
+            Instant authorisedAt,
+            Instant revokedAt
+    ) {
+        this(consentId, scope, status, createdAt, expiresAt, authorisedAt, revokedAt, 0L);
+    }
+
     public Consent {
         if (consentId == null || consentId.isBlank()) {
             throw new IllegalArgumentException("Consent id is required");
@@ -23,6 +36,9 @@ public record Consent(
         Objects.requireNonNull(expiresAt, "Consent expiry time is required");
         if (!expiresAt.isAfter(createdAt)) {
             throw new IllegalArgumentException("Consent expiry must be after creation time");
+        }
+        if (version < 0L) {
+            throw new IllegalArgumentException("Consent version must be >= 0");
         }
     }
 
@@ -39,7 +55,8 @@ public record Consent(
                 now,
                 now.plus(ttl),
                 null,
-                null
+                null,
+                0L
         );
     }
 
@@ -61,7 +78,8 @@ public record Consent(
                 createdAt,
                 expiresAt,
                 now,
-                revokedAt
+                revokedAt,
+                current.version + 1L
         );
     }
 
@@ -77,7 +95,8 @@ public record Consent(
                 createdAt,
                 expiresAt,
                 authorisedAt,
-                now
+                now,
+                version + 1L
         );
     }
 
@@ -93,7 +112,8 @@ public record Consent(
                 createdAt,
                 expiresAt,
                 authorisedAt,
-                revokedAt
+                revokedAt,
+                version + 1L
         );
     }
 

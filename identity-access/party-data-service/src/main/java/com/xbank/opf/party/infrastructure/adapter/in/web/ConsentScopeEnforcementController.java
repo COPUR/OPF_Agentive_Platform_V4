@@ -4,6 +4,7 @@ import com.xbank.opf.party.application.port.in.EnforceConsentScopeUseCase;
 import com.xbank.opf.party.domain.model.AispAccountNotFoundException;
 import com.xbank.opf.party.domain.model.AispBalance;
 import com.xbank.opf.party.domain.model.ConsentScopeAuditEntry;
+import com.xbank.opf.party.domain.model.ConsentScopeConcurrencyConflictException;
 import com.xbank.opf.party.domain.model.ConsentScopeEnforcementException;
 import com.xbank.opf.party.domain.model.ConsentTokenContext;
 import java.util.Collection;
@@ -12,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -29,7 +31,8 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Fail-closed Open Finance consent scope enforcement and tamper-evident audit trail controller (OPF-134).
+ * Fail-closed Open Finance consent scope enforcement, optimistic CAS concurrency control,
+ * atomic revocation, and tamper-evident audit trail controller (OPF-134, OPF-139).
  */
 @RestController
 @RequestMapping("/open-banking/v3.1/aisp/consents")
@@ -49,15 +52,18 @@ public class ConsentScopeEnforcementController {
             @PathVariable String consentId,
             @PathVariable String accountId,
             @RequestHeader(value = INTERACTION_HEADER, required = false) String interactionId,
+            @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) String ifMatch,
             Authentication authentication
     ) {
         String resolvedInteraction = resolveInteractionId(interactionId);
+        Long expectedVersion = parseIfMatchVersion(ifMatch);
         ConsentTokenContext tokenContext = extractTokenContext(authentication);
         EnforceConsentScopeUseCase.EnforcedBalanceResult result = enforceConsentScopeUseCase.enforceAndReadBalances(
                 consentId,
                 accountId,
                 tokenContext,
-                resolvedInteraction
+                resolvedInteraction,
+                expectedVersion
         );
         List<Map<String, Object>> balances = result.balances().stream()
                 .map(ConsentScopeEnforcementController::toBalanceDto)
@@ -66,11 +72,13 @@ public class ConsentScopeEnforcementController {
         return ResponseEntity.ok()
                 .header(INTERACTION_HEADER, resolvedInteraction)
                 .header(AUDIT_HASH_HEADER, audit.entryHash())
+                .header(HttpHeaders.ETAG, formatEtag(result.consentVersion()))
                 .body(Map.of(
                         "Data", Map.of("Balance", balances),
                         "Links", Map.of("Self", "/open-banking/v3.1/aisp/consents/" + consentId + "/accounts/" + accountId + "/balances"),
                         "Meta", Map.of(
                                 "TotalPages", 1,
+                                "ConsentVersion", result.consentVersion(),
                                 "AuditId", audit.auditId(),
                                 "AuditSequence", audit.sequence(),
                                 "AuditHash", audit.entryHash()
@@ -82,15 +90,55 @@ public class ConsentScopeEnforcementController {
     public ResponseEntity<EnforcementResponse> enforceScope(
             @PathVariable String consentId,
             @RequestHeader(value = INTERACTION_HEADER, required = false) String interactionId,
+            @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) String ifMatch,
             @RequestBody(required = false) ScopeEnforcementRequest request,
             Authentication authentication
     ) {
         String resolvedInteraction = resolveInteractionId(interactionId);
+        Long headerVersion = parseIfMatchVersion(ifMatch);
+        Long expectedVersion = headerVersion != null
+                ? headerVersion
+                : (request == null ? null : request.expectedVersion());
         ConsentTokenContext tokenContext = extractTokenContext(authentication);
         String requestedScope = request == null ? null : request.requestedScope();
         EnforceConsentScopeUseCase.EnforcedScopeResult result = enforceConsentScopeUseCase.enforceScope(
                 consentId,
                 requestedScope,
+                tokenContext,
+                resolvedInteraction,
+                expectedVersion
+        );
+        ConsentScopeAuditEntry audit = result.auditEntry();
+        return ResponseEntity.ok()
+                .header(INTERACTION_HEADER, resolvedInteraction)
+                .header(AUDIT_HASH_HEADER, audit.entryHash())
+                .header(HttpHeaders.ETAG, formatEtag(result.consentVersion()))
+                .body(new EnforcementResponse(
+                        result.decision().outcome().name(),
+                        result.decision().reasonCode(),
+                        result.decision().consentId(),
+                        result.decision().requestedScope(),
+                        result.decision().grantedScope(),
+                        result.consentVersion(),
+                        audit.auditId(),
+                        audit.sequence(),
+                        audit.entryHash()
+                ));
+    }
+
+    @PostMapping("/{consentId}/revoke")
+    public ResponseEntity<RevocationResponse> revokeConsent(
+            @PathVariable String consentId,
+            @RequestHeader(value = INTERACTION_HEADER, required = false) String interactionId,
+            @RequestHeader(value = HttpHeaders.IF_MATCH, required = false) String ifMatch,
+            Authentication authentication
+    ) {
+        String resolvedInteraction = resolveInteractionId(interactionId);
+        Long expectedVersion = parseIfMatchVersion(ifMatch);
+        ConsentTokenContext tokenContext = extractTokenContext(authentication);
+        EnforceConsentScopeUseCase.RevocationResult result = enforceConsentScopeUseCase.revokeConsent(
+                consentId,
+                expectedVersion,
                 tokenContext,
                 resolvedInteraction
         );
@@ -98,12 +146,11 @@ public class ConsentScopeEnforcementController {
         return ResponseEntity.ok()
                 .header(INTERACTION_HEADER, resolvedInteraction)
                 .header(AUDIT_HASH_HEADER, audit.entryHash())
-                .body(new EnforcementResponse(
-                        result.decision().outcome().name(),
-                        result.decision().reasonCode(),
-                        result.decision().consentId(),
-                        result.decision().requestedScope(),
-                        result.decision().grantedScope(),
+                .header(HttpHeaders.ETAG, formatEtag(result.consentVersion()))
+                .body(new RevocationResponse(
+                        result.consentId(),
+                        result.status().name(),
+                        result.consentVersion(),
                         audit.auditId(),
                         audit.sequence(),
                         audit.entryHash()
@@ -123,6 +170,19 @@ public class ConsentScopeEnforcementController {
                 .body(new AuditTrailResponse(consentId, chainVerified, entries.size(), entries));
     }
 
+    @ExceptionHandler(ConsentScopeConcurrencyConflictException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ConcurrencyConflictErrorResponse handleConcurrencyConflict(ConsentScopeConcurrencyConflictException ex) {
+        return new ConcurrencyConflictErrorResponse(
+                ex.reasonCode(),
+                ex.getMessage(),
+                ex.auditId(),
+                ex.entryHash(),
+                ex.expectedVersion(),
+                ex.actualVersion()
+        );
+    }
+
     @ExceptionHandler(ConsentScopeEnforcementException.class)
     @ResponseStatus(HttpStatus.FORBIDDEN)
     public EnforcementErrorResponse handleEnforcementDenied(ConsentScopeEnforcementException ex) {
@@ -133,6 +193,34 @@ public class ConsentScopeEnforcementController {
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public EnforcementErrorResponse handleAccountNotFound(AispAccountNotFoundException ex) {
         return new EnforcementErrorResponse("ACCOUNT_NOT_FOUND", ex.getMessage(), "", "");
+    }
+
+    private static Long parseIfMatchVersion(String ifMatch) {
+        if (ifMatch == null || ifMatch.isBlank()) {
+            return null;
+        }
+        String candidate = ifMatch.trim();
+        if (candidate.startsWith("W/") || candidate.startsWith("w/")) {
+            candidate = candidate.substring(2).trim();
+        }
+        if (candidate.startsWith("\"") && candidate.endsWith("\"") && candidate.length() >= 2) {
+            candidate = candidate.substring(1, candidate.length() - 1).trim();
+        }
+        try {
+            long version = Long.parseLong(candidate);
+            if (version < 0L) {
+                throw new ConsentScopeEnforcementException(
+                        "INVALID_VERSION_HEADER", "If-Match version must be non-negative", "", "");
+            }
+            return version;
+        } catch (NumberFormatException ex) {
+            throw new ConsentScopeEnforcementException(
+                    "INVALID_VERSION_HEADER", "Malformed If-Match consent version header", "", "");
+        }
+    }
+
+    private static String formatEtag(long version) {
+        return "\"" + version + "\"";
     }
 
     private static ConsentTokenContext extractTokenContext(Authentication authentication) {
@@ -215,7 +303,7 @@ public class ConsentScopeEnforcementController {
                 : interactionId.trim();
     }
 
-    public record ScopeEnforcementRequest(String requestedScope) {
+    public record ScopeEnforcementRequest(String requestedScope, Long expectedVersion) {
     }
 
     public record EnforcementResponse(
@@ -224,6 +312,17 @@ public class ConsentScopeEnforcementController {
             String consentId,
             String requestedScope,
             String grantedScope,
+            long consentVersion,
+            String auditId,
+            long auditSequence,
+            String auditHash
+    ) {
+    }
+
+    public record RevocationResponse(
+            String consentId,
+            String status,
+            long consentVersion,
             String auditId,
             long auditSequence,
             String auditHash
@@ -239,5 +338,15 @@ public class ConsentScopeEnforcementController {
     }
 
     public record EnforcementErrorResponse(String code, String message, String auditId, String auditHash) {
+    }
+
+    public record ConcurrencyConflictErrorResponse(
+            String code,
+            String message,
+            String auditId,
+            String auditHash,
+            long expectedVersion,
+            long actualVersion
+    ) {
     }
 }
