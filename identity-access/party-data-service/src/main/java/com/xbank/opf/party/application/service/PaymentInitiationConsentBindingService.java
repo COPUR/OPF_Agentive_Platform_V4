@@ -4,6 +4,10 @@ import com.xbank.opf.party.application.port.in.BindPaymentInitiationConsentUseCa
 import com.xbank.opf.party.domain.model.Consent;
 import com.xbank.opf.party.domain.model.ConsentScope;
 import com.xbank.opf.party.domain.model.ConsentStatus;
+import com.xbank.opf.party.domain.model.PaymentAuditQueryDisabledException;
+import com.xbank.opf.party.domain.model.PaymentBindingAuditPage;
+import com.xbank.opf.party.domain.model.PaymentBindingAuditQuery;
+import com.xbank.opf.party.domain.model.PaymentBindingAuditVerificationReport;
 import com.xbank.opf.party.domain.model.PaymentBindingFailureCategory;
 import com.xbank.opf.party.domain.model.PaymentBindingObservabilityDisabledException;
 import com.xbank.opf.party.domain.model.PaymentBindingObservabilitySnapshot;
@@ -42,6 +46,8 @@ public class PaymentInitiationConsentBindingService implements BindPaymentInitia
     private static final int HARD_MAX_RECENT_FAILURES = 500;
     private static final double DEFAULT_ALERT_DENIAL_RATE = 0.25d;
     private static final int DEFAULT_MIN_ALERT_SAMPLES = 4;
+    private static final int DEFAULT_MAX_AUDIT_QUERY_ITEMS = PaymentBindingAuditQuery.DEFAULT_LIMIT;
+    private static final int HARD_MAX_AUDIT_QUERY_ITEMS = PaymentBindingAuditQuery.HARD_MAX_LIMIT;
 
     private final ConsentRepositoryPort consentRepository;
     private final PaymentInitiationBindingPort bindingPort;
@@ -52,6 +58,8 @@ public class PaymentInitiationConsentBindingService implements BindPaymentInitia
     private final int maxRecentFailures;
     private final double alertDenialRateThreshold;
     private final int minAlertSamples;
+    private final boolean auditQueryEnabled;
+    private final int maxAuditQueryItems;
     private final AtomicLong sinkFailureCount = new AtomicLong();
 
     public PaymentInitiationConsentBindingService(
@@ -104,6 +112,34 @@ public class PaymentInitiationConsentBindingService implements BindPaymentInitia
             double alertDenialRateThreshold,
             int minAlertSamples
     ) {
+        this(
+                consentRepository,
+                bindingPort,
+                auditPort,
+                observabilityPort,
+                clock,
+                observabilityEnabled,
+                maxRecentFailures,
+                alertDenialRateThreshold,
+                minAlertSamples,
+                true,
+                DEFAULT_MAX_AUDIT_QUERY_ITEMS
+        );
+    }
+
+    public PaymentInitiationConsentBindingService(
+            ConsentRepositoryPort consentRepository,
+            PaymentInitiationBindingPort bindingPort,
+            PaymentConsentBindingAuditPort auditPort,
+            PaymentBindingObservabilityPort observabilityPort,
+            Clock clock,
+            boolean observabilityEnabled,
+            int maxRecentFailures,
+            double alertDenialRateThreshold,
+            int minAlertSamples,
+            boolean auditQueryEnabled,
+            int maxAuditQueryItems
+    ) {
         this.consentRepository = Objects.requireNonNull(consentRepository, "consentRepository is required");
         this.bindingPort = Objects.requireNonNull(bindingPort, "bindingPort is required");
         this.auditPort = Objects.requireNonNull(auditPort, "auditPort is required");
@@ -121,10 +157,16 @@ public class PaymentInitiationConsentBindingService implements BindPaymentInitia
         if (minAlertSamples < 1) {
             throw new IllegalArgumentException("minAlertSamples must be >= 1");
         }
+        if (maxAuditQueryItems < 1 || maxAuditQueryItems > HARD_MAX_AUDIT_QUERY_ITEMS) {
+            throw new IllegalArgumentException(
+                    "maxAuditQueryItems must be between 1 and " + HARD_MAX_AUDIT_QUERY_ITEMS);
+        }
         this.observabilityEnabled = observabilityEnabled;
         this.maxRecentFailures = maxRecentFailures;
         this.alertDenialRateThreshold = alertDenialRateThreshold;
         this.minAlertSamples = minAlertSamples;
+        this.auditQueryEnabled = auditQueryEnabled;
+        this.maxAuditQueryItems = maxAuditQueryItems;
     }
 
     @Override
@@ -300,6 +342,37 @@ public class PaymentInitiationConsentBindingService implements BindPaymentInitia
     @Override
     public List<PaymentConsentBindingAuditRecord> getAuditTrailByIdempotencyKey(String idempotencyKey) {
         return auditPort.findByIdempotencyKey(idempotencyKey);
+    }
+
+    @Override
+    public PaymentBindingAuditPage queryAuditTrail(PaymentBindingAuditQuery query, String traceparent) {
+        String normalizedTraceparent = PaymentBindingTelemetryEvent.normalizeOrGenerateTraceparent(traceparent);
+        if (!auditQueryEnabled) {
+            throw new PaymentAuditQueryDisabledException(
+                    "Payment consent binding audit trail query endpoints are disabled", normalizedTraceparent);
+        }
+        if (query == null) {
+            throw new IllegalArgumentException("Payment audit query criteria are required");
+        }
+        if (query.limit() > maxAuditQueryItems) {
+            throw new IllegalArgumentException("limit must be between 1 and " + maxAuditQueryItems);
+        }
+        return auditPort.query(query, clock.instant());
+    }
+
+    @Override
+    public PaymentBindingAuditVerificationReport verifyAuditTrail(String consentId, String traceparent) {
+        String normalizedTraceparent = PaymentBindingTelemetryEvent.normalizeOrGenerateTraceparent(traceparent);
+        if (!auditQueryEnabled) {
+            throw new PaymentAuditQueryDisabledException(
+                    "Payment consent binding audit trail verification endpoints are disabled", normalizedTraceparent);
+        }
+        return auditPort.verifyIntegrityReport(trimOrNull(consentId), clock.instant());
+    }
+
+    @Override
+    public int maxAuditQueryItems() {
+        return maxAuditQueryItems;
     }
 
     @Override

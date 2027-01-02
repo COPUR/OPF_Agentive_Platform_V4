@@ -1,6 +1,10 @@
 package com.xbank.opf.party.infrastructure.adapter.in.web;
 
 import com.xbank.opf.party.application.port.in.BindPaymentInitiationConsentUseCase;
+import com.xbank.opf.party.domain.model.PaymentAuditQueryDisabledException;
+import com.xbank.opf.party.domain.model.PaymentBindingAuditPage;
+import com.xbank.opf.party.domain.model.PaymentBindingAuditQuery;
+import com.xbank.opf.party.domain.model.PaymentBindingAuditVerificationReport;
 import com.xbank.opf.party.domain.model.PaymentBindingFailureCategory;
 import com.xbank.opf.party.domain.model.PaymentBindingObservabilityDisabledException;
 import com.xbank.opf.party.domain.model.PaymentBindingObservabilitySnapshot;
@@ -40,6 +44,7 @@ public class PaymentInitiationBindingController {
     private static final String INTERACTION_HEADER = "X-FAPI-Interaction-ID";
     private static final String REPLAY_HEADER = "X-Idempotent-Replay";
     private static final String AUDIT_HASH_HEADER = "X-Audit-Chain-Hash";
+    private static final String AUDIT_VERIFIED_HEADER = "X-Audit-Chain-Verified";
     private static final String TRACEPARENT_HEADER = "traceparent";
     private static final String FAILURE_CATEGORY_HEADER = "X-Payment-Failure-Category";
     private static final String RETRYABLE_HEADER = "X-Payment-Retryable";
@@ -92,25 +97,64 @@ public class PaymentInitiationBindingController {
     public ResponseEntity<AuditTrailResponse> getAuditTrail(
             @PathVariable String consentId,
             @RequestParam(value = "idempotencyKey", required = false) String idempotencyKey,
+            @RequestParam(value = "outcome", required = false) String outcome,
+            @RequestParam(value = "interactionId", required = false) String filterInteractionId,
+            @RequestParam(value = "afterSequence", required = false) Long afterSequence,
+            @RequestParam(value = "limit", required = false) Integer limit,
             @RequestHeader(value = INTERACTION_HEADER, required = false) String interactionId,
             @RequestHeader(value = TRACEPARENT_HEADER, required = false) String traceparent
     ) {
         String resolvedInteraction = resolveInteractionId(interactionId);
         String resolvedTraceparent = PaymentBindingTelemetryEvent.normalizeOrGenerateTraceparent(traceparent);
-        List<PaymentConsentBindingAuditRecord> entries = (idempotencyKey != null && !idempotencyKey.isBlank())
-                ? useCase.getAuditTrailByIdempotencyKey(idempotencyKey.trim()).stream()
-                        .filter(entry -> Objects.equals(consentId, entry.consentId()))
-                        .toList()
-                : useCase.getAuditTrail(consentId);
-        boolean chainVerified = useCase.verifyAuditIntegrity();
-        String headHash = entries.isEmpty()
+        PaymentConsentBindingAuditRecord.Outcome parsedOutcome = parseOutcomeFilter(outcome);
+        int effectiveLimit = limit == null ? useCase.maxAuditQueryItems() : limit;
+        PaymentBindingAuditPage page = useCase.queryAuditTrail(
+                new PaymentBindingAuditQuery(
+                        consentId,
+                        parsedOutcome,
+                        idempotencyKey,
+                        filterInteractionId,
+                        afterSequence,
+                        effectiveLimit),
+                resolvedTraceparent
+        );
+        List<PaymentConsentBindingAuditRecord> entries = page.entries();
+        String responseHeadHash = entries.isEmpty()
                 ? PaymentConsentBindingAuditRecord.GENESIS_HASH
                 : entries.get(entries.size() - 1).entryHash();
         return ResponseEntity.ok()
                 .header(INTERACTION_HEADER, resolvedInteraction)
                 .header(TRACEPARENT_HEADER, resolvedTraceparent)
-                .header(AUDIT_HASH_HEADER, headHash)
-                .body(new AuditTrailResponse(consentId, chainVerified, entries.size(), entries));
+                .header(AUDIT_HASH_HEADER, responseHeadHash)
+                .header(AUDIT_VERIFIED_HEADER, Boolean.toString(page.chainVerified()))
+                .body(new AuditTrailResponse(
+                        consentId,
+                        page.chainVerified(),
+                        entries.size(),
+                        entries,
+                        page.totalMatching(),
+                        page.truncated(),
+                        page.anchorSequence(),
+                        page.headSequence(),
+                        page.headHash()
+                ));
+    }
+
+    @GetMapping("/{consentId}/audit-trail/verify")
+    public ResponseEntity<PaymentBindingAuditVerificationReport> verifyAuditTrail(
+            @PathVariable String consentId,
+            @RequestHeader(value = INTERACTION_HEADER, required = false) String interactionId,
+            @RequestHeader(value = TRACEPARENT_HEADER, required = false) String traceparent
+    ) {
+        String resolvedInteraction = resolveInteractionId(interactionId);
+        String resolvedTraceparent = PaymentBindingTelemetryEvent.normalizeOrGenerateTraceparent(traceparent);
+        PaymentBindingAuditVerificationReport report = useCase.verifyAuditTrail(consentId, resolvedTraceparent);
+        return ResponseEntity.ok()
+                .header(INTERACTION_HEADER, resolvedInteraction)
+                .header(TRACEPARENT_HEADER, resolvedTraceparent)
+                .header(AUDIT_HASH_HEADER, report.headHash())
+                .header(AUDIT_VERIFIED_HEADER, Boolean.toString(report.chainVerified()))
+                .body(report);
     }
 
     @GetMapping("/diagnostics")
@@ -212,6 +256,41 @@ public class PaymentInitiationBindingController {
                 ));
     }
 
+    @ExceptionHandler(PaymentAuditQueryDisabledException.class)
+    public ResponseEntity<BindingErrorResponse> handleAuditQueryDisabled(
+            PaymentAuditQueryDisabledException ex
+    ) {
+        String resolvedTraceparent = PaymentBindingTelemetryEvent.normalizeOrGenerateTraceparent(ex.traceparent());
+        String traceId = PaymentBindingTelemetryEvent.extractTraceId(resolvedTraceparent);
+        PaymentBindingFailureCategory category = PaymentBindingFailureCategory.SYSTEM_FAILURE;
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .header(TRACEPARENT_HEADER, resolvedTraceparent)
+                .header(FAILURE_CATEGORY_HEADER, category.name())
+                .header(RETRYABLE_HEADER, Boolean.toString(category.retryable()))
+                .body(new BindingErrorResponse(
+                        ex.reasonCode(),
+                        ex.getMessage(),
+                        "",
+                        "",
+                        category.name(),
+                        category.retryable(),
+                        traceId,
+                        resolvedTraceparent
+                ));
+    }
+
+    private static PaymentConsentBindingAuditRecord.Outcome parseOutcomeFilter(String outcome) {
+        if (outcome == null || outcome.isBlank()) {
+            return null;
+        }
+        try {
+            return PaymentConsentBindingAuditRecord.Outcome.valueOf(
+                    outcome.trim().toUpperCase(java.util.Locale.ROOT));
+        } catch (IllegalArgumentException ex) {
+            throw new IllegalArgumentException("outcome filter must be GRANTED, IDEMPOTENT_REPLAY, or DENIED");
+        }
+    }
+
     private static Jwt extractJwt(Authentication authentication) {
         if (authentication instanceof JwtAuthenticationToken jwtAuth && authentication.isAuthenticated()) {
             return jwtAuth.getToken();
@@ -279,8 +358,21 @@ public class PaymentInitiationBindingController {
             String consentId,
             boolean chainVerified,
             int count,
-            List<PaymentConsentBindingAuditRecord> entries
+            List<PaymentConsentBindingAuditRecord> entries,
+            int totalMatching,
+            boolean truncated,
+            long anchorSequence,
+            long headSequence,
+            String headHash
     ) {
+        public AuditTrailResponse(
+                String consentId,
+                boolean chainVerified,
+                int count,
+                List<PaymentConsentBindingAuditRecord> entries
+        ) {
+            this(consentId, chainVerified, count, entries, count, false, 0L, 0L, PaymentConsentBindingAuditRecord.GENESIS_HASH);
+        }
     }
 
     public record PaymentFailureDiagnosticsResponse(

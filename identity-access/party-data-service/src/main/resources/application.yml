@@ -114,3 +114,7 @@ opf:
     max-recent-failures: ${OPF_PAYMENT_OBS_MAX_RECENT_FAILURES:50}
     alert-denial-rate-threshold: ${OPF_PAYMENT_OBS_ALERT_DENIAL_RATE:0.25}
     min-alert-samples: ${OPF_PAYMENT_OBS_MIN_ALERT_SAMPLES:4}
+  payment-binding-audit:
+    query-enabled: ${OPF_PAYMENT_AUDIT_QUERY_ENABLED:true}
+    max-entries: ${OPF_PAYMENT_AUDIT_MAX_ENTRIES:10000}
+    max-query-items: ${OPF_PAYMENT_AUDIT_MAX_QUERY_ITEMS:50}

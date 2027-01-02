@@ -47,6 +47,7 @@ import com.xbank.opf.party.domain.port.out.WebhookRepositoryPort;
 import com.xbank.opf.party.domain.port.out.WebhookSignerPort;
 import com.xbank.opf.party.domain.port.out.WebhookTransportPort;
 import com.xbank.opf.party.infrastructure.adapter.out.persistence.InMemoryConsentScopeIdempotencyAdapter;
+import com.xbank.opf.party.infrastructure.adapter.out.persistence.InMemoryPaymentConsentBindingAuditAdapter;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.LinkedHashSet;
@@ -207,6 +208,11 @@ public class PartyCapacityConfig {
     }
 
     @Bean
+    public PaymentConsentBindingAuditPort paymentConsentBindingAuditPort(PartyModuleProperties properties) {
+        return new InMemoryPaymentConsentBindingAuditAdapter(properties.getPaymentBindingAudit().getMaxEntries());
+    }
+
+    @Bean
     public BindPaymentInitiationConsentUseCase bindPaymentInitiationConsentUseCase(
             ConsentRepositoryPort consentRepositoryPort,
             PaymentInitiationBindingPort paymentInitiationBindingPort,
@@ -215,6 +221,7 @@ public class PartyCapacityConfig {
             PartyModuleProperties properties
     ) {
         PartyModuleProperties.PaymentBindingObservability obs = properties.getPaymentBindingObservability();
+        PartyModuleProperties.PaymentBindingAudit audit = properties.getPaymentBindingAudit();
         return new PaymentInitiationConsentBindingService(
                 consentRepositoryPort,
                 paymentInitiationBindingPort,
@@ -224,7 +231,9 @@ public class PartyCapacityConfig {
                 obs.isEnabled(),
                 obs.getMaxRecentFailures(),
                 obs.getAlertDenialRateThreshold(),
-                obs.getMinAlertSamples()
+                obs.getMinAlertSamples(),
+                audit.isQueryEnabled(),
+                audit.getMaxQueryItems()
         );
     }
 

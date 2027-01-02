@@ -46,7 +46,8 @@ public enum PaymentBindingFailureCategory {
             case "IDEMPOTENCY_PAYLOAD_CONFLICT" -> IDEMPOTENCY_CONFLICT;
             case "IDEMPOTENCY_KEY_REQUIRED",
                  "INVALID_PAYMENT_REQUEST",
-                 "INVALID_DIAGNOSTIC_LIMIT" -> VALIDATION_FAILURE;
+                 "INVALID_DIAGNOSTIC_LIMIT",
+                 "INVALID_AUDIT_QUERY" -> VALIDATION_FAILURE;
             default -> SYSTEM_FAILURE;
         };
     }
