@@ -19,6 +19,8 @@ processors:
         action: delete
       - key: cookie
         action: delete
+      - key: x-jws-signature
+        action: delete
 exporters:
   otlp/tempo:
     endpoint: tempo.observability.svc.cluster.local:4317

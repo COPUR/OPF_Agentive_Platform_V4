@@ -9,7 +9,7 @@ import java.util.Locale;
 
 /**
  * Immutable payment initiation consent binding request carrying canonical SHA-256 payload fingerprinting
- * for idempotency conflict detection (OPF-131).
+ * for idempotency conflict detection and optional W3C traceparent correlation (OPF-131 / OPF-148).
  */
 public record PaymentInitiationBindingRequest(
         String consentId,
@@ -19,8 +19,21 @@ public record PaymentInitiationBindingRequest(
         String currency,
         String clientId,
         String tokenBoundConsentId,
-        String interactionId
+        String interactionId,
+        String traceparent
 ) {
+    public PaymentInitiationBindingRequest(
+            String consentId,
+            String idempotencyKey,
+            String creditorAccount,
+            BigDecimal amount,
+            String currency,
+            String clientId,
+            String tokenBoundConsentId,
+            String interactionId
+    ) {
+        this(consentId, idempotencyKey, creditorAccount, amount, currency, clientId, tokenBoundConsentId, interactionId, null);
+    }
     public String payloadFingerprint() {
         String canonicalAmount = amount == null ? "" : amount.stripTrailingZeros().toPlainString();
         String canonicalCurrency = currency == null ? "" : currency.trim().toUpperCase(Locale.ROOT);

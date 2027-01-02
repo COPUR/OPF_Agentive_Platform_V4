@@ -36,6 +36,7 @@ import com.xbank.opf.party.domain.port.out.InsurancePayloadCipherPort;
 import com.xbank.opf.party.domain.port.out.InsuranceRepositoryPort;
 import com.xbank.opf.party.domain.port.out.OzoneConnectAllowlistAuditPort;
 import com.xbank.opf.party.domain.port.out.OzoneConnectSecurityValidationStorePort;
+import com.xbank.opf.party.domain.port.out.PaymentBindingObservabilityPort;
 import com.xbank.opf.party.domain.port.out.PaymentConsentBindingAuditPort;
 import com.xbank.opf.party.domain.port.out.PaymentInitiationBindingPort;
 import com.xbank.opf.party.domain.port.out.SoftwareStatementVerifierPort;
@@ -206,13 +207,21 @@ public class PartyCapacityConfig {
     public BindPaymentInitiationConsentUseCase bindPaymentInitiationConsentUseCase(
             ConsentRepositoryPort consentRepositoryPort,
             PaymentInitiationBindingPort paymentInitiationBindingPort,
-            PaymentConsentBindingAuditPort paymentConsentBindingAuditPort
+            PaymentConsentBindingAuditPort paymentConsentBindingAuditPort,
+            PaymentBindingObservabilityPort paymentBindingObservabilityPort,
+            PartyModuleProperties properties
     ) {
+        PartyModuleProperties.PaymentBindingObservability obs = properties.getPaymentBindingObservability();
         return new PaymentInitiationConsentBindingService(
                 consentRepositoryPort,
                 paymentInitiationBindingPort,
                 paymentConsentBindingAuditPort,
-                Clock.systemUTC()
+                paymentBindingObservabilityPort,
+                Clock.systemUTC(),
+                obs.isEnabled(),
+                obs.getMaxRecentFailures(),
+                obs.getAlertDenialRateThreshold(),
+                obs.getMinAlertSamples()
         );
     }
 

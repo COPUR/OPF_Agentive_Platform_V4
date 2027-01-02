@@ -1,6 +1,10 @@
 package com.xbank.opf.party.infrastructure.adapter.in.web;
 
 import com.xbank.opf.party.application.port.in.BindPaymentInitiationConsentUseCase;
+import com.xbank.opf.party.domain.model.PaymentBindingFailureCategory;
+import com.xbank.opf.party.domain.model.PaymentBindingObservabilityDisabledException;
+import com.xbank.opf.party.domain.model.PaymentBindingObservabilitySnapshot;
+import com.xbank.opf.party.domain.model.PaymentBindingTelemetryEvent;
 import com.xbank.opf.party.domain.model.PaymentConsentBindingAuditRecord;
 import com.xbank.opf.party.domain.model.PaymentConsentBindingException;
 import com.xbank.opf.party.domain.model.PaymentInitiationBindingRequest;
@@ -27,7 +31,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Open Finance PISP single-use payment initiation consent binding, idempotency, replay protection,
- * and tamper-evident audit trail controller (OPF-131 / OPF-136).
+ * tamper-evident audit trail, and operational observability diagnostics controller (OPF-131 / OPF-136 / OPF-148).
  */
 @RestController
 @RequestMapping("/open-banking/v3.1/pisp/consents")
@@ -36,6 +40,10 @@ public class PaymentInitiationBindingController {
     private static final String INTERACTION_HEADER = "X-FAPI-Interaction-ID";
     private static final String REPLAY_HEADER = "X-Idempotent-Replay";
     private static final String AUDIT_HASH_HEADER = "X-Audit-Chain-Hash";
+    private static final String TRACEPARENT_HEADER = "traceparent";
+    private static final String FAILURE_CATEGORY_HEADER = "X-Payment-Failure-Category";
+    private static final String RETRYABLE_HEADER = "X-Payment-Retryable";
+    private static final String OBSERVABILITY_HEALTH_HEADER = "X-Observability-Health";
 
     private final BindPaymentInitiationConsentUseCase useCase;
 
@@ -48,10 +56,12 @@ public class PaymentInitiationBindingController {
             @PathVariable String consentId,
             @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey,
             @RequestHeader(value = INTERACTION_HEADER, required = false) String interactionId,
+            @RequestHeader(value = TRACEPARENT_HEADER, required = false) String traceparent,
             @RequestBody(required = false) PaymentInitiationPayload payload,
             Authentication authentication
     ) {
         String resolvedInteraction = resolveInteractionId(interactionId);
+        String resolvedTraceparent = PaymentBindingTelemetryEvent.normalizeOrGenerateTraceparent(traceparent);
         Jwt jwt = extractJwt(authentication);
         String clientId = extractClientId(jwt);
         String boundConsentId = jwt == null ? null : jwt.getClaimAsString("consent_id");
@@ -64,13 +74,15 @@ public class PaymentInitiationBindingController {
                 payload == null ? null : payload.currency(),
                 clientId,
                 boundConsentId,
-                resolvedInteraction
+                resolvedInteraction,
+                resolvedTraceparent
         );
 
         PaymentInitiationReceipt receipt = useCase.initiatePayment(domainRequest);
         HttpStatus status = receipt.idempotentReplay() ? HttpStatus.OK : HttpStatus.CREATED;
         return ResponseEntity.status(status)
                 .header(INTERACTION_HEADER, resolvedInteraction)
+                .header(TRACEPARENT_HEADER, resolvedTraceparent)
                 .header(REPLAY_HEADER, Boolean.toString(receipt.idempotentReplay()))
                 .header(AUDIT_HASH_HEADER, receipt.auditHash())
                 .body(PaymentReceiptResponse.from(receipt));
@@ -80,9 +92,11 @@ public class PaymentInitiationBindingController {
     public ResponseEntity<AuditTrailResponse> getAuditTrail(
             @PathVariable String consentId,
             @RequestParam(value = "idempotencyKey", required = false) String idempotencyKey,
-            @RequestHeader(value = INTERACTION_HEADER, required = false) String interactionId
+            @RequestHeader(value = INTERACTION_HEADER, required = false) String interactionId,
+            @RequestHeader(value = TRACEPARENT_HEADER, required = false) String traceparent
     ) {
         String resolvedInteraction = resolveInteractionId(interactionId);
+        String resolvedTraceparent = PaymentBindingTelemetryEvent.normalizeOrGenerateTraceparent(traceparent);
         List<PaymentConsentBindingAuditRecord> entries = (idempotencyKey != null && !idempotencyKey.isBlank())
                 ? useCase.getAuditTrailByIdempotencyKey(idempotencyKey.trim()).stream()
                         .filter(entry -> Objects.equals(consentId, entry.consentId()))
@@ -94,16 +108,108 @@ public class PaymentInitiationBindingController {
                 : entries.get(entries.size() - 1).entryHash();
         return ResponseEntity.ok()
                 .header(INTERACTION_HEADER, resolvedInteraction)
+                .header(TRACEPARENT_HEADER, resolvedTraceparent)
                 .header(AUDIT_HASH_HEADER, headHash)
                 .body(new AuditTrailResponse(consentId, chainVerified, entries.size(), entries));
+    }
+
+    @GetMapping("/diagnostics")
+    public ResponseEntity<PaymentBindingObservabilitySnapshot> getObservabilityDiagnostics(
+            @RequestHeader(value = INTERACTION_HEADER, required = false) String interactionId,
+            @RequestHeader(value = TRACEPARENT_HEADER, required = false) String traceparent
+    ) {
+        String resolvedInteraction = resolveInteractionId(interactionId);
+        String resolvedTraceparent = PaymentBindingTelemetryEvent.normalizeOrGenerateTraceparent(traceparent);
+        PaymentBindingObservabilitySnapshot snapshot = useCase.getObservabilityDiagnostics();
+        return ResponseEntity.ok()
+                .header(INTERACTION_HEADER, resolvedInteraction)
+                .header(TRACEPARENT_HEADER, resolvedTraceparent)
+                .header(OBSERVABILITY_HEALTH_HEADER, snapshot.healthStatus())
+                .body(snapshot);
+    }
+
+    @GetMapping("/{consentId}/diagnostics/failures")
+    public ResponseEntity<PaymentFailureDiagnosticsResponse> getPaymentFailureDiagnostics(
+            @PathVariable String consentId,
+            @RequestParam(name = "limit", defaultValue = "20") int limit,
+            @RequestHeader(value = INTERACTION_HEADER, required = false) String interactionId,
+            @RequestHeader(value = TRACEPARENT_HEADER, required = false) String traceparent
+    ) {
+        String resolvedInteraction = resolveInteractionId(interactionId);
+        String resolvedTraceparent = PaymentBindingTelemetryEvent.normalizeOrGenerateTraceparent(traceparent);
+        List<PaymentBindingTelemetryEvent> failures = useCase.getRecentFailures(consentId, limit);
+        return ResponseEntity.ok()
+                .header(INTERACTION_HEADER, resolvedInteraction)
+                .header(TRACEPARENT_HEADER, resolvedTraceparent)
+                .body(new PaymentFailureDiagnosticsResponse(consentId, limit, failures.size(), failures));
     }
 
     @ExceptionHandler(PaymentConsentBindingException.class)
     public ResponseEntity<BindingErrorResponse> handleBindingDenied(PaymentConsentBindingException ex) {
         HttpStatus status = ex.isConflict() ? HttpStatus.CONFLICT : HttpStatus.FORBIDDEN;
-        return ResponseEntity.status(status)
-                .header(AUDIT_HASH_HEADER, ex.entryHash())
-                .body(new BindingErrorResponse(ex.reasonCode(), ex.getMessage(), ex.auditId(), ex.entryHash()));
+        String resolvedTraceparent = PaymentBindingTelemetryEvent.normalizeOrGenerateTraceparent(ex.traceparent());
+        String traceId = PaymentBindingTelemetryEvent.extractTraceId(resolvedTraceparent);
+        ResponseEntity.BodyBuilder builder = ResponseEntity.status(status)
+                .header(TRACEPARENT_HEADER, resolvedTraceparent)
+                .header(FAILURE_CATEGORY_HEADER, ex.failureCategory().name())
+                .header(RETRYABLE_HEADER, Boolean.toString(ex.retryable()));
+        if (ex.entryHash() != null && !ex.entryHash().isBlank()) {
+            builder.header(AUDIT_HASH_HEADER, ex.entryHash());
+        }
+        return builder.body(new BindingErrorResponse(
+                ex.reasonCode(),
+                ex.getMessage(),
+                ex.auditId(),
+                ex.entryHash(),
+                ex.failureCategory().name(),
+                ex.retryable(),
+                traceId,
+                resolvedTraceparent
+        ));
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<BindingErrorResponse> handleInvalidDiagnosticArgument(IllegalArgumentException ex) {
+        String resolvedTraceparent = PaymentBindingTelemetryEvent.normalizeOrGenerateTraceparent(null);
+        String traceId = PaymentBindingTelemetryEvent.extractTraceId(resolvedTraceparent);
+        PaymentBindingFailureCategory category = PaymentBindingFailureCategory.VALIDATION_FAILURE;
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .header(TRACEPARENT_HEADER, resolvedTraceparent)
+                .header(FAILURE_CATEGORY_HEADER, category.name())
+                .header(RETRYABLE_HEADER, Boolean.toString(category.retryable()))
+                .body(new BindingErrorResponse(
+                        "INVALID_DIAGNOSTIC_LIMIT",
+                        ex.getMessage(),
+                        "",
+                        "",
+                        category.name(),
+                        category.retryable(),
+                        traceId,
+                        resolvedTraceparent
+                ));
+    }
+
+    @ExceptionHandler(PaymentBindingObservabilityDisabledException.class)
+    public ResponseEntity<BindingErrorResponse> handleObservabilityDisabled(
+            PaymentBindingObservabilityDisabledException ex
+    ) {
+        String resolvedTraceparent = PaymentBindingTelemetryEvent.normalizeOrGenerateTraceparent(null);
+        String traceId = PaymentBindingTelemetryEvent.extractTraceId(resolvedTraceparent);
+        PaymentBindingFailureCategory category = PaymentBindingFailureCategory.SYSTEM_FAILURE;
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .header(TRACEPARENT_HEADER, resolvedTraceparent)
+                .header(FAILURE_CATEGORY_HEADER, category.name())
+                .header(RETRYABLE_HEADER, Boolean.toString(category.retryable()))
+                .body(new BindingErrorResponse(
+                        ex.reasonCode(),
+                        ex.getMessage(),
+                        "",
+                        "",
+                        category.name(),
+                        category.retryable(),
+                        traceId,
+                        resolvedTraceparent
+                ));
     }
 
     private static Jwt extractJwt(Authentication authentication) {
@@ -177,6 +283,23 @@ public class PaymentInitiationBindingController {
     ) {
     }
 
-    public record BindingErrorResponse(String code, String message, String auditId, String auditHash) {
+    public record PaymentFailureDiagnosticsResponse(
+            String consentId,
+            int limit,
+            int count,
+            List<PaymentBindingTelemetryEvent> failures
+    ) {
+    }
+
+    public record BindingErrorResponse(
+            String code,
+            String message,
+            String auditId,
+            String auditHash,
+            String failureCategory,
+            boolean retryable,
+            String traceId,
+            String traceparent
+    ) {
     }
 }

@@ -93,6 +93,10 @@ public class PartyModuleProperties {
     @Valid
     private final ConsentObservability consentObservability = new ConsentObservability();
 
+    @NotNull
+    @Valid
+    private final PaymentBindingObservability paymentBindingObservability = new PaymentBindingObservability();
+
     public OpenFinanceSecurityProperties getSecurity() {
         return security;
     }
@@ -159,6 +163,10 @@ public class PartyModuleProperties {
 
     public ConsentObservability getConsentObservability() {
         return consentObservability;
+    }
+
+    public PaymentBindingObservability getPaymentBindingObservability() {
+        return paymentBindingObservability;
     }
 
     @AssertTrue(message = "opf.keycloak.admin-base-url must not be blank when opf.idp.provider=keycloak")
@@ -766,6 +774,59 @@ public class PartyModuleProperties {
         private int minAlertSamples = 4;
 
         @AssertTrue(message = "opf.consent-observability.alert-denial-rate-threshold must be between 0.0 and 1.0")
+        public boolean isAlertDenialRateThresholdValid() {
+            return !Double.isNaN(alertDenialRateThreshold)
+                    && alertDenialRateThreshold >= 0.0d
+                    && alertDenialRateThreshold <= 1.0d;
+        }
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+
+        public int getMaxRecentFailures() {
+            return maxRecentFailures;
+        }
+
+        public void setMaxRecentFailures(int maxRecentFailures) {
+            this.maxRecentFailures = maxRecentFailures;
+        }
+
+        public double getAlertDenialRateThreshold() {
+            return alertDenialRateThreshold;
+        }
+
+        public void setAlertDenialRateThreshold(double alertDenialRateThreshold) {
+            this.alertDenialRateThreshold = alertDenialRateThreshold;
+        }
+
+        public int getMinAlertSamples() {
+            return minAlertSamples;
+        }
+
+        public void setMinAlertSamples(int minAlertSamples) {
+            this.minAlertSamples = minAlertSamples;
+        }
+    }
+
+    public static class PaymentBindingObservability {
+        private boolean enabled = true;
+
+        @Min(1)
+        @Max(500)
+        private int maxRecentFailures = 50;
+
+        private double alertDenialRateThreshold = 0.25d;
+
+        @Min(1)
+        @Max(1000)
+        private int minAlertSamples = 4;
+
+        @AssertTrue(message = "opf.payment-binding-observability.alert-denial-rate-threshold must be between 0.0 and 1.0")
         public boolean isAlertDenialRateThresholdValid() {
             return !Double.isNaN(alertDenialRateThreshold)
                     && alertDenialRateThreshold >= 0.0d

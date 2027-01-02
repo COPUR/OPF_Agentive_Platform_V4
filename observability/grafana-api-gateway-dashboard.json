@@ -26,6 +26,12 @@
       "title": "Consent Scope Enforcement Denials & CAS Conflicts (403/409)",
       "type": "timeseries",
       "targets": [{"expr": "sum(rate(http_server_requests_seconds_count{uri=~\"/open-banking/v3.1/aisp/consents/.*\",status=~\"403|409\"}[5m])) by (status, uri)"}]
+    },
+    {
+      "id": 5,
+      "title": "Payment Initiation Consent Binding Replays & Conflicts (403/409)",
+      "type": "timeseries",
+      "targets": [{"expr": "sum(rate(http_server_requests_seconds_count{uri=~\"/open-banking/v3.1/pisp/consents/.*\",status=~\"403|409\"}[5m])) by (status, uri)"}]
     }
   ]
 }
