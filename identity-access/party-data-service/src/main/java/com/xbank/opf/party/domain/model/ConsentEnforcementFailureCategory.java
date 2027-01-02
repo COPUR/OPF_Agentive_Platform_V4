@@ -2,7 +2,7 @@ package com.xbank.opf.party.domain.model;
 
 /**
  * Deterministic failure taxonomy for Open Finance consent scope validation, fail-closed token
- * enforcement observability, and idempotency conflict classification (OPF-147, OPF-149).
+ * enforcement observability, idempotency conflict classification, and input validation (OPF-147, OPF-149, OPF-154).
  */
 public enum ConsentEnforcementFailureCategory {
     NONE(200, false),
@@ -39,7 +39,8 @@ public enum ConsentEnforcementFailureCategory {
             case "CONSENT_SCOPE_GRANTED",
                  "CONSENT_REVOKED_ATOMIC",
                  "CONSENT_SCOPE_IDEMPOTENT_REPLAY",
-                 "CONSENT_REVOCATION_IDEMPOTENT_REPLAY" -> NONE;
+                 "CONSENT_REVOCATION_IDEMPOTENT_REPLAY",
+                 "INPUT_VALID" -> NONE;
             case "TOKEN_UNAUTHENTICATED",
                  "TOKEN_NOT_CLIENT_BOUND",
                  "TOKEN_EXPIRED",
@@ -57,7 +58,15 @@ public enum ConsentEnforcementFailureCategory {
                  "INVALID_VERSION_HEADER",
                  "INVALID_DIAGNOSTIC_LIMIT",
                  "INVALID_IDEMPOTENCY_KEY",
-                 "IDEMPOTENCY_KEY_REQUIRED" -> VALIDATION_FAILURE;
+                 "IDEMPOTENCY_KEY_REQUIRED",
+                 "INVALID_CONSENT_ID",
+                 "INVALID_ACCOUNT_ID",
+                 "INVALID_INTERACTION_ID",
+                 "INVALID_EXPECTED_VERSION",
+                 "INVALID_TRACEPARENT",
+                 "INVALID_OPERATION",
+                 "MALFORMED_REQUEST_PAYLOAD",
+                 "INVALID_QUERY_PARAMETER" -> VALIDATION_FAILURE;
             case "ACCOUNT_NOT_FOUND",
                  "IDEMPOTENCY_RECORD_NOT_FOUND" -> RESOURCE_NOT_FOUND;
             default -> SYSTEM_FAILURE;

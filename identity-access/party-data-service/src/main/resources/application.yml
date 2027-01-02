@@ -109,6 +109,16 @@ opf:
     max-entries: ${OPF_CONSENT_IDEMPOTENCY_MAX_ENTRIES:10000}
     ttl-seconds: ${OPF_CONSENT_IDEMPOTENCY_TTL_SECONDS:86400}
     require-key-for-revocation: ${OPF_CONSENT_IDEMPOTENCY_REQUIRE_KEY_FOR_REVOCATION:false}
+  consent-input-validation:
+    enabled: ${OPF_CONSENT_INPUT_VALIDATION_ENABLED:true}
+    max-consent-id-length: ${OPF_CONSENT_INPUT_MAX_CONSENT_ID_LENGTH:128}
+    max-account-id-length: ${OPF_CONSENT_INPUT_MAX_ACCOUNT_ID_LENGTH:128}
+    max-interaction-id-length: ${OPF_CONSENT_INPUT_MAX_INTERACTION_ID_LENGTH:128}
+    max-scope-length: ${OPF_CONSENT_INPUT_MAX_SCOPE_LENGTH:256}
+    max-scope-tokens: ${OPF_CONSENT_INPUT_MAX_SCOPE_TOKENS:9}
+    max-idempotency-key-length: ${OPF_CONSENT_INPUT_MAX_IDEMPOTENCY_KEY_LENGTH:128}
+    reject-duplicate-scopes: ${OPF_CONSENT_INPUT_REJECT_DUPLICATE_SCOPES:true}
+    strict-traceparent: ${OPF_CONSENT_INPUT_STRICT_TRACEPARENT:false}
   payment-binding-observability:
     enabled: ${OPF_PAYMENT_OBS_ENABLED:true}
     max-recent-failures: ${OPF_PAYMENT_OBS_MAX_RECENT_FAILURES:50}

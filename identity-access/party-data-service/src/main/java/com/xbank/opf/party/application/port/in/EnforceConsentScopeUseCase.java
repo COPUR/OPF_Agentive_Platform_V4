@@ -1,6 +1,7 @@
 package com.xbank.opf.party.application.port.in;
 
 import com.xbank.opf.party.domain.model.AispBalance;
+import com.xbank.opf.party.domain.model.ConsentInputValidationReport;
 import com.xbank.opf.party.domain.model.ConsentObservabilitySnapshot;
 import com.xbank.opf.party.domain.model.ConsentScopeAuditEntry;
 import com.xbank.opf.party.domain.model.ConsentScopeEnforcementDecision;
@@ -14,7 +15,8 @@ import java.util.Optional;
 /**
  * Inbound use case for Open Finance consent scope validation, fail-closed token enforcement,
  * optimistic concurrency control, atomic revocation, tamper-evident audit trail inspection,
- * operational observability diagnostics, and client-scoped idempotency (OPF-134, OPF-139, OPF-147, OPF-149).
+ * operational observability diagnostics, client-scoped idempotency, and bounded input validation
+ * (OPF-134, OPF-139, OPF-147, OPF-149, OPF-154).
  */
 public interface EnforceConsentScopeUseCase {
 
@@ -211,4 +213,16 @@ public interface EnforceConsentScopeUseCase {
     ConsentObservabilitySnapshot getObservabilityDiagnostics();
 
     List<ConsentScopeTelemetryEvent> getRecentFailures(String consentId, int maxItems);
+
+    ConsentInputValidationReport validateEnforcementInput(
+            String operation,
+            String consentId,
+            String requestedScope,
+            String accountId,
+            Long expectedVersion,
+            ConsentTokenContext tokenContext,
+            String interactionId,
+            String traceparent,
+            String idempotencyKey
+    );
 }

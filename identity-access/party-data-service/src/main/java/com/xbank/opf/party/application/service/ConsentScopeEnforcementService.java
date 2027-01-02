@@ -6,6 +6,11 @@ import com.xbank.opf.party.domain.model.AispBalance;
 import com.xbank.opf.party.domain.model.Consent;
 import com.xbank.opf.party.domain.model.ConsentEnforcementFailureCategory;
 import com.xbank.opf.party.domain.model.ConsentIdempotencyDisabledException;
+import com.xbank.opf.party.domain.model.ConsentInputValidationDisabledException;
+import com.xbank.opf.party.domain.model.ConsentInputValidationPolicy;
+import com.xbank.opf.party.domain.model.ConsentInputValidationReport;
+import com.xbank.opf.party.domain.model.ConsentInputValidator;
+import com.xbank.opf.party.domain.model.ConsentInputViolation;
 import com.xbank.opf.party.domain.model.ConsentObservabilityDisabledException;
 import com.xbank.opf.party.domain.model.ConsentObservabilitySnapshot;
 import com.xbank.opf.party.domain.model.ConsentScope;
@@ -38,8 +43,9 @@ import java.util.concurrent.locks.ReentrantLock;
  * Single-domain hexagonal application service validating Open Finance consent scopes fail-closed,
  * serializing per-consent critical sections with bounded striped locks and optimistic CAS versioning,
  * appending every transition into a tamper-evident hash-chained audit trail, emitting bounded
- * operational observability telemetry with fail-safe sink isolation, and enforcing client-scoped
- * idempotency with canonical payload fingerprinting (OPF-134, OPF-139, OPF-147, OPF-149).
+ * operational observability telemetry with fail-safe sink isolation, enforcing client-scoped
+ * idempotency with canonical payload fingerprinting, and applying O(n) bounded input validation
+ * before repository I/O (OPF-134, OPF-139, OPF-147, OPF-149, OPF-154).
  */
 public class ConsentScopeEnforcementService implements EnforceConsentScopeUseCase {
 
@@ -64,6 +70,8 @@ public class ConsentScopeEnforcementService implements EnforceConsentScopeUseCas
     private final boolean idempotencyEnabled;
     private final Duration idempotencyTtl;
     private final boolean requireIdempotencyKeyForRevocation;
+    private final ConsentInputValidationPolicy inputValidationPolicy;
+    private final ConsentInputValidator inputValidator;
     private final ReentrantLock[] consentLocks;
     private final AtomicLong sinkFailureCount = new AtomicLong();
 
@@ -157,12 +165,48 @@ public class ConsentScopeEnforcementService implements EnforceConsentScopeUseCas
             Duration idempotencyTtl,
             boolean requireIdempotencyKeyForRevocation
     ) {
+        this(
+                consentRepository,
+                aispDataPort,
+                auditPort,
+                observabilityPort,
+                idempotencyPort,
+                clock,
+                observabilityEnabled,
+                maxRecentFailures,
+                alertDenialRateThreshold,
+                minAlertSamples,
+                idempotencyEnabled,
+                idempotencyTtl,
+                requireIdempotencyKeyForRevocation,
+                ConsentInputValidationPolicy.defaults()
+        );
+    }
+
+    public ConsentScopeEnforcementService(
+            ConsentRepositoryPort consentRepository,
+            AispDataPort aispDataPort,
+            ConsentScopeAuditPort auditPort,
+            ConsentScopeObservabilityPort observabilityPort,
+            ConsentScopeIdempotencyPort idempotencyPort,
+            Clock clock,
+            boolean observabilityEnabled,
+            int maxRecentFailures,
+            double alertDenialRateThreshold,
+            int minAlertSamples,
+            boolean idempotencyEnabled,
+            Duration idempotencyTtl,
+            boolean requireIdempotencyKeyForRevocation,
+            ConsentInputValidationPolicy inputValidationPolicy
+    ) {
         this.consentRepository = Objects.requireNonNull(consentRepository, "consentRepository is required");
         this.aispDataPort = Objects.requireNonNull(aispDataPort, "aispDataPort is required");
         this.auditPort = Objects.requireNonNull(auditPort, "auditPort is required");
         this.observabilityPort = Objects.requireNonNull(observabilityPort, "observabilityPort is required");
         this.idempotencyPort = Objects.requireNonNull(idempotencyPort, "idempotencyPort is required");
         this.clock = Objects.requireNonNull(clock, "clock is required");
+        this.inputValidationPolicy = Objects.requireNonNull(inputValidationPolicy, "inputValidationPolicy is required");
+        this.inputValidator = new ConsentInputValidator(this.inputValidationPolicy);
         if (maxRecentFailures < 1 || maxRecentFailures > HARD_MAX_RECENT_FAILURES) {
             throw new IllegalArgumentException(
                     "maxRecentFailures must be between 1 and " + HARD_MAX_RECENT_FAILURES);
@@ -211,22 +255,24 @@ public class ConsentScopeEnforcementService implements EnforceConsentScopeUseCas
         validateTokenPreconditions(
                 "ENFORCE_SCOPE", trimmedConsentId, clientId, interactionId, trimmedScope,
                 tokenContext, normalizedTraceparent, startNanos, now);
-        if (trimmedConsentId == null || trimmedScope == null) {
-            throw deny("ENFORCE_SCOPE", trimmedConsentId, clientId, interactionId, trimmedScope, null,
+        validateConsentIdOrDeny(
+                "ENFORCE_SCOPE", consentId, trimmedConsentId, clientId, interactionId, trimmedScope,
+                true, normalizedTraceparent, startNanos, now);
+        if (trimmedScope == null) {
+            throw deny("ENFORCE_SCOPE", trimmedConsentId, clientId, interactionId, null, null,
                     "INVALID_SCOPE_REQUEST", "Consent ID and requested scope are required",
                     normalizedTraceparent, startNanos, now);
         }
         validateTokenConsentBinding(
                 "ENFORCE_SCOPE", trimmedConsentId, clientId, interactionId, trimmedScope,
                 tokenContext, normalizedTraceparent, startNanos, now);
+        validateHeadersAndVersionOrDeny(
+                "ENFORCE_SCOPE", trimmedConsentId, clientId, interactionId, trimmedScope,
+                expectedVersion, traceparent, normalizedTraceparent, startNanos, now);
 
-        ConsentScope parsedRequested;
-        try {
-            parsedRequested = ConsentScope.parseRequired(trimmedScope);
-        } catch (InvalidConsentScopeException ex) {
-            throw deny("ENFORCE_SCOPE", trimmedConsentId, clientId, interactionId, trimmedScope, null,
-                    "INVALID_SCOPE_REQUEST", ex.getMessage(), normalizedTraceparent, startNanos, now);
-        }
+        ConsentScope parsedRequested = parseAndValidateRequestedScope(
+                "ENFORCE_SCOPE", trimmedConsentId, clientId, interactionId, requestedScope, trimmedScope,
+                normalizedTraceparent, startNanos, now);
 
         String validatedKey = validateOptionalIdempotencyKey(
                 "ENFORCE_SCOPE", trimmedConsentId, clientId, interactionId, trimmedScope,
@@ -437,16 +483,37 @@ public class ConsentScopeEnforcementService implements EnforceConsentScopeUseCas
             String idempotencyKey
     ) {
         long startNanos = System.nanoTime();
+        Instant now = clock.instant();
         String normalizedTraceparent = ConsentScopeTelemetryEvent.normalizeOrGenerateTraceparent(traceparent);
+        String clientId = tokenContext == null ? null : tokenContext.clientId();
+        String trimmedConsentId = trimOrNull(consentId);
+        String trimmedAccountId = trimOrNull(accountId);
+
         if (idempotencyKey == null) {
+            validateTokenPreconditions(
+                    "ENFORCE_BALANCES", trimmedConsentId, clientId, interactionId, "balances",
+                    tokenContext, normalizedTraceparent, startNanos, now);
+            validateConsentIdOrDeny(
+                    "ENFORCE_BALANCES", consentId, trimmedConsentId, clientId, interactionId, "balances",
+                    true, normalizedTraceparent, startNanos, now);
+            validateAccountIdOrDeny(
+                    "ENFORCE_BALANCES", accountId, trimmedConsentId, clientId, interactionId, "balances",
+                    normalizedTraceparent, startNanos, now);
+            validateTokenConsentBinding(
+                    "ENFORCE_BALANCES", trimmedConsentId, clientId, interactionId, "balances",
+                    tokenContext, normalizedTraceparent, startNanos, now);
+            validateHeadersAndVersionOrDeny(
+                    "ENFORCE_BALANCES", trimmedConsentId, clientId, interactionId, "balances",
+                    expectedVersion, traceparent, normalizedTraceparent, startNanos, now);
+
             EnforcedScopeResult enforced = enforceScope(
-                    consentId, "balances", tokenContext, interactionId, expectedVersion, normalizedTraceparent, null);
-            List<AispBalance> balances = aispDataPort.findBalances(accountId, 50);
+                    trimmedConsentId, "balances", tokenContext, interactionId, expectedVersion, traceparent, null);
+            List<AispBalance> balances = aispDataPort.findBalances(trimmedAccountId, 50);
             if (balances.isEmpty()) {
                 emitTelemetry(
                         "ENFORCE_BALANCES",
-                        trimOrNull(consentId),
-                        tokenContext == null ? null : tokenContext.clientId(),
+                        trimmedConsentId,
+                        clientId,
                         interactionId,
                         normalizedTraceparent,
                         ConsentScopeEnforcementDecision.Outcome.DENIED,
@@ -462,22 +529,21 @@ public class ConsentScopeEnforcementService implements EnforceConsentScopeUseCas
                     enforced.decision(), balances, enforced.auditEntry(), enforced.consentVersion());
         }
 
-        Instant now = clock.instant();
-        String clientId = tokenContext == null ? null : tokenContext.clientId();
-        String trimmedConsentId = trimOrNull(consentId);
-        String trimmedAccountId = trimOrNull(accountId);
-
         validateTokenPreconditions(
                 "ENFORCE_BALANCES", trimmedConsentId, clientId, interactionId, "balances",
                 tokenContext, normalizedTraceparent, startNanos, now);
-        if (trimmedConsentId == null || trimmedAccountId == null) {
-            throw deny("ENFORCE_BALANCES", trimmedConsentId, clientId, interactionId, "balances", null,
-                    "INVALID_SCOPE_REQUEST", "Consent ID and account ID are required",
-                    normalizedTraceparent, startNanos, now);
-        }
+        validateConsentIdOrDeny(
+                "ENFORCE_BALANCES", consentId, trimmedConsentId, clientId, interactionId, "balances",
+                true, normalizedTraceparent, startNanos, now);
+        validateAccountIdOrDeny(
+                "ENFORCE_BALANCES", accountId, trimmedConsentId, clientId, interactionId, "balances",
+                normalizedTraceparent, startNanos, now);
         validateTokenConsentBinding(
                 "ENFORCE_BALANCES", trimmedConsentId, clientId, interactionId, "balances",
                 tokenContext, normalizedTraceparent, startNanos, now);
+        validateHeadersAndVersionOrDeny(
+                "ENFORCE_BALANCES", trimmedConsentId, clientId, interactionId, "balances",
+                expectedVersion, traceparent, normalizedTraceparent, startNanos, now);
         String validatedKey = validateOptionalIdempotencyKey(
                 "ENFORCE_BALANCES", trimmedConsentId, clientId, interactionId, "balances",
                 idempotencyKey, normalizedTraceparent, startNanos, now);
@@ -678,14 +744,15 @@ public class ConsentScopeEnforcementService implements EnforceConsentScopeUseCas
         validateTokenPreconditions(
                 "REVOKE_CONSENT", trimmedConsentId, clientId, interactionId, "revoke",
                 tokenContext, normalizedTraceparent, startNanos, now);
-        if (trimmedConsentId == null) {
-            throw deny("REVOKE_CONSENT", null, clientId, interactionId, "revoke", null,
-                    "INVALID_SCOPE_REQUEST", "Consent ID is required for revocation",
-                    normalizedTraceparent, startNanos, now);
-        }
+        validateConsentIdOrDeny(
+                "REVOKE_CONSENT", consentId, trimmedConsentId, clientId, interactionId, "revoke",
+                true, normalizedTraceparent, startNanos, now);
         validateTokenConsentBinding(
                 "REVOKE_CONSENT", trimmedConsentId, clientId, interactionId, "revoke",
                 tokenContext, normalizedTraceparent, startNanos, now);
+        validateHeadersAndVersionOrDeny(
+                "REVOKE_CONSENT", trimmedConsentId, clientId, interactionId, "revoke",
+                expectedVersion, traceparent, normalizedTraceparent, startNanos, now);
 
         if (idempotencyKey == null && requireIdempotencyKeyForRevocation) {
             if (!idempotencyEnabled) {
@@ -827,7 +894,21 @@ public class ConsentScopeEnforcementService implements EnforceConsentScopeUseCas
         validateTokenPreconditions(
                 "LOOKUP_IDEMPOTENCY", trimmedConsentId, clientId, null, "idempotency",
                 tokenContext, normalizedTraceparent, startNanos, now);
-        if (trimmedConsentId == null || !ConsentScopeIdempotencyRecord.isValidKey(idempotencyKey)) {
+        validateConsentIdOrDeny(
+                "LOOKUP_IDEMPOTENCY", consentId, trimmedConsentId, clientId, null, "idempotency",
+                false, normalizedTraceparent, startNanos, now);
+        validateTokenConsentBinding(
+                "LOOKUP_IDEMPOTENCY", trimmedConsentId, clientId, null, "idempotency",
+                tokenContext, normalizedTraceparent, startNanos, now);
+        if (inputValidationPolicy.enabled()) {
+            ConsentInputViolation keyViolation = inputValidator.validateIdempotencyKey(idempotencyKey).orElse(null);
+            if (idempotencyKey == null || keyViolation != null) {
+                throw deny("LOOKUP_IDEMPOTENCY", trimmedConsentId, clientId, null, "idempotency", null,
+                        "INVALID_IDEMPOTENCY_KEY",
+                        keyViolation == null ? "Valid Idempotency-Key is required" : keyViolation.message(),
+                        normalizedTraceparent, startNanos, now);
+            }
+        } else if (!ConsentScopeIdempotencyRecord.isValidKey(idempotencyKey)) {
             throw deny("LOOKUP_IDEMPOTENCY", trimmedConsentId, clientId, null, "idempotency", null,
                     "INVALID_IDEMPOTENCY_KEY", "Consent ID and valid Idempotency-Key are required",
                     normalizedTraceparent, startNanos, now);
@@ -839,7 +920,13 @@ public class ConsentScopeEnforcementService implements EnforceConsentScopeUseCas
 
     @Override
     public List<ConsentScopeAuditEntry> getAuditTrail(String consentId) {
-        return auditPort.findByConsentId(consentId);
+        if (inputValidationPolicy.enabled()) {
+            ConsentInputViolation violation = inputValidator.validateConsentId(consentId, false).orElse(null);
+            if (violation != null) {
+                throw new IllegalArgumentException(violation.message());
+            }
+        }
+        return auditPort.findByConsentId(trimOrNull(consentId));
     }
 
     @Override
@@ -869,13 +956,135 @@ public class ConsentScopeEnforcementService implements EnforceConsentScopeUseCas
             throw new ConsentObservabilityDisabledException("Consent scope observability diagnostics are disabled");
         }
         String trimmedConsentId = trimOrNull(consentId);
-        if (trimmedConsentId == null) {
+        if (inputValidationPolicy.enabled()) {
+            ConsentInputViolation violation = inputValidator.validateConsentId(consentId, false).orElse(null);
+            if (violation != null) {
+                throw new IllegalArgumentException(violation.message());
+            }
+        } else if (trimmedConsentId == null) {
             throw new IllegalArgumentException("consentId is required");
         }
         if (maxItems < 1 || maxItems > maxRecentFailures) {
             throw new IllegalArgumentException("limit must be between 1 and " + maxRecentFailures);
         }
         return observabilityPort.recentFailuresForConsent(trimmedConsentId, maxItems);
+    }
+
+    @Override
+    public ConsentInputValidationReport validateEnforcementInput(
+            String operation,
+            String consentId,
+            String requestedScope,
+            String accountId,
+            Long expectedVersion,
+            ConsentTokenContext tokenContext,
+            String interactionId,
+            String traceparent,
+            String idempotencyKey
+    ) {
+        if (!inputValidationPolicy.enabled()) {
+            throw new ConsentInputValidationDisabledException(
+                    "Consent scope input validation preflight is disabled");
+        }
+        long startNanos = System.nanoTime();
+        Instant now = clock.instant();
+        String normalizedTraceparent = ConsentScopeTelemetryEvent.normalizeOrGenerateTraceparent(traceparent);
+        String clientId = tokenContext == null ? null : tokenContext.clientId();
+        String trimmedConsentId = trimOrNull(consentId);
+        String normalizedOp = inputValidator.normalizeOperation(operation);
+
+        validateTokenPreconditions(
+                "VALIDATE_INPUT", trimmedConsentId, clientId, interactionId, requestedScope,
+                tokenContext, normalizedTraceparent, startNanos, now);
+
+        List<ConsentInputViolation> violations = inputValidator.validatePreflight(
+                operation, consentId, requestedScope, accountId, expectedVersion,
+                interactionId, traceparent, idempotencyKey);
+        boolean consentIdValid = violations.stream().noneMatch(v -> "consentId".equals(v.field()));
+        if (consentIdValid) {
+            validateTokenConsentBinding(
+                    "VALIDATE_INPUT", trimmedConsentId, clientId, interactionId, requestedScope,
+                    tokenContext, normalizedTraceparent, startNanos, now);
+        }
+
+        if (!violations.isEmpty()) {
+            String primaryCode = violations.get(0).code();
+            String auditId = "aud-scope-" + UUID.randomUUID();
+            ConsentScopeAuditEntry entry = auditPort.append(
+                    auditId,
+                    ConsentInputValidator.sanitizeForAudit(trimmedConsentId),
+                    clientId,
+                    ConsentInputValidator.sanitizeForAudit(interactionId),
+                    ConsentScopeEnforcementDecision.Outcome.DENIED,
+                    primaryCode,
+                    ConsentInputValidator.sanitizeForAudit(requestedScope),
+                    null,
+                    now
+            );
+            emitTelemetry(
+                    "VALIDATE_INPUT",
+                    ConsentInputValidator.sanitizeForAudit(trimmedConsentId),
+                    clientId,
+                    ConsentInputValidator.sanitizeForAudit(interactionId),
+                    normalizedTraceparent,
+                    ConsentScopeEnforcementDecision.Outcome.DENIED,
+                    primaryCode,
+                    elapsedMicros(startNanos),
+                    auditId,
+                    entry.entryHash(),
+                    now
+            );
+            return ConsentInputValidationReport.invalid(
+                    normalizedOp,
+                    trimmedConsentId,
+                    violations,
+                    auditId,
+                    entry.entryHash(),
+                    normalizedTraceparent,
+                    now
+            );
+        }
+
+        String normalizedScope = switch (normalizedOp) {
+            case "ENFORCE_SCOPE" -> inputValidator.validateRequestedScope(requestedScope).parsedScope().asOAuthScope();
+            case "ENFORCE_BALANCES" -> "balances";
+            case "REVOKE_CONSENT" -> "revoke";
+            default -> "";
+        };
+        String auditId = "aud-scope-" + UUID.randomUUID();
+        ConsentScopeAuditEntry entry = auditPort.append(
+                auditId,
+                trimmedConsentId,
+                clientId,
+                ConsentInputValidator.sanitizeForAudit(interactionId),
+                ConsentScopeEnforcementDecision.Outcome.GRANTED,
+                "INPUT_VALID",
+                normalizedScope,
+                null,
+                now
+        );
+        emitTelemetry(
+                "VALIDATE_INPUT",
+                trimmedConsentId,
+                clientId,
+                ConsentInputValidator.sanitizeForAudit(interactionId),
+                normalizedTraceparent,
+                ConsentScopeEnforcementDecision.Outcome.GRANTED,
+                "INPUT_VALID",
+                elapsedMicros(startNanos),
+                auditId,
+                entry.entryHash(),
+                now
+        );
+        return ConsentInputValidationReport.valid(
+                normalizedOp,
+                trimmedConsentId,
+                normalizedScope,
+                auditId,
+                entry.entryHash(),
+                normalizedTraceparent,
+                now
+        );
     }
 
     private Consent validateLiveConsentForScope(
@@ -937,7 +1146,7 @@ public class ConsentScopeEnforcementService implements EnforceConsentScopeUseCas
                     "CONSENT_SCOPE_INSUFFICIENT", "Requested scope exceeds authorised consent scope",
                     normalizedTraceparent, startNanos, now);
         }
-        if (!tokenContext.hasScope(trimmedScope)) {
+        if (!tokenContext.hasScope(parsedRequested.asOAuthScope())) {
             throw deny(operation, trimmedConsentId, clientId, interactionId, trimmedScope, grantedScope,
                     "TOKEN_SCOPE_INSUFFICIENT", "Access token does not include requested scope",
                     normalizedTraceparent, startNanos, now);
@@ -1031,6 +1240,14 @@ public class ConsentScopeEnforcementService implements EnforceConsentScopeUseCas
         if (!idempotencyEnabled) {
             throw new ConsentIdempotencyDisabledException("Consent scope idempotency is disabled");
         }
+        if (inputValidationPolicy.enabled()) {
+            ConsentInputViolation violation = inputValidator.validateIdempotencyKey(idempotencyKey).orElse(null);
+            if (violation != null) {
+                throw deny(operation, trimmedConsentId, clientId, interactionId, requestedScope, null,
+                        violation.code(), violation.message(), traceparent, startNanos, now);
+            }
+            return idempotencyKey;
+        }
         if (!ConsentScopeIdempotencyRecord.isValidKey(idempotencyKey)) {
             throw deny(operation, trimmedConsentId, clientId, interactionId, requestedScope, null,
                     "INVALID_IDEMPOTENCY_KEY",
@@ -1038,6 +1255,115 @@ public class ConsentScopeEnforcementService implements EnforceConsentScopeUseCas
                     traceparent, startNanos, now);
         }
         return idempotencyKey;
+    }
+
+    private void validateConsentIdOrDeny(
+            String operation,
+            String rawConsentId,
+            String trimmedConsentId,
+            String clientId,
+            String interactionId,
+            String requestedScope,
+            boolean blankAsInvalidScope,
+            String normalizedTraceparent,
+            long startNanos,
+            Instant now
+    ) {
+        if (inputValidationPolicy.enabled()) {
+            ConsentInputViolation violation = inputValidator.validateConsentId(rawConsentId, blankAsInvalidScope).orElse(null);
+            if (violation != null) {
+                throw deny(operation, trimmedConsentId, clientId, interactionId, requestedScope, null,
+                        violation.code(), violation.message(), normalizedTraceparent, startNanos, now);
+            }
+        } else if (trimmedConsentId == null) {
+            throw deny(operation, null, clientId, interactionId, requestedScope, null,
+                    blankAsInvalidScope ? "INVALID_SCOPE_REQUEST" : "INVALID_CONSENT_ID",
+                    "Consent ID is required", normalizedTraceparent, startNanos, now);
+        }
+    }
+
+    private void validateAccountIdOrDeny(
+            String operation,
+            String rawAccountId,
+            String trimmedConsentId,
+            String clientId,
+            String interactionId,
+            String requestedScope,
+            String normalizedTraceparent,
+            long startNanos,
+            Instant now
+    ) {
+        if (inputValidationPolicy.enabled()) {
+            ConsentInputViolation violation = inputValidator.validateAccountId(rawAccountId, true).orElse(null);
+            if (violation != null) {
+                throw deny(operation, trimmedConsentId, clientId, interactionId, requestedScope, null,
+                        violation.code(), violation.message(), normalizedTraceparent, startNanos, now);
+            }
+        } else if (trimOrNull(rawAccountId) == null) {
+            throw deny(operation, trimmedConsentId, clientId, interactionId, requestedScope, null,
+                    "INVALID_SCOPE_REQUEST", "Consent ID and account ID are required",
+                    normalizedTraceparent, startNanos, now);
+        }
+    }
+
+    private void validateHeadersAndVersionOrDeny(
+            String operation,
+            String trimmedConsentId,
+            String clientId,
+            String interactionId,
+            String requestedScope,
+            Long expectedVersion,
+            String rawTraceparent,
+            String normalizedTraceparent,
+            long startNanos,
+            Instant now
+    ) {
+        if (!inputValidationPolicy.enabled()) {
+            return;
+        }
+        ConsentInputViolation interactionViolation = inputValidator.validateInteractionId(interactionId).orElse(null);
+        if (interactionViolation != null) {
+            throw deny(operation, trimmedConsentId, clientId, interactionId, requestedScope, null,
+                    interactionViolation.code(), interactionViolation.message(), normalizedTraceparent, startNanos, now);
+        }
+        ConsentInputViolation traceViolation = inputValidator.validateTraceparent(rawTraceparent).orElse(null);
+        if (traceViolation != null) {
+            throw deny(operation, trimmedConsentId, clientId, interactionId, requestedScope, null,
+                    traceViolation.code(), traceViolation.message(), normalizedTraceparent, startNanos, now);
+        }
+        ConsentInputViolation versionViolation = inputValidator.validateExpectedVersion(expectedVersion).orElse(null);
+        if (versionViolation != null) {
+            throw deny(operation, trimmedConsentId, clientId, interactionId, requestedScope, null,
+                    versionViolation.code(), versionViolation.message(), normalizedTraceparent, startNanos, now);
+        }
+    }
+
+    private ConsentScope parseAndValidateRequestedScope(
+            String operation,
+            String trimmedConsentId,
+            String clientId,
+            String interactionId,
+            String rawScope,
+            String trimmedScope,
+            String normalizedTraceparent,
+            long startNanos,
+            Instant now
+    ) {
+        if (inputValidationPolicy.enabled()) {
+            ConsentInputValidator.ScopeValidationResult scopeResult = inputValidator.validateRequestedScope(rawScope);
+            if (!scopeResult.isValid()) {
+                ConsentInputViolation v = scopeResult.violation();
+                throw deny(operation, trimmedConsentId, clientId, interactionId, trimmedScope, null,
+                        v.code(), v.message(), normalizedTraceparent, startNanos, now);
+            }
+            return scopeResult.parsedScope();
+        }
+        try {
+            return ConsentScope.parseRequired(trimmedScope);
+        } catch (InvalidConsentScopeException ex) {
+            throw deny(operation, trimmedConsentId, clientId, interactionId, trimmedScope, null,
+                    "INVALID_SCOPE_REQUEST", ex.getMessage(), normalizedTraceparent, startNanos, now);
+        }
     }
 
     private void validateTokenPreconditions(
@@ -1103,23 +1429,26 @@ public class ConsentScopeEnforcementService implements EnforceConsentScopeUseCas
             long startNanos,
             Instant now
     ) {
+        String safeConsentId = ConsentInputValidator.sanitizeForAudit(consentId);
+        String safeInteractionId = ConsentInputValidator.sanitizeForAudit(interactionId);
+        String safeRequestedScope = ConsentInputValidator.sanitizeForAudit(requestedScope);
         String auditId = "aud-scope-" + UUID.randomUUID();
         ConsentScopeAuditEntry entry = auditPort.append(
                 auditId,
-                consentId,
+                safeConsentId,
                 clientId,
-                interactionId,
+                safeInteractionId,
                 ConsentScopeEnforcementDecision.Outcome.DENIED,
                 reasonCode,
-                requestedScope,
+                safeRequestedScope,
                 grantedScope,
                 now
         );
         emitTelemetry(
                 operation,
-                consentId,
+                safeConsentId,
                 clientId,
-                interactionId,
+                safeInteractionId,
                 traceparent,
                 ConsentScopeEnforcementDecision.Outcome.DENIED,
                 reasonCode,

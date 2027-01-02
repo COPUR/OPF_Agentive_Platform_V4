@@ -20,6 +20,7 @@ import com.xbank.opf.party.application.service.TrustFrameworkDcrService;
 import com.xbank.opf.party.application.service.VrpBillingService;
 import com.xbank.opf.party.application.service.WebhookNotificationService;
 import com.xbank.opf.party.domain.model.ApertaRoadmapPolicy;
+import com.xbank.opf.party.domain.model.ConsentInputValidationPolicy;
 import com.xbank.opf.party.domain.model.OzoneConnectAllowlistPolicy;
 import com.xbank.opf.party.domain.port.out.AispDataPort;
 import com.xbank.opf.party.domain.port.out.ApertaDesignNoteStorePort;
@@ -261,6 +262,18 @@ public class PartyCapacityConfig {
     ) {
         PartyModuleProperties.ConsentObservability obs = properties.getConsentObservability();
         PartyModuleProperties.ConsentIdempotency idem = properties.getConsentIdempotency();
+        PartyModuleProperties.ConsentInputValidation val = properties.getConsentInputValidation();
+        ConsentInputValidationPolicy inputValidationPolicy = new ConsentInputValidationPolicy(
+                val.isEnabled(),
+                val.getMaxConsentIdLength(),
+                val.getMaxAccountIdLength(),
+                val.getMaxInteractionIdLength(),
+                val.getMaxScopeLength(),
+                val.getMaxScopeTokens(),
+                val.getMaxIdempotencyKeyLength(),
+                val.isRejectDuplicateScopes(),
+                val.isStrictTraceparent()
+        );
         return new ConsentScopeEnforcementService(
                 consentRepositoryPort,
                 aispDataPort,
@@ -274,7 +287,8 @@ public class PartyCapacityConfig {
                 obs.getMinAlertSamples(),
                 idem.isEnabled(),
                 Duration.ofSeconds(idem.getTtlSeconds()),
-                idem.isRequireKeyForRevocation()
+                idem.isRequireKeyForRevocation(),
+                inputValidationPolicy
         );
     }
 

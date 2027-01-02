@@ -99,6 +99,10 @@ public class PartyModuleProperties {
 
     @NotNull
     @Valid
+    private final ConsentInputValidation consentInputValidation = new ConsentInputValidation();
+
+    @NotNull
+    @Valid
     private final PaymentBindingObservability paymentBindingObservability = new PaymentBindingObservability();
 
     public OpenFinanceSecurityProperties getSecurity() {
@@ -171,6 +175,10 @@ public class PartyModuleProperties {
 
     public ConsentIdempotency getConsentIdempotency() {
         return consentIdempotency;
+    }
+
+    public ConsentInputValidation getConsentInputValidation() {
+        return consentInputValidation;
     }
 
     public PaymentBindingObservability getPaymentBindingObservability() {
@@ -864,6 +872,110 @@ public class PartyModuleProperties {
 
         public void setRequireKeyForRevocation(boolean requireKeyForRevocation) {
             this.requireKeyForRevocation = requireKeyForRevocation;
+        }
+    }
+
+    public static class ConsentInputValidation {
+        private boolean enabled = true;
+
+        @Min(16)
+        @Max(256)
+        private int maxConsentIdLength = 128;
+
+        @Min(16)
+        @Max(256)
+        private int maxAccountIdLength = 128;
+
+        @Min(16)
+        @Max(256)
+        private int maxInteractionIdLength = 128;
+
+        @Min(16)
+        @Max(1024)
+        private int maxScopeLength = 256;
+
+        @Min(1)
+        @Max(32)
+        private int maxScopeTokens = 9;
+
+        @Min(16)
+        @Max(256)
+        private int maxIdempotencyKeyLength = 128;
+
+        private boolean rejectDuplicateScopes = true;
+
+        private boolean strictTraceparent = false;
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
+        }
+
+        public int getMaxConsentIdLength() {
+            return maxConsentIdLength;
+        }
+
+        public void setMaxConsentIdLength(int maxConsentIdLength) {
+            this.maxConsentIdLength = maxConsentIdLength;
+        }
+
+        public int getMaxAccountIdLength() {
+            return maxAccountIdLength;
+        }
+
+        public void setMaxAccountIdLength(int maxAccountIdLength) {
+            this.maxAccountIdLength = maxAccountIdLength;
+        }
+
+        public int getMaxInteractionIdLength() {
+            return maxInteractionIdLength;
+        }
+
+        public void setMaxInteractionIdLength(int maxInteractionIdLength) {
+            this.maxInteractionIdLength = maxInteractionIdLength;
+        }
+
+        public int getMaxScopeLength() {
+            return maxScopeLength;
+        }
+
+        public void setMaxScopeLength(int maxScopeLength) {
+            this.maxScopeLength = maxScopeLength;
+        }
+
+        public int getMaxScopeTokens() {
+            return maxScopeTokens;
+        }
+
+        public void setMaxScopeTokens(int maxScopeTokens) {
+            this.maxScopeTokens = maxScopeTokens;
+        }
+
+        public int getMaxIdempotencyKeyLength() {
+            return maxIdempotencyKeyLength;
+        }
+
+        public void setMaxIdempotencyKeyLength(int maxIdempotencyKeyLength) {
+            this.maxIdempotencyKeyLength = maxIdempotencyKeyLength;
+        }
+
+        public boolean isRejectDuplicateScopes() {
+            return rejectDuplicateScopes;
+        }
+
+        public void setRejectDuplicateScopes(boolean rejectDuplicateScopes) {
+            this.rejectDuplicateScopes = rejectDuplicateScopes;
+        }
+
+        public boolean isStrictTraceparent() {
+            return strictTraceparent;
+        }
+
+        public void setStrictTraceparent(boolean strictTraceparent) {
+            this.strictTraceparent = strictTraceparent;
         }
     }
 

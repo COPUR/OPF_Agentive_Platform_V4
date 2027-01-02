@@ -558,8 +558,14 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ConsentScopeEnforcementResponse'
+        '400':
+          description: Malformed JSON payload or invalid field type (MALFORMED_REQUEST_PAYLOAD).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '403':
-          description: Fail-closed token, scope, state, or Idempotency-Key validation denial.
+          description: Fail-closed token, scope, state, identifier, header, version, or Idempotency-Key validation denial.
           content:
             application/json:
               schema:
@@ -640,6 +646,91 @@ paths:
                 $ref: '#/components/schemas/ConsentScopeIdempotencyConflictErrorResponse'
         '503':
           description: Consent scope idempotency kill switch disabled while Idempotency-Key was supplied.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /open-banking/v3.1/aisp/consents/{consentId}/validate-input:
+    post:
+      tags:
+        - Open Finance AISP
+      summary: Dry-run bounded input validation for Open Finance consent scope enforcement requests with zero repository I/O (OPF-154)
+      operationId: validateConsentScopeEnforcementInput
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      x-required-audience: opf-open-finance-api
+      x-required-scopes:
+        - openfinance:accounts.read
+      x-allowed-identity-types:
+        - TPP
+      x-client-binding: required
+      parameters:
+        - name: consentId
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 256
+        - name: X-FAPI-Interaction-ID
+          in: header
+          required: false
+          schema:
+            type: string
+            maxLength: 256
+        - name: If-Match
+          in: header
+          required: false
+          schema:
+            type: string
+            maxLength: 64
+        - name: traceparent
+          in: header
+          required: false
+          schema:
+            type: string
+            maxLength: 128
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 256
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsentInputValidationRequest'
+      responses:
+        '200':
+          description: Input validation succeeded with canonicalized scope and audit evidence.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentInputValidationReport'
+        '400':
+          description: Input validation failed with aggregated deterministic field violations or malformed JSON payload.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsentInputValidationReport'
+        '401':
+          description: Missing or invalid OAuth2 token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Fail-closed token, client-binding, consent-binding, or If-Match version header denial.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Consent scope input validation kill switch disabled.
           content:
             application/json:
               schema:
@@ -4322,3 +4413,74 @@ components:
           type: string
         traceparent:
           type: string
+    ConsentInputValidationRequest:
+      type: object
+      properties:
+        operation:
+          type: string
+          enum: [ENFORCE_SCOPE, ENFORCE_BALANCES, REVOKE_CONSENT]
+        requestedScope:
+          type: string
+          maxLength: 1024
+        accountId:
+          type: string
+          maxLength: 256
+        expectedVersion:
+          type: integer
+          minimum: 0
+    ConsentInputViolation:
+      type: object
+      required:
+        - field
+        - code
+        - message
+      properties:
+        field:
+          type: string
+        code:
+          type: string
+        message:
+          type: string
+    ConsentInputValidationReport:
+      type: object
+      required:
+        - valid
+        - operation
+        - normalizedScope
+        - violationCount
+        - violations
+        - primaryReasonCode
+        - auditId
+        - auditHash
+        - traceId
+        - traceparent
+        - evaluatedAt
+      properties:
+        valid:
+          type: boolean
+        operation:
+          type: string
+        consentId:
+          type: string
+        normalizedScope:
+          type: string
+        violationCount:
+          type: integer
+          minimum: 0
+        violations:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConsentInputViolation'
+        primaryReasonCode:
+          type: string
+        auditId:
+          type: string
+        auditHash:
+          type: string
+        traceId:
+          type: string
+        traceparent:
+          type: string
+        evaluatedAt:
+          type: string
+          format: date-time
