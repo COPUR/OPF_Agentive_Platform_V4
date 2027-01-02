@@ -502,6 +502,109 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /open-banking/v3.1/pisp/consents/diagnostics:
+    get:
+      tags:
+        - Open Finance PISP
+      summary: Retrieve bounded operational observability diagnostics for Open Finance payment initiation consent binding and replay protection (OPF-148)
+      operationId: getPaymentBindingObservabilityDiagnostics
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      x-required-audience: opf-open-finance-api
+      x-required-scopes:
+        - openfinance:payments
+      x-allowed-identity-types:
+        - TPP
+      x-client-binding: required
+      parameters:
+        - name: X-FAPI-Interaction-ID
+          in: header
+          required: false
+          schema:
+            type: string
+        - name: traceparent
+          in: header
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Bounded payment consent binding observability snapshot with health status, replay/conflict counters, latency percentiles, audit integrity, and redacted failures.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentBindingObservabilitySnapshot'
+        '401':
+          description: Missing or invalid OAuth2 token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Payment binding observability diagnostics kill switch disabled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /open-banking/v3.1/pisp/consents/{consentId}/diagnostics/failures:
+    get:
+      tags:
+        - Open Finance PISP
+      summary: Retrieve bounded redacted failure diagnostics for a specific Open Finance payment consent (OPF-148)
+      operationId: getPaymentBindingFailureDiagnostics
+      security:
+        - OpenFinanceBearerAuth: []
+          MTLS: []
+      x-required-audience: opf-open-finance-api
+      x-required-scopes:
+        - openfinance:payments
+      x-allowed-identity-types:
+        - TPP
+      x-client-binding: required
+      parameters:
+        - name: consentId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 500
+            default: 20
+        - name: X-FAPI-Interaction-ID
+          in: header
+          required: false
+          schema:
+            type: string
+        - name: traceparent
+          in: header
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Bounded redacted payment binding failure diagnostics for the requested consent.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentBindingFailureDiagnosticsResponse'
+        '400':
+          description: Requested limit is out of configured bounds.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: Payment binding observability diagnostics kill switch disabled.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /open-banking/v3.1/vrp/mandates:
     post:
       summary: Register server-enforced VRP billing mandate caps and allow-listed creditors (OF-J2)
@@ -3722,3 +3825,131 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ConsentScopeTelemetryEvent'
+    PaymentBindingTelemetryEvent:
+      type: object
+      required:
+        - eventId
+        - operation
+        - traceparent
+        - traceId
+        - outcome
+        - reasonCode
+        - failureCategory
+        - retryable
+        - httpStatus
+        - latencyMicros
+        - recordedAt
+      properties:
+        eventId:
+          type: string
+        operation:
+          type: string
+        consentId:
+          type: string
+        paymentId:
+          type: string
+        idempotencyKey:
+          type: string
+        clientId:
+          type: string
+        interactionId:
+          type: string
+        traceparent:
+          type: string
+        traceId:
+          type: string
+        outcome:
+          type: string
+          enum: [GRANTED, IDEMPOTENT_REPLAY, DENIED]
+        reasonCode:
+          type: string
+        failureCategory:
+          type: string
+          enum: [NONE, AUTH_FAILURE, CONSENT_STATE_FAILURE, SCOPE_VIOLATION, REPLAY_VIOLATION, IDEMPOTENCY_CONFLICT, VALIDATION_FAILURE, SYSTEM_FAILURE]
+        retryable:
+          type: boolean
+        httpStatus:
+          type: integer
+        latencyMicros:
+          type: integer
+        auditId:
+          type: string
+        auditHash:
+          type: string
+        recordedAt:
+          type: string
+          format: date-time
+    PaymentBindingObservabilitySnapshot:
+      type: object
+      required:
+        - healthStatus
+        - auditChainVerified
+        - totalRequests
+        - grantedCount
+        - idempotentReplayCount
+        - deniedCount
+        - replayViolationCount
+        - conflictCount
+        - denialRate
+        - maxLatencyMicros
+        - p95LatencyMicros
+        - telemetrySinkFailures
+        - reasonCodeCounts
+        - failureCategoryCounts
+        - recentFailures
+        - capturedAt
+      properties:
+        healthStatus:
+          type: string
+          enum: [HEALTHY, DEGRADED, CRITICAL]
+        auditChainVerified:
+          type: boolean
+        totalRequests:
+          type: integer
+        grantedCount:
+          type: integer
+        idempotentReplayCount:
+          type: integer
+        deniedCount:
+          type: integer
+        replayViolationCount:
+          type: integer
+        conflictCount:
+          type: integer
+        denialRate:
+          type: number
+        maxLatencyMicros:
+          type: integer
+        p95LatencyMicros:
+          type: integer
+        telemetrySinkFailures:
+          type: integer
+        reasonCodeCounts:
+          type: object
+        failureCategoryCounts:
+          type: object
+        recentFailures:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaymentBindingTelemetryEvent'
+        capturedAt:
+          type: string
+          format: date-time
+    PaymentBindingFailureDiagnosticsResponse:
+      type: object
+      required:
+        - consentId
+        - limit
+        - count
+        - failures
+      properties:
+        consentId:
+          type: string
+        limit:
+          type: integer
+        count:
+          type: integer
+        failures:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaymentBindingTelemetryEvent'
